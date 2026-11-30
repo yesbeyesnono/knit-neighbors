@@ -2219,7 +2219,7 @@ async function initMap(){
   loadPins();
 }
 // 지도 가볍게(2026-11-27 대표: 회원이 늘며 지도가 멈춤): ① 같은 핀은 다시 만들지 않고 자리만 옮김 ② 조금 움직였을 때는 받아 둔 목록을 다시 씀 ③ 핀 그림자를 가벼운 방식으로
-let pinTimer=null, pinFresh=false, pinSeq=0, pinCache=null;
+let pinTimer=null, pinFresh=false, pinSeq=0, pinCache=null, meetPinCache=null;
 function loadPins(moved){ if(!moved) pinFresh=true; clearTimeout(pinTimer); pinTimer=setTimeout(fetchPins, 250); }   // moved = 지도를 움직여서 부른 것(받아 둔 목록을 써도 됨)
 function pinFar(a, b){ const k=Math.cos(a.lat*Math.PI/180)||1; return Math.hypot((b.lng-a.lng)*111320*k, (b.lat-a.lat)*110540); }
 async function fetchPins(){
@@ -2229,7 +2229,9 @@ async function fetchPins(){
   else { got = await Promise.all([
     sb.rpc('nearby_profiles',{p_lat:c.lat,p_lng:c.lng,p_radius_m:RADIUS_M,p_craft:null,p_beginner_ok:null}),
     sb.rpc('nearby_shops',{p_lat:c.lat,p_lng:c.lng,p_radius_m:RADIUS_M*2}).then(r=>r).catch(()=>({data:[]})),
-    sb.from('meetups').select('id,title,place_name,starts_at,location,participant_count,room_id').eq('is_public',true).gte('starts_at',new Date().toISOString())
+    // 모임 목록은 지도 위치와 상관없이 같은 내용 — 지도를 멀리 옮겨도 5분 동안은 받아 둔 것을 쓴다(2026-11-30: 지도 요청 가운데 모임이 가장 많았음)
+    (!fresh && meetPinCache && Date.now()-meetPinCache.at<300000) ? meetPinCache.res
+      : sb.from('meetups').select('id,title,place_name,starts_at,location,participant_count,room_id').eq('is_public',true).gte('starts_at',new Date().toISOString()).then(r=>{ if(!r.error) meetPinCache={ at:Date.now(), res:r }; return r; })
   ]);
     if(seq!==pinSeq) return;   // 그사이 지도가 또 움직였으면 새 요청에 맡긴다
     if(!got[0].error) pinCache={ at:Date.now(), c, got }; }
