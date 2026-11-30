@@ -1121,7 +1121,7 @@ VIEWS.broadcast = async(arg)=>{
   const summ=b=>{ const f=b.filter||{}, x=b.exclude||{}; const n=Object.keys(f).length+Object.keys(x).length; return n?`${[...BC_FIELDS.filter(q=>f[q.k]!=null).map(q=>q.l),...BC_XFIELDS.filter(q=>x[q.k]!=null).map(q=>'제외:'+q.l)].join(' · ')}${b.limit_n?` · 상한 ${b.limit_n}`:''}`:'전체'; };
   $('#main').innerHTML=`<h1>공지·알림 보내기 <small>① 누구에게 → ② 무엇을 → ③ 언제 · 나에게 테스트로 먼저 확인하고 보내요</small></h1>
   <section class="card" style="max-width:1000px;margin-bottom:14px">
-    <b>앱 시작 팝업 공지</b> <span class="muted">새 앱: 3초마다 자동으로 넘어가는 팝업 · 처음 카드는 무작위 · [오늘 그만 보기]는 그날만 쉼 · [닫기]는 이번만. 바깥 그림이 든 공지는 1.0.10 부터 보여요(1.0.9 에는 앱에 든 그림의 공지만). 문구·그림을 바꾸거나 새 공지를 넣는 일은 Claude 에게 말씀해 주세요</span>
+    <b>앱 시작 팝업 공지</b> <span class="muted">새 앱: 3초마다 자동으로 넘어가는 팝업 · 처음 카드는 무작위 · [오늘 그만 보기]는 그날만 쉼 · [닫기]는 이번만. 바깥 그림이 든 공지는 1.0.10 부터 보여요(1.0.9 에는 앱에 든 그림의 공지만). 문구·그림을 바꾸거나 새 공지를 넣는 일은 Claude 에게 말씀해 주세요. <b>여기서 켜고 끄면 <a href="#schedule">일정</a>의 막대도 함께 바뀌어요</b></span>
     <div id="hnList" style="margin-top:8px"><div class="muted">불러오는 중…</div></div>
   </section>
   <section class="card" style="max-width:1000px;margin-bottom:14px">
@@ -1852,7 +1852,12 @@ const schD=s=>{ const [y,m,d]=String(s).split('-').map(Number); return new Date(
 const schToday=()=>{ const n=new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }, schDiff=(a,b)=>Math.round((a-b)/864e5), schAdd=(d,n)=>new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
 const schMD=s=>{ const d=schD(s), t=schToday(); return (d.getFullYear()!==t.getFullYear()?"'"+String(d.getFullYear()).slice(2)+' ':'')+(d.getMonth()+1)+'월'; }, schWD=s=>'일월화수목금토'[schD(s).getDay()];
 VIEWS.schedule = async()=>{ const {data,error}=await sb.from('ops_schedule').select('*').order('d_start',{ascending:true,nullsFirst:false}).order('id'); if(error){ $('#main').innerHTML=`<h1>일정</h1><div class="card muted">${esc(error.message)}</div>`; return; }
-  SCH.rows=data||[]; if(!SCH.from) SCH.from=schAdd(schToday(), -3); schDraw(); };
+  SCH.rows=data||[]; SCH.ntc={}; SCH.ntcT={}; try{ const {data:nc}=await sb.from('app_config').select('value').eq('key','home_notices_v2').maybeSingle(); (Array.isArray(nc?.value)?nc.value:[]).forEach(x=>{ if(x&&x.id){ SCH.ntc[x.id]=x.active!==false; SCH.ntcT[x.id]=x.title||x.id; } }); }catch(e){}   // 시작 공지 카드가 지금 켜져 있는지(schema 176) — 일정과 어긋난 것을 알려 준다
+  if(!SCH.from) SCH.from=schAdd(schToday(), -3); schDraw(); };
+// 공지 카드와 이어진 막대(ref = notice:<id>)의 지금 상태: 계획한 날이 지났는데 켜져 있으면 빨갛게
+function schNtc(r){ if(!r.ref || r.ref.indexOf('notice:')!==0) return ''; const on=(SCH.ntc||{})[r.ref.slice(7)], td=schIso(schToday()); if(on===undefined) return (r.d_start && r.d_start>td) ? '' : ' <span class="chip">공지 목록에 없음</span>';
+  if(on && r.d_end && r.d_end<td) return ' <span class="chip r">아직 켜져 있어요</span>'; if(on) return (r.d_start && r.d_start>td) ? ' <span class="chip r">벌써 켜져 있어요</span>' : ' <span class="chip g">켜짐</span>';
+  return (r.d_start && r.d_start<=td && (!r.d_end || r.d_end>=td)) ? ' <span class="chip r">꺼져 있어요</span>' : ' <span class="chip">꺼짐</span>'; }
 function schMove(n){ const N=innerWidth<=760?14:28; SCH.from = n===0 ? schAdd(schToday(), -3) : schAdd(SCH.from, n*N); schDraw(); }
 function schDraw(){ const R=SCH.rows, N=innerWidth<=760?14:28, F=SCH.from, T=schToday(), tI=schDiff(T,F), pc=x=>(100/N*x).toFixed(3)+'%';
   const idx=s=>schDiff(schD(s),F), kids=id=>R.filter(r=>r.parent===id), inR=i=>i>=0&&i<N;
@@ -1863,7 +1868,7 @@ function schDraw(){ const R=SCH.rows, N=innerWidth<=760?14:28, F=SCH.from, T=sch
       if(r.kind==='period' && b>a) bar=`<div class="schbar ${open?'open':'on'}" style="left:${pc(a + (r.start_auto&&s>=0&&r.at_time?(+r.at_time.slice(0,2))/24:0))};right:${pc(N-b)}"></div>`+(r.start_auto&&inR(s)?dot(r,'a'):'');
       else if(r.kind==='todo') bar = (r.d_end && r.d_end!==r.d_start && b>a) ? `<div class="schbar todo${r.done_at?' dn':''}" style="left:${pc(a)};right:${pc(N-b)}"></div>` : dot(r,'t');
       else if(r.kind==='auto') bar=dot(r,'a');
-      return `<div class="schr" data-id="${r.id}" onclick="schOpen(+this.dataset.id)"><div class="scht">${esc(r.title)}${r.kind==='todo'?' <span class="chip y">할 일</span>':r.kind==='auto'||r.start_auto?' <span class="chip g">자동 예약</span>':''}${r.note?` <small>${esc(r.note)}</small>`:''}</div><div class="schtrk">${bar}${ks.map(k=>dot(k,'t')).join('')}</div></div>`; }).join('');
+      return `<div class="schr" data-id="${r.id}" onclick="schOpen(+this.dataset.id)"><div class="scht">${esc(r.title)}${r.kind==='todo'?' <span class="chip y">할 일</span>':r.kind==='auto'||r.start_auto?' <span class="chip g">자동 예약</span>':''}${schNtc(r)}${r.note?` <small>${esc(r.note)}</small>`:''}</div><div class="schtrk">${bar}${ks.map(k=>dot(k,'t')).join('')}</div></div>`; }).join('');
   const dl=R.filter(r=>r.kind==='deadline' && r.d_start && inR(idx(r.d_start))).map(r=>`<div class="schr" data-id="${r.id}" onclick="schOpen(+this.dataset.id)"><div class="scht">${esc(r.title)} <span class="chip r">기한</span></div><div class="schtrk">${dot(r,'e')}</div></div>`).join('');
   const ax=Array.from({length:N},(_,i)=>{ const d=schAdd(F,i); return `<span class="${i===tI?'now':''}${d.getDay()===0?' sun':''}">${'일월화수목금토'[d.getDay()]}<b>${d.getDate()}</b></span>`; }).join('');
   const todo=R.filter(r=>r.kind==='todo'), td=schIso(T), open=todo.filter(r=>!r.done_at && r.d_start).sort((a,b)=>a.d_start<b.d_start?-1:1), nodate=todo.filter(r=>!r.done_at && !r.d_start), done=todo.filter(r=>r.done_at).sort((a,b)=>a.done_at<b.done_at?1:-1).slice(0,5);
@@ -1875,7 +1880,8 @@ function schDraw(){ const R=SCH.rows, N=innerWidth<=760?14:28, F=SCH.from, T=sch
   <div class="schgt"><div class="schax" style="grid-template-columns:repeat(${N},1fr)">${ax}</div><div class="schrows"><div class="schgrid" style="grid-template-columns:repeat(${N},1fr)">${'<i></i>'.repeat(N)}</div>${inR(tI)?`<div class="schnow" style="left:${pc(tI+.5)}"></div>`:''}${rowsHtml+dl||'<div class="muted" style="padding:14px 0">이 기간에는 일정이 없어요</div>'}</div></div>
   <div class="schlg"><span><i style="background:var(--color-primary)"></i>켜져 있는 기간</span><span><i style="background:#C99A1A"></i>할 일 기간</span><span><i class="c" style="background:#C99A1A"></i>손으로 할 일</span><span><i class="c" style="background:var(--color-primary)"></i>자동 예약</span><span><i style="background:linear-gradient(90deg,var(--color-primary),rgba(62,107,72,.1))"></i>끝이 정해지지 않음</span></div>
   ${sec('손으로 할 일 — 가까운 순', open, true)||'<div class="schsec">손으로 할 일</div><div class="card muted">남은 할 일이 없어요</div>'}${sec('날짜가 정해지지 않은 일', nodate, true)}${sec('자동 예약 — 서버가 알아서 해요', autos, false)}${sec('기한 (먼 일)', dls, false)}${sec('끝낸 일 (최근 5건)', done, true)}
-  <p class="muted" style="margin-top:12px">막대·동그라미·목록의 줄을 누르면 고치거나 지울 수 있어요. 할 일의 네모를 누르면 끝냄. 아침 8시 텔레그램 브리핑에 그날 할 일이 함께 와요.</p></div>`; }
+  ${(()=>{ const have=new Set(R.filter(r=>r.ref).map(r=>r.ref.slice(7))), miss=Object.keys(SCH.ntc||{}).filter(k=>SCH.ntc[k] && !have.has(k)); return miss.length?`<div class="card" style="margin-top:12px;border-color:var(--red)"><b style="color:var(--red)">일정에 없는 켜진 공지 카드</b><div class="muted" style="margin-top:4px">${miss.map(k=>esc(SCH.ntcT[k])).join(' · ')} — [＋ 일정]으로 넣거나 Claude 에게 말씀해 주세요</div></div>`:''; })()}
+  <p class="muted" style="margin-top:12px">공지 카드와 이어진 막대는 알리기 › 공지에서 켜고 끄면 함께 바뀌어요. 막대·동그라미·목록의 줄을 누르면 고치거나 지울 수 있어요. 할 일의 네모를 누르면 끝냄. 아침 8시 텔레그램 브리핑에 그날 할 일이 함께 와요.</p></div>`; }
 async function schDone(id){ const r=SCH.rows.find(x=>x.id===id); if(!r) return; const v=r.done_at?null:new Date().toISOString(); const {error}=await sb.from('ops_schedule').update({done_at:v}).eq('id',id); if(error) return toast(error.message); r.done_at=v; toast(v?'끝냄으로 바꿨어요':'다시 할 일로 돌렸어요'); schDraw(); }
 function schOpen(id){ const r=id?SCH.rows.find(x=>x.id===id):null, v=r||{ kind:'todo', d_start:schIso(schToday()) }, ps=SCH.rows.filter(x=>x.kind==='period' && (!r || x.id!==r.id));
   openPanel(`<h2 style="margin-top:0">${r?'일정 고치기':'일정 더하기'}</h2>

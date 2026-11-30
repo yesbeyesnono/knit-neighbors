@@ -2337,3 +2337,8 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 --   ops_schedule(kind period·todo·auto·deadline · d_start/d_end · open_end · at_time · start_auto · parent · done_at) — 관리자만(RLS is_admin)
 --   schedule_today_text(): 아침 텔레그램 브리핑(Edge jigi 의 brief)에 붙는 한 토막
 -- ============================================================
+
+-- ============================================================
+-- 176. 시작 공지 카드를 켜고 끄면 콘솔 › 일정의 막대도 함께 (2026-11-30 대표 지시, 마이그레이션 notice_schedule_sync — 원본 supabase/notice_schedule_sync.sql)
+--   ops_schedule.ref = 'notice:<home_notices_v2 의 id>' · 트리거 app_config_notice_schedule(목록이 어디서 바뀌든 막대를 맞춤 — 켜짐: 만들거나 다시 엶 / 꺼짐: 오늘까지로 끝냄 + '… 내리기' 끝냄)
+-- ============================================================
