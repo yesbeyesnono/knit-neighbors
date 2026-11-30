@@ -39,6 +39,18 @@ button:disabled{opacity:.4;cursor:default}
 input,select,textarea{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(154,174,98,.18)}
 textarea{width:100%;min-height:90px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.prgstg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:760px}.prgsg{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 4px 7px;text-align:center;font-size:11px;color:var(--ink2);line-height:1.35;cursor:pointer;font-family:inherit}.prgsg b{display:block;font-size:18px;color:var(--ink)}.prgsg em{display:block;font-style:normal;font-size:10.5px;color:var(--ink3)}.prgsg.on{background:var(--color-primary-dark);border-color:var(--color-primary-dark);color:#cfe0d2}.prgsg.on b{color:#fff}.prgsg.on em{color:#a9c3ae}
+.prgseg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin:10px 0 0;max-width:760px}.prgseg button{border:0;background:none;padding:7px 4px;border-radius:8px;color:var(--ink2);font-size:12px}.prgseg button.on{background:var(--color-primary-light);color:var(--color-primary-dark);font-weight:700}
+.prgtool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:12px}
+.prgr{position:relative;padding:7px 0 8px;border-top:1px solid var(--line);cursor:pointer}.prgt{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:6px;position:relative;flex-wrap:wrap}.prgt small{font-weight:400;color:var(--ink2);font-size:11px}
+.prgst{font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px;color:#fff}.prgst.s1{background:#B5B9AE}.prgst.s2{background:#8FB096}.prgst.s3{background:#6E9A77}.prgst.s4{background:var(--color-primary)}.prgst.s5{background:var(--color-primary-dark)}
+.prgq{margin-left:auto;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap}.prgq.w{background:#fbf6e6;color:var(--amber)}.prgq.x{background:#fde8ea;color:var(--red)}.prgq.g{background:var(--chip);color:var(--green)}.prgoff{font-size:10px;font-weight:700;color:var(--red);background:#fde8ea;border-radius:999px;padding:1px 6px}
+.prgtrk{position:relative;height:18px}.prgtrk.n{height:14px;margin-top:3px}.prglbl{position:absolute;left:-2px;top:0;font-size:8.5px;color:var(--ink3);background:var(--bg);padding-right:2px;z-index:1}
+.prgbar{position:absolute;top:6px;height:6px;border-radius:3px;background:var(--color-primary-light)}.prgbar.q{background:var(--soft)}.prgv{position:absolute;top:5px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--color-primary);opacity:.45}
+.prgm{position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2.5px solid var(--bg);display:block}.prgm.j{background:var(--bg);border:2.5px solid var(--ink3)}.prgm.l{top:5px;width:9px;height:9px;margin-left:-4.5px;background:var(--ink3);border-width:2px}
+.prgn{position:absolute;top:1px;width:11px;height:11px;margin-left:-5.5px;border-radius:3px;transform:rotate(45deg);display:inline-block;box-sizing:border-box}.prgn.s{background:var(--color-primary-dark)}.prgn.u{background:var(--bg);border:2px solid var(--ink3)}.prgn.x{background:var(--bg);border:2px dashed var(--red)}
+.prgev{display:grid;grid-template-columns:44px 1fr;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:12.5px;line-height:1.6}.prgev>span{color:var(--ink3)}.prgev .a{color:var(--ink2)}.prgev .a em{font-style:normal;font-weight:600}.prgev b.x{color:var(--red)}.prgev b.s{color:var(--green)}
+.prgtb{max-width:760px}.prgtb td:first-child{line-height:1.4}.prgtb td small{display:block;color:var(--ink3);font-size:10.5px}.prgtb td:not(:first-child),.prgtb th:not(:first-child){text-align:right;white-space:nowrap}.prgtb .bad{color:var(--red);font-weight:700}
 .schh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.schmv{display:flex;gap:4px}.schmv button{padding:5px 11px}
 .schgt{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px 4px}.schax{display:grid;font-size:10px;color:var(--ink3);text-align:center;margin-bottom:6px}.schax span{line-height:1.25;border-radius:7px}.schax b{display:block;font-size:11.5px;color:var(--ink);font-weight:500}.schax .sun b{color:var(--red)}.schax .now{background:var(--color-primary-dark);color:#cfe0d2}.schax .now b{color:#fff;font-weight:700}
 .schrows{position:relative}.schgrid{position:absolute;inset:0;display:grid;pointer-events:none}.schgrid i{border-left:1px solid var(--soft)}.schgrid i:first-child{border:0}.schnow{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--color-primary-dark);opacity:.35;pointer-events:none}
@@ -293,6 +305,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <a href="#certs" data-v="certs">인증 확인 <span class="n" id="nCert" hidden></span></a>
     <div class="grp">회원·커뮤니티</div>
     <a href="#users" data-v="users">회원</a>
+    <a href="#progress" data-v="progress">진도</a>
     <a href="#content" data-v="content">글·인증</a>
     <a href="#meetups" data-v="meetups">모임</a>
     <a href="#wants" data-v="wants">찾는 뜨친</a>
@@ -380,7 +393,7 @@ function route(){ const [v,arg]=(location.hash||'#today').slice(1).split(':'); d
 // 위쪽 가로 메뉴: 묶음 → 탭 → (있으면) 작은 알약. 숫자 배지는 서랍 메뉴(aside)의 #nMod·#nRep·#nSup 값을 그대로 읽는다
 const NAV=[
   {l:'오늘', items:[['today','오늘 (지기 AI)'],['schedule','일정'],['reports','신고함'],['support','지기 문의함'],['certs','인증 확인']]},
-  {l:'회원·커뮤니티', items:[['users','회원'],['content','글·인증'],['meetups','모임'],['wants','찾는 뜨친']]},
+  {l:'회원·커뮤니티', items:[['users','회원'],['progress','진도'],['content','글·인증'],['meetups','모임'],['wants','찾는 뜨친']]},
   {l:'알리기', items:[['broadcast','공지·알림 보내기'],['automsg','자동 메시지'],['events','이벤트']]},
   {l:'가게·작가·도안', items:[['shops','파트너 가게'],['authors','작가 신청'],['invites','초대·안내'],['patterns','도안'],['labpat','Lab 도안'],['store','상점 (Lab)']]},
   {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황']]},
@@ -1905,6 +1918,53 @@ async function schTodayStrip(){ try{ const t=schToday(), td=schIso(t), tm=schIso
     const A=data.filter(act), late=A.filter(r=>r.kind==='todo' && (r.d_end||r.d_start)<td), a=A.filter(r=>on(r,td)), b=A.filter(r=>on(r,tm)&&!on(r,td)); if(!late.length && !a.length && !b.length) return;
     const ln=(l,x,c)=>x.length?`<div><b${c?' style="color:var(--red)"':''}>${l}</b> · ${x.map(r=>esc(r.title)+(r.at_time?' '+r.at_time.slice(0,5):'')).join(' / ')}</div>`:'';
     $('#schStrip')?.remove(); const h=document.querySelector('#main .tdv h1'); if(h) h.insertAdjacentHTML('afterend', `<a id="schStrip" class="card" href="#schedule" style="display:block;text-decoration:none;color:inherit;margin-bottom:12px;line-height:1.75;font-size:13.5px"><div class="l" style="display:flex">오늘 · 내일 일정<span style="margin-left:auto;color:var(--color-primary);font-weight:700">일정 보기 ›</span></div>${ln('밀린 일',late,true)}${ln('오늘',a)}${ln('내일',b)}</a>`); }catch(e){} }
+
+// ===== 회원 진도 (2026-11-30 대표 확정 시안 member_gantt_v2, schema 177) =====
+// 목적: ① 뜸해진 회원이 어디서 멈췄는지 ② 안내가 나갔고 닿았는지. 회원 한 명이 한 줄 — 윗줄은 한 일, 아랫줄은 받은 안내(지기가 보낸 것)
+const PRG={ stage:null, mode:'at', sort:'stall', q:'', page:1, from:null, data:null }, PRG_ST=['','가입만','다시 옴','첫 활동','인증','뜨친·대화'], PRG_SORT=[['stall','멈춘 지 오래된 순'],['new','최근 가입순'],['active','최근 활동순'],['stage','단계 높은 순']];
+const PRG_EV={ p:['글·댓글','#3F7CAC'], w:['인증','var(--color-primary)'], f:['뜨친','#C99A1A'], c:['채팅','#8E6BB0'], q:['지기 문의','#B56576'], g:['모임','#D9772B'], y:['실함','#5BA6A0'] };
+VIEWS.progress = async()=>{ const N=innerWidth<=760?21:35; const {data,error}=await sb.rpc('admin_progress',{ p:{ stage:PRG.stage, mode:PRG.mode, sort:PRG.sort, q:PRG.q, page:PRG.page, days:N, from:PRG.from } });
+  if(error){ $('#main').innerHTML=`<h1>회원 진도</h1><div class="card muted">${esc(error.message)}</div>`; return; } PRG.data=data; prgDraw(); prgStats(); };
+function prgSet(k,v){ PRG[k]=v; if(k!=='page') PRG.page=1; VIEWS.progress(); }
+function prgStage(g){ PRG.stage = PRG.stage===g ? null : g; PRG.page=1; VIEWS.progress(); }
+function prgMove(n){ const D=PRG.data; if(!D) return; PRG.from = n===0 ? null : schIso(schAdd(schD(D.from), n*D.days)); VIEWS.progress(); }
+function prgTag(r){ const q=r.quiet||0, s='①②③④⑤'[r.stage-1]; const x=[]; if(r.zero_reply) x.push('댓글 0'); if(r.pending_in>0) x.push('뜨친 신청 안 봄');
+  if(q<=1) return `<span class="prgq g">${q===0?'오늘':'어제'} 접속${x.length?' · '+x.join(' · '):''}</span>`;
+  return `<span class="prgq ${q>=7?'x':'w'}">${s}에서 ${q}일째${x.length?' · '+x.join(' · '):''}</span>`; }
+function prgDraw(){ const D=PRG.data, N=D.days, F=schD(D.from), T=schD(D.today), tI=schDiff(T,F), pc=x=>(100/N*x).toFixed(3)+'%', idx=s=>schDiff(schD(s),F), inR=i=>i>=0&&i<N;
+  const ax=Array.from({length:N},(_,i)=>{ const d=schAdd(F,i); return `<span class="${i===tI?'now':''}">${d.getDay()===1||i===0?'월화수목금토일'[(d.getDay()+6)%7]:''}<b>${d.getDate()}</b></span>`; }).join('');
+  const C=D.counts||[], cur=PRG.stage, pages=Math.max(1,Math.ceil(D.total/D.size));
+  const rows=(D.rows||[]).map(r=>{ const j=idx(r.join), l=idx(r.last), a=Math.max(0,j), b=Math.min(N-1,l);
+      const bar=(l>=0 && j<N && b>=a?`<div class="prgbar" style="left:${pc(a+.5)};right:${pc(N-1-b+.5)}"></div>`:'') + (l<N-1 && tI>Math.max(l,0)?`<div class="prgbar q" style="left:${pc(Math.max(l,0)+.5)};right:${pc(N-1-Math.min(tI,N-1)+.5)}"></div>`:'');
+      const vd=(r.vd||[]).map(d=>{ const i=idx(d); return inR(i)?`<i class="prgv" style="left:${pc(i+.5)}"></i>`:''; }).join('');
+      const byDay={}; (r.ev||[]).forEach(([d,k])=>{ (byDay[d]=byDay[d]||[]).push(k); });
+      const ev=Object.entries(byDay).map(([d,ks])=>{ const i=idx(d); if(!inR(i)) return ''; return ks.map((k,n)=>`<i class="prgm" style="left:${pc(i+.5)};background:${(PRG_EV[k]||['','#999'])[1]};${ks.length>1?`top:${n%2?6:-4}px;`:''}" title="${d} ${(PRG_EV[k]||[k])[0]}"></i>`).join(''); }).join('');
+      const jn=inR(j)?`<i class="prgm j" style="left:${pc(j+.5)}" title="${r.join} 가입"></i>`:'', ls=inR(l)?`<i class="prgm l" style="left:${pc(l+.5)}" title="${r.last} 마지막 접속"></i>`:'';
+      const nt=(r.nt||[]).map(([d,s,t])=>{ const i=idx(d); return inR(i)?`<i class="prgn ${s}" style="left:${pc(i+.5)}" title="${d} ${esc(t)}"></i>`:''; }).join('');
+      return `<div class="prgr" data-id="${r.id}" onclick="prgOpen(this.dataset.id)"><div class="prgt"><span class="prgst s${r.stage}">${'①②③④⑤'[r.stage-1]}</span>${esc(r.nick||'')} <small>${esc(r.dong||'')}</small>${r.push?'':'<span class="prgoff">알림 꺼짐</span>'}${prgTag(r)}</div><div class="prgtrk">${bar}${vd}${jn}${ev}${ls}</div><div class="prgtrk n"><span class="prglbl">안내</span>${nt}</div></div>`; }).join('');
+  const pgs=[]; for(let i=1;i<=pages;i++){ if(i===1||i===pages||Math.abs(i-PRG.page)<=1) pgs.push(i); else if(pgs[pgs.length-1]!=='…') pgs.push('…'); }
+  const L=schAdd(F,N-1), cc=cur?C.find(c=>c.stage===cur):null;
+  $('#main').innerHTML=`<div class="prgv0"><h1>회원 진도 <small>탈퇴 · 테스트 · 프로필 미완료 제외 ${Number(D.all).toLocaleString()}명 — 칸을 누르면 그 단계만 봐요</small></h1>
+  <div class="prgstg">${C.map(c=>`<button class="prgsg${cur===c.stage?' on':''}" onclick="prgStage(${c.stage})">${'①②③④⑤'[c.stage-1]} ${PRG_ST[c.stage]}<b>${Number(c.at).toLocaleString()}</b><em>멈춤 ${c.stalled}</em></button>`).join('')}</div>
+  ${cc?`<div class="prgseg"><button class="${PRG.mode!=='reached'?'on':''}" onclick="prgSet('mode','at')">지금 이 단계에 있는 사람 ${cc.at}</button><button class="${PRG.mode==='reached'?'on':''}" onclick="prgSet('mode','reached')">이 단계까지 와 본 사람 모두 ${cc.reached}</button></div>`:''}
+  <div class="prgtool"><select onchange="prgSet('sort',this.value)">${PRG_SORT.map(([k,l])=>`<option value="${k}"${PRG.sort===k?' selected':''}>${l}</option>`).join('')}</select><input placeholder="닉네임·동네 검색 후 Enter" value="${esc(PRG.q)}" onkeydown="if(event.key==='Enter')prgSet('q',this.value.trim())" style="flex:1;min-width:120px;max-width:240px"><span class="schmv"><button onclick="prgMove(-1)">‹</button><button onclick="prgMove(0)">오늘까지</button><button onclick="prgMove(1)">›</button></span><span class="muted" style="margin-left:auto">${D.total}명 중 ${D.total?(D.page-1)*D.size+1:0}~${Math.min(D.page*D.size,D.total)} · ${F.getMonth()+1}/${F.getDate()}~${L.getMonth()+1}/${L.getDate()}</span></div>
+  <div class="schgt"><div class="schax" style="grid-template-columns:repeat(${N},1fr)">${ax}</div><div class="schrows"><div class="schgrid" style="grid-template-columns:repeat(${N},1fr)">${'<i></i>'.repeat(N)}</div>${rows||'<div class="muted" style="padding:14px 0">해당하는 회원이 없어요</div>'}</div></div>
+  <div class="schlg"><span><i class="c" style="background:var(--bg);border:2px solid var(--ink3)"></i>가입</span>${Object.values(PRG_EV).map(([l,c])=>`<span><i class="c" style="background:${c}"></i>${l}</span>`).join('')}<span><i class="c" style="background:var(--ink3);width:7px;height:7px"></i>마지막 접속</span><span><i style="background:var(--color-primary-light);width:14px;height:5px"></i>들어온 날(오늘부터 쌓임)</span></div>
+  <div class="schlg" style="margin-top:5px"><span><i class="prgn s" style="position:static;margin:0 4px;width:10px;height:10px;border-radius:3px"></i>안내 — 눌러 봄</span><span><i class="prgn u" style="position:static;margin:0 4px;width:10px;height:10px;border-radius:3px"></i>닿았지만 안 누름</span><span><i class="prgn x" style="position:static;margin:0 4px;width:10px;height:10px;border-radius:3px"></i>닿지 않음</span></div>
+  ${pages>1?`<div class="row" style="gap:4px;margin-top:10px;flex-wrap:wrap">${pgs.map(i=>i==='…'?'<span>…</span>':`<button class="${i===PRG.page?'p':''}" onclick="prgSet('page',${i})">${i}</button>`).join('')}</div>`:''}
+  <div id="prgStats"></div>
+  <p class="muted" style="margin-top:12px">단계는 그 회원이 가장 멀리 간 곳이에요: ① 가입만 → ② 다시 옴 → ③ 첫 활동(좋아요·글·댓글·실함·모임) → ④ 인증 올림 → ⑤ 뜨친을 맺었거나 회원끼리 채팅. '멈춤'은 7일 넘게 들어오지 않은 회원. 채팅은 내용을 보지 않고 보낸 날만 세요.</p></div>`; }
+async function prgOpen(id){ openPanel('<div class="muted">불러오는 중…</div>'); const {data:d,error}=await sb.rpc('admin_progress_member',{ p_id:id }); if(error) return openPanel(`<div class="muted">${esc(error.message)}</div>`);
+  const row=(PRG.data?.rows||[]).find(r=>r.id===id), days={}; (d.items||[]).forEach(x=>{ (days[x.d]=days[x.d]||[]).push(x); }); const NS={ s:'눌러 봄', u:'닿았지만 안 누름', x:'닿지 않음' };
+  openPanel(`<h2 style="margin-top:0">${esc(d.nick||'')} <small class="muted" style="font-weight:400">${esc(d.dong||'')}${row?' · '+'①②③④⑤'[row.stage-1]+' '+PRG_ST[row.stage]:''}</small></h2>
+  <div class="muted" style="line-height:1.7">가입 ${d.join||''} · 마지막 접속 ${d.last||'없음'}${row&&row.quiet>1?` (${row.quiet}일째)`:''} · 들어온 날 기록 ${d.visits}일</div>
+  ${d.push?'':'<div style="color:var(--red);font-weight:700;margin-top:4px">알림이 꺼져 있어 안내가 휴대폰에 닿지 않아요</div>'}
+  <div style="margin-top:10px">${Object.keys(days).sort().reverse().map(k=>`<div class="prgev"><span>${k.slice(5).replace('-','.')}</span><div>${days[k].map(x=>x.typ==='nt'?`<div class="a">안내 <em>"${esc(x.txt)}"</em> — <b class="${x.st}">${NS[x.st]||''}</b></div>`:`<div>${esc(x.txt)}</div>`).join('')}</div></div>`).join('')||'<div class="muted">기록이 없어요</div>'}</div>
+  <div class="row" style="gap:8px;margin-top:12px"><button class="p" data-id="${id}" onclick="closePanel();openUserPanel(this.dataset.id)">회원 화면 열기</button><button onclick="closePanel()">닫기</button></div>`); }
+async function prgStats(){ const {data:d,error}=await sb.rpc('admin_notice_stats',{ p_days:21 }); const box=$('#prgStats'); if(!box || error || !d) return; const R=d.rows||[], bad=(a,b)=>b>0 && a/b<.3;
+  box.innerHTML=`<h2 style="margin-top:22px">안내가 통했나요? <small class="muted" style="font-weight:400">지기가 보낸 안내 · 최근 ${d.days}일 · 5건 넘게 나간 것</small></h2>
+  <table class="nomc prgtb"><tr><th>안내</th><th>보냄</th><th>닿음</th><th>눌러 봄</th><th>7일 안에 활동</th></tr>${R.map(r=>`<tr><td>${esc(r.lbl)}<small>${esc(r.kind)}</small></td><td>${r.sent}</td><td class="${bad(r.reach,r.sent)?'bad':''}">${r.reach}</td><td class="${r.reach>0&&r.clicked/r.sent<.03?'bad':''}">${r.clicked}</td><td>${r.acted}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">아직 없어요</td></tr>'}</table>
+  <p class="muted" style="margin-top:8px">닿음 = 그때 알림이 켜져 있던 회원 · 빨간 숫자 = 열 중 셋도 닿지 않았거나, 거의 아무도 누르지 않은 안내 · 7일 안에 활동 = 안내를 받은 뒤 7일 안에 글·댓글·인증·좋아요·뜨친·채팅·실함·모임 중 하나라도 한 회원</p>`; }
 
 // ===== 도안 후보(2026-11-20 대표 확정, schema 157): 회원이 인증에서 새로 적은 도안·영상·수업 — [확인] / [합치기] / [제외]. 비슷한 이름은 서버가 찾아 준다(글자 비교 — 한글·영문 표기가 다른 것은 '합칠 곳'을 직접 골라 합친다)
 const SRC_KIND={ pattern:'도안', video:'영상', class:'수업', original:'창작' };

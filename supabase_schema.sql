@@ -2342,3 +2342,9 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 176. 시작 공지 카드를 켜고 끄면 콘솔 › 일정의 막대도 함께 (2026-11-30 대표 지시, 마이그레이션 notice_schedule_sync — 원본 supabase/notice_schedule_sync.sql)
 --   ops_schedule.ref = 'notice:<home_notices_v2 의 id>' · 트리거 app_config_notice_schedule(목록이 어디서 바뀌든 막대를 맞춤 — 켜짐: 만들거나 다시 엶 / 꺼짐: 오늘까지로 끝냄 + '… 내리기' 끝냄)
 -- ============================================================
+
+-- ============================================================
+-- 177. 콘솔 › 회원 › 진도 (2026-11-30 대표 확정 시안 member_gantt_v2, 마이그레이션 member_progress — 원본 supabase/member_progress.sql)
+--   visit_days(앱에 들어온 날 — 트리거 profiles_visit_day, 2026-11-30 부터 쌓임) · _prog_events(회원이 한 일) · admin_progress(단계별 인원 + 회원 줄) · admin_progress_member(발자취) · admin_notice_stats(안내 성과표)
+--   진도 다섯 단계 = 가장 멀리 간 곳: 1 가입만 · 2 다시 옴 · 3 첫 활동 · 4 인증 · 5 뜨친·대화. 멈춤 = 7일 넘게 미접속
+-- ============================================================

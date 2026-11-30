@@ -247,6 +247,11 @@ begin
   out := pg_temp.cnt(out, 'ops_schedule (member sees 0)', 'select count(*) from public.ops_schedule', 0);   -- schema 175
   out := pg_temp.must_fail(out, 'ops_schedule insert (member)', 'insert into public.ops_schedule(kind, title) values (''todo'', ''x'')');
   out := pg_temp.must_fail(out, 'schedule_today_text', 'select public.schedule_today_text()');
+  out := pg_temp.must_fail(out, 'visit_days (member direct)', 'select count(*) from public.visit_days');   -- schema 177
+  out := pg_temp.must_fail(out, '_prog_events', 'select count(*) from public._prog_events()');
+  out := pg_temp.must_fail(out, 'admin_progress', 'select public.admin_progress(''{}''::jsonb)');
+  out := pg_temp.must_fail(out, 'admin_progress_member', 'select public.admin_progress_member(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'admin_notice_stats', 'select public.admin_notice_stats(21)');
   out := pg_temp.must_fail(out, 'set_pattern_pkg(any)', 'select public.set_pattern_pkg((select id from public.patterns limit 1), null)');
   v := public.supporter_stats(); out := out || ' | ' || case when v is null then 'supporter_stats hidden' else 'FAIL supporter_stats visible' end;
   reset role;
@@ -313,6 +318,7 @@ begin
   out := pg_temp.must_fail(out, 'source_ai_apply(anon)', 'select public.source_ai_apply(gen_random_uuid(), ''{}''::jsonb)');
   out := pg_temp.must_fail(out, 'request_account_deletion_v2(anon)', 'select public.request_account_deletion_v2(''other'', ''x'')');   -- schema 173
   out := pg_temp.must_fail(out, 'ops_schedule(anon)', 'select count(*) from public.ops_schedule');   -- schema 175
+  out := pg_temp.must_fail(out, 'admin_progress(anon)', 'select public.admin_progress(''{}''::jsonb)');   -- schema 177
   out := pg_temp.must_fail(out, 'friend_rec_refresh(anon)', 'select public.friend_rec_refresh()');
   out := pg_temp.must_fail(out, 'admin_friend_wants(anon)', 'select public.admin_friend_wants()');
   out := pg_temp.must_fail(out, 'friend_rec_weekly(anon)', 'select public.friend_rec_weekly()');   -- schema 145
