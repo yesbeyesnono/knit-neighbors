@@ -2331,3 +2331,9 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 174. 도안 꾸러미 크기 한도 해제 (2026-11-27 대표 지시 "완전해제", 마이그레이션 pkg_limit_off — 원본 supabase/pkg_limit_off.sql)
 --   set_pattern_pkg(3MB) · studio_submit(3MB) · lab_pattern_put(4MB) 의 크기 검사 줄을 뺌(그 밖은 그대로, 권한 유지). 앱의 readPkgFile 3MB 검사도 뺌(1.0.13~)
 -- ============================================================
+
+-- ============================================================
+-- 175. 콘솔 › 일정 (2026-11-30 대표 확정 시안 console_calendar_v2 — 간트 모양, 마이그레이션 ops_schedule — 원본 supabase/ops_schedule.sql)
+--   ops_schedule(kind period·todo·auto·deadline · d_start/d_end · open_end · at_time · start_auto · parent · done_at) — 관리자만(RLS is_admin)
+--   schedule_today_text(): 아침 텔레그램 브리핑(Edge jigi 의 brief)에 붙는 한 토막
+-- ============================================================

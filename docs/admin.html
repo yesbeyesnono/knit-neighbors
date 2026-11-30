@@ -39,6 +39,17 @@ button:disabled{opacity:.4;cursor:default}
 input,select,textarea{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(154,174,98,.18)}
 textarea{width:100%;min-height:90px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.schh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.schmv{display:flex;gap:4px}.schmv button{padding:5px 11px}
+.schgt{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px 4px}.schax{display:grid;font-size:10px;color:var(--ink3);text-align:center;margin-bottom:6px}.schax span{line-height:1.25;border-radius:7px}.schax b{display:block;font-size:11.5px;color:var(--ink);font-weight:500}.schax .sun b{color:var(--red)}.schax .now{background:var(--color-primary-dark);color:#cfe0d2}.schax .now b{color:#fff;font-weight:700}
+.schrows{position:relative}.schgrid{position:absolute;inset:0;display:grid;pointer-events:none}.schgrid i{border-left:1px solid var(--soft)}.schgrid i:first-child{border:0}.schnow{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--color-primary-dark);opacity:.35;pointer-events:none}
+.schr{position:relative;padding:7px 0 9px;border-top:1px solid var(--line);cursor:pointer}.scht{font-size:12.5px;font-weight:700;margin-bottom:5px;position:relative;line-height:1.5}.scht small{font-weight:400;color:var(--ink2);font-size:11px;margin-left:4px}.schtrk{position:relative;height:16px}
+.schbar{position:absolute;top:0;height:16px;border-radius:8px}.schbar.on{background:var(--color-primary)}.schbar.open{background:linear-gradient(90deg,var(--color-primary) 55%,rgba(62,107,72,0))}.schbar.todo{background:#C99A1A}.schbar.dn{background:var(--line)}
+.schpt{position:absolute;top:-1px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid var(--bg);cursor:pointer;display:block}.schpt.t{background:#C99A1A;box-shadow:0 0 0 1.5px #C99A1A}.schpt.a{background:var(--color-primary);box-shadow:0 0 0 1.5px var(--color-primary)}.schpt.e{background:var(--red);box-shadow:0 0 0 1.5px var(--red)}.schpt.dn{background:var(--line);box-shadow:0 0 0 1.5px var(--ink3)}
+.schlg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--ink2);margin:9px 4px 0}.schlg span{display:flex;align-items:center;gap:5px}.schlg i{width:18px;height:8px;border-radius:4px;display:block}.schlg i.c{width:10px;height:10px;border-radius:50%}
+.schsec{font-size:12.5px;font-weight:700;color:var(--ink2);margin:16px 2px 7px}.schit{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;gap:11px;align-items:flex-start;margin-bottom:7px;cursor:pointer;max-width:760px}.schit.dn .schtx{opacity:.5}.schit.dn .schtx b{text-decoration:line-through}
+.schdt{flex:none;width:46px;text-align:center;border-radius:10px;background:var(--soft);padding:5px 0 6px;font-size:10.5px;color:var(--ink2);line-height:1.3}.schdt b{display:block;font-size:17px;color:var(--ink)}.schdt.now{background:var(--color-primary-dark);color:#cfe0d2}.schdt.now b{color:#fff}
+.schtx{flex:1;min-width:0;font-size:13.5px;line-height:1.5}.schtx b{font-size:14px}.schtx small{color:var(--ink2);font-size:12px;display:block}.schck{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:var(--bg);margin-top:2px;padding:0;font-size:15px;line-height:1;color:#fff;cursor:pointer}.schck.on{background:var(--color-primary);border-color:var(--color-primary)}
+.schf{display:block;font-size:12.5px;color:var(--ink2);font-weight:600;margin-bottom:11px}.schf input,.schf select,.schf textarea{display:block;width:100%;margin-top:5px;font-weight:400}.schf.row{display:flex;align-items:center;font-weight:400}.schf.row input{margin:0}.schf2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.tabs button.on{background:var(--olive);color:#fff;border-color:var(--olive)}
 .panel{position:fixed;top:0;right:0;width:min(560px,100%);height:100vh;background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.08);padding:20px 22px;overflow-y:auto;display:none;z-index:50}
 .panel.on{display:block}.panel .x{position:fixed;top:12px;right:18px;z-index:60;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -276,6 +287,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <div class="brand">뜨개동네 관리자<small id="who"></small></div>
     <div class="grp">매일 보는 것</div>
     <a href="#today" data-v="today">오늘 (지기 AI) <span class="n" id="nMod" hidden></span></a>
+    <a href="#schedule" data-v="schedule">일정</a>
     <a href="#reports" data-v="reports">신고함 <span class="n" id="nRep" hidden></span></a>
     <a href="#support" data-v="support">지기 문의함 <span class="n" id="nSup" hidden></span></a>
     <a href="#certs" data-v="certs">인증 확인 <span class="n" id="nCert" hidden></span></a>
@@ -367,7 +379,7 @@ const VIEWS={};
 function route(){ const [v,arg]=(location.hash||'#today').slice(1).split(':'); document.querySelectorAll('aside a').forEach(a=>{ a.classList.toggle('on',a.dataset.v===v); if(a.dataset.v===v){ const t=$('#mtopTitle'); if(t) t.textContent=a.textContent.replace(/\s*\d+\s*$/,'').trim(); } }); renderNav(VIEWS[v]?v:'today'); closePanel(); window.scrollTo(0,0); $('#main').innerHTML='<div class="muted">불러오는 중…</div>'; sb.from('mod_items').select('id',{count:'exact',head:true}).eq('status','open').then(({count})=>{ const n=$('#nMod'); if(n){ n.hidden=!count; n.textContent=count||''; } const n2=$('#nModTop'); if(n2){ n2.hidden=!count; n2.textContent=count?count+'건':''; } }); (VIEWS[v]||VIEWS.today)(arg).catch(e=>{ $('#main').innerHTML='<div class="muted">오류: '+esc(e.message)+'</div>'; }); }
 // 위쪽 가로 메뉴: 묶음 → 탭 → (있으면) 작은 알약. 숫자 배지는 서랍 메뉴(aside)의 #nMod·#nRep·#nSup 값을 그대로 읽는다
 const NAV=[
-  {l:'오늘', items:[['today','오늘 (지기 AI)'],['reports','신고함'],['support','지기 문의함'],['certs','인증 확인']]},
+  {l:'오늘', items:[['today','오늘 (지기 AI)'],['schedule','일정'],['reports','신고함'],['support','지기 문의함'],['certs','인증 확인']]},
   {l:'회원·커뮤니티', items:[['users','회원'],['content','글·인증'],['meetups','모임'],['wants','찾는 뜨친']]},
   {l:'알리기', items:[['broadcast','공지·알림 보내기'],['automsg','자동 메시지'],['events','이벤트']]},
   {l:'가게·작가·도안', items:[['shops','파트너 가게'],['authors','작가 신청'],['invites','초대·안내'],['patterns','도안'],['labpat','Lab 도안'],['store','상점 (Lab)']]},
@@ -1560,6 +1572,7 @@ const AUTO_MSGS=[
   ['문의 답변 뒤 확인이 필요할 때','문의한 회원','지기 채팅 (지기 AI)','(해결됐는지 한 번 여쭤봐요)','jigi-support-followup']]],
  ['대표님께 가는 텔레그램', [
   ['매일 아침','대표','텔레그램','오늘의 브리핑 (지기 AI)','jigi-brief'],
+  ['매일 아침 8시 브리핑 — 일정이 있는 날','대표','텔레그램 (브리핑 끝에 붙음)','📅 오늘 할 일 N건 · 오늘 자동으로 되는 일 · 밀린 일 · 내일 · 다가오는 기한(2주 안) — 콘솔 › 일정에 적힌 것','jigi-brief'],
   ['완성작품 인증이 새로 들어왔을 때','대표','텔레그램','🧶 완성작품 인증 확인 대기 N건이 새로 들어왔어요 (닉네임 · 작품 이름 · 5단계 기법 포함 여부)','work-review-alert'],
   ['하루 넘게 기다리는 인증이 있을 때','대표','텔레그램','⏰ 하루 넘게 확인을 기다리는 완성작품 인증이 N건 있어요','work-review-daily'],
   ['초대한 분과 비슷한 이름·이메일로 가입했을 때','대표','텔레그램','🔔 초대하신 분으로 보이는 가입이 있어요 (초대 기록 · 닉네임 · 가입 시각)','partner-invite-watch'],
@@ -1697,7 +1710,7 @@ function modCard(it,i){
     <div style="margin:6px 0"><b>${esc(it.summary)}</b></div>${it.evidence?.text?`<div class="muted" style="border-left:3px solid var(--line);padding-left:8px;margin:6px 0;white-space:pre-wrap">"${esc(it.evidence.text.slice(0,240))}"</div>`:''}
     ${it.ai_suggestion?.reason?`<div style="font-size:13px;margin:6px 0"><b>AI 제안</b> · ${esc(it.ai_suggestion.reason)}${it.ai_suggestion.action?` → ${esc(it.ai_suggestion.action)}`:''}</div>`:''}<div class="row" style="flex-wrap:wrap">${modButtons(it)}</div></div>`;
 }
-VIEWS.today = async(arg)=>{
+VIEWS.today = async(arg)=>{ setTimeout(schTodayStrip, 900);
   const [{data:items},{data:brs},{count:autoN},{count:qShop},{count:qAuthor},{count:qFb},{count:qTk},{count:qEvt}] = await Promise.all([
     sb.from('mod_items').select('*').eq('status','open').order('created_at'),
     sb.from('ai_briefings').select('*').order('date',{ascending:false}).limit(1),
@@ -1832,6 +1845,61 @@ VIEWS.techcand = async()=>{
 };
 async function techLink(id){ const t=$('#tc-'+id).value; if(!t) return toast('기존 기법을 골라 주세요'); try{ await jtool('link_technique_alias',{candidate_id:id,technique_id:t}); toast('연결했어요'); route(); }catch(e){ toast(e.message); } }
 async function techExclude(id){ try{ await jtool('exclude_candidate',{candidate_id:id}); route(); }catch(e){ toast(e.message); } }
+// ===== 일정 (2026-11-30 대표 확정 시안 console_calendar_v2 — 간트 모양, schema 175) =====
+// 위: 2주(넓은 화면 4주) 막대표 — 막대 = 켜져 있는 기간, 노란 동그라미 = 손으로 할 일, 녹색 동그라미 = 서버가 자동으로 하는 일. 아래: 할 일 · 자동 예약 · 기한 · 날짜 없는 일
+const SCH={ rows:[], from:null }, SCH_KIND={ period:'기간', todo:'할 일', auto:'자동 예약', deadline:'기한' };
+const schD=s=>{ const [y,m,d]=String(s).split('-').map(Number); return new Date(y, m-1, d); }, schIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const schToday=()=>{ const n=new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }, schDiff=(a,b)=>Math.round((a-b)/864e5), schAdd=(d,n)=>new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const schMD=s=>{ const d=schD(s), t=schToday(); return (d.getFullYear()!==t.getFullYear()?"'"+String(d.getFullYear()).slice(2)+' ':'')+(d.getMonth()+1)+'월'; }, schWD=s=>'일월화수목금토'[schD(s).getDay()];
+VIEWS.schedule = async()=>{ const {data,error}=await sb.from('ops_schedule').select('*').order('d_start',{ascending:true,nullsFirst:false}).order('id'); if(error){ $('#main').innerHTML=`<h1>일정</h1><div class="card muted">${esc(error.message)}</div>`; return; }
+  SCH.rows=data||[]; if(!SCH.from) SCH.from=schAdd(schToday(), -3); schDraw(); };
+function schMove(n){ const N=innerWidth<=760?14:28; SCH.from = n===0 ? schAdd(schToday(), -3) : schAdd(SCH.from, n*N); schDraw(); }
+function schDraw(){ const R=SCH.rows, N=innerWidth<=760?14:28, F=SCH.from, T=schToday(), tI=schDiff(T,F), pc=x=>(100/N*x).toFixed(3)+'%';
+  const idx=s=>schDiff(schD(s),F), kids=id=>R.filter(r=>r.parent===id), inR=i=>i>=0&&i<N;
+  const dot=(r,cls)=>{ const i=idx(r.d_start); if(!inR(i)) return ''; const fr=r.at_time?(+r.at_time.slice(0,2)+(+r.at_time.slice(3,5))/60)/24:.5; return `<i class="schpt ${cls}${r.done_at?' dn':''}" style="left:${pc(i+fr)}" title="${esc(r.title)}" data-id="${r.id}" onclick="event.stopPropagation();schOpen(+this.dataset.id)"></i>`; };
+  const rowsHtml=R.filter(r=>!r.parent && r.kind!=='deadline' && r.d_start).map(r=>{ const s=idx(r.d_start), e=(r.open_end||(r.kind==='period'&&!r.d_end))?N:idx(r.d_end||r.d_start)+1, ks=kids(r.id).filter(k=>k.d_start);
+      const vis=(s<N && e>0) || ks.some(k=>inR(idx(k.d_start))); if(!vis) return '';
+      let bar=''; const a=Math.max(0,s), b=Math.min(N,e), open=(r.open_end||(r.kind==='period'&&!r.d_end));
+      if(r.kind==='period' && b>a) bar=`<div class="schbar ${open?'open':'on'}" style="left:${pc(a + (r.start_auto&&s>=0&&r.at_time?(+r.at_time.slice(0,2))/24:0))};right:${pc(N-b)}"></div>`+(r.start_auto&&inR(s)?dot(r,'a'):'');
+      else if(r.kind==='todo') bar = (r.d_end && r.d_end!==r.d_start && b>a) ? `<div class="schbar todo${r.done_at?' dn':''}" style="left:${pc(a)};right:${pc(N-b)}"></div>` : dot(r,'t');
+      else if(r.kind==='auto') bar=dot(r,'a');
+      return `<div class="schr" data-id="${r.id}" onclick="schOpen(+this.dataset.id)"><div class="scht">${esc(r.title)}${r.kind==='todo'?' <span class="chip y">할 일</span>':r.kind==='auto'||r.start_auto?' <span class="chip g">자동 예약</span>':''}${r.note?` <small>${esc(r.note)}</small>`:''}</div><div class="schtrk">${bar}${ks.map(k=>dot(k,'t')).join('')}</div></div>`; }).join('');
+  const dl=R.filter(r=>r.kind==='deadline' && r.d_start && inR(idx(r.d_start))).map(r=>`<div class="schr" data-id="${r.id}" onclick="schOpen(+this.dataset.id)"><div class="scht">${esc(r.title)} <span class="chip r">기한</span></div><div class="schtrk">${dot(r,'e')}</div></div>`).join('');
+  const ax=Array.from({length:N},(_,i)=>{ const d=schAdd(F,i); return `<span class="${i===tI?'now':''}${d.getDay()===0?' sun':''}">${'일월화수목금토'[d.getDay()]}<b>${d.getDate()}</b></span>`; }).join('');
+  const todo=R.filter(r=>r.kind==='todo'), td=schIso(T), open=todo.filter(r=>!r.done_at && r.d_start).sort((a,b)=>a.d_start<b.d_start?-1:1), nodate=todo.filter(r=>!r.done_at && !r.d_start), done=todo.filter(r=>r.done_at).sort((a,b)=>a.done_at<b.done_at?1:-1).slice(0,5);
+  const autos=R.filter(r=>(r.kind==='auto'||(r.kind==='period'&&r.start_auto)) && r.d_start && r.d_start>=td), dls=R.filter(r=>r.kind==='deadline').sort((a,b)=>(a.d_start||'9')<(b.d_start||'9')?-1:1);
+  const item=(r,ck)=>`<div class="schit${r.done_at?' dn':''}" data-id="${r.id}" onclick="schOpen(+this.dataset.id)"><div class="schdt${r.d_start===td?' now':''}">${r.d_start?`${schMD(r.d_start)}<b>${schD(r.d_start).getDate()}</b>${schWD(r.d_start)}`:'—<b>·</b>'}</div><div class="schtx">${!r.done_at && r.kind==='todo' && r.d_start && (r.d_end||r.d_start)<td?'<span class="chip r">지남</span> ':''}${r.kind==='deadline'?'<span class="chip r">기한</span> ':''}${r.kind!=='todo'&&r.kind!=='deadline'?'<span class="chip g">자동 예약</span> ':''}<b>${esc(r.title)}${r.at_time?' · '+r.at_time.slice(0,5):''}</b>${r.d_end&&r.d_end!==r.d_start&&r.kind==='todo'?`<small>${schD(r.d_end).getMonth()+1}월 ${schD(r.d_end).getDate()}일까지</small>`:''}${r.note?`<small>${esc(r.note)}</small>`:''}</div>${ck?`<button type="button" class="schck${r.done_at?' on':''}" title="${r.done_at?'다시 할 일로':'끝냄'}" data-id="${r.id}" onclick="event.stopPropagation();schDone(+this.dataset.id)">${r.done_at?'✓':''}</button>`:''}</div>`;
+  const sec=(t,a,ck)=>a.length?`<div class="schsec">${t}</div>${a.map(r=>item(r,ck)).join('')}`:'';
+  const L=schAdd(F,N-1);
+  $('#main').innerHTML=`<div class="schv"><div class="schh"><h1 style="margin:0">일정 <small>${F.getMonth()+1}월 ${F.getDate()}일 ~ ${L.getMonth()+1}월 ${L.getDate()}일</small></h1><span class="schmv"><button onclick="schMove(-1)">‹</button><button onclick="schMove(0)">오늘</button><button onclick="schMove(1)">›</button></span><button class="p" style="margin-left:auto" onclick="schOpen(0)">＋ 일정</button></div>
+  <div class="schgt"><div class="schax" style="grid-template-columns:repeat(${N},1fr)">${ax}</div><div class="schrows"><div class="schgrid" style="grid-template-columns:repeat(${N},1fr)">${'<i></i>'.repeat(N)}</div>${inR(tI)?`<div class="schnow" style="left:${pc(tI+.5)}"></div>`:''}${rowsHtml+dl||'<div class="muted" style="padding:14px 0">이 기간에는 일정이 없어요</div>'}</div></div>
+  <div class="schlg"><span><i style="background:var(--color-primary)"></i>켜져 있는 기간</span><span><i style="background:#C99A1A"></i>할 일 기간</span><span><i class="c" style="background:#C99A1A"></i>손으로 할 일</span><span><i class="c" style="background:var(--color-primary)"></i>자동 예약</span><span><i style="background:linear-gradient(90deg,var(--color-primary),rgba(62,107,72,.1))"></i>끝이 정해지지 않음</span></div>
+  ${sec('손으로 할 일 — 가까운 순', open, true)||'<div class="schsec">손으로 할 일</div><div class="card muted">남은 할 일이 없어요</div>'}${sec('날짜가 정해지지 않은 일', nodate, true)}${sec('자동 예약 — 서버가 알아서 해요', autos, false)}${sec('기한 (먼 일)', dls, false)}${sec('끝낸 일 (최근 5건)', done, true)}
+  <p class="muted" style="margin-top:12px">막대·동그라미·목록의 줄을 누르면 고치거나 지울 수 있어요. 할 일의 네모를 누르면 끝냄. 아침 8시 텔레그램 브리핑에 그날 할 일이 함께 와요.</p></div>`; }
+async function schDone(id){ const r=SCH.rows.find(x=>x.id===id); if(!r) return; const v=r.done_at?null:new Date().toISOString(); const {error}=await sb.from('ops_schedule').update({done_at:v}).eq('id',id); if(error) return toast(error.message); r.done_at=v; toast(v?'끝냄으로 바꿨어요':'다시 할 일로 돌렸어요'); schDraw(); }
+function schOpen(id){ const r=id?SCH.rows.find(x=>x.id===id):null, v=r||{ kind:'todo', d_start:schIso(schToday()) }, ps=SCH.rows.filter(x=>x.kind==='period' && (!r || x.id!==r.id));
+  openPanel(`<h2 style="margin-top:0">${r?'일정 고치기':'일정 더하기'}</h2>
+  <label class="schf">종류<select id="schK" onchange="schKind()">${Object.entries(SCH_KIND).map(([k,l])=>`<option value="${k}"${v.kind===k?' selected':''}>${l}${k==='period'?' (켜져 있는 동안 — 막대)':k==='todo'?' (손으로 할 일)':k==='auto'?' (서버가 자동으로)':''}</option>`).join('')}</select></label>
+  <label class="schf">제목<input id="schT" maxlength="80" value="${esc(v.title||'')}" placeholder="예: 연말 인사 공지 카드 올리기"></label>
+  <div class="schf2"><label class="schf"><span id="schSL">날짜</span><input id="schS" type="date" value="${v.d_start||''}"></label><label class="schf" id="schEW">끝나는 날<input id="schE" type="date" value="${v.d_end||''}"></label></div>
+  <label class="schf row" id="schOW" style="gap:8px"><input type="checkbox" id="schO" ${v.open_end?'checked':''} style="width:auto"> 끝나는 날이 정해지지 않았어요</label>
+  <div class="schf2"><label class="schf">시각 <span class="muted">(선택)</span><input id="schA" type="time" value="${v.at_time?v.at_time.slice(0,5):''}"></label><label class="schf row" id="schUW" style="gap:8px;align-self:end;padding-bottom:10px"><input type="checkbox" id="schU" ${v.start_auto?'checked':''} style="width:auto"> 서버가 자동으로 켜요</label></div>
+  <label class="schf" id="schPW">묶을 기간 <span class="muted">(선택 — 그 막대와 같은 줄에 그려요)</span><select id="schP"><option value="">없음</option>${ps.map(p=>`<option value="${p.id}"${v.parent===p.id?' selected':''}>${esc(p.title)}</option>`).join('')}</select></label>
+  <label class="schf">메모 <span class="muted">(선택)</span><textarea id="schN" maxlength="300" rows="3" placeholder="시안 이름, 어디서 하는지 등">${esc(v.note||'')}</textarea></label>
+  <div class="row" style="gap:8px;margin-top:6px"><button class="p" onclick="schSave(${r?r.id:0})">저장</button>${r?`<button onclick="schDel(${r.id})" style="color:var(--red)">지우기</button>`:''}<button onclick="closePanel()">닫기</button></div>`); schKind(); }
+function schKind(){ const k=$('#schK').value; $('#schEW').hidden=!(k==='period'||k==='todo'); $('#schOW').hidden=k!=='period'; $('#schUW').hidden=k!=='period'; $('#schPW').hidden=k!=='todo'; $('#schSL').textContent=k==='period'?'시작하는 날':k==='deadline'?'기한':'날짜'; }
+async function schSave(id){ const k=$('#schK').value, t=$('#schT').value.trim(); if(!t) return toast('제목을 적어 주세요'); const s=$('#schS').value||null; let e=(k==='period'||k==='todo')?($('#schE').value||null):null; const o=k==='period'&&$('#schO').checked; if(o) e=null;
+  if(k!=='todo' && !s) return toast('날짜를 골라 주세요'); if(s && e && e<s) return toast('끝나는 날이 시작보다 앞이에요');
+  const row={ kind:k, title:t, note:$('#schN').value.trim()||null, d_start:s, d_end:e, open_end:o, at_time:$('#schA').value||null, start_auto:k==='period'&&$('#schU').checked, parent:k==='todo'&&$('#schP').value?+$('#schP').value:null };
+  const q=id?sb.from('ops_schedule').update(row).eq('id',id):sb.from('ops_schedule').insert(row); const {error}=await q; if(error) return toast(error.message); closePanel(); toast('저장했어요'); VIEWS.schedule(); }
+async function schDel(id){ if(!confirm('이 일정을 지울까요? 묶여 있는 할 일도 함께 지워져요.')) return; const {error}=await sb.from('ops_schedule').delete().eq('id',id); if(error) return toast(error.message); closePanel(); toast('지웠어요'); VIEWS.schedule(); }
+// '오늘' 화면 맨 위 한 칸: 오늘 · 내일 일정과 밀린 일
+async function schTodayStrip(){ try{ const t=schToday(), td=schIso(t), tm=schIso(schAdd(t,1)); const {data}=await sb.from('ops_schedule').select('id,kind,title,d_start,d_end,at_time,start_auto,done_at').is('done_at',null).not('d_start','is',null).lte('d_start',tm); if(!data || location.hash.replace('#','')!=='today' && location.hash) return;
+    const act=r=>r.kind==='todo'||r.kind==='auto'||r.kind==='deadline'||(r.kind==='period'&&r.start_auto), on=(r,d)=>r.kind==='todo'?(r.d_start<=d && (r.d_end||r.d_start)>=d):r.d_start===d;
+    const A=data.filter(act), late=A.filter(r=>r.kind==='todo' && (r.d_end||r.d_start)<td), a=A.filter(r=>on(r,td)), b=A.filter(r=>on(r,tm)&&!on(r,td)); if(!late.length && !a.length && !b.length) return;
+    const ln=(l,x,c)=>x.length?`<div><b${c?' style="color:var(--red)"':''}>${l}</b> · ${x.map(r=>esc(r.title)+(r.at_time?' '+r.at_time.slice(0,5):'')).join(' / ')}</div>`:'';
+    $('#schStrip')?.remove(); const h=document.querySelector('#main .tdv h1'); if(h) h.insertAdjacentHTML('afterend', `<a id="schStrip" class="card" href="#schedule" style="display:block;text-decoration:none;color:inherit;margin-bottom:12px;line-height:1.75;font-size:13.5px"><div class="l" style="display:flex">오늘 · 내일 일정<span style="margin-left:auto;color:var(--color-primary);font-weight:700">일정 보기 ›</span></div>${ln('밀린 일',late,true)}${ln('오늘',a)}${ln('내일',b)}</a>`); }catch(e){} }
+
 // ===== 도안 후보(2026-11-20 대표 확정, schema 157): 회원이 인증에서 새로 적은 도안·영상·수업 — [확인] / [합치기] / [제외]. 비슷한 이름은 서버가 찾아 준다(글자 비교 — 한글·영문 표기가 다른 것은 '합칠 곳'을 직접 골라 합친다)
 const SRC_KIND={ pattern:'도안', video:'영상', class:'수업', original:'창작' };
 let SRC={ rows:[], tab:'candidate' };

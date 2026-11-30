@@ -207,9 +207,11 @@ async function brief() {
     if (q.length) supLine += "\n기다리는 신청: " + q.map((x) => `${x[0]} ${x[1]}건`).join(" · "); } catch (_e) { /* 없어도 브리핑은 나간다 */ }
   try { const { data: ss } = await db.rpc("supporter_stats"); const { data: fin } = await db.from("supporters").select("tier, who:profiles!supporters_user_id_fkey(nickname)").gte("finalized_at", new Date(Date.now() - 864e5).toISOString());
     if (ss) supLine = `\n서포터즈: 신규 ${ss.new_today}명 · 활동 ${ss.active}/${ss.joined}명 · 잔여 정원 ${Math.max((ss.capacity ?? 0) - (ss.joined ?? 0), 0)}${ss.is_open ? "" : " (마감)"} · 오늘 적립 ${ss.points_today}점 · 미처리 제보 ${ss.open_feedback}건` + ((fin ?? []).length ? `\n어제 종료: ${(fin ?? []).map((x: J) => `${x.who?.nickname ?? ""} ${({ basic: "기본", excellent: "우수", mvp: "MVP", none: "미달" } as J)[x.tier] ?? x.tier}`).join(", ")} → 실물 보상 발송 확인` : ""); } catch (_e) { supLine = ""; }
+  let schLine = "";   // 콘솔 › 일정(schema 175): 오늘 할 일 · 자동으로 되는 일 · 밀린 일 · 내일 · 다가오는 기한
+  try { const { data: sch } = await db.rpc("schedule_today_text"); if (typeof sch === "string" && sch) schLine = "\n\n" + sch; } catch (_e) { schLine = ""; }
   const body = { head, counts: { urgent: cnt("urgent"), today: cnt("today"), info: cnt("info"), auto: s1?.auto_done ?? 0 }, stats: s1, notable, item_ids: items.map((i) => i.id), minutes, supporters: supLine };
   const date = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
-  const sent = await tgSend([head, ...lines, "", tail + supLine].join("\n"), items.length ? [[{ text: "1번부터 하나씩 처리", callback_data: "n:0" }], [{ text: "자동 처리 내역", callback_data: "auto" }]] : [[{ text: "자동 처리 내역", callback_data: "auto" }]]);
+  const sent = await tgSend([head, ...lines, "", tail + supLine + schLine].join("\n"), items.length ? [[{ text: "1번부터 하나씩 처리", callback_data: "n:0" }], [{ text: "자동 처리 내역", callback_data: "auto" }]] : [[{ text: "자동 처리 내역", callback_data: "auto" }]]);
   await db.from("ai_briefings").upsert({ date, body, sent_at: sent ? new Date().toISOString() : null });
   return { items: items.length, sent: !!sent };
 }
