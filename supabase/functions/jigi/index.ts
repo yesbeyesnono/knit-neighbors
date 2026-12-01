@@ -392,7 +392,7 @@ async function supportScan() {
     const { data: tk } = await db.from("support_tickets").select("*").eq("room_id", roomId).in("status", ["open", "waiting_admin", "answered"]).order("id", { ascending: false }).limit(1);
     const ticket = tk?.[0] ?? null;
     if (!provider()) { await sendSup(roomId, "지기 AI예요. 대표님께 전달할게요. 빠르게 회신드리겠습니다.", true); await ensureTicket(roomId, member, ticket, { category: "기타", urgency: "today", summary: (thread.filter((m) => m.sender_id !== SUPPORT_ID).slice(-1)[0]?.body ?? "").slice(0, 200), detail: {} }, thread); handled++; continue; }
-    const { data: pr } = member ? await db.from("profiles").select("nickname,act_level,created_at").eq("id", member).maybeSingle() : { data: null };
+    const { data: pr } = member ? await db.from("profiles").select("nickname,act_level,created_at,dong_name").eq("id", member).maybeSingle() : { data: null };
     const ctx = `회원: ${pr?.nickname ?? "회원"} (Lv.${pr?.act_level ?? 0}, 가입 ${pr?.created_at ? Math.floor((Date.now() - +new Date(pr.created_at)) / 864e5) : "?"}일)\n티켓: ${ticket ? `#${ticket.id} 상태=${ticket.status} 분류=${ticket.category} 요약=${ticket.summary}${ticket.admin_answer ? " / 대표 답변=" + ticket.admin_answer.slice(0, 300) : ""} / 질문 횟수=${ticket.turns}` : "없음"}\n대화(오래된 순):\n` +
       thread.map((m) => m.sender_id === SUPPORT_ID ? `[${m.by_ai ? "지기 AI" : "대표"}] ${m.body ?? "(사진)"}` : `<자료>[회원] ${(m.body ?? "(사진)").slice(0, 600)}</자료>`).join("\n");
     let out: J = null;
@@ -430,12 +430,15 @@ async function supportScan() {
       if (r?.ok) await createItem({ kind: "other", severity: "info", target_type: "user", target_id: member, author_id: member, summary: `친구 초대 인정(채팅): ${pr?.nickname ?? "서포터"} → ${r.invitee} (${r.status === "confirmed" ? "즉시 20점" : "다음 날 확정"})`, evidence: { invitee: r.invitee, status: r.status }, status: "auto_done", auto_action: "claim_referral", resolved_at: new Date().toISOString(), resolved_by: "ai" });
       handled++; continue;
     }
-    if (act === "supporters") {   // 서포터즈 안내 카드: 등록은 카드 버튼 → join_supporters() (AI는 의도 인식만)
-      const { data: st } = await db.rpc("supporter_stats"); const open = !!st?.is_open && (st?.joined ?? 0) < (st?.capacity ?? 100);
-      const { data: mine } = member ? await db.from("supporters").select("id").eq("user_id", member).eq("status", "active").limit(1) : { data: [] };
-      if (mine?.length) await sendSup(roomId, "이미 1기 서포터로 활동 중이세요! 마이 › 설정 › 1기 서포터즈에서 점수와 남은 날을 볼 수 있어요.", true);
-      else if (open) await sendSup(roomId, `${reply.replace(/\n+/g, " ").slice(0, 200)}\n\n1기 서포터즈 안내예요.\n· 기간: 오늘부터 60일 (30일씩 2구간)\n· 할 일: 구간마다 100점 — 출석 1점(하루 1번), 작품 인증 10점(하루 1개), 글 3점(하루 1개), 댓글 1점(하루 2개), 격주 설문 10점, 버그 제보 채택 10점, 친구 초대 20점\n· 보상(60일 뒤): 기본=뱃지+니트업 매거진, 우수(누적 300점)=+레벨업 쿠션, MVP(상위 5명)=+실 키트\n잔여 ${Math.max((st?.capacity ?? 100) - (st?.joined ?? 0), 0)}명`, true, { type: "supporters" });
-      else await sendSup(roomId, "1기 서포터즈 모집이 마감됐어요. 2기 소식을 받아보시겠어요?", true, { type: "supporters_full" });
+    if (act === "supporters") {   // 1기 서포터즈 모집(2026-12-01 시안 supporters_recruit_v1, schema 179): "서포터즈 신청" 한마디 → 이름을 올리고 대표에게 알림(옛 점수제 안내 카드는 쓰지 않음)
+      const { data: ap } = member ? await db.rpc("supporter_apply_add", { p_user: member, p_note: lastMember.slice(0, 500) }) : { data: null };
+      if (!ap || ap.error) await sendSup(roomId, "지기 AI예요. 대표님께 전달할게요. 빠르게 회신드리겠습니다.", true);
+      else if (ap.closed) await sendSup(roomId, "1기 서포터즈 모집은 12월 12일에 마감됐어요. 마음 내어 주셔서 고마워요. 다음 모집 때 꼭 다시 알려 드릴게요.", true);
+      else if (!ap.new) await sendSup(roomId, "이미 1기 서포터즈로 이름이 올라 있어요 🧶 12월 12일 모집이 끝나면 첫 만남 날짜와 장소를 이 채팅으로 알려 드릴게요.", true);
+      else {
+        await sendSup(roomId, "신청해 주셔서 고마워요 🧶 1기 서포터즈로 이름을 올려 둘게요.\n\n12월 12일 모집이 끝나면 첫 만남 날짜와 장소를 이 채팅으로 알려 드릴게요. knitup 에 바라는 점이 있으면 지금 편하게 적어 주세요.", true);
+        await tgSend(`🙋 1기 서포터즈 신청 — ${pr?.nickname ?? "회원"}${pr?.dong_name ? " (" + pr.dong_name + ")" : ""}\n\n지금까지 ${ap.n}명이 신청했어요. 모집은 12월 12일(토) 밤 12시까지예요.\n명단은 콘솔 › 서포터즈에서 볼 수 있어요.`, [[{ text: "콘솔 › 서포터즈", url: `${CONSOLE}#supporters` }]]);
+      }
       handled++; continue;
     }
     await sendSup(roomId, reply, true);

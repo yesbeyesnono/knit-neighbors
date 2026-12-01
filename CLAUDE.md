@@ -33,7 +33,7 @@
 - GitHub Pages(main `/docs`) → https://yesbeyesnono.github.io/knit-neighbors/ (웹 앱·콘솔 `…/admin.html`)
 - 홈페이지 https://app.knitup.co.kr = 저장소 `yesbeyesnono/knitup-home`. **홈페이지 수정·올리기는 이 세션에서만.** 법적 문서 5개의 원본은 이 저장소 `docs/` — 고쳐 푸시한 날 `gh workflow run sync-legal.yml -R yesbeyesnono/knitup-home` 후 `curl` 확인. 초대장·사용법: `author-invite.html` · `authors.html` · `shops.html` · `shop-guide.html`(주소 끝 `#이름`)
 - **회원 데이터 백업**: 비공개 저장소 `yesbeyesnono/knitup-backup` 의 Actions `daily-db-backup` 이 매일 03:30 KST 전체 사본(pg_dump)을 받아 30일 보관(대표 결정 2026-11-16). 열쇠 `SUPABASE_DB_URL`·`BACKUP_PASSPHRASE` 는 대표가 넣음. **사진 파일**은 같은 실행이 새로 올라온 것만 받아 Cloudflare R2 보관함 `knitup-backup`(대표 계정, 10GB 까지 무료)에 쌓는다(2026-11-17~, 회원 사진은 같은 암호로 잠금) — 그 저장소 README
-- 서버: Supabase `thfcrodfaitzrzlrxyir`(Pro, 서울, 주소 `https://api.knitup.co.kr`). 기록 `supabase_schema.sql`(절 번호 = 마이그레이션, 지금 178) · **구조 사본 `supabase/snapshot/`**(`tools/backup/snapshot.sql` → `make_snapshot.py`) · Edge Function 원본 `supabase/functions/`(jigi, jigi-remind, push-send, read-band, pattern-ai, juso-search, chat-scan, ddeuchin-check, dong-fix, report-flow, yarn-ask, friend-want, video-upload, source-match)
+- 서버: Supabase `thfcrodfaitzrzlrxyir`(Pro, 서울, 주소 `https://api.knitup.co.kr`). 기록 `supabase_schema.sql`(절 번호 = 마이그레이션, 지금 179) · **구조 사본 `supabase/snapshot/`**(`tools/backup/snapshot.sql` → `make_snapshot.py`) · Edge Function 원본 `supabase/functions/`(jigi, jigi-remind, push-send, read-band, pattern-ai, juso-search, chat-scan, ddeuchin-check, dong-fix, report-flow, yarn-ask, friend-want, video-upload, source-match)
 - **Lab 도안 미리 보기(2026-11-26 대표 확정 시안 `lab_pattern_preview_v1`, schema 170)**: Studio 가 도안을 저장할 때마다 연결 열쇠로 자동으로 올리고(`lab_pattern_put`), Lab 앱의 스토어 › 도안 탭 맨 위에서 **관리자 계정만** 본다(표 `lab_patterns`, 공개 도안 `patterns` 와 따로). 열쇠는 콘솔 › Lab 도안에서 만들고 한 번만 보임(서버에는 해시만). **원본이 남의 도안(하마나카)이라 꾸러미·표지 사진을 저장소·공개 주소·공개 목록에 올리지 말 것** · **도안 꾸러미 크기 한도는 없다**(2026-11-27 대표 "완전해제", schema 174 — 등록·Studio 전달·Lab 올리기 모두. 다시 넣지 말 것)
 - 네이티브: Capacitor 8(`android/`, `ios/`), 로컬 플러그인 `plugins/capacitor-meta-events`. iOS 빌드 = Codemagic(`codemagic.yaml`: main 푸시 → `ios-public` → TestFlight / `lab-*` 태그 → `ios-lab`). **Lab 태그는 `[skip ci]` 가 없는 커밋에 붙일 것**(있으면 빌드를 건너뜀 — HEAD 가 `[skip ci]` 면 `git commit-tree` 로 같은 내용의 빌드 전용 커밋을 만들어 태그만 푸시, 2026-11-26). Android = 이 PC 에서 `npx cap sync android` → `cd android && ./gradlew bundleRelease --no-daemon`(ANDROID_HOME=C:/Android/Sdk, R8 켬) → `.aab`
 - 에디션: 코드 하나, `docs/edition.js` 의 `KN_EDITION`(meet = 공개 앱, full = Lab). Lab 전용은 `FULL` 로 감싼다. 브랜치를 가르지 말 것
@@ -94,7 +94,7 @@
 
 ## 7. 대표가 정한 것 — 다시 제안하지 말 것
 - 카카오(검색·지도)는 쓰지 않는다 · PC 웹용 넓은 화면은 만들지 않는다 · **패드·폴드 화면은 보류**(태그 `wide-layout-v1` 에 보관, 대표가 먼저 말하기 전에는 꺼내지 말 것)
-- 서포터즈는 중단(`SUPPORTERS=false`, `app_config.supporters_enabled=false`) — 데이터·함수는 보존
+- 옛 점수제 서포터즈는 중단(`SUPPORTERS=false`, `app_config.supporters_enabled=false`) — 데이터·함수는 보존. **1기 서포터즈는 모집 방식으로 다시 시작(2026-12-01 대표 확정 시안 `supporters_recruit_v1`, schema 179)**: 인원·역할 제한 없음 · 모집 12-12(토) 밤 12시까지 · 활동 ~2027-02-28 · 첫 만남 12월 중. 신청 = 지기 채팅에 "서포터즈 신청" 한마디(jigi `supporters` → `supporter_apply_add`, 대표에게 텔레그램) · 명단 콘솔 › 서포터즈 · 공지 카드 `20261201-supporters1`(12-13 0시 자동 내림, 크론 `notice-supporters1-off`) · 소식 `news_posts` src `seed:supporters1` + 홈페이지. 선물·앱 안 표시는 정하지 않음(글에 넣지 말 것)
 - 일반 회원 프로필에 인스타그램을 넣지 않는다(외부 링크는 작가·공방만) · 실 사전에 영문명·별칭을 더 넣지 않는다
 - 목록에서 글을 누르면 그 자리에서 댓글이 펼쳐진다(글 화면으로 보내는 방식으로 되돌리지 말 것) · 댓글에는 사진을 넣지 않는다 · 사진 크게 보기 화면에는 기법 사진의 문구 한 줄 말고는 아무것도 넣지 않는다
 - 가게 글은 소식·클래스 둘뿐(종류 칩을 다시 넣지 말 것) · 완성작품 인증 화면의 '필수 3가지' 줄은 다시 넣지 말 것 · '내 뜨개 단계'에 종목을 먼저 묻는 단계를 넣지 말 것

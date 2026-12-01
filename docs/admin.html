@@ -342,7 +342,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <div class="grp">시스템</div>
     <a href="#logs" data-v="logs">관리자 로그</a>
     <a href="#settings" data-v="settings">설정</a>
-    <a href="#supporters" data-v="supporters">1기 서포터즈 (중단)</a>
+    <a href="#supporters" data-v="supporters">서포터즈</a>
     <div style="padding:14px 16px"><button onclick="logout()" style="width:100%">로그아웃</button></div>
   </aside>
   <header id="topnav"></header>
@@ -399,7 +399,7 @@ const NAV=[
   {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황']]},
   {l:'현황·분석', items:[['dash','대시보드'],['dong','동네 분포'],['ai-photos','AI 데이터',[['ai-photos','사진↔기법 라벨'],['ai-path','학습 경로'],['ai-qa','질문·해결 댓글'],['ai-yarn','실·바늘 통계']]],['export','내보내기']]},
   {l:'지기 AI 관리', items:[['rules','규칙'],['modlog','기록·되돌리기'],['kb','지식 창고'],['badwords','금지어',[['badwords','욕설 사전 (지기 AI 감지)'],['banned','금칙어 (글쓰기 차단)']]],['techcand','기법 후보'],['sources','도안 후보']]},
-  {l:'시스템', items:[['logs','관리자 로그'],['settings','설정'],['supporters','1기 서포터즈 (중단)']]}
+  {l:'시스템', items:[['logs','관리자 로그'],['settings','설정'],['supporters','서포터즈']]}
 ];
 let navCur='today';
 function navBadge(k){ const e=document.querySelector(`aside a[data-v="${k}"] .n`); return e&&!e.hidden&&e.textContent.trim()?e.textContent.trim():''; }
@@ -1600,6 +1600,7 @@ const AUTO_MSGS=[
   ['예약해 둔 알림 시각이 됐을 때','대표','텔레그램','(예약한 내용 — 5분마다 확인해 보냄)','jigi-remind']]],
  ['지금은 중단', [
   ['서포터즈 활동 알림 (출석·점수·구간 마감·MVP)','서포터','알림 · 지기 채팅','서포터 첫 점수는 출석 1점부터예요 … / 5일 연속 출석! … 등',null,'off'],
+  ['1기 서포터즈 신청 받음','지기 채팅에 "서포터즈 신청"이라고 적은 회원 · 대표','지기 채팅 · 텔레그램','신청해 주셔서 고마워요 🧶 1기 서포터즈로 이름을 올려 둘게요. 12월 12일 모집이 끝나면 첫 만남 날짜와 장소를 이 채팅으로 알려 드릴게요 … / (텔레그램) 🙋 1기 서포터즈 신청 — 닉네임 (동네) · 지금까지 ○명',null,'on'],
   ['서포터즈 모집 안내','회원','알림','1기 서포터즈 모집 중 · 60일 동안 함께 앱을 키워 주실 분을 모셔요 …',null,'off'],
   ['채팅 자동 점검 (규칙에 걸린 메시지 가림·경고)','채팅 보낸 회원','채팅방','대표가 "채팅 점검 안내 시작해줘" 하기 전에는 켜지 않아요',null,'off']]]
 ];
@@ -2063,17 +2064,21 @@ async function bwDel(w){ const {error}=await sb.rpc('admin_bad_word',{p_word:w,p
 // ===== 1기 서포터즈 (supporters_spec.md) — 점수는 DB 함수가 계산, 콘솔은 보기·채택·설문 관리 =====
 const SUP_TIER={basic:'기본',excellent:'우수',mvp:'MVP',none:'미달'};
 VIEWS.supporters = async()=>{
-  const [{data:st},{data:sups},{data:fb},{data:svs},{count:wl}] = await Promise.all([
+  const [{data:st},{data:sups},{data:fb},{data:svs},{count:wl},{data:aps}] = await Promise.all([
     sb.rpc('supporter_stats'),
     sb.from('supporters').select('*, who:profiles!supporters_user_id_fkey(id,nickname,dong_name)').order('started_at',{ascending:false}).limit(300),
     sb.from('feedback_reports').select('*, who:profiles!feedback_reports_user_id_fkey(nickname)').order('id',{ascending:false}).limit(100),
     sb.from('surveys').select('*, survey_responses(id)').order('round'),
-    sb.from('supporter_waitlist').select('id',{count:'exact',head:true}) ]);
+    sb.from('supporter_waitlist').select('id',{count:'exact',head:true}), sb.rpc('admin_supporter_applies') ]);
+  const AP=(aps||[]).filter(a=>!a.gone);
   const S=st||{}; const ids=(sups||[]).map(s=>s.id);
   const {data:pts}=ids.length?await sb.from('point_events').select('supporter_id,segment,points').in('supporter_id',ids):{data:[]};
   const agg={}; (pts||[]).forEach(e=>{ const o=agg[e.supporter_id]=agg[e.supporter_id]||{1:0,2:0}; o[e.segment]+=e.points; });
   const day=s=>Math.floor((Date.now()-new Date(s.started_at))/864e5)+1;
-  $('#main').innerHTML=`<h1>1기 서포터즈 <small>${esc(S.cohort||'')} · 신청 ${S.joined||0}/${S.capacity||0} · 활동 중 ${S.active||0} · ${S.is_open?'<span class="chip g">모집 중</span>':'<span class="chip r">마감</span>'}</small></h1>
+  $('#main').innerHTML=`<h1>1기 서포터즈 모집 <small>신청 ${AP.length}명 · 12월 12일(토) 밤 12시까지 · 활동 ~2027-02-28</small></h1>
+  <p class="muted">회원이 지기 채팅에 "서포터즈 신청"이라고 적으면 여기에 이름이 올라요(2026-12-01 시작, 인원·역할 제한 없음).</p>
+  <table><tr><th>신청한 때</th><th>회원</th><th>동네</th><th>인증</th><th>남긴 말</th></tr>${AP.map(a=>`<tr><td>${fmt(a.at)}</td><td><a href="#" data-id="${esc(a.user_id)}" onclick="openUserPanel(this.dataset.id);return false">${esc(a.nickname||'')}</a></td><td>${esc(a.dong||'')}</td><td>${a.works||0}</td><td style="white-space:pre-wrap">${esc(a.note||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">아직 신청이 없어요.</td></tr>'}</table>
+  <h1 style="margin-top:28px">옛 서포터즈(점수제 · 중단) <small>${esc(S.cohort||'')} · 신청 ${S.joined||0}/${S.capacity||0} · 활동 중 ${S.active||0} · ${S.is_open?'<span class="chip g">모집 중</span>':'<span class="chip r">마감</span>'}</small></h1>
   <div class="cards" style="margin-bottom:12px"><div class="card"><div class="l">오늘 신규</div><div class="v">${S.new_today||0}</div></div><div class="card"><div class="l">오늘 적립 합계</div><div class="v">${S.points_today||0}</div></div><div class="card"><div class="l">미처리 버그 제보</div><div class="v">${S.open_feedback||0}</div></div><div class="card"><div class="l">2기 알림 대기</div><div class="v">${wl||0}</div></div></div>
   <div class="row"><button onclick="cohortSet(${!S.is_open})">${S.is_open?'모집 마감하기':'모집 다시 열기'}</button><input id="cohortCap" type="number" min="1" value="${S.capacity||100}" style="width:90px"><button onclick="cohortSet(${!!S.is_open}, +$('#cohortCap').value)">정원 저장</button><span class="muted">종료 판정·뱃지·MVP는 매일 00:10에 자동. 실물 보상은 아래 명단을 보고 직접 발송.</span></div>
   <h2>버그 제보 · 제안 ${(fb||[]).filter(f=>f.status==='open').length}건 대기</h2>

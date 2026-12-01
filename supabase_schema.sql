@@ -2353,3 +2353,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 178. 지기 문의함: 인사로 끝난 대화는 '답장 필요'로 세지 않는다 (2026-12-01 대표 지시, 마이그레이션 talk_ack — 원본 supabase/talk_ack.sql)
 --   _talk_is_ack(글) · _admin_talk_base 의 f_need / f_wait / f_unread 가 맺음말(고맙다·알겠다 + 바로 앞이 지기의 답)을 뺀다
 -- ============================================================
+
+-- 179. 1기 서포터즈 모집 (2026-12-01 대표 확정 시안 supporters_recruit_v1, 마이그레이션 supporter_recruit — 원본 supabase/supporter_recruit.sql)
+--   표 supporter_applies · supporter_apply_add(지기만) · admin_supporter_applies(콘솔 명단). 옛 점수제 서포터즈와 별개
