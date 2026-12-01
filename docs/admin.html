@@ -600,7 +600,7 @@ async function openMeetupPanel(id){
   if(!m) return toast('모임을 찾을 수 없어요');
   const [{data:mem},{data:posts}] = await Promise.all([
     m.room_id ? sb.from('room_members').select('profile_id, p:profiles!room_members_profile_id_fkey(nickname)').eq('room_id', m.room_id) : Promise.resolve({data:[]}),
-    sb.from('posts').select('id,body,review_of,meetup_id,created_at,author:profiles!posts_author_id_fkey(nickname)').or(`meetup_id.eq.${id},review_of.eq.${id}`).order('created_at')
+    sb.from('posts').select('id,body,photos,parent_id,review_of,meetup_id,created_at,author:profiles!posts_author_id_fkey(nickname)').or(`meetup_id.eq.${id},review_of.eq.${id}`).order('created_at')
   ]);
   const techs=(m.technique_ids||[]).map(t=>TECH[t]?.name_ko||t);
   const row=(k,v)=>v?`<div class="muted" style="margin:2px 0"><b style="color:var(--ink)">${k}</b> · ${v}</div>`:'';
@@ -617,6 +617,7 @@ async function openMeetupPanel(id){
     ${row('배울 기법', esc(techs.join(', ')))}
     ${row('비용', esc(m.fee||''))}${row('준비물', esc(m.bring||''))}
     ${m.descr?`<p style="white-space:pre-wrap;margin:10px 0">${esc(m.descr)}</p>`:'<div class="muted">소개 없음</div>'}
+    ${(()=>{ const ph=((posts||[]).find(x=>x.meetup_id===id && !x.parent_id && !x.review_of)?.photos||[]).filter(u=>/^https:\/\//.test(u||'')); return ph.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px">${ph.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="" style="width:112px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"></a>`).join('')}</div>`:'<div class="muted" style="margin-top:6px">모임 사진 없음</div>'; })()}   <!-- 모임을 연 회원이 넣은 사진(2026-12-01 대표: 콘솔에서도 보이게) -->
     <h2>정보 고치기</h2>
     <div class="mbrows"><div class="mbr"><span>제목</span><b>${esc(m.title||'')}</b><a href="#" onclick='event.preventDefault();mtTitle("${m.id}", ${q(m.title)})'>고치기</a></div>
       <div class="mbr"><span>일시</span><b>${fmt(m.starts_at)}</b><a href="#" onclick='event.preventDefault();mtStarts("${m.id}", ${q(m.starts_at)})'>바꾸기</a></div>
