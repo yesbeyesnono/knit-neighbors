@@ -6406,7 +6406,7 @@ async function renderQuest(){ const el=$('#myQuest'); if(!el) return; let hide=f
   const Q=[['프로필 완성하기', !!myProfile?.onboarded_at, '', ''], ['내 뜨개 단계 체크하기', hasLv, '체크하기 ›', 'openSkills()'], ['첫 완성작품 인증', (myProfile?.cert_count||0)>0, '인증하기 ›', 'openCert()'], ['뜨개 친구 찾기 — 손 들기', isWaving(myProfile)||waved, '켜기 ›', 'toggleWave()'], ['동네 모임 구경하기', seenMeet, '보러 가기 ›', 'questMeet()'], ['내 실함에 실 하나 담기', stash>0, '담기 ›', 'openStash()']];
   const n=Q.filter(x=>x[1]).length; if(n>=Q.length || !$('#myQuest')){ if($('#myQuest')) $('#myQuest').innerHTML='';
     // 다 하면 축하 창 한 번(선물은 없음 — 2026-12-02 대표). 이 기기에서 '해 볼 것'을 본 적이 있는 회원에게만
-    try{ if(n>=Q.length && localStorage.getItem('kn_quest_open')==='1' && localStorage.getItem('kn_quest_done')!=='1'){ localStorage.setItem('kn_quest_done','1'); askNote('해 볼 것을 모두 마쳤어요 🎉', '이제 뜨개동네 준비 끝! 가까운 이웃에게 먼저 인사를 건네 보세요.', '이웃 보러 가기', ()=>go('map')); } }catch(e){}
+    try{ if(n>=Q.length && localStorage.getItem('kn_quest_open')==='1' && localStorage.getItem('kn_quest_done')!=='1'){ localStorage.setItem('kn_quest_done','1'); askNote('해 볼 것을 모두 마쳤어요 🎉', '이제 지도와 뜨친 추천에서 이웃 눈에 더 잘 띄어요.'); } }catch(e){}
     return; }
   try{ localStorage.setItem('kn_quest_open','1'); }catch(e){}
   $('#myQuest').innerHTML=`<div class="myhub qst"><div class="hd"><span>해 볼 것 · ${n} / ${Q.length}</span><a onclick="questFold()">${hide?'펼치기':'접기'}</a></div><div class="bar"><i style="width:${Math.round(n/Q.length*100)}%"></i></div>${hide?'':Q.map(([t,ok,l,fn])=>`<div class="q ${ok?'done':''}" ${ok||!fn?'':`onclick="${fn}"`}><div class="ck">${ok?'✓':''}</div><span>${t}</span>${ok?'':`<u>${l}</u>`}</div>`).join('')}</div>`; }
