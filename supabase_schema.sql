@@ -2356,3 +2356,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 179. 1기 서포터즈 모집 (2026-12-01 대표 확정 시안 supporters_recruit_v1, 마이그레이션 supporter_recruit — 원본 supabase/supporter_recruit.sql)
 --   표 supporter_applies · supporter_apply_add(지기만) · admin_supporter_applies(콘솔 명단). 옛 점수제 서포터즈와 별개
+
+-- 180. 지도: 한 화면에 20개까지 · 겹치면 순위 높은 핀만 (2026-12-02 대표 확정 시안 map_limit_v2, 마이그레이션 nearby_v2 — 원본 supabase/nearby_v2.sql)
+--   nearby_profiles_v2 = nearby_profiles + pri(보이는 순위: 2 작가 · 3 손 든 이웃 · 4 내 뜨친 · 5 요즘 활동 많은 이웃 · 6 새로 가입 · 7 나머지 · 8 오래 미접속). 옛 앱은 nearby_profiles 그대로

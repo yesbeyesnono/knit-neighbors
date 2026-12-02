@@ -103,6 +103,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--
 .pincard .card{box-shadow:0 8px 30px rgba(0,0,0,.18);cursor:pointer;position:relative}
 .pincard .pcx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--ink3);font-size:1rem;cursor:pointer;padding:4px}
 .mapempty{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:400;background:rgba(0,0,0,.75);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.maphint{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);z-index:400;background:var(--color-primary-dark);opacity:.92;color:#fff;font-size:12.5px;font-weight:700;padding:8px 15px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .locbtn{position:absolute;right:14px;bottom:110px;z-index:400;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:1.1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .upin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer;font-family:inherit}
 .upin .lbl,.upin .face,.upin .mcard,.upin .crown{box-shadow:0 2px 3px rgba(0,0,0,.3)}
@@ -112,7 +113,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--
 .upin .tail{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--sel);margin-top:-2px}
 .upin.me .face{background:var(--sel);color:#fff}
 .upin.me .lbl{background:var(--surface);color:var(--ink);border:1.5px solid var(--sel)}
-.upin.meet{z-index:7;--meet-bg:#FFD95C;--meet-ink:#3B1D08;--meet-sub:#8A4B12}.upin.meet .mcard{background:var(--meet-bg);color:var(--meet-ink);border:2px solid var(--meet-ink);border-radius:14px;padding:5px 12px 7px;text-align:center;white-space:nowrap;line-height:1.2}.upin.meet .mcard i{display:inline-block;font-style:normal;background:var(--meet-ink);color:var(--meet-bg);font-size:10px;font-weight:800;border-radius:999px;padding:1px 8px;margin-bottom:2px}.upin.meet .mcard b{display:block;font-size:17px;font-weight:900;letter-spacing:-.02em}.upin.meet .mcard small{display:block;font-size:10.5px;font-weight:700;color:var(--meet-sub)}.upin.meet .tail{border-top-color:var(--meet-ink)}
+.upin.meet{z-index:7;--meet-bg:#FFD95C;--meet-ink:#3B1D08;--meet-sub:#8A4B12}.upin.meet .mcard{background:var(--meet-bg);color:var(--meet-ink);border:1.6px solid var(--meet-ink);border-radius:11px;padding:4px 10px 6px;text-align:center;white-space:nowrap;line-height:1.2}.upin.meet .mcard i{display:inline-block;font-style:normal;background:var(--meet-ink);color:var(--meet-bg);font-size:8px;font-weight:800;border-radius:999px;padding:1px 6px;margin-bottom:1px}.upin.meet .mcard b{display:block;font-size:13.6px;font-weight:900;letter-spacing:-.02em}.upin.meet .mcard small{display:block;font-size:8.4px;font-weight:700;color:var(--meet-sub)}.upin.meet .tail{border-top-color:var(--meet-ink);border-left-width:5.6px;border-right-width:5.6px;border-top-width:8px}
 .upin.knit .face{border-color:var(--color-primary-dark)}
 .upin.knit .tail{border-top-color:var(--color-primary-dark)}
 .upin .facewrap{position:relative}
@@ -2124,7 +2125,8 @@ const MapAdapter = {
   marker(o){ this.impl.marker(o); },
   onMove(cb){ this.impl.onMove(cb); },
   center(){ return this.impl.center(); },
-  zoom(){ return this.impl.zoom?.() || 14; }
+  zoom(){ return this.impl.zoom?.() || 14; },
+  bounds(){ try{ return this.impl.bounds?.() || null; }catch(e){ return null; } }
 };
 const SHOP_SVG = '<svg viewBox="0 0 24 24"><path d="M3.5 9.5 5 4.5h14l1.5 5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0"/><path d="M5 12v7.5h14V12"/><path d="M10 19.5v-5h4v5"/></svg>';
 const BELL_SVG = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
@@ -2153,7 +2155,8 @@ const LMap = {
     const m=L.marker([o.lat,o.lng],{icon:L.divIcon({html:html.replace('class="upin','style="position:static;transform:none" class="upin'),iconSize:[0,0],iconAnchor:[0,0]})}); if(o.onClick)m.on('click',o.onClick); m.addTo(this.layer); this.marks.set(key,{m,html,lat:o.lat,lng:o.lng}); },
   onMove(cb){ this.map.on('moveend',cb); },
   center(){ const c=this.map.getCenter(); return {lat:c.lat,lng:c.lng}; },
-  zoom(){ return this.map.getZoom(); }
+  zoom(){ return this.map.getZoom(); },
+  bounds(){ const b=this.map.getBounds(); return b ? {s:b.getSouth(), w:b.getWest(), n:b.getNorth(), e:b.getEast()} : null; }
 };
 // Google Maps용 HTML 핀 (OverlayView) — Advanced Marker 없이 어떤 지도에서도 동작
 function makeHtmlPin(){
@@ -2180,7 +2183,8 @@ const GMap = {
     const w=document.createElement('div'); w.innerHTML=html; const d=w.firstElementChild; const m=new this.Pin(new google.maps.LatLng(o.lat,o.lng), d, o.onClick); m.setMap(this.map); this.marks.set(key,{m,html,lat:o.lat,lng:o.lng}); },
   onMove(cb){ this.map.addListener('idle',cb); },
   center(){ const c=this.map?.getCenter?.(); return c ? {lat:c.lat(),lng:c.lng()} : (myProfile?._c || {lat:37.5665,lng:126.9780}); },
-  zoom(){ return this.map?.getZoom?.() || 14; }
+  zoom(){ return this.map?.getZoom?.() || 14; },
+  bounds(){ const b=this.map?.getBounds?.(); if(!b) return null; const ne=b.getNorthEast(), sw=b.getSouthWest(); return {s:sw.lat(), w:sw.lng(), n:ne.lat(), e:ne.lng()}; }
 };
 
 // ============ 지도 홈 ============
@@ -2222,12 +2226,18 @@ async function initMap(){
 let pinTimer=null, pinFresh=false, pinSeq=0, pinCache=null, meetPinCache=null;
 function loadPins(moved){ if(!moved) pinFresh=true; clearTimeout(pinTimer); pinTimer=setTimeout(fetchPins, 250); }   // moved = 지도를 움직여서 부른 것(받아 둔 목록을 써도 됨)
 function pinFar(a, b){ const k=Math.cos(a.lat*Math.PI/180)||1; return Math.hypot((b.lng-a.lng)*111320*k, (b.lat-a.lat)*110540); }
+// 지도 핀(2026-12-02 대표 확정 시안 map_limit_v2): 원으로 벌리지 않는다. 한 화면에 20개까지, 겹치는 자리는 순위 높은 핀만 — 확대하면 다음 순위가 나타난다.
+// 순위: 1 모임 · 2 가게·작가 · 3 손 든 이웃 · 4 내 뜨친 · 5 요즘 활동 많은 이웃 · 6 새로 가입 · 7 나머지 · 8 오래 미접속(서버 nearby_profiles_v2 의 pri, schema 180)
+// 지도를 움직여도 받아 둔 목록(5분 · 2.5km 안)에서 골라 그리기만 한다 — 서버를 다시 부르지 않는다
+const PIN_MAX=20, PIN_GAP=60;
+function pinHash(id){ let h=2166136261; const t=String(id); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 async function fetchPins(){
   const c = MapAdapter.center(), seq=++pinSeq, fresh=pinFresh; pinFresh=false;
   let got;
-  if(!fresh && pinCache && Date.now()-pinCache.at<60000 && pinFar(pinCache.c, c)<800) got=pinCache.got;
-  else { got = await Promise.all([
-    sb.rpc('nearby_profiles',{p_lat:c.lat,p_lng:c.lng,p_radius_m:RADIUS_M,p_craft:null,p_beginner_ok:null}),
+  if(!fresh && pinCache && Date.now()-pinCache.at<300000 && pinFar(pinCache.c, c)<2500) got=pinCache.got;
+  else { const arg={p_lat:c.lat,p_lng:c.lng,p_radius_m:RADIUS_M,p_craft:null,p_beginner_ok:null};
+    got = await Promise.all([
+    sb.rpc('nearby_profiles_v2',arg).then(r=>r.error ? sb.rpc('nearby_profiles',arg) : r),
     sb.rpc('nearby_shops',{p_lat:c.lat,p_lng:c.lng,p_radius_m:RADIUS_M*2}).then(r=>r).catch(()=>({data:[]})),
     // 모임 목록은 지도 위치와 상관없이 같은 내용 — 지도를 멀리 옮겨도 5분 동안은 받아 둔 것을 쓴다(2026-11-30: 지도 요청 가운데 모임이 가장 많았음)
     (!fresh && meetPinCache && Date.now()-meetPinCache.at<300000) ? meetPinCache.res
@@ -2238,18 +2248,6 @@ async function fetchPins(){
   const [{data:people,error}, {data:shops}, {data:meetups}] = got;
   if(error) return toast('근처 조회 실패: '+error.message);
   MapAdapter.begin();
-  // 겹친 핀 벌리기(2026-11-15 대표 제보: 큰 작가 핀이 옆 핀을 덮음). 좌표가 똑같을 때만이 아니라 **화면에서 44px 안으로 붙으면** 한 묶음으로 보고,
-  // 2~3개는 좌우로 나란히, 4개 이상은 원으로 놓는다(작가 핀이 끼면 더 넓게). 지도를 움직이거나 확대·축소할 때마다 다시 계산된다(위치는 어차피 200m 격자 중심)
-  const spread = (list)=>{
-    const z=MapAdapter.zoom(); const ppd=256*Math.pow(2,z)/360;   // 경도 1도 = 몇 px
-    const px=(a,b)=>{ const k=Math.cos(a.lat*Math.PI/180)||1; return Math.hypot((b.lng-a.lng)*ppd, (b.lat-a.lat)*ppd/k); };
-    const groups=[]; list.forEach(p=>{ const g=groups.find(g=>px(g[0], p)<44); if(g) g.push(p); else groups.push([p]); });
-    groups.forEach(g=>{ const n=g.length; if(n<2) return; const cx=g.reduce((t,p)=>t+p.lng,0)/n, cy=g.reduce((t,p)=>t+p.lat,0)/n; const k=Math.cos(cy*Math.PI/180)||1;
-      const gap = g.some(p=>(p.p&&p.p.is_author)||p.sh||p.mt) ? 58 : 48; const r=Math.max(34, gap*n/(2*Math.PI));
-      const kid=x=>String((x.p&&x.p.id)||(x.sh&&x.sh.id)||(x.mt&&x.mt.id)||''); g.sort((a,b)=>(a.lng-b.lng) || (kid(a)<kid(b)?-1:1));   // 늘 같은 순서로(움직일 때마다 자리가 바뀌지 않게)
-      g.forEach((p,i)=>{ let ox, oy; if(n<=3){ ox=(i-(n-1)/2)*gap; oy=0; } else { const a=i/n*2*Math.PI - Math.PI/2; ox=r*Math.cos(a); oy=r*Math.sin(a); }
-        p.lng=cx + ox/ppd; p.lat=cy - oy*k/ppd; }); });
-  };
   const mePin = myProfile?._c ? {lat:myProfile._c.lat,lng:myProfile._c.lng,me:true} : null;
   let shown = people||[];
   if(filter.mode==='meet' || filter.mode==='shop') shown = [];
@@ -2258,16 +2256,32 @@ async function fetchPins(){
   if(filter.mode==='friends'){ const ids=new Set(await friendIds()); shown = shown.filter(p=>ids.has(p.id)); }
   if(filter.mode==='wave') shown = shown.filter(p=>p.waving);
   if(filter.mode==='author') shown = shown.filter(p=>p.is_author);
-  const pts = shown.map(p=>({lat:p.lat,lng:p.lng,p})); if(mePin) pts.push(mePin);
-  // 공방·모임 핀도 같은 묶음으로 벌린다(작가 핀이 자기 공방 핀을 덮지 않게)
-  if(filter.mode==='all' || filter.mode==='meet') (meetups||[]).forEach(m=>{ const g=parseGeo(m.location); if(g) pts.push({lat:g.lat,lng:g.lng,mt:m}); });
-  if(filter.mode==='all' || filter.mode==='shop') (shops||[]).forEach(sh=>{ if(sh.lat!=null) pts.push({lat:sh.lat,lng:sh.lng,sh}); });
-  spread(pts);
+  // 같은 칸(약 200m 격자의 같은 점)에 여럿이면 칸 안에서 조금씩 비켜 놓는다 — 회원마다 늘 같은 자리(원으로 벌리지 않음). 확대하면 한 명씩 떨어져 보인다
+  const cell={}; const ck=p=>p.lat.toFixed(5)+','+p.lng.toFixed(5);
+  shown.forEach(p=>{ const k=ck(p); cell[k]=(cell[k]||0)+1; }); if(mePin){ const k=ck(mePin); cell[k]=(cell[k]||0)+1; }
+  const cand=[];
+  shown.forEach((p,i)=>{ let lat=p.lat, lng=p.lng;
+    if(cell[ck(p)]>1){ const h=pinHash(p.id), a=(h%360)*Math.PI/180, r=40+((h>>>9)%56); lat+=r*Math.sin(a)/110540; lng+=r*Math.cos(a)/(111320*(Math.cos(lat*Math.PI/180)||1)); }
+    cand.push({lat,lng,p,pri:p.pri||(p.is_author?2:p.waving?3:7),ord:i}); });
+  if(filter.mode==='all' || filter.mode==='meet') (meetups||[]).forEach((m,i)=>{ const g=parseGeo(m.location); if(g) cand.push({lat:g.lat,lng:g.lng,mt:m,pri:1,ord:i}); });
+  if(filter.mode==='all' || filter.mode==='shop') (shops||[]).forEach((sh,i)=>{ if(sh.lat!=null) cand.push({lat:sh.lat,lng:sh.lng,sh,pri:2,ord:i-1000}); });
+  const z=MapAdapter.zoom(), ppd=256*Math.pow(2,z)/360, bd=MapAdapter.bounds();
+  const mx=bd?(bd.e-bd.w)*.04:0, my=bd?(bd.n-bd.s)*.04:0;
+  const inView=bd ? cand.filter(x=>x.lat>=bd.s-my && x.lat<=bd.n+my && x.lng>=bd.w-mx && x.lng<=bd.e+mx) : cand;
+  inView.sort((a,b)=>(a.pri-b.pri)||(a.ord-b.ord));
+  const near=(a,b,gap)=>{ const k=Math.cos(a.lat*Math.PI/180)||1; return Math.hypot((b.lng-a.lng)*ppd, (b.lat-a.lat)*ppd/k*.75) < gap; };
+  const picked=[];
+  for(const x of inView){ if(picked.length>=PIN_MAX) break;
+    if(mePin && x.pri>=3 && near(mePin, x, PIN_GAP)) continue;   // '나'는 늘 보인다 — 이웃 핀이 덮지 않게(모임·가게·작가는 예외)
+    if(picked.some(q=>near(q, x, (q.mt||x.mt)?PIN_GAP+8:PIN_GAP))) continue;
+    picked.push(x); }
   if(mePin) MapAdapter.marker({key:'me',lat:mePin.lat,lng:mePin.lng,label:'나',avatar:myProfile.avatar_url,cls:'me',wave:isWaving(myProfile)});
-  pts.filter(x=>x.p).forEach(({lat,lng,p})=>MapAdapter.marker({key:'p'+p.id,lat,lng,label:p.nickname,avatar:p.avatar_url,cls:p.is_author?'author':(p.craft==='knit'?'knit':''),wave:!!p.waving,onClick:()=>showPinCard(p)}));
-  pts.filter(x=>x.mt).forEach(({lat,lng,mt:m})=>MapAdapter.marker({key:'m'+m.id,lat,lng,label:m.title,cls:'meet',when:m.starts_at,onClick:()=>openMeetup(m.id)}));
-  pts.filter(x=>x.sh).forEach(({lat,lng,sh})=>MapAdapter.marker({key:'s'+sh.id,lat,lng,label:sh.name,cls:'shop',bell:!!sh.unread,onClick:()=>openShop(sh.id)}));
+  picked.filter(x=>x.p).forEach(({lat,lng,p})=>MapAdapter.marker({key:'p'+p.id,lat,lng,label:p.nickname,avatar:p.avatar_url,cls:p.is_author?'author':(p.craft==='knit'?'knit':''),wave:!!p.waving,onClick:()=>showPinCard(p)}));
+  picked.filter(x=>x.mt).forEach(({lat,lng,mt:m})=>MapAdapter.marker({key:'m'+m.id,lat,lng,label:m.title,cls:'meet',when:m.starts_at,onClick:()=>openMeetup(m.id)}));
+  picked.filter(x=>x.sh).forEach(({lat,lng,sh})=>MapAdapter.marker({key:'s'+sh.id,lat,lng,label:sh.name,cls:'shop',bell:!!sh.unread,onClick:()=>openShop(sh.id)}));
   MapAdapter.end();
+  let hint=$('#mapview .maphint'); if(!hint){ hint=document.createElement('div'); hint.className='maphint'; hint.textContent='확대하면 이웃이 더 보여요'; $('#mapview').appendChild(hint); }
+  hint.hidden = !(inView.length>picked.length) || !$('#pincard').hidden;
   let em=$('#mapview .mapempty'); if(!em){ em=document.createElement('div'); em.className='mapempty'; $('#mapview').appendChild(em); }
   const emptyNow = filter.mode!=='all' && !shown.length && !(filter.mode==='meet' && (meetups||[]).length) && !(filter.mode==='shop' && (shops||[]).length);
   if(!emptyNow && shown.some(p=>p.waving) && !localStorage.getItem('waveTipSeen')){ localStorage.setItem('waveTipSeen','1'); const tip='🙋 손 든 이웃은 뜨개 친구를 찾는 중이에요. 먼저 인사해 보세요'; em.textContent=tip; em.hidden=false; setTimeout(()=>{ if(em.textContent===tip) em.hidden=true; }, 6000); return void (pins = people||[]); }
@@ -2275,7 +2289,7 @@ async function fetchPins(){
   pins = people||[];
 }
 function showPinCard(p){
-  $('#pincard').hidden=false;
+  $('#pincard').hidden=false; { const h=$('#mapview .maphint'); if(h) h.hidden=true; }
   $('#pincard').innerHTML = `<div class="card" onclick="openProfile('${p.id}')"><button class="pcx" onclick="event.stopPropagation();$('#pincard').hidden=true">${ico('close')}</button><div class="row">${avatar(p)}<div style="flex:1;min-width:0"><b>${esc(p.nickname)}</b>${p.is_author?`<span class="authbadge">작가${FULL&&p.pattern_count?' · 도안 '+p.pattern_count:''}</span>`:''} <span class="muted">${esc(p.dong_name||'')} · ${Math.round(p.distance_m)}m</span><div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${CRAFT[p.craft]||''} · 지금 뜨는 것: ${esc(p.now_making||'-')}</div><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${lvChips(p)} ${simBadge(p)}</div>${p.waving?`<div style="margin-top:8px"><span class="wavebadge">${ico('wave')} 뜨개 친구를 찾고 있어요</span><div class="muted" style="margin:6px 0 8px">먼저 인사해 주면 반가워해요</div><button class="btn primary sm" onclick="event.stopPropagation();requestFriend('${p.id}',true)">인사하며 친구 신청</button></div>`:''}</div><span style="color:var(--ink3)">›</span></div></div>`;
 }
 function centerMe(){ if(myProfile?._c) MapAdapter.setCenter(myProfile._c); else toast('프로필에서 동네를 먼저 정해 주세요'); }

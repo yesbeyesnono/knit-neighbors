@@ -309,6 +309,7 @@ begin
   out := pg_temp.must_fail(out, 'work_source_add(anon)', 'select public.work_source_add(''pattern'', ''a'', ''bb'')');
   out := pg_temp.must_fail(out, 'work_source_suggest(anon)', 'select public.work_source_suggest(''xx'')');   -- schema 163
   out := pg_temp.must_fail(out, 'feed_near_ids(anon)', 'select public.feed_near_ids()');   -- schema 164
+  out := pg_temp.must_fail(out, 'nearby_profiles_v2(anon)', 'select public.nearby_profiles_v2(37.5, 127.0)');   -- schema 180
   out := pg_temp.must_fail(out, 'search_posts(anon)', 'select public.search_posts(''xx'')');   -- schema 165
   out := pg_temp.must_fail(out, 'search_members(anon)', 'select public.search_members(''xx'')');
   out := pg_temp.must_fail(out, 'work_source_maker(anon)', 'select public.work_source_maker(''pattern'', ''xx'')');   -- schema 166
