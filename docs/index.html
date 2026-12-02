@@ -2243,17 +2243,21 @@ function pinHash(id){ let h=2166136261; const t=String(id); for(let i=0;i<t.leng
 async function fetchPins(){
   const c = MapAdapter.center(), seq=++pinSeq, fresh=pinFresh; pinFresh=false;
   let got;
-  if(!fresh && pinCache && Date.now()-pinCache.at<300000 && pinFar(pinCache.c, c)<2500) got=pinCache.got;
-  else { const arg={p_lat:c.lat,p_lng:c.lng,p_radius_m:RADIUS_M,p_craft:null,p_beginner_ok:null};
+  // 받는 범위는 화면 크기에 맞춘다(2026-12-02 대표 제보: 멀리 축소하면 핀이 모두 사라짐 — 늘 가운데에서 5km 만 받고 있었음).
+  // need = 화면을 덮는 반경, 받을 때는 그 1.5배. 받아 둔 범위 안에서 움직이면 다시 받지 않고, 200명이 꽉 찬 곳에서 절반 넘게 확대했을 때만 다시 받는다
+  const b0=MapAdapter.bounds(), need=Math.min(400000, Math.max(RADIUS_M, b0 ? pinFar(c, {lat:b0.n, lng:b0.e})*1.1 : 0));
+  const pc=pinCache;
+  if(!fresh && pc && Date.now()-pc.at<300000 && pinFar(pc.c, c)+need<=pc.r && (!pc.full || need>=pc.need*.5)) got=pc.got;
+  else { const R=Math.round(need*1.5), arg={p_lat:c.lat,p_lng:c.lng,p_radius_m:R,p_craft:null,p_beginner_ok:null};
     got = await Promise.all([
     sb.rpc('nearby_profiles_v2',arg).then(r=>r.error ? sb.rpc('nearby_profiles',arg) : r),
-    sb.rpc('nearby_shops',{p_lat:c.lat,p_lng:c.lng,p_radius_m:RADIUS_M*2}).then(r=>r).catch(()=>({data:[]})),
+    sb.rpc('nearby_shops',{p_lat:c.lat,p_lng:c.lng,p_radius_m:Math.max(RADIUS_M*2, R)}).then(r=>r).catch(()=>({data:[]})),
     // 모임 목록은 지도 위치와 상관없이 같은 내용 — 지도를 멀리 옮겨도 5분 동안은 받아 둔 것을 쓴다(2026-11-30: 지도 요청 가운데 모임이 가장 많았음)
     (!fresh && meetPinCache && Date.now()-meetPinCache.at<300000) ? meetPinCache.res
       : sb.from('meetups').select('id,title,place_name,starts_at,location,participant_count,room_id').eq('is_public',true).gte('starts_at',new Date().toISOString()).then(r=>{ if(!r.error) meetPinCache={ at:Date.now(), res:r }; return r; })
   ]);
     if(seq!==pinSeq) return;   // 그사이 지도가 또 움직였으면 새 요청에 맡긴다
-    if(!got[0].error) pinCache={ at:Date.now(), c, got }; }
+    if(!got[0].error) pinCache={ at:Date.now(), c, got, r:R, need, full:(got[0].data||[]).filter(p=>p.distance_m<=R).length>=200 }; }
   const [{data:people,error}, {data:shops}, {data:meetups}] = got;
   if(error) return toast('근처 조회 실패: '+error.message);
   MapAdapter.begin();
