@@ -1165,7 +1165,7 @@ body.kb #nav{display:none!important}
     <div class="body form obs obset" data-s="4">
       <h2 class="obttl l">준비됐어요</h2><p class="obsub l">설정에서 언제든 바꿀 수 있어요.</p>
       <div class="card"><div class="h"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2.5-7.5z"/></svg> 위치 <span class="muted" style="font-weight:400">동네 단위</span><label class="obsw"><input type="checkbox" id="obVisible" onchange="toggleVisible(this.checked)"><i></i></label></div><div class="muted">지금 있는 동네만 이웃에게 보여요. 정확한 위치는 저장하지 않아요.</div><div class="obdot" id="obVisTxt"></div></div>
-      <div class="card" onclick="obSkills()" style="cursor:pointer"><div class="h"><svg viewBox="0 0 24 24"><path d="M4 20h5v-5h5v-5h5V5"/></svg> 내 뜨개 단계 <span class="chip" id="obSkillChip" style="margin-left:auto"></span><span style="color:var(--ink3)">›</span></div><div class="muted">할 줄 아는 기법을 체크하면 비슷한 수준의 이웃을 찾기 쉬워요.</div><div class="obdot" id="obSkillTxt"></div></div>
+      <div class="card" onclick="obSkills()" style="cursor:pointer" hidden><div class="h"><svg viewBox="0 0 24 24"><path d="M4 20h5v-5h5v-5h5V5"/></svg> 내 뜨개 단계 <span class="chip" id="obSkillChip" style="margin-left:auto"></span><span style="color:var(--ink3)">›</span></div><div class="muted">할 줄 아는 기법을 체크하면 비슷한 수준의 이웃을 찾기 쉬워요.</div><div class="obdot" id="obSkillTxt"></div></div>
     </div>
     <div class="obfoot" id="obFoot"><div class="ring" id="obRing"></div><div><b id="obFootT"></b><div class="muted" id="obFootS"></div></div><span style="flex:1"></span><button class="btn" id="obStart" onclick="obStart()">시작하기</button></div>
   </section>
@@ -1905,13 +1905,13 @@ function obShow(n){
 }
 function renderObReady(){
   const p=myProfile||{}; const vis=p.is_visible!==false; $('#obVisible').checked=vis; $('#obVisTxt').textContent = vis?'켜짐 · 우리 동네 이웃 지도에 내 핀이 보여요':'꺼짐 · 지도에 내 핀이 보이지 않아요';
-  const done=(p.skills||[]).length>0; const lv=lvShort(p);
+  const done=true; const lv=lvShort(p);   // 2026-12-02 대표: 가입 때 뜨개 단계를 묻지 않는다(카드는 숨김, 단계는 마이 › 내 뜨개 단계에서)
   $('#obSkillChip').textContent = done?'완료':'필수'; $('#obSkillChip').style.cssText = done?'margin-left:auto':'margin-left:auto;background:var(--rose-soft);color:var(--rose)';
   const t=$('#obSkillTxt'); t.className='obdot'+(done?'':' warn'); t.textContent = done?`${lv||'체크 완료'} · 다시 눌러 고칠 수 있어요`:'아직 안 했어요 · 눌러서 기법 체크하기';
   $('#obRing').className='ring'+(done?'':' wait'); $('#obRing').textContent = done?'✓':'2'; $('#obFootT').textContent = done?'3단계 중 3단계':'3단계 중 2단계'; $('#obFootS').textContent = done?'모두 준비됐어요':'내 뜨개 단계만 남았어요'; $('#obStart').disabled=!done;
 }
 function obSkills(){ obReturn=true; openSlides(()=>openSkills()); }
-function obStart(){ if(!(myProfile?.skills||[]).length) return toast('내 뜨개 단계를 먼저 체크해 주세요'); obReturn=false; go('map'); setTimeout(pushSetup, 2500); setTimeout(()=>loadHomeNotice(true), 6000); supCheckIn().then(maybeSupporterPrompt); }
+function obStart(){ obReturn=false; go('map'); setTimeout(pushSetup, 2500); setTimeout(()=>loadHomeNotice(true), 6000); supCheckIn().then(maybeSupporterPrompt); }
 async function pickAvatar(file){
   if(!file) return; try{
     const blob=await shrinkImage(file, 640); const path=`${me.id}/${Date.now()}.jpg`;
