@@ -1,0 +1,96 @@
+<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:#E9E6DC}
+body{width:420px;font-family:'Malgun Gothic',sans-serif;color:#22362A;letter-spacing:-.02em;padding:20px 16px 26px;box-sizing:border-box}
+h1{font-size:21px;margin:0 0 6px;line-height:1.35}.sub{color:#55604F;font-size:13px;margin-bottom:14px;line-height:1.55}
+.part{font-size:12.5px;font-weight:800;color:#fff;background:#22362A;border-radius:999px;padding:6px 13px;display:inline-block;margin:10px 0 12px}
+.col{margin-bottom:20px}.cap{font-weight:800;font-size:15.5px;margin-bottom:3px}.cap small{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:#DDE8D6;color:#3E6B48;vertical-align:1px}
+.desc{font-size:12.6px;color:#55604F;line-height:1.55;margin-bottom:8px}
+.ph{border:5px solid #22362A;border-radius:24px;overflow:hidden;background:#F3F1EA;padding:10px 0 6px}
+.wave{display:flex;align-items:center;gap:11px;border-radius:16px;padding:11px 14px;margin:0 12px 10px;background:#FFF4CF;border:1.5px solid #F0D27A}
+.wave .h{width:38px;height:38px;border-radius:12px;background:#FFD95C;display:grid;place-items:center;font-size:19px;flex:none}
+.wave b{display:block;font-size:14px}.wave span{font-size:11.5px;color:#7A6420}
+.sw{margin-left:auto;width:44px;height:26px;border-radius:999px;background:#3E6B48;position:relative;flex:none}.sw::after{content:"";position:absolute;left:21px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.hub{background:#fff;border-radius:16px;padding:12px 14px;margin:0 12px 10px}
+.hd{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:800;margin-bottom:8px}.hd a{font-weight:600;color:#3E6B48;font-size:12px}
+.nt{font-size:13.5px;color:#55604F;margin-bottom:10px}
+.gds{display:flex;gap:8px;overflow:hidden}.gd{flex:none;width:104px;background:#F3F1EA;border-radius:12px;padding:8px}.gd .art{height:44px;border-radius:9px;display:grid;place-items:center;font-size:20px}.gd b{display:block;font-size:12px;margin-top:6px}.gd em{font-style:normal;font-size:10.5px;color:#8B9285}
+/* 공지 카드 */
+.nc{display:flex;align-items:center;gap:11px;border-radius:16px;padding:11px 14px;margin:0 12px 10px}
+.nc .h{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none}
+.nc b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nc span{font-size:11.5px}.nc .tx{min-width:0;flex:1}
+.nc u{text-decoration:none;font-size:20px;margin-left:auto;flex:none}
+.nc i{font-style:normal;background:#C8453A;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;margin-right:5px;vertical-align:1px}
+.nc.a{background:#DDE8D6;border:1.5px solid #B9CDB0}.nc.a .h{background:#3E6B48}.nc.a span{color:#55604F}.nc.a u{color:#3E6B48}
+.nc.b{background:#22362A;color:#fff}.nc.b .h{background:#3E6B48}.nc.b span{color:#C9D6C4}.nc.b u{color:#DDE8D6}
+/* 단계 */
+.lv{background:#fff;border:1.5px solid #E2DFD5;border-radius:16px;padding:13px 14px;margin:0 12px 10px}
+.lv .t{display:flex;font-weight:800;font-size:14.5px;margin-bottom:8px}.lv .t u{margin-left:auto;text-decoration:none;color:#8B9285}
+.row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#55604F;margin-bottom:6px}.row .bar{display:flex;gap:4px;flex:1}.row .bar s{flex:1;height:7px;border-radius:9px;background:#E9E6DC}.row b{color:#8B9285;font-size:12px}
+.lv.new{border:1.5px solid #3E6B48;background:#fff}
+.lv.new p{margin:0 0 10px;font-size:12.8px;color:#55604F;line-height:1.55}.lv.new p b{color:#22362A}
+.why{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}.why span{font-size:11.5px;font-weight:700;background:#DDE8D6;color:#3E6B48;border-radius:999px;padding:4px 10px}
+.btn{background:#3E6B48;color:#fff;border-radius:999px;text-align:center;padding:11px 0;font-weight:800;font-size:14px}
+.q{display:flex;align-items:center;gap:9px;font-size:13px;padding:7px 0}.q .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid #B9BDB2;flex:none;display:grid;place-items:center;font-size:11px;color:#fff}.q.done .ck{background:#3E6B48;border-color:#3E6B48}.q.done span{color:#8B9285;text-decoration:line-through}.q u{margin-left:auto;text-decoration:none;color:#3E6B48;font-weight:700;font-size:12px}
+.q.hl{background:#EEF4EA;border-radius:10px;padding:7px 8px;margin:0 -8px}
+.pbar{height:6px;border-radius:9px;background:#E9E6DC;margin-bottom:6px;overflow:hidden}.pbar i{display:block;height:100%;background:#3E6B48}
+.dimbox{position:relative;height:250px;background:#8E9288}.dlg{position:absolute;left:34px;right:34px;top:38px;background:#fff;border-radius:18px;padding:18px 16px 14px;text-align:center}
+.dlg b{display:block;font-size:15px;margin-bottom:6px}.dlg p{margin:0 0 14px;font-size:12.8px;color:#55604F;line-height:1.55}.dlg .bs{display:flex;gap:8px}.dlg .bs div{flex:1;border-radius:999px;padding:10px 0;font-weight:800;font-size:13.5px}.dlg .c{background:#F3F1EA;color:#55604F}.dlg .o{background:#3E6B48;color:#fff}
+.note{font-size:12.4px;color:#55604F;line-height:1.6;background:#fff;border-radius:14px;padding:11px 13px}
+</style>
+<h1>마이 화면 — 공지 줄 · 뜨개 단계 (시안)</h1>
+<div class="sub">마이 › Dashboard 화면이에요. 닉네임·숫자는 예시예요.</div>
+
+<div class="part">1 · 공지 줄을 눈에 띄게</div>
+
+<div class="col"><div class="cap">지금</div><div class="desc">'소식 · 사용법' 제목 아래 회색 글씨 한 줄이라 공지인지 알기 어려워요.</div>
+<div class="ph">
+ <div class="wave"><div class="h">✋</div><div><b>뜨개 친구 찾는 중</b><span>지도에 손 든 표시 · 7일 남음</span></div><div class="sw"></div></div>
+ <div class="hub"><div class="hd"><span>소식 · 사용법</span><a>전체 보기 ›</a></div><div class="nt">1기 서포터즈를 모집합니다</div>
+  <div class="gds"><div class="gd"><div class="art" style="background:#DDE8D6">🧶</div><b>완성작품 인증</b><em>5장</em></div><div class="gd"><div class="art" style="background:#FFF4CF">✋</div><b>뜨친 찾기</b><em>3장</em></div><div class="gd"><div class="art" style="background:#F1E8D6">📍</div><b>모임</b><em>4장</em></div></div></div>
+</div></div>
+
+<div class="col"><div class="cap">A안 — 연한 녹색 카드 <small>추천</small></div><div class="desc">'손 들기' 카드와 같은 모양으로 따로 떼어요. 누르면 그 글이 펼쳐진 채로 열려요. 아래 묶음은 '사용법'만 남아요.</div>
+<div class="ph">
+ <div class="wave"><div class="h">✋</div><div><b>뜨개 친구 찾는 중</b><span>지도에 손 든 표시 · 7일 남음</span></div><div class="sw"></div></div>
+ <div class="nc a"><div class="h">📣</div><div class="tx"><b>1기 서포터즈를 모집합니다</b><span><i>새 글</i>공지 · 12월 1일 · 눌러서 읽기</span></div><u>›</u></div>
+ <div class="hub"><div class="hd"><span>사용법</span><a>전체 보기 ›</a></div>
+  <div class="gds"><div class="gd"><div class="art" style="background:#DDE8D6">🧶</div><b>완성작품 인증</b><em>5장</em></div><div class="gd"><div class="art" style="background:#FFF4CF">✋</div><b>뜨친 찾기</b><em>3장</em></div><div class="gd"><div class="art" style="background:#F1E8D6">📍</div><b>모임</b><em>4장</em></div></div></div>
+</div></div>
+
+<div class="col"><div class="cap">B안 — 짙은 녹색 카드</div><div class="desc">가장 눈에 띄어요. 대신 화면에서 제일 무거운 덩어리가 돼요.</div>
+<div class="ph">
+ <div class="wave"><div class="h">✋</div><div><b>뜨개 친구 찾는 중</b><span>지도에 손 든 표시 · 7일 남음</span></div><div class="sw"></div></div>
+ <div class="nc b"><div class="h">📣</div><div class="tx"><b>1기 서포터즈를 모집합니다</b><span><i>새 글</i>공지 · 12월 1일 · 눌러서 읽기</span></div><u>›</u></div>
+ <div class="hub"><div class="hd"><span>사용법</span><a>전체 보기 ›</a></div>
+  <div class="gds"><div class="gd"><div class="art" style="background:#DDE8D6">🧶</div><b>완성작품 인증</b><em>5장</em></div><div class="gd"><div class="art" style="background:#FFF4CF">✋</div><b>뜨친 찾기</b><em>3장</em></div><div class="gd"><div class="art" style="background:#F1E8D6">📍</div><b>모임</b><em>4장</em></div></div></div>
+</div></div>
+
+<div class="part">2 · 뜨개 단계를 아직 안 적은 회원에게</div>
+<div class="sub" style="margin-bottom:12px">지금 단계가 비어 있는 회원은 951명 가운데 109명이에요. 가입 때 묻지 않게 되어 앞으로 더 늘어요.</div>
+
+<div class="col"><div class="cap">① 마이 화면의 '내 뜨개 단계' 카드</div><div class="desc">단계가 비어 있으면 빈 막대 대신 안내 카드로 바뀌어요. 왜 필요한지 + 버튼 하나.</div>
+<div class="ph" style="padding-top:12px">
+ <div class="lv"><div class="t">내 뜨개 단계 <span style="font-size:11px;color:#8B9285;font-weight:600;margin-left:6px">지금</span><u>›</u></div>
+  <div class="row">코바늘<div class="bar"><s></s><s></s><s></s><s></s><s></s></div><b>—</b></div><div class="row" style="margin:0">대바늘<div class="bar"><s></s><s></s><s></s><s></s><s></s></div><b>—</b></div></div>
+ <div class="lv new"><div class="t">내 뜨개 단계를 알려 주세요</div>
+  <p>할 줄 아는 기법만 <b>톡톡 체크</b>하면 끝나요. 1분이면 돼요.</p>
+  <div class="why"><span>비슷한 실력의 이웃 찾기</span><span>배우고 싶은 이웃 찾기</span><span>뜨친 추천이 더 잘 맞아요</span></div>
+  <div class="btn">내 단계 체크하기</div></div>
+</div></div>
+
+<div class="col"><div class="cap">② '해 볼 것'에 한 줄</div><div class="desc">단계가 비어 있는 회원에게만 보여요. 체크하면 자동으로 끝난 것으로 바뀌어요.</div>
+<div class="ph" style="padding-top:12px">
+ <div class="hub"><div class="hd"><span>해 볼 것 · 2 / 6</span><a>접기</a></div><div class="pbar"><i style="width:33%"></i></div>
+  <div class="q done"><div class="ck">✓</div><span>프로필 완성하기</span></div>
+  <div class="q hl"><div class="ck"></div><span><b>내 뜨개 단계 체크하기</b></span><u>체크하기 ›</u></div>
+  <div class="q"><div class="ck"></div><span>첫 완성작품 인증</span><u>인증하기 ›</u></div>
+  <div class="q done"><div class="ck">✓</div><span>뜨개 친구 찾기 — 손 들기</span></div>
+  <div class="q"><div class="ck"></div><span>동네 모임 구경하기</span><u>보러 가기 ›</u></div>
+  <div class="q"><div class="ck"></div><span>내 실함에 실 하나 담기</span><u>담기 ›</u></div></div>
+</div></div>
+
+<div class="col"><div class="cap">③ 지도에서 '비슷한 수준'을 눌렀을 때</div><div class="desc">지금은 아래에 한 줄 알림만 떠요. 가운데 작은 창으로 바꿔 바로 체크하러 가게 해요.</div>
+<div class="ph" style="padding:0"><div class="dimbox"><div class="dlg"><b>내 뜨개 단계가 아직 없어요</b><p>할 줄 아는 기법을 체크하면<br>비슷한 수준의 이웃을 보여 드려요.</p><div class="bs"><div class="c">닫기</div><div class="o">체크하러 가기</div></div></div></div></div></div>
+
+<div class="col"><div class="cap">정해 주실 것</div>
+<div class="note">· <b>공지 줄</b>: A안 / B안<br>· <b>뜨개 단계</b>: ①②③ 모두 넣을지, 일부만 넣을지<br>· 완성작품 인증이 승인되면 그 기법은 지금처럼 자동으로 단계에 반영돼요(바뀌지 않아요).<br>· 지기가 가입 며칠 뒤 알림으로 한 번 권하는 방법도 있어요. 보류 중인 '단계별 다음 걸음 안내'와 겹쳐서 이번 시안에는 넣지 않았어요.</div></div>
