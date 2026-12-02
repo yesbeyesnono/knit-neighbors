@@ -3273,6 +3273,7 @@ async function renderActivity(){
 async function openLink(l){
   try{
     if(l.type==='meetup') return openMeetup(l.id); if(l.type==='event') return openEvent(l.id); if(l.type==='shop'||l.type==='class'){ await openShop(l.id); if(l.type==='shop' && /^[0-9a-f-]{36}$/.test(String(l.post||''))) setTimeout(()=>{ const e=document.getElementById('pgf-'+l.post); if(e){ e.hidden=false; e.scrollIntoView({ block:'center' }); } }, 700); return; } if(l.type==='post') return openPost(l.id);
+    if(l.type==='news') return openNews(l.src||l.id);   /* 공지 글을 펼친 채로(1.0.14~ — 옛 앱은 지기 채팅으로 감) */
     if(l.type==='pattern') return typeof openPattern==='function' ? openPattern(l.id) : go('comm');
     if(l.type==='class'||l.type==='class_manage'){ const { data:p } = await sb.from('shop_posts').select('id,shop_id,author_id').eq('id', l.id).single(); if(!p) return go('comm'); if(p.shop_id) await openShop(p.shop_id); else { myTab='classes'; if(p.author_id===me.id) goMy('thread','classes'); else { await openProfile(p.author_id); const b=document.querySelector('#profTabs [data-t="classes"]'); if(b) b.click(); } } if(l.type==='class_manage') setTimeout(()=>openClassApplicants(l.id), 400); return; }
     if(l.type==='profile'){ if(l.id===me.id){ return goMy(l.tab?'thread':'dash', l.tab); } await openProfile(l.id); if(l.tab){ const b=document.querySelector('#profTabs [data-t=+l.tab+]'); if(b) b.click(); } return; }
@@ -3389,7 +3390,7 @@ function homeNoticePop(){
   const k=hnDeck(); if(!k.ls.length) return;
   hnDraw(k.ls, k.start);
 }
-function hnDraw(ls, start){ $('#hnpop')?.remove(); const d=document.createElement('div'); d.id='hnpop';
+function hnDraw(ls, start){ ls=ls.map(n=>(n && n.btn2 && n.link2 && typeof n.link2==='object') ? {...n, btn:n.btn2, link:n.link2} : n);   /* btn2·link2 = 새 앱(1.0.14~)만 쓰는 버튼 — 옛 앱은 btn·link 그대로 */ $('#hnpop')?.remove(); const d=document.createElement('div'); d.id='hnpop';
   // 그림: 앱에 든 것(events/…) · 홈페이지 images · 우리 저장소의 공개 사진만
   const img=u=>{ u=String(u||''); return (/^events\/[a-z0-9._-]+\.(jpg|webp|png)$/.test(u) || /^https:\/\/(app\.knitup\.co\.kr\/images\/[A-Za-z0-9._-]+|api\.knitup\.co\.kr\/storage\/v1\/object\/public\/(posts|shops)\/[A-Za-z0-9._\/-]+)\.(jpg|jpeg|webp|png)$/.test(u)) ? u : ''; };
   d.innerHTML=`<div class="hntrack">${ls.map((n,i)=>{ const go=!!(n.btn && n.link && typeof n.link==='object');
@@ -6491,8 +6492,9 @@ function renderNews(){
   if(!newsRows.length){ el.innerHTML='<p class="muted" style="margin-top:16px">아직 올라온 소식이 없어요.</p>'; return; }
   el.innerHTML=newsRows.map(r=>{ const d=new Date(r.t), day=String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'), on=newsOpen===r.id;
     const tag=r.kind==='update'?('업데이트'+(r.version?' · '+esc(r.version):'')):'공지';
-    return `<div class="nwc" onclick="newsToggle('${r.id}')"><div class="nwm"><span class="nwtag">${tag}</span>${r.isNew?'<span class="nwtag n">새 글</span>':''}<span>${day}</span><span class="cv">${on?'⌃':'⌄'}</span></div><b>${esc(r.title)}</b>${on?`<div class="nwx">${esc(r.body)}</div>${r.image_url&&NEWS_IMG.test(r.image_url)?`<img src="${esc(r.image_url)}" alt="" loading="lazy" onerror="this.remove()">`:''}${r.btn&&r.link&&typeof r.link==='object'?`<button type="button" class="btn" style="width:100%;margin-top:12px" onclick="event.stopPropagation();newsGo('${r.id}')">${esc(r.btn)}</button>`:''}`:`<div class="nws">${esc(String(r.body).replace(/\s+/g,' '))}</div>`}</div>`; }).join('');
+    return `<div class="nwc" data-n="${r.id}" onclick="newsToggle('${r.id}')"><div class="nwm"><span class="nwtag">${tag}</span>${r.isNew?'<span class="nwtag n">새 글</span>':''}<span>${day}</span><span class="cv">${on?'⌃':'⌄'}</span></div><b>${esc(r.title)}</b>${on?`<div class="nwx">${esc(r.body)}</div>${r.image_url&&NEWS_IMG.test(r.image_url)?`<img src="${esc(r.image_url)}" alt="" loading="lazy" onerror="this.remove()">`:''}${r.btn&&r.link&&typeof r.link==='object'?`<button type="button" class="btn" style="width:100%;margin-top:12px" onclick="event.stopPropagation();newsGo('${r.id}')">${esc(r.btn)}</button>`:''}`:`<div class="nws">${esc(String(r.body).replace(/\s+/g,' '))}</div>`}</div>`; }).join('');
 }
+async function openNews(key){ await openHub('news'); const r=newsRows.find(x=>x.src===key||x.id===key); if(!r) return; newsOpen=r.id; renderNews(); setTimeout(()=>{ const e=document.querySelector('#hubBody .nwc[data-n="'+r.id+'"]'); if(e) e.scrollIntoView({ block:'start' }); }, 60); }
 function newsToggle(id){ newsOpen=newsOpen===id?null:id; renderNews(); }
 function openSettingsInner(){
   const p=myProfile||{};
