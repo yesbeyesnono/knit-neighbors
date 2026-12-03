@@ -14,7 +14,7 @@ IM = [(RAW + '/a_map.jpg', '지도 · 한눈에 깔끔하게'), (RAW + '/b_my.jp
 cards = ''.join(f'<div style="text-align:center"><div style="font-weight:700;font-size:22px;color:#22362A;margin-bottom:20px">{t}</div><div style="width:300px;height:640px;border-radius:32px 32px 0 0;border:8px solid #22362A;border-bottom:0;overflow:hidden;background:#F3F1EA;box-shadow:0 12px 40px rgba(34,54,42,.25)"><img src="{b64(f)}" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block"></div></div>' for f, t in IM)
 shot(f'<body style="margin:0;background:#DDE8D6;display:flex;justify-content:center;align-items:flex-end;gap:44px;height:760px;overflow:hidden;font-family:\'Malgun Gothic\',sans-serif">{cards}</body>', OUT + '/_u114.png', 1200, 760)
 Image.open(OUT + '/_u114.png').convert('RGB').crop((0, 0, 1200, 760)).save(OUT + '/update-1.0.14.jpg', quality=86)
-VER, DATE = 'v1.0.14', '2026.12.02'
+VER, DATE = 'v1.0.14', '2026.12.03'
 TITLE = '지도가 깔끔해지고, 공지와 뜨개 단계가 눈에 잘 띄어요'
 BODY = ('지도는 한 화면에 이웃 핀을 알맞게만 보여 드려요. 모임 · 가게 · 손 든 이웃이 먼저 보이고, 확대하면 가려졌던 이웃이 차례로 나타나요. '
         '마이 화면 맨 위에서 새 공지를 바로 읽을 수 있어요. '
