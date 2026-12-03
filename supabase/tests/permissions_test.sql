@@ -253,6 +253,11 @@ begin
   out := pg_temp.must_fail(out, 'admin_progress_member', 'select public.admin_progress_member(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'admin_notice_stats', 'select public.admin_notice_stats(21)');
   out := pg_temp.must_fail(out, 'set_pattern_pkg(any)', 'select public.set_pattern_pkg((select id from public.patterns limit 1), null)');
+  out := pg_temp.must_fail(out, 'first_intros(member)', 'select count(*) from public.first_intros');   -- schema 182
+  out := pg_temp.must_fail(out, 'neighbor_waits(member)', 'select count(*) from public.neighbor_waits');
+  out := pg_temp.must_fail(out, 'intro_skip(member)', 'select count(*) from public.intro_skip');
+  out := pg_temp.must_fail(out, '_first_intro_pick(member)', 'select * from public._first_intro_pick(gen_random_uuid(), true)');
+  out := pg_temp.must_fail(out, 'neighbor_wait_notify(member)', 'select public.neighbor_wait_notify()');
   v := public.supporter_stats(); out := out || ' | ' || case when v is null then 'supporter_stats hidden' else 'FAIL supporter_stats visible' end;
   reset role;
   raise exception 'RESULT(rolled back): %', out;
@@ -345,6 +350,14 @@ begin
   out := pg_temp.must_fail(out, '_src_tidy(anon)', 'select public._src_tidy(''pattern'', '''', ''x'')');   -- schema 181
   out := pg_temp.must_fail(out, '_src_known_maker(anon)', 'select public._src_known_maker(''x'')');
   out := pg_temp.must_fail(out, 'select supporter_applies(anon)', 'select count(*) from public.supporter_applies');
+  out := pg_temp.must_fail(out, 'first_intros(anon)', 'select count(*) from public.first_intros');   -- schema 182
+  out := pg_temp.must_fail(out, 'neighbor_waits(anon)', 'select count(*) from public.neighbor_waits');
+  out := pg_temp.must_fail(out, 'intro_skip(anon)', 'select count(*) from public.intro_skip');
+  out := pg_temp.must_fail(out, 'first_intro(anon)', 'select public.first_intro()');
+  out := pg_temp.must_fail(out, 'first_intro_wait(anon)', 'select public.first_intro_wait()');
+  out := pg_temp.must_fail(out, 'first_intro_from(anon)', 'select public.first_intro_from(gen_random_uuid())');
+  out := pg_temp.must_fail(out, '_first_intro_pick(anon)', 'select * from public._first_intro_pick(gen_random_uuid(), true)');
+  out := pg_temp.must_fail(out, 'neighbor_wait_notify(anon)', 'select public.neighbor_wait_notify()');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

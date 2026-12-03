@@ -682,6 +682,32 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 #fqpop .fqdots{display:flex;justify-content:center;gap:6px;margin-top:12px}#fqpop .fqdots i{width:8px;height:8px;border-radius:50%;background:rgba(59,29,8,.3)}#fqpop .fqdots i.on{background:var(--fi);width:20px;border-radius:9px}
 #fqpop .fqpair{display:flex;justify-content:center;align-items:center;margin-top:12px}#fqpop .fqpair .ava{width:70px;height:70px;border:4px solid #fff;font-size:1.5rem}#fqpop .fqpair b{width:32px;height:32px;border-radius:50%;background:var(--fb);color:#fff;display:grid;place-items:center;margin:0 -8px;z-index:2;font-size:1rem;border:3px solid var(--fy)}
 #fqpop .fqcf i{position:absolute;display:block;animation:fqcf 1.1s ease-out both}@keyframes fqcf{from{transform:translateY(-60px) rotate(0);opacity:0}30%{opacity:1}to{transform:translateY(0) rotate(200deg);opacity:1}}
+/* 가입 직후 첫 이웃 한 명 소개 · 근처에 이웃이 없을 때 (2026-12-03 대표 확정 시안 signup_neighbors_v3 · signup_wait_v1) */
+#fipop{position:fixed;inset:0;z-index:1050;background:rgba(20,30,24,.38);display:flex;align-items:center;justify-content:center;padding:20px 18px}
+#fipop .fic{position:relative;width:100%;max-width:350px;max-height:100%;overflow:auto;border-radius:26px;background:var(--color-surface);color:var(--ink);box-shadow:0 18px 44px rgba(20,30,24,.32);animation:fiin .34s ease-out}
+@keyframes fiin{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+.fihero{position:relative;height:min(292px,38vh);background:var(--color-primary-light)}
+.fisl{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.fisl::-webkit-scrollbar{display:none}
+.fisl img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;display:block}
+.fieye{position:absolute;left:14px;top:14px;max-width:calc(100% - 28px);background:var(--color-surface);color:var(--color-primary-dark);font-size:.8rem;font-weight:800;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.96}
+.fitag{position:absolute;left:14px;bottom:40px;max-width:calc(100% - 28px);background:var(--color-primary-dark);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.88}
+.fidots{position:absolute;right:14px;bottom:18px;display:flex;gap:5px}.fidots i{width:6px;height:6px;border-radius:999px;background:#fff;opacity:.55}.fidots i.on{width:16px;opacity:1}
+.fibody{padding:0 18px 14px}
+.fiwho{display:flex;align-items:flex-end;gap:11px;margin-top:-24px;position:relative}.fiwho .ava{width:58px;height:58px;flex:none;border:3.5px solid var(--color-surface);box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:1.2rem}
+.fiwho>div:last-child{min-width:0;transform:translateY(8px)}.fiwho b{display:block;font-size:1.06rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fiwho span{display:block;font-size:.78rem;color:var(--color-text-muted);margin-top:1px}
+.fisay{margin:18px 0 10px;font-size:.89rem;line-height:1.65}
+.fichips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}.fichips>span:not(.wavebadge){font-size:.75rem;font-weight:700;border-radius:999px;padding:5px 11px;background:var(--color-bg);color:var(--color-primary)}
+.fibt{display:flex;gap:8px}.fibt button{border-radius:15px;font:inherit;font-weight:800;font-size:.92rem;padding:13px 0;cursor:pointer}
+.fibt .a{flex:1.5;border:0;background:var(--color-primary);color:#fff}.fibt .b{flex:1;border:1.5px solid var(--line);background:var(--color-surface);color:var(--ink)}
+.fift{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font-size:.76rem;color:var(--color-text-muted)}.fift button{border:0;background:none;font:inherit;font-weight:700;color:var(--color-text-muted);padding:6px 4px;cursor:pointer}
+#fipop .fic.w{padding:26px 20px 8px;text-align:center}
+.fipin{width:74px;height:74px;border-radius:50%;background:var(--color-primary-light);margin:0 auto 14px;display:grid;place-items:center;font-size:2.1rem;position:relative}.fipin:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px dashed var(--color-primary-light)}
+.fieye2{display:inline-block;background:var(--color-bg);color:var(--color-primary);font-size:.78rem;font-weight:800;border-radius:999px;padding:5px 12px;margin-bottom:10px}
+.fic.w h3{margin:0 0 10px;font-size:1.15rem;line-height:1.45}.fic.w p{margin:0 0 16px;font-size:.89rem;line-height:1.75}
+.fistrip{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:left}.fistrip h4{margin:0 0 9px;font-size:.79rem;font-weight:700;color:var(--color-text-muted);display:flex;justify-content:space-between;align-items:center;gap:8px}.fistrip h4 button{border:0;background:none;font:inherit;font-weight:700;color:var(--color-primary);padding:2px 0;flex:none;cursor:pointer}
+.fistrip>div{display:flex;gap:7px}.fistrip img{flex:1;min-width:0;width:33%;height:86px;object-fit:cover;border-radius:12px;cursor:pointer}
+.fix{display:block;width:100%;border:0;background:none;font:inherit;font-size:.78rem;font-weight:700;color:var(--color-text-muted);padding:12px 0 10px;cursor:pointer}
+.fibar{position:sticky;bottom:0;z-index:5;background:var(--color-surface);padding:9px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:8px}.fibar p{margin:0 0 7px;font-size:.75rem;color:var(--color-text-muted);text-align:center}
 .fqbar{position:sticky;bottom:0;z-index:5;background:#FFD95C;color:#3B1D08;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.14);margin-top:8px}.fqbar>b{display:block;font-size:.9rem;margin-bottom:8px}.fqbar .fqtwo{display:flex;gap:8px}
 #v-room.cth{isolation:isolate}#ctSnow{position:sticky;top:0;height:0;flex:none;z-index:-1;pointer-events:none}#ctSnow>div{position:absolute;left:0;right:0;top:0;height:100vh;overflow:hidden}
 #ctSnow i{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:ctfall linear infinite;will-change:transform}@keyframes ctfall{0%{transform:translate(0,0)}50%{transform:translate(14px,52vh)}100%{transform:translate(-6px,104vh)}}
@@ -1920,7 +1946,7 @@ function renderObReady(){
   $('#obRing').className='ring'+(done?'':' wait'); $('#obRing').textContent = done?'✓':'2'; $('#obFootT').textContent = done?'3단계 중 3단계':'3단계 중 2단계'; $('#obFootS').textContent = done?'모두 준비됐어요':'내 뜨개 단계만 남았어요'; $('#obStart').disabled=!done;
 }
 function obSkills(){ obReturn=true; openSlides(()=>openSkills()); }
-function obStart(){ obReturn=false; go('map'); setTimeout(pushSetup, 2500); setTimeout(()=>loadHomeNotice(true), 6000); supCheckIn().then(maybeSupporterPrompt); }
+function obStart(){ obReturn=false; go('map'); setTimeout(fiStart, 1800); supCheckIn().then(maybeSupporterPrompt); }
 async function pickAvatar(file){
   if(!file) return; try{
     const blob=await shrinkImage(file, 640); const path=`${me.id}/${Date.now()}.jpg`;
@@ -3058,6 +3084,7 @@ async function openProfile(id, back, own){
   show('profile'); bindTabSwipe('#v-profile', '#profTabs');
   loadUserFeed(id, profTab, $('#profFeed'));
   if(!staff && r && r.status==='pending' && r.addressee_id===me.id) $('#profBody').insertAdjacentHTML('beforeend', `<div class="fqbar" id="fqBar"><b>💌 ${esc(p.nickname)} 님이 뜨친을 신청했어요</b><div class="fqtwo"><button type="button" class="a" onclick="fqAccept('${id}')">뜨친 할래요! 🙌</button><button type="button" class="b" onclick="this.closest('.fqbar').remove()">다음에</button></div><button type="button" style="display:block;width:100%;border:0;background:none;font:inherit;font-size:.75rem;text-decoration:underline;color:#3B1D08;opacity:.7;padding-top:8px;cursor:pointer" onclick="fqDecline('${id}')">정중히 거절하기</button></div>`);
+  if(!staff && !r && fi && fi.kind==='one' && fi.p && fi.p.id===id && !fi.sent) $('#profBody').insertAdjacentHTML('beforeend', `<div class="fibar" id="fiBar"><p>인사를 보내면, 상대가 수락할 때 뜨친이 돼요</p><button type="button" class="btn" onclick="fiHello()">👋 인사하기</button></div>`);
 }
 function closeProfile(){ profBack=null; navBack('map'); }
 function profileMenu(){ const id=profId; openSheet(`<button class="btn o" onclick="closeSheet();reportUser('${id}')">${ico('report')} 신고</button><button class="btn r" onclick="closeSheet();blockUser('${id}')">차단</button><button class="btn o" onclick="closeSheet()">취소</button>`); }
@@ -3092,6 +3119,57 @@ async function loadUserFeed(uid, tab, el){
   if(mine && (tab==='posts'||tab==='works')){ let cq=sb.from('posts').select('id',{count:'exact',head:true}).eq('author_id', me.id).is('parent_id', null).not('archived_at','is',null); if(tab==='works') cq=cq.not('work_id','is',null);
     const { count } = await cq; if(count && el.isConnected) el.insertAdjacentHTML('beforeend', `<button type="button" class="arcmore" onclick="openArchivedPosts()"><span>보관한 글 ${count}</span><small>나만 볼 수 있어요 ›</small></button>`); }
 }
+// ===== 가입 직후 첫 이웃 한 명 소개 (2026-12-03 대표 확정 시안 signup_neighbors_v3 · signup_wait_v1, schema 182) =====
+// 가입을 마치고 지도가 보인 뒤 한 번. 서버(first_intro)가 승인된 완성작품이 있는 이웃 한 명(10km → 30km)을 고른다. 사진이 먼저, 큰 버튼은 '작품 구경하기'.
+// 근처에 이웃이 없으면 기다려 달라는 카드. 이 카드가 뜬 날은 시작 공지 팝업을 띄우지 않고, 알림 허용은 인사를 보낸 직후나 카드를 닫은 뒤에 묻는다. 거리 숫자는 쓰지 않는다
+let fi=null;
+const FI_HI=['안녕하세요, 오늘 가입한 이웃이에요 🧶','작품이 예뻐서 인사드려요!'];
+async function fiStart(){
+  let r=null; try{ const { data, error }=await sb.rpc('first_intro'); if(!error) r=data; }catch(e){}
+  const ok = r && ((r.kind==='one' && r.p && (r.photos||[]).length) || r.kind==='wait');
+  if(!ok){ setTimeout(pushSetup, 700); setTimeout(()=>loadHomeNotice(true), 4200); return; }
+  hnOnce=true; try{ sessionStorage.setItem('kn_hn_once','1'); }catch(e){}
+  if(view!=='map' || $('#sheetwrap').classList.contains('on') || $('#askdlg') || $('#fqpop')) return setTimeout(pushSetup, 900);
+  fi=r; fi.sent=false; fiDraw(); }
+function fiWrap(html){ let w=$('#fipop'); if(!w){ w=document.createElement('div'); w.id='fipop'; w.onclick=e=>{ if(e.target===w) fiClose(); }; document.body.appendChild(w); } w.innerHTML=html; }
+function fiClose(quiet){ const had=!!$('#fipop'); $('#fipop')?.remove(); if(had && !quiet) setTimeout(pushSetup, 900); }
+function fiTagText(x){ return '완성작품'+(x && x.t ? ' · '+x.t : ''); }
+function fiDot(el){ const i=Math.round(el.scrollLeft/Math.max(1, el.clientWidth)); document.querySelectorAll('#fipop .fidots i').forEach((d,k)=>d.classList.toggle('on', k===i)); const tg=$('#fiTag'); if(tg && fi && fi.photos && fi.photos[i]) tg.textContent=fiTagText(fi.photos[i]); }
+function fiDraw(){ const r=fi; if(!r) return;
+  if(r.kind==='wait'){ const ph=r.photos||[];
+    return fiWrap(`<div class="fic w"><div class="fipin">🧶</div>${r.first && r.dong?`<span class="fieye2">${esc(r.dong)}에 가장 먼저 오셨어요</span>`:''}
+      <h3>아직 근처에 뜨개 이웃이 없어요</h3><p>하지만 매일 새 이웃이 찾아오고 있어요.<br>곧 오실 이웃을 위해<br><b>잠시 머물며 기다려 주세요.</b></p>
+      <button type="button" class="btn" onclick="fiWait(this)">이웃이 오면 알려 주세요</button>
+      ${ph.length?`<div class="fistrip"><h4><span>기다리는 동안, 다른 동네 이웃의 작품</span><button type="button" onclick="fiMore()">더 보기 ›</button></h4><div>${ph.map(x=>`<img src="${esc(x.u)}" alt="" data-p="${esc(x.post||'')}" onclick="fiPost(this.dataset.p)">`).join('')}</div></div>`:''}
+      <button type="button" class="fix" onclick="fiClose()">닫기</button></div>`); }
+  const p=r.p, ph=r.photos||[], sub=[p.dong_name, lvShort(p)].filter(Boolean).join(' · ');
+  const eye = r.near ? (r.dong ? r.dong+' 근처에 이런 이웃이 있어요' : '근처에 이런 이웃이 있어요') : '같은 지역에 이런 이웃이 있어요';
+  const say=[r.making?`요즘 ‘${esc(r.making)}’ 뜨는 중이에요.`:'', r.works>0?`완성작품을 ${r.works}개 올린 이웃이에요.`:''].filter(Boolean).join('<br>');
+  fiWrap(`<div class="fic"><div class="fihero"><div class="fisl" onscroll="fiDot(this)">${ph.map(x=>`<img src="${esc(x.u)}" alt="">`).join('')}</div><span class="fieye">${esc(eye)}</span><span class="fitag" id="fiTag">${esc(fiTagText(ph[0]))}</span>${ph.length>1?`<div class="fidots">${ph.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}</div>
+    <div class="fibody"><div class="fiwho">${avatar(p,true)}<div><b>${esc(p.nickname||'이웃')}</b><span>${esc(sub)}</span></div></div>
+      ${say?`<p class="fisay">${say}</p>`:'<p class="fisay"></p>'}
+      <div class="fichips">${p.wave?`<span class="wavebadge">${ico('wave')} 뜨개 친구 찾는 중</span>`:''}<span>${r.near?'가까운 이웃':'같은 지역 이웃'}</span></div>
+      <div class="fibt"><button type="button" class="a" onclick="fiLook()">작품 구경하기</button><button type="button" class="b" onclick="fiHello()">👋 인사하기</button></div>
+      <div class="fift"><span>내일 또 한 분 소개해 드릴게요</span><button type="button" onclick="fiClose()">닫기</button></div></div></div>`); }
+async function fiLook(){ const id=fi?.p?.id; if(!id) return; fiClose(true); await openProfile(id); const b=document.querySelector('#profTabs [data-t="works"]'); if(b) b.click(); }
+function fiHello(){ const p=fi?.p; if(!p) return;
+  openSheet(`<b>${esc(p.nickname||'이웃')} 님께 인사하기</b><p class="muted" style="margin:0">수락하면 알려 드릴게요. 답이 늦어도 괜찮아요.</p>
+    <div class="frchips">${FI_HI.map((x,i)=>`<button type="button" class="${i?'':'on'}" onclick="frPick(this)">${esc(x)}</button>`).join('')}</div>
+    <textarea id="reqMsg" maxlength="100" placeholder="직접 쓰기 (선택)" oninput="if(this.value.trim()) document.querySelectorAll('.frchips button').forEach(x=>x.classList.remove('on'))"></textarea><button class="btn" id="fiSendBtn" onclick="fiSend()">인사 보내기</button>`); }
+async function fiSend(){ const p=fi?.p; if(!p) return; const btn=$('#fiSendBtn'); if(btn){ if(btn.disabled) return; btn.disabled=true; }
+  const typed=($('#reqMsg')?.value||'').trim(); const msg=typed || ($('.frchips button.on')?.textContent||'').trim() || null;
+  const { error } = await sb.from('friendships').insert({ requester_id:me.id, addressee_id:p.id, message:msg });
+  if(error && error.code!=='23505'){ if(btn) btn.disabled=false; return toast(error.message.replace(/^.*?: /,'')); }
+  fi.sent=true; closeSheet(); fiClose(true); $('#fiBar')?.remove(); toast('인사를 건넸어요'); metaEvent('friend_request');
+  try{ localStorage.setItem('kn_push_asked','1'); }catch(e){} setTimeout(()=>pushNudge('friend'), 1200);
+  if(view==='profile' && profId===p.id) openProfile(p.id, true); }
+async function fiWait(b){ if(b){ if(b.disabled) return; b.disabled=true; }
+  try{ await sb.rpc('first_intro_wait'); }catch(e){}
+  fiClose(true); toast('이웃이 오면 알려 드릴게요');
+  try{ localStorage.setItem('kn_push_asked','1'); }catch(e){}
+  const st=await pushState(); if(st==='granted') pushRegister(); else if(st==='denied') pushHow(); else if(st!=='none') await pushAsk(); }
+function fiPost(id){ if(!id) return; fiClose(true); openPost(id); }
+function fiMore(){ fiClose(true); openLink({ type:'view', view:'comm', tab:'work' }); }
 async function requestFriend(id, wave){
   const { data:rel } = await sb.from('friendships').select('requester_id,addressee_id,status,created_at').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).limit(1);
   const r = rel?.[0];
@@ -3149,6 +3227,7 @@ function fqChips(p){ const my=myProfile||{}, c=[]; if(p.dong_name && p.dong_name
   const ex=fq.extra[p.id]; if(ex && Array.isArray(ex.available) && Array.isArray(my.available)){ const k=ex.available.find(a=>my.available.includes(a)); if(k && AVAIL[k]) c.push(AVAIL[k]+'에 떠요'); }
   return c.length?`<div class="fqchips">${c.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''; }
 function fqWhy(id){ const ex=fq.extra[id]; if(!ex) return '';
+  if(ex.first) return `<div class="fqwhy"><h4>새로 가입한 이웃이에요</h4><div>knitup 이 회원님을 첫 이웃으로 소개했어요. 반갑게 맞아 주시면 큰 힘이 돼요.</div></div>` + (ex.looking ? `<div class="fqwhy"><h4>이런 뜨친을 찾고 있어요</h4><div>${esc(ex.looking)}</div></div>` : '');
   return (ex.why && ex.why.length ? `<div class="fqwhy"><h4>knitup 이 두 분을 소개한 이유</h4>${ex.why.map(t=>`<div>· ${esc(t)}</div>`).join('')}</div>` : '') + (ex.looking ? `<div class="fqwhy"><h4>이런 뜨친을 찾고 있어요</h4><div>${esc(ex.looking)}</div></div>` : ''); }
 function fqDraw(step){
   const r=fq.rows[fq.i]; if(!r) return fqClose(); const p=r.requester, id=r.requester_id;
@@ -3166,7 +3245,8 @@ function fqDraw(step){
     return; }
 }
 async function fqLoadExtra(id){ if(fq.extra[id]) return fq.extra[id];
-  const ex={ open:false, bio:'', available:null, photos:[], why:[] }; fq.extra[id]=ex;
+  const ex={ open:false, bio:'', available:null, photos:[], why:[], first:false }; fq.extra[id]=ex;
+  try{ const { data:f1 }=await sb.rpc('first_intro_from', { p_from:id }); ex.first = f1===true; }catch(e){}
   try{ const { data:why }=await sb.rpc('friend_rec_reasons', { p_other:id }); if(why && Array.isArray(why.reasons)){ ex.why=why.reasons; ex.looking=why.looking||''; } else if(Array.isArray(why)) ex.why=why; }catch(e){}
   try{ const [{ data:pr }, { data:ws }] = await Promise.all([sb.from('profiles').select('bio,now_making,available').eq('id', id).maybeSingle(), sb.from('posts').select('photos').eq('author_id', id).is('parent_id', null).not('work_id','is',null).order('created_at',{ascending:false}).limit(3)]);
     ex.bio = pr?.bio || (pr?.now_making?`지금 뜨는 것: ${pr.now_making}`:''); ex.available=pr?.available||null; ex.photos=(ws||[]).map(w=>(w.photos||[])[0]).filter(Boolean); }catch(e){}

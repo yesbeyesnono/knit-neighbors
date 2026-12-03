@@ -2362,3 +2362,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 181. 도안 후보: 막 적어도 서버가 정리 (2026-12-03 대표 지시, 마이그레이션 source_tidy — 원본 supabase/source_tidy.sql)
 --   _src_known_maker · _src_tidy(기호 풀기 · 만든 곳만 · 흔한 옷 이름) → work_source_add 가 한 번 다듬음 · admin_source_list 는 안 쓰인 후보를 올리지 않음
+
+-- 182. 가입 직후 첫 이웃 한 명 소개 · 근처에 이웃이 없으면 기다려 달라는 카드 (2026-12-03 대표 확정 시안 signup_neighbors_v3 · signup_wait_v1, 마이그레이션 first_intro · first_intro_2 — 원본 supabase/first_intro.sql)
+--   표 first_intros · neighbor_waits · intro_skip(첫 이웃으로 소개하지 않을 계정, 값은 DB 에만) · first_intro() · first_intro_wait() · first_intro_from() · neighbor_wait_notify()(크론 neighbor-wait 매시 5분)
