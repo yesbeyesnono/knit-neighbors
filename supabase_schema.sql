@@ -2359,3 +2359,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 180. 지도: 한 화면에 20개까지 · 겹치면 순위 높은 핀만 (2026-12-02 대표 확정 시안 map_limit_v2, 마이그레이션 nearby_v2 — 원본 supabase/nearby_v2.sql)
 --   nearby_profiles_v2 = nearby_profiles + pri(보이는 순위: 2 작가 · 3 손 든 이웃 · 4 내 뜨친 · 5 요즘 활동 많은 이웃 · 6 새로 가입 · 7 나머지 · 8 오래 미접속). 옛 앱은 nearby_profiles 그대로
+
+-- 181. 도안 후보: 막 적어도 서버가 정리 (2026-12-03 대표 지시, 마이그레이션 source_tidy — 원본 supabase/source_tidy.sql)
+--   _src_known_maker · _src_tidy(기호 풀기 · 만든 곳만 · 흔한 옷 이름) → work_source_add 가 한 번 다듬음 · admin_source_list 는 안 쓰인 후보를 올리지 않음

@@ -342,6 +342,8 @@ begin
   out := pg_temp.must_fail(out, 'friend_request_remind_100(anon)', 'select public.friend_request_remind_100()');   -- schema 172
   out := pg_temp.must_fail(out, 'supporter_apply_add(anon)', 'select public.supporter_apply_add(null, ''x'')');   -- schema 179
   out := pg_temp.must_fail(out, 'admin_supporter_applies(anon)', 'select public.admin_supporter_applies()');
+  out := pg_temp.must_fail(out, '_src_tidy(anon)', 'select public._src_tidy(''pattern'', '''', ''x'')');   -- schema 181
+  out := pg_temp.must_fail(out, '_src_known_maker(anon)', 'select public._src_known_maker(''x'')');
   out := pg_temp.must_fail(out, 'select supporter_applies(anon)', 'select count(*) from public.supporter_applies');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
