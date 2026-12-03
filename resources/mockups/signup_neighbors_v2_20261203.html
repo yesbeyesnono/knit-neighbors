@@ -1,0 +1,90 @@
+<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:#E9E6DC}
+body{width:420px;font-family:'Malgun Gothic',sans-serif;color:#22362A;letter-spacing:-.02em;padding:20px 16px 26px;box-sizing:border-box}
+h1{font-size:21px;margin:0 0 6px;line-height:1.35}.sub{color:#55604F;font-size:13px;margin-bottom:16px;line-height:1.55}
+.col{margin-bottom:22px}.cap{font-weight:800;font-size:15.5px;margin-bottom:3px}
+.desc{font-size:12.6px;color:#55604F;line-height:1.55;margin-bottom:8px}
+.ph{border:5px solid #22362A;border-radius:24px;overflow:hidden;background:#D9DDD3;position:relative;height:640px}
+.top{background:#22362A;color:#fff;font-weight:800;font-size:15px;padding:13px 16px}
+.mapbg{position:absolute;inset:44px 0 0 0;background:
+ linear-gradient(115deg,transparent 46%,#fff 46%,#fff 48%,transparent 48%),
+ linear-gradient(20deg,transparent 60%,#fff 60%,#fff 62%,transparent 62%),
+ linear-gradient(80deg,transparent 30%,#fff 30%,#fff 31.5%,transparent 31.5%),#E6E8DF}
+.dim{position:absolute;inset:0;background:rgba(20,30,24,.48)}
+.card{position:absolute;left:16px;right:16px;top:62px;background:#fff;border-radius:22px;padding:18px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.card h2{margin:0 0 3px;font-size:17px;text-align:center;line-height:1.4}
+.card .lead{margin:0 0 13px;font-size:12.6px;color:#55604F;text-align:center;line-height:1.5}
+.who{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.av{width:48px;height:48px;border-radius:50%;background:#DDE8D6;color:#3E6B48;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;position:relative}
+.av i{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid #F0D27A;display:grid;place-items:center;font-size:10.5px;font-style:normal}
+.who b{display:block;font-size:15.5px}.who span{display:block;font-size:12px;color:#55604F;margin-top:1px}
+.pics{display:flex;gap:7px;margin-bottom:11px}.pics div{flex:1;height:92px;border-radius:12px;position:relative;overflow:hidden}
+.pics div em{position:absolute;left:6px;bottom:6px;background:rgba(34,54,42,.78);color:#fff;font-style:normal;font-size:9.5px;font-weight:700;border-radius:999px;padding:2px 7px}
+.p1{background:linear-gradient(135deg,#D8C7A8,#A9B48C)}.p2{background:linear-gradient(135deg,#E8B94A,#F4E3C0)}.p3{background:linear-gradient(135deg,#A9B8C8,#D5DDD0)}
+.why{background:#F3F1EA;border-radius:14px;padding:11px 13px;margin-bottom:12px}
+.why h3{margin:0 0 6px;font-size:12.2px;color:#55604F;font-weight:700}
+.why p{margin:0;font-size:13px;line-height:1.75;display:flex;gap:7px}.why p u{text-decoration:none;flex:none;width:17px;height:17px;border-radius:50%;background:#3E6B48;color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;margin-top:3px}
+.btns{display:flex;gap:8px}.btns button{flex:1;border-radius:14px;font-weight:800;font-size:14px;padding:12px;font-family:inherit}
+.b1{border:0;background:#3E6B48;color:#fff}.b2{border:1.5px solid #D9DDD3;background:#fff;color:#22362A}
+.foot{margin:11px 0 0;padding-top:10px;border-top:1px solid #EEECE4;font-size:12px;color:#55604F;text-align:center;line-height:1.55}.foot b{color:#3E6B48}
+.later{display:block;width:100%;border:0;background:none;color:#55604F;font-weight:700;font-size:13.5px;padding:9px 0 2px;font-family:inherit}
+/* 프로필 화면 */
+.pro{position:absolute;inset:44px 0 0 0;background:#F3F1EA;padding:14px}
+.pro .who{background:#fff;border-radius:16px;padding:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.grid div{height:104px;border-radius:10px}
+.bar{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:11px 14px;display:flex;gap:8px;border-top:1px solid #E4E2D8}
+.tabs{display:flex;gap:6px;padding:10px 12px;background:#F3F1EA}.tabs span{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;color:#55604F;position:relative}.tabs .on{background:#3E6B48;color:#fff}
+.tabs .dot::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#D8483B}
+.mini{background:#fff;border-radius:16px;margin:4px 12px;padding:13px}
+.steps{background:#fff;border-radius:14px;padding:4px 14px}
+.steps div{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #EEECE4;font-size:12.8px;line-height:1.55}.steps div:last-child{border:0}
+.steps u{text-decoration:none;flex:none;font-weight:800;color:#3E6B48;width:62px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:12.4px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #EEECE4;vertical-align:top;line-height:1.5}th{background:#22362A;color:#fff;font-weight:700}
+td:first-child{font-weight:800;white-space:nowrap}
+.note{background:#fff;border-radius:14px;padding:12px 14px;font-size:12.6px;line-height:1.7}.note b{color:#3E6B48}
+</style>
+<h1>가입하자마자 첫 이웃 한 명 소개 (시안 v2)</h1>
+<div class="sub">세 명을 늘어놓지 않고, 고른 한 명을 지금의 '오늘의 추천 뜨친' 카드 모양 그대로 보여 줘요. 그분이 올린 작품 사진이 함께 보여요. 닉네임·사진은 예시예요.</div>
+
+<div class="col"><div class="cap">① 가입을 마치고 [시작하기]를 누르면</div><div class="desc">지도 위에 가운데 카드로 한 번 떠요. 맨 아래 한 줄로 "매일 한 분씩 소개한다"는 것을 알려 줘요.</div>
+<div class="ph"><div class="top">우리 동네 뜨개 지도</div><div class="mapbg"></div><div class="dim"></div>
+<div class="card"><h2>첫 뜨개 이웃을 소개해요 🧶</h2><p class="lead">knitup 이 회원님께 어울리는 이웃을 골랐어요.</p>
+<div class="who"><div class="av">솜<i>✋</i></div><div><b>솜사탕뜨개</b><span>가까운 이웃 · 대바늘 3단계</span></div></div>
+<div class="pics"><div class="p1"><em>완성작품</em></div><div class="p2"><em>완성작품</em></div><div class="p3"></div></div>
+<div class="why"><h3>knitup 이 이 분을 소개한 이유</h3>
+<p><u>1</u><span><b>가까운 이웃</b>이에요</span></p>
+<p><u>2</u><span><b>뜨개 친구</b>를 찾고 있어요</span></p>
+<p><u>3</u><span>완성작품을 <b>꾸준히 올려요</b></span></p></div>
+<div class="btns"><button class="b1">인사하기</button><button class="b2">프로필 보기</button></div>
+<p class="foot">이런 이웃을 <b>매일 한 분씩</b> 소개해 드려요<br>커뮤니티 › 친구</p>
+<button class="later">나중에</button></div></div></div>
+
+<div class="col"><div class="cap">② [프로필 보기] — 어떤 분인지 둘러보기</div><div class="desc">지금 있는 프로필 화면이 열려요. 작품과 글을 보고, 마음에 들면 여기서 인사해요. 뒤로 가면 지도예요.</div>
+<div class="ph" style="height:400px"><div class="top">‹ &nbsp;솜사탕뜨개</div>
+<div class="pro"><div class="who"><div class="av">솜<i>✋</i></div><div><b>솜사탕뜨개</b><span>연희동 · 대바늘 3단계 · 완성작품 7개</span></div></div>
+<div class="grid"><div class="p1"></div><div class="p2"></div><div class="p3"></div><div class="p3"></div><div class="p1"></div><div class="p2"></div></div></div>
+<div class="bar btns"><button class="b1">인사하기</button></div></div></div>
+
+<div class="col"><div class="cap">③ 다음 날부터 — 친구 탭에서 이어져요</div><div class="desc">지금 있는 기능 그대로예요. 새 추천이 있으면 친구 탭에 빨간 점이 떠요.</div>
+<div class="ph" style="height:250px"><div class="top">커뮤니티</div>
+<div class="tabs"><span>우리 동네</span><span>전체</span><span class="on dot">친구</span><span>완성작품</span></div>
+<div class="mini"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:10px"><span>오늘의 추천 뜨친</span><span style="color:#8B9285;font-weight:600;font-size:11.5px">내일 또 한 분</span></div>
+<div class="who" style="margin:0"><div class="av">코</div><div><b>코바늘언니</b><span>가까운 이웃 · 코바늘 4단계</span></div></div></div></div></div>
+
+<div class="col"><div class="cap">차츰 알아가는 순서</div>
+<div class="steps">
+<div><u>가입한 날</u><span>첫 이웃 한 명 소개(이 시안). 인사하거나, 프로필만 둘러봐도 돼요</span></div>
+<div><u>다음 날~</u><span>친구 탭에서 매일 한 명. 빨간 점으로만 알려요</span></div>
+<div><u>토요일</u><span>한 주에 한 번 알림으로 추천(지금 그대로)</span></div>
+<div><u>단계 체크 뒤</u><span>기법·단계·시간대까지 맞춘 추천으로 바뀌어요</span></div></div></div>
+
+<div class="col"><div class="cap">첫 한 명을 고르는 법</div>
+<table><tr><th>순서</th><th>조건</th></tr>
+<tr><td>꼭</td><td>작품 사진이 있는 회원(완성작품 인증이나 사진 글) · 최근 7일 안에 온 회원</td></tr>
+<tr><td>먼저</td><td>손 든 이웃 → 신청을 수락해 본 이웃 → 완성작품이 많은 이웃</td></tr>
+<tr><td>거리</td><td>가까운 순서로 10km → 없으면 30km 까지. 그래도 없으면 띄우지 않아요</td></tr>
+<tr><td>빼기</td><td>추천·핀을 끈 회원, 작가·가게, 팀원 계정, 답 안 한 신청이 여럿 쌓인 회원</td></tr></table></div>
+
+<div class="col"><div class="cap">함께 정할 것</div>
+<div class="note">· 멀리 있는 분(10~30km)은 '가까운 이웃' 대신 <b>'같은 지역 이웃'</b>이라고 적어요. 거리 숫자는 쓰지 않아요.<br>· [인사하기]는 <b>지금의 인사 창</b>(인사말은 선택)을 그대로 써요.<br>· 카드는 <b>한 번만</b> 떠요. 이 카드가 뜬 날은 앱 시작 공지 팝업을 띄우지 않아요.<br>· 같은 분이 여러 새 회원에게 몰리지 않게, 한 분은 <b>하루에 다섯 번까지만</b> 첫 이웃으로 소개해요.</div></div>
