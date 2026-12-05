@@ -219,18 +219,32 @@ function applyRegion(id) {
   SKY.day = SKYD[id]; if (!S.night) sky.material.map = SKY.day;
   reshuffle(R.names || NAMES0); regUi();
 }
-function openRegion() {
-  const R = RG(), hd = t => `<p class="note" style="margin:10px 2px 7px;font-weight:800;color:#22362A">${t}</p>`;
-  sheet('마을 옮기기', `지금 ${R.name} · ${S.room}번 방`, hd('이 마을의 방') + R.rooms.map((r, i) => `<div class="mapi" data-a="room" data-v="${i + 1}" style="${S.room === i + 1 ? 'box-shadow:inset 0 0 0 3px #3E6B48' : ''}"><i style="background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-weight:800;color:#22362A">${i + 1}</i><div><b class="j">${i + 1}번 방</b><small>${r[0]}/100명${r[1] ? ' · ' + r[1] : ''}</small></div>${r[0] >= 100 ? '<em style="background:#8B9285">가득</em>' : S.room === i + 1 ? '<em style="background:#3E6B48">여기</em>' : ''}</div>`).join('')
-    + '<p class="note" style="margin-top:2px">한 방에는 <b>100명</b>까지 들어가요. 사람이 늘면 방이 저절로 늘어나고, <b>뜨친·같은 동네 이웃</b>이 있는 방으로 먼저 들어가요.</p>'
-    + hd('다른 지역') + REGIONS.map(r => `<div class="mapi" data-a="region" data-v="${r.id}" style="${r.id === S.region ? 'box-shadow:inset 0 0 0 3px #3E6B48' : ''}"><i style="background:${r.col}"></i><div><b class="j">${r.name}</b><small>${r.sub}</small></div><em style="background:#3E6B48">${r.online}명</em></div>`).join('')
-    + REGIONS_SOON.map(n => `<div class="mapi" style="opacity:.5;cursor:default"><i style="background:#C9D3C4"></i><div><b class="j">${n}</b><small>이웃이 모이면 열려요</small></div><em style="background:#8B9285">준비 중</em></div>`).join('')
-    + '<p class="note">지역 마을에는 <b>그 지역의 실제 공방·카페</b>가 들어와요. 여행 가기 전에 들러 모임을 미리 볼 수도 있어요.</p>');
+const REG_AT = { seoul: [35, 22], gangneung: [71, 21], jeju: [33, 91], '부산 마을': [79, 66], '전주 마을': [37, 58], '대구 마을': [66, 50] };
+const satCol = p => p >= 0.9 ? '#D9644E' : p >= 0.6 ? '#E2A93B' : '#4FA36B', satWord = p => p >= 0.9 ? '붐벼요' : p >= 0.6 ? '활발해요' : '여유 있어요';
+const regSat = r => r.online / (r.rooms.length * 100);
+function openRegion(pick) {
+  const P = REGIONS.find(r => r.id === (pick || S.regPick || S.region)); S.regPick = P.id; const here = P.id === S.region, ps = regSat(P);
+  const pin = (r, soon) => { const at = REG_AT[soon ? r : r.id], on = !soon && r.id === P.id, p = soon ? 0 : regSat(r), c = soon ? '#B9C2B4' : satCol(p);
+    return `<div ${soon ? '' : `data-a="regPick" data-v="${r.id}"`} style="position:absolute;left:${at[0]}%;top:${at[1]}%;transform:translate(-50%,-50%);text-align:center;cursor:${soon ? 'default' : 'pointer'};opacity:${soon ? .75 : 1};z-index:${on ? 3 : 1}">
+      <div style="width:${on ? 58 : 48}px;height:${on ? 58 : 48}px;margin:0 auto;border-radius:50%;background:conic-gradient(${c} ${Math.round(p * 360)}deg,#fff 0);padding:5px;box-shadow:0 3px 0 rgba(34,54,42,.18)${on ? ',0 0 0 4px #22362A' : ''};${soon ? 'border:2px dashed #9AA394;background:#EEF1E8;' : ''}"><div style="width:100%;height:100%;border-radius:50%;background:${soon ? '#EEF1E8' : r.col};color:#fff;display:grid;place-items:center;font-weight:800;font-size:${on ? 15 : 13}px;line-height:1">${soon ? '<span style="color:#7C8676;font-size:10px">준비</span>' : `<span>${r.rooms.length}<small style="font-size:9px;font-weight:700;display:block;margin-top:1px">방</small></span>`}</div></div>
+      <div style="margin-top:4px;background:${on ? '#22362A' : '#fff'};color:${on ? '#fff' : '#22362A'};border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgba(34,54,42,.12)">${soon ? r.replace(' 마을', '') : r.short.replace(' 마을', '')}${soon ? '' : ` <span style="font-weight:600;opacity:.75">${r.online}명</span>`}</div></div>`; };
+  const map = `<div style="position:relative;width:100%;aspect-ratio:300/330;max-height:46vh;margin:0 auto;border-radius:22px;overflow:hidden;background:linear-gradient(#CFE7F1,#DDEFF3)">
+    <svg viewBox="0 0 300 330" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M95 40 140 28 185 22 205 45 222 85 240 130 252 180 245 225 215 248 180 255 150 268 115 262 88 270 75 240 85 205 70 175 85 150 72 120 95 105 80 75Z" fill="#E4EFD8" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><ellipse cx="100" cy="302" rx="30" ry="12" fill="#E4EFD8" stroke="#fff" stroke-width="6"/><path d="M150 40 165 90 175 150 190 215" fill="none" stroke="#D3E3C4" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/></svg>
+    ${REGIONS_SOON.map(n => pin(n, true)).join('')}${REGIONS.map(r => pin(r)).join('')}
+    <div style="position:absolute;right:10px;bottom:9px;display:flex;gap:9px;font-size:10.5px;font-weight:700;color:#55604F;background:rgba(255,255,255,.85);border-radius:99px;padding:4px 10px">${[['#4FA36B', '여유'], ['#E2A93B', '활발'], ['#D9644E', '붐빔']].map(([c, t]) => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:4px"></i>${t}</span>`).join('')}</div></div>`;
+  const bar = (n, c) => `<div style="height:8px;border-radius:99px;background:#E3E0D6;overflow:hidden;margin-top:6px"><div style="width:${Math.min(100, n)}%;height:100%;border-radius:99px;background:${c}"></div></div>`;
+  const rooms = P.rooms.map((r, i) => { const full = r[0] >= 100, cur = here && S.room === i + 1; return `<div class="mapi" ${here ? `data-a="room" data-v="${i + 1}"` : 'style="cursor:default"'} ${cur ? 'style="box-shadow:inset 0 0 0 3px #3E6B48"' : ''}><i style="background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-weight:800;color:#22362A">${i + 1}</i><div style="flex:1;min-width:0"><b class="j">${i + 1}번 방</b><small>${r[0]}/100명${r[1] ? ' · ' + r[1] : ''}</small>${bar(r[0], satCol(r[0] / 100))}</div>${full ? '<em style="background:#8B9285">가득</em>' : cur ? '<em style="background:#3E6B48">여기</em>' : ''}</div>`; }).join('');
+  sheet('마을 옮기기', `지금 ${RG().name} · ${S.room}번 방`, map
+    + `<div style="background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 10px"><div style="display:flex;align-items:center;gap:10px"><i style="width:14px;height:14px;border-radius:50%;background:${P.col};flex:none"></i><b class="j" style="font-size:18px;flex:1">${P.name}</b><em style="font-style:normal;font-weight:800;font-size:12px;color:#fff;background:${satCol(ps)};border-radius:99px;padding:4px 10px">${satWord(ps)}</em></div>
+      <div style="display:flex;gap:14px;margin-top:8px;font-size:13px;color:#55604F"><span>방 <b style="color:#22362A">${P.rooms.length}개</b></span><span>지금 <b style="color:#22362A">${P.online}명</b> / ${P.rooms.length * 100}명</span><span>${P.sub.split(' · ')[1] || ''}</span></div>${bar(ps * 100, satCol(ps))}</div>`
+    + rooms + (here ? '' : `<div class="buy"><button class="btn p" style="flex:1" data-a="region" data-v="${P.id}">${P.short}로 가기</button></div>`)
+    + '<p class="note">한 방에는 <b>100명</b>까지 들어가요. 사람이 늘면 방이 저절로 늘어나고, <b>뜨친·같은 동네 이웃</b>이 있는 방으로 먼저 들어가요. 지역 마을에는 그 지역의 실제 공방·카페가 들어와요.</p>');
 }
-ACT.regions = () => openRegion();
+ACT.regPick = id => openRegion(id);
+ACT.regions = () => { S.regPick = null; openRegion(); };
 ACT.room = v => { const n = +v, r = RG().rooms[n - 1]; if (r[0] >= 100) return toast('이 방은 가득 찼어요'); closeSheet(); if (n === S.room) return; fade(() => { S.room = n; reshuffle(); regUi(); toast(`${n}번 방으로 옮겼어요`); }); };
 ACT.region = id => { closeSheet(); if (id === S.region) return; standUp(); fade(() => { setArea('city'); applyRegion(id); player.group.position.set(0, 0, 11); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.34; cam.td = D0(); const R = RG(); place(R.name, `${R.plaza} · ${R.sub}`); }); };
-$('reg').onclick = openRegion; regUi();
+$('reg').onclick = () => ACT.regions(); regUi();
 
 // ---------- 거리의 가게 · 내 집
 function rndFit() { const by = k => ITEMS.filter(i => i.kind === k && !ME.mine.includes(i.id)), pick = a => a[Math.floor(Math.random() * a.length)], o = { top: pick(by('top')) }; if (Math.random() < 0.5) o.hat = pick(by('hat')); if (Math.random() < 0.5) o.scarf = pick(by('scarf')); if (Math.random() < 0.4) o.bag = pick(by('bag')); return o; }
@@ -373,7 +387,7 @@ frame();
 setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '마을 들어가기'; b.onclick = () => { $('load').classList.add('off'); cam.dist = 46; cam.pitch = 1.0; cam.yaw = cam.ty + 1.5; S.intro = 3.4; setTimeout(() => place(RG().plaza, '이웃을 눌러 입은 작품을 구경해 보세요'), 1800); setTimeout(() => toast(innerWidth < 900 ? '조이스틱으로 걷고, 화면을 끌어 둘러보세요' : 'WASD·조이스틱으로 걷고, 화면을 끌어 둘러보세요'), 5200); }; }, 900);
 if (location.hash === '#go') { $('load').classList.add('off'); }
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
-  const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); }
+  const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(q.get('pick') || undefined); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); }
   if (q.get('st')) { const s = W.streets.find(x => x.id === q.get('st')), d = +(q.get('s') || 30); $('load').style.display = 'none'; player.group.position.set(s.dx * d, 0, s.dz * d); player.face = s.a; cam.ty = cam.yaw = s.a + Math.PI + +(q.get('dy') || 0); cam.tp = cam.pitch = +(q.get('pitch') || 0.3); }
   if (q.get('fr')) { const n = people.find(p => !p.mq && !p.fixed && p.id !== 'guest'); if (q.get('fr') === '2') { S.friends.add(n.id); ACT.dm(n.id); } else { if (q.get('fr') === '3') S.friends.add(n.id); openNpc(n); } }
   if (q.get('in')) { const id = q.get('in'), it = W.interiors[id]; $('load').style.display = 'none'; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z - 2); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = cam.pitch = 0.42; cam.td = cam.dist = 9; if (q.get('decor')) openHome(); if (q.get('cs')) { S.cafe = +q.get('cs'); applyCafe(); if (q.get('pick')) openCafe(); } if (q.get('guest')) ACT.inviteGo('n1'); }
