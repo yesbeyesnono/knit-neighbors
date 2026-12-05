@@ -194,7 +194,7 @@ export function buildWorld(scene, DATA) {
     const mat = add(box(2.4, 0.04, 1.2), std('#3E6B48', { roughness: 1 }), g, 0, 0.02, d / 2 - 0.9, false);
     const pl = new THREE.PointLight('#FFE2B0', 28, 30, 1.4); pl.position.set(0, 3.6, 1); g.add(pl);
     for (const sx of [-1, 1]) { const lamp = add(new THREE.ConeGeometry(0.5, 0.5, 16, 1, true), std('#F6D58A', { side: THREE.DoubleSide, emissive: '#F6D58A', emissiveIntensity: 0.3 }), g, sx * w * 0.25, 3.3, 0, false); add(new THREE.CylinderGeometry(0.015, 0.015, 1.4, 4), std('#444'), g, sx * w * 0.25, 4.2, 0, false); }
-    const I = { id, cx, g, name, wallMat: wm, floorMat: fl.material, bounds: { x0: cx - w / 2 + 0.5, x1: cx + w / 2 - 0.5, z0: -d / 2 + 0.6, z1: d / 2 - 0.4 }, spawn: { x: cx, z: d / 2 - 1.8 }, w, d };
+    const I = { id, cx, g, name, light: pl, wallMat: wm, floorMat: fl.material, bounds: { x0: cx - w / 2 + 0.5, x1: cx + w / 2 - 0.5, z0: -d / 2 + 0.6, z1: d / 2 - 0.4 }, spawn: { x: cx, z: d / 2 - 1.8 }, w, d };
     W.interiors[id] = I;
     W.zones.push({ id: 'exit', x: cx, z: d / 2 - 0.8, r: 1.3, label: '거리로 나가기', area: id });
     return I;
@@ -252,17 +252,38 @@ export function buildWorld(scene, DATA) {
   // 카페: 작은 탁자들, 아무 데나 앉아 함께 뜨기
   {
     const I = interior('cafe', 500, { wall: '#F6E7DC', floor: '#CFAE82', name: DATA.cafe.name });
-    const g = I.g;
+    const g = I.g, C = W.cafe = { I, top: std('#F3EBDD', { roughness: 0.5 }), stools: [], props: {} };
     [[-4, -1.5], [0, 0.6], [4, -1.5], [-3.6, 2.6], [3.6, 2.6]].forEach(([tx, tz], ti) => {
-      add(new THREE.CylinderGeometry(0.85, 0.85, 0.1, 28), std('#F3EBDD', { roughness: 0.5 }), g, tx, 0.84, tz); add(new THREE.CylinderGeometry(0.1, 0.3, 0.8, 10), std('#6B5B4A'), g, tx, 0.4, tz);
+      add(new THREE.CylinderGeometry(0.85, 0.85, 0.1, 28), C.top, g, tx, 0.84, tz); add(new THREE.CylinderGeometry(0.1, 0.3, 0.8, 10), std('#6B5B4A'), g, tx, 0.4, tz);
       add(new THREE.CylinderGeometry(0.11, 0.09, 0.16, 12), std('#fff'), g, tx + 0.3, 0.97, tz + 0.1, false); add(new THREE.SphereGeometry(0.15, 12, 10), yarnBallMat(['#C98F7B', '#8FBF8A', '#F6D58A', '#B9A7C9', '#9FD4E3'][ti]), g, tx - 0.25, 1.02, tz - 0.1);
       W.colliders.push({ x: 500 + tx, z: tz, r: 0.95, area: 'cafe' });
-      for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + ti, x = tx + Math.sin(a) * 1.5, z = tz + Math.cos(a) * 1.5; stool(g, x, z, '#E9C9B5'); W.seats.push({ area: 'cafe', x: 500 + x, z, y: 0.08, rot: Math.atan2(tx - x, tz - z), kind: 'cafe', table: ti, taken: null }); }
+      for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + ti, x = tx + Math.sin(a) * 1.5, z = tz + Math.cos(a) * 1.5; const n0 = g.children.length; stool(g, x, z, '#E9C9B5'); C.stools.push(g.children[n0].material); W.seats.push({ area: 'cafe', x: 500 + x, z, y: 0.08, rot: Math.atan2(tx - x, tz - z), kind: 'cafe', table: ti, taken: null }); }
     });
-    add(box(6, 1.1, 1), std('#B8935F'), g, 0, 0.55, -4.6); add(box(6.2, 0.08, 1.2), std('#F3EBDD'), g, 0, 1.14, -4.6); W.boxes.push({ x: 500, z: -4.6, rot: 0, hw: 3.2, hd: 0.8, area: 'cafe' });
+    C.counter = std('#B8935F'); add(box(6, 1.1, 1), C.counter, g, 0, 0.55, -4.6); add(box(6.2, 0.08, 1.2), C.top, g, 0, 1.14, -4.6); W.boxes.push({ x: 500, z: -4.6, rot: 0, hw: 3.2, hd: 0.8, area: 'cafe' });
     W.npcSpots = W.npcSpots || {}; W.npcSpots.barista = { x: 500, z: -5.0, rot: 0 };
     const bd = add(new THREE.PlaneGeometry(5, 5 * 220 / 768), new THREE.MeshStandardMaterial({ map: signTexture(DATA.cafe.name, DATA.cafe.tag, '#C98F7B') }), g, 0, 3.4, -5.36, false);
     for (const sx of [-1, 1]) { add(box(2.4, 1.8, 0.1), std('#fff'), g, sx * 5, 2.4, -5.4, false); add(box(2.1, 1.5, 0.12), W.windowMat, g, sx * 5, 2.4, -5.38, false); }
+    C.signMat = bd.material;
+    const grp = k => { const p = new THREE.Group(); p.visible = false; g.add(p); C.props[k] = p; return p; };
+    { // 숲속 온실: 화분과 늘어진 덩굴
+      const p = grp('green'), leaf = std('#5E9A5A', { roughness: 1 }), leaf2 = std('#86B97C', { roughness: 1 }), pot = std('#C98F7B', { roughness: 0.9 });
+      for (const [x, z, s] of [[-6.9, -4.6, 1.3], [6.9, -4.6, 1.3], [-6.9, 0, 1], [6.9, 0, 1], [-6.9, 3.6, 1.2], [6.9, 3.6, 1.2], [-2, 4.4, 0.7], [2, 4.4, 0.7]]) {
+        add(new THREE.CylinderGeometry(0.32 * s, 0.24 * s, 0.5 * s, 12), pot, p, x, 0.25 * s, z);
+        for (let i = 0; i < 5; i++) { const a = i * 1.26; add(new THREE.SphereGeometry(0.34 * s, 10, 8), i % 2 ? leaf : leaf2, p, x + Math.sin(a) * 0.25 * s, (0.8 + (i % 3) * 0.32) * s, z + Math.cos(a) * 0.25 * s); }
+      }
+      for (let i = 0; i < 11; i++) if (Math.abs(-6.5 + i * 1.3) > 2.9) for (let j = 0; j < 2 + i % 3; j++) add(new THREE.SphereGeometry(0.2, 8, 6), (i + j) % 2 ? leaf : leaf2, p, -6.5 + i * 1.3, 3.75 - j * 0.3, -5.1, false);
+    }
+    { // 한옥 사랑방: 창호 문살과 낮은 등
+      const p = grp('hanok'), paper = std('#F7F0DE', { roughness: 1, emissive: '#F7E6B8', emissiveIntensity: 0.25 }), bar = std('#5A4433', { roughness: 0.8 });
+      for (const sx of [-1, 1]) for (const z of [-2.6, 1.4]) { const q = new THREE.Group(); q.position.set(sx * 7.3, 2.0, z); q.rotation.y = -sx * Math.PI / 2; p.add(q);
+        add(box(3.2, 2.6, 0.06), paper, q, 0, 0, 0, false); for (let i = 0; i <= 4; i++) add(box(0.07, 2.6, 0.09), bar, q, -1.6 + i * 0.8, 0, 0.02, false); for (let i = 0; i <= 3; i++) add(box(3.2, 0.07, 0.09), bar, q, 0, -1.3 + i * 0.866, 0.02, false); }
+      add(box(15, 0.3, 0.12), bar, p, 0, 0.9, -5.28, false); add(box(15, 0.2, 0.12), bar, p, 0, 3.9, -5.28, false);
+    }
+    { // 빈티지 다락: 줄 전구와 둥근 깔개
+      const p = grp('vintage'), bulb = std('#FFE2A0', { emissive: '#FFC766', emissiveIntensity: 1.2 });
+      for (const z of [-2.2, 2.2]) for (let i = 0; i < 12; i++) add(new THREE.SphereGeometry(0.11, 8, 6), bulb, p, -6.6 + i * 1.2, 3.35 + Math.cos(i * 1.05) * 0.14, z, false);
+      [[-4, -1.5, '#A8553F'], [4, -1.5, '#3F6F6A'], [0, 0.6, '#C9973A'], [-3.6, 2.6, '#6B4E71'], [3.6, 2.6, '#A8553F']].forEach(([x, z, c]) => { const m = add(new THREE.CircleGeometry(2.0, 36), std(c, { roughness: 1 }), p, x, 0.012, z, false); m.rotation.x = -Math.PI / 2; });
+    }
   }
 
   // ---------- 도안 서점 앞 진열대(바깥에서도 보이게)

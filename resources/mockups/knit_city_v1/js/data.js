@@ -113,3 +113,12 @@ export const REGIONS = [
     names: ['솔향', '파도', '안목', '초당', '경포', '단오', '감자', '모래'] },
 ];
 export const REGIONS_SOON = ['부산 마을', '전주 마을', '대구 마을'];
+
+// 카페 주인장이 고르는 컨셉(시안): 색·가구·소품 묶음
+export const CAFE_STYLES = [
+  { id: 'cozy', name: '포근한 다방', sub: '살구빛 벽 · 나무 바닥', wall: '#F6E7DC', floor: '#FFFFFF', top: '#F3EBDD', stool: '#E9C9B5', counter: '#B8935F', light: '#FFE2B0' },
+  { id: 'white', name: '화이트 미니멀', sub: '흰 벽 · 밝은 나무 · 군더더기 없이', wall: '#FAFAF6', floor: '#F2E6D2', top: '#FFFFFF', stool: '#E8E4DA', counter: '#EDE8DC', light: '#FFFFFF' },
+  { id: 'green', name: '숲속 온실', sub: '초록 벽 · 화분 가득', wall: '#DCE8D2', floor: '#E6CFAE', top: '#F3F1EA', stool: '#8FBF8A', counter: '#6F9468', light: '#FFF3C9' },
+  { id: 'hanok', name: '한옥 사랑방', sub: '창호 문살 · 짙은 나무', wall: '#EFE6D2', floor: '#B79670', top: '#6E5441', stool: '#C8B08A', counter: '#5A4433', light: '#FFD9A0' },
+  { id: 'vintage', name: '빈티지 다락', sub: '겨자색 벽 · 줄 전구 · 깔개', wall: '#D9B66A', floor: '#9C7B5B', top: '#7A4E3A', stool: '#A8553F', counter: '#5E4636', light: '#FFC98A' },
+];

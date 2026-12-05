@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Avatar } from './avatar.js';
 import { buildWorld } from './world.js';
 import { itemThumb, knitThumb, makeCard, CARD_R, signTexture, wearMat } from './knit.js';
-import { ITEMS, I, ME, NPCS, STUDIO_NPCS, CAFE_NPCS, QNA, CHAT_REPLY, WORLD, CHARGE, REGIONS, REGIONS_SOON } from './data.js';
+import { ITEMS, I, ME, NPCS, STUDIO_NPCS, CAFE_NPCS, QNA, CHAT_REPLY, WORLD, CHARGE, REGIONS, REGIONS_SOON, CAFE_STYLES } from './data.js';
 
 try { await Promise.race([document.fonts.load('40px Jua', '뜨개 마을'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
 try { const m = await import('./works.local.js'); for (const it of ITEMS) if (m.PHOTOS[it.id]) it.photo = m.PHOTOS[it.id]; } catch (e) { /* 사진 없이도 돈다 */ }
@@ -182,7 +182,7 @@ function openMap() { const live = { studio: '모임 중', cafe: '7명' }, col = 
 // ---------- 이동 · 드나들기
 function fade(fn) { S.lock = true; $('fade').classList.add('on'); setTimeout(() => { fn(); setTimeout(() => { $('fade').classList.remove('on'); S.lock = false; }, 120); }, 300); }
 function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; player.mode = 'idle'; for (const [f, r] of [[-1.05, 0], [1.05, 0], [0, 1.05], [0, -1.05]]) { const x = s.x + Math.sin(s.rot) * f + Math.cos(s.rot) * r, z = s.z + Math.cos(s.rot) * f - Math.sin(s.rot) * r; if (!blocked(x, z, S.area)) { p.set(x, 0, z); break; } } p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
-function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : S.night ? '#3A3F63' : '#D5E9F3'); }
+function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); document.body.classList.toggle('atcafe', a === 'cafe'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : S.night ? '#3A3F63' : '#D5E9F3'); }
 function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.46; cam.td = 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
 function travel(id) { standUp(); fade(() => { setArea('city'); const p = id === 'plaza' ? { x: 0, z: 11, face: Math.PI } : W.places.find(p => p.id === id); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place(id === 'plaza' ? RG().plaza : p.name, p.sub); }); }
 function sit(s) { S.seat = s; s.taken = 'me'; player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
@@ -259,6 +259,12 @@ ACT.inviteGo = id => { const d = NPCS.find(n => n.id === id); closeSheet(); toas
   setTimeout(() => { let gs = S.guest; if (!gs) { gs = S.guest = addNpc({ id: 'guest', name: d.name, lv: d.lv, look: d.look, outfit: d.outfit, lines: d.lines }, 'home'); gs.fixed = true; const s = W.home.guestSeat; s.taken = gs; gs.av.group.position.set(s.x, s.y, s.z); gs.av.group.rotation.y = s.rot; gs.av.mode = 'knit'; }
     else { gs.name = d.name; gs.lv = d.lv; gs.lines = d.lines; gs.av.setName(d.name); gs.av.setOutfit(d.outfit); for (const k in (gs.cards || {})) gs.av.group.remove(gs.cards[k]); gs.cards = {}; }
     if (S.area === 'home') { gs.av.wave(); gs.av.say('초대해 줘서 고마워요! 집이 정말 포근해요 🧶', 6); log(d.name, '초대해 줘서 고마워요! 집이 정말 포근해요'); } }, 1800); };
+// 카페 컨셉(주인장이 고름)
+S.cafe = 0;
+function applyCafe() { const c = CAFE_STYLES[S.cafe], C = W.cafe; C.I.wallMat.color.set(c.wall); C.I.floorMat.color.set(c.floor); C.top.color.set(c.top); C.counter.color.set(c.counter); C.stools.forEach(m => m.color.set(c.stool)); C.I.light.color.set(c.light); for (const k in C.props) C.props[k].visible = k === c.id; }
+function openCafe() { sheet('카페 컨셉 고르기', '주인장 화면 · 미리 보기', CAFE_STYLES.map((c, i) => `<div class="it" data-a="cafe" data-v="${i}" style="${S.cafe === i ? 'outline:3px solid #3E6B48' : ''}"><div style="width:58px;height:58px;flex:none;border-radius:16px;background:linear-gradient(135deg,${c.wall} 0 50%,${c.floor === '#FFFFFF' ? '#CFAE82' : c.floor} 50% 100%);border:4px solid ${c.stool}"></div><div><b>${c.name}</b><small>${c.sub}</small></div>${S.cafe === i ? '<span class="btn p" style="margin-left:auto;pointer-events:none">쓰는 중</span>' : ''}</div>`).join('') + '<p class="note">카페를 연 <b>주인장</b>이 컨셉을 고르면 벽·바닥·가구·소품이 한꺼번에 바뀌어요. 간판 이름과 벽에 거는 작품은 가게마다 따로 정해요.</p>', { side: true }); }
+ACT.cafe = v => { S.cafe = +v; applyCafe(); openCafe(); };
+$('bCafe').onclick = openCafe; applyCafe();
 $('bDecor').onclick = openHome; $('bInvite').onclick = () => ACT.invite(); applyHome();
 
 // ---------- 가까이 가면 뜨는 버튼
@@ -363,7 +369,7 @@ if (location.hash === '#go') { $('load').classList.add('off'); }
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
   const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); }
   if (q.get('st')) { const s = W.streets.find(x => x.id === q.get('st')), d = +(q.get('s') || 30); $('load').style.display = 'none'; player.group.position.set(s.dx * d, 0, s.dz * d); player.face = s.a; cam.ty = cam.yaw = s.a + Math.PI + +(q.get('dy') || 0); cam.tp = cam.pitch = +(q.get('pitch') || 0.3); }
-  if (q.get('in')) { const id = q.get('in'), it = W.interiors[id]; $('load').style.display = 'none'; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z - 2); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = cam.pitch = 0.42; cam.td = cam.dist = 9; if (q.get('decor')) openHome(); if (q.get('guest')) ACT.inviteGo('n1'); }
+  if (q.get('in')) { const id = q.get('in'), it = W.interiors[id]; $('load').style.display = 'none'; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z - 2); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = cam.pitch = 0.42; cam.td = cam.dist = 9; if (q.get('decor')) openHome(); if (q.get('cs')) { S.cafe = +q.get('cs'); applyCafe(); if (q.get('pick')) openCafe(); } if (q.get('guest')) ACT.inviteGo('n1'); }
   const n = people.find(p => p.id === q.get('at'));
   if (n) { $('load').style.display = 'none'; const g = n.av.group.position, yaw = +(q.get('yaw') || 0.4), d = +(q.get('dist') || 5); n.fixed = n.fixed || 'hold'; n.av.mode = n.av.mode === 'knit' ? 'knit' : 'idle'; n.av.group.rotation.y = yaw;
     player.group.position.set(g.x + Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, 0, g.z - Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6); player.face = yaw; cam.ty = cam.yaw = yaw; cam.td = cam.dist = d; cam.tp = cam.pitch = +(q.get('pitch') || 0.18); if (q.get('night')) $('bNight').click(); } }
