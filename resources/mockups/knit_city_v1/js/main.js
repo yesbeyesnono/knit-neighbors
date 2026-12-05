@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Avatar } from './avatar.js';
 import { buildWorld } from './world.js';
-import { itemThumb, knitThumb, makeCard, CARD_R, signTexture } from './knit.js';
+import { itemThumb, knitThumb, makeCard, CARD_R, signTexture, wearMat } from './knit.js';
 import { ITEMS, I, ME, NPCS, STUDIO_NPCS, CAFE_NPCS, QNA, CHAT_REPLY, WORLD, CHARGE, REGIONS, REGIONS_SOON } from './data.js';
 
 try { await Promise.race([document.fonts.load('40px Jua', '뜨개 마을'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
@@ -50,9 +50,15 @@ for (const [spot, name, top] of [[W.npcSpots.keeper, '점원', 's9'], [W.npcSpot
   n.av.group.position.set(m.x, 0.3, m.z); n.av.group.rotation.y = m.rot; W.colliders.push({ x: m.x, z: m.z, r: 0.9 }); W.update.push(t => { n.av.group.rotation.y = m.rot + Math.sin(t * 0.5) * 0.5; });
 }
 
+{ // 거리를 오가는 이웃 · 내 집의 마네킹
+  const WN = ['도토리', '호두', '살구', '모카번', '단추', '보리', '누룽지', '앙금'];
+  W.streets.forEach((s, i) => { for (let j = 0; j < 2; j++) { const d = NPCS[(i * 2 + j) % NPCS.length], n = addNpc({ id: 'w' + i + j, name: WN[i * 2 + j], lv: 2 + (i + j) % 4, look: d.look, outfit: rndFit(), lines: ['이 거리 가게 구경 중이에요', '저 가게 모임이 좋대요', '오늘은 실 사러 나왔어요'] }, 'city'); n.st = s; n.stI = j; const t = 32 + j * 34 + i * 3, l = j ? 1.6 : -1.6; n.av.group.position.set(s.dx * t + s.rx * l, 0, s.dz * t + s.rz * l); } });
+  const m = W.home.mq, n = addNpc({ id: 'hmq', name: '내 작품', lv: 0, look: { skin: '#EFE6D8', hair: '#EFE6D8', hairStyle: 'bob', pants: '#EFE6D8', shoes: '#EFE6D8' }, outfit: outfitOf({ top: 's9', hat: 'h3', scarf: 'c4', bag: 'b4' }), mq: true, note: '내가 떠서 인증한 작품들이에요' }, 'home'); n.fixed = true; n.av.group.position.set(m.x, 0, m.z); n.av.group.rotation.y = m.rot;
+}
+
 // ---------- 부딪힘
 function blocked(x, z, area) {
-  if (area === 'city') { if (x * x + z * z > 41 * 41) return true; }
+  if (area === 'city') { if (x * x + z * z > 41 * 41 && !W.streets.some(s => { const sv = x * s.dx + z * s.dz, l = x * s.rx + z * s.rz; return sv > 20 && sv < 87.6 && Math.abs(l) < 3.4; })) return true; }
   else { const b = W.interiors[area].bounds; if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) return true; }
   for (const c of W.colliders) { if ((c.area || 'city') !== area || (c.reg && c.reg !== S.region)) continue; const dx = x - c.x, dz = z - c.z, r = c.r + 0.32; if (dx * dx + dz * dz < r * r) return true; }
   for (const b of W.boxes) { if ((b.area || 'city') !== area) continue; const dx = x - b.x, dz = z - b.z, cs = Math.cos(b.rot), sn = Math.sin(b.rot), lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; if (Math.abs(lx) < b.hw + 0.3 && Math.abs(lz) < b.hd + 0.3) return true; }
@@ -102,7 +108,7 @@ const itRow = (it, sub) => `<div class="it" data-a="item" data-v="${it.id}"><img
 function focusOn(n) { const g = n.av.group; S.focus = n; n.wait = 99; const p = player.group.position; g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z); n.av.wave(); }
 function openNpc(n) {
   const its = Object.values(n.av.outfit).filter(Boolean); if (!n.fixed) focusOn(n); walk('look');
-  sheet(n.name, n.mq ? '이웃들이 가장 많이 입어 본 조합' : `뜨개 ${n.lv}단계 · 입고 있는 인증 작품 ${its.length}개`, its.map(it => itRow(it, `${kindKo[it.kind]} · 걸린 시간 ${it.took} · ♥ ${it.likes}`)).join('') + `<div class="buy"><button class="btn line" data-a="tryAll" data-v="${n.id}">통째로 입어 보기</button>${n.mq ? '<button class="btn" data-a="close">닫기</button>' : `<button class="btn p" data-a="hi" data-v="${n.id}">인사하기</button>`}</div><p class="note">입고 있는 옷은 모두 그 이웃이 직접 떠서 <b>완성작품 인증</b>을 받은 작품이에요.</p>`, { onClose: () => { if (S.focus) { S.focus.wait = 1; S.focus = null; } } });
+  sheet(n.name, n.mq ? (n.note || '이웃들이 가장 많이 입어 본 조합') : `뜨개 ${n.lv}단계 · 입고 있는 인증 작품 ${its.length}개`, its.map(it => itRow(it, `${kindKo[it.kind]} · 걸린 시간 ${it.took} · ♥ ${it.likes}`)).join('') + `<div class="buy"><button class="btn line" data-a="tryAll" data-v="${n.id}">통째로 입어 보기</button>${n.mq ? '<button class="btn" data-a="close">닫기</button>' : `<button class="btn p" data-a="hi" data-v="${n.id}">인사하기</button>`}</div><p class="note">입고 있는 옷은 모두 그 이웃이 직접 떠서 <b>완성작품 인증</b>을 받은 작품이에요.</p>`, { onClose: () => { if (S.focus) { S.focus.wait = 1; S.focus = null; } } });
 }
 function openItem(id) {
   const it = I[id], mine = S.mine.has(id), has = S.pats.has(id), on = S.worn[it.kind] === id, trying = S.tryOn[it.kind] === id, zc = it.crop || [0.3, 0.3, 0.4, 0.4];
@@ -176,8 +182,8 @@ function openMap() { const live = { studio: '모임 중', cafe: '7명' }, col = 
 // ---------- 이동 · 드나들기
 function fade(fn) { S.lock = true; $('fade').classList.add('on'); setTimeout(() => { fn(); setTimeout(() => { $('fade').classList.remove('on'); S.lock = false; }, 120); }, 300); }
 function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; player.mode = 'idle'; for (const [f, r] of [[-1.05, 0], [1.05, 0], [0, 1.05], [0, -1.05]]) { const x = s.x + Math.sin(s.rot) * f + Math.cos(s.rot) * r, z = s.z + Math.cos(s.rot) * f - Math.sin(s.rot) * r; if (!blocked(x, z, S.area)) { p.set(x, 0, z); break; } } p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
-function setArea(a) { S.area = a; const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : S.night ? '#3A3F63' : '#D5E9F3'); }
-function enter(id) { standUp(); fade(() => { const it = W.interiors[id]; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.46; cam.td = 9; const b = WORLD.buildings.find(b => b.id === id); place(b.name, b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
+function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : S.night ? '#3A3F63' : '#D5E9F3'); }
+function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.46; cam.td = 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
 function travel(id) { standUp(); fade(() => { setArea('city'); const p = id === 'plaza' ? { x: 0, z: 11, face: Math.PI } : W.places.find(p => p.id === id); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place(id === 'plaza' ? RG().plaza : p.name, p.sub); }); }
 function sit(s) { S.seat = s; s.taken = 'me'; player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (s.area === 'city') { toast('벤치에 앉아 한 단 떠요'); return; }
@@ -191,7 +197,7 @@ $('bAsk').onclick = () => sheet('작가에게 질문', '모임 중에는 바로 
 $('bVoice').onclick = () => { S.voice = !S.voice; $('bVoice').textContent = S.voice ? '음성 끄기' : '음성 켜기'; $('bVoice').classList.toggle('p', S.voice); $('sess').classList.toggle('voice', S.voice); toast(S.voice ? '음성 방에 들어왔어요 (시안: 소리는 나지 않아요)' : '음성을 껐어요'); };
 setInterval(() => { if (!S.voice) return; const sp = [...$('sessP').children]; sp.forEach(s => s.classList.remove('talk')); sp[Math.floor(Math.random() * sp.length)]?.classList.add('talk'); }, 1400);
 
-// ---------- 지역 · 방: 지역마다 마을이 있고, 한 방은 50명까지(넘으면 방이 늘어난다)
+// ---------- 지역 · 방: 지역마다 마을이 있고, 한 방은 100명까지(넘으면 방이 늘어난다)
 function RG() { return REGIONS.find(r => r.id === S.region); }
 const SKYD = Object.fromEntries(REGIONS.map(r => [r.id, skyTex(r.sky)]));
 function regUi() { const R = RG(); $('regT').textContent = `${R.short} · ${S.room}번 방 ${R.rooms[S.room - 1][0]}명`; }
@@ -206,22 +212,54 @@ const NAMES0 = NPCS.map(n => n.name);
 function applyRegion(id) {
   S.region = id; const R = RG(); S.room = R.join;
   for (const k in R.b) { const b = W.B[k], [nm, sub] = R.b[k]; b.def.name = nm; b.def.sub = sub; b.sign.material.map = signTexture(nm, sub, b.def.sign); b.sign.material.needsUpdate = true; const p = W.places.find(p => p.id === k); if (p) p.name = nm; }
+  const jj = id === 'jeju'; for (const h of W.houses) { h.wall.material = jj ? W.basaltMat : h.mat0; h.roof.visible = !jj; h.thatch.visible = jj; }
+  W.wallMat.map = jj ? W.basalt : W.hedge; W.wallMat.color.set(jj ? '#ffffff' : '#9CC79A'); W.wallMat.needsUpdate = true; W.ringTrees.forEach(t => t.visible = !jj); W.palms.visible = jj;
   for (const k in W.marks) W.marks[k].visible = k === id; W.sea.visible = !!R.sea; W.hills.forEach(h => h.visible = !R.sea); W.ground.material.color.set(R.ground);
   SKY.day = SKYD[id]; if (!S.night) sky.material.map = SKY.day;
   reshuffle(R.names || NAMES0); regUi();
 }
 function openRegion() {
   const R = RG(), hd = t => `<p class="note" style="margin:10px 2px 7px;font-weight:800;color:#22362A">${t}</p>`;
-  sheet('마을 옮기기', `지금 ${R.name} · ${S.room}번 방`, hd('이 마을의 방') + R.rooms.map((r, i) => `<div class="mapi" data-a="room" data-v="${i + 1}" style="${S.room === i + 1 ? 'box-shadow:inset 0 0 0 3px #3E6B48' : ''}"><i style="background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-weight:800;color:#22362A">${i + 1}</i><div><b class="j">${i + 1}번 방</b><small>${r[0]}/50명${r[1] ? ' · ' + r[1] : ''}</small></div>${r[0] >= 50 ? '<em style="background:#8B9285">가득</em>' : S.room === i + 1 ? '<em style="background:#3E6B48">여기</em>' : ''}</div>`).join('')
-    + '<p class="note" style="margin-top:2px">한 방에는 <b>50명</b>까지 들어가요. 사람이 늘면 방이 저절로 늘어나고, <b>뜨친·같은 동네 이웃</b>이 있는 방으로 먼저 들어가요.</p>'
+  sheet('마을 옮기기', `지금 ${R.name} · ${S.room}번 방`, hd('이 마을의 방') + R.rooms.map((r, i) => `<div class="mapi" data-a="room" data-v="${i + 1}" style="${S.room === i + 1 ? 'box-shadow:inset 0 0 0 3px #3E6B48' : ''}"><i style="background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-weight:800;color:#22362A">${i + 1}</i><div><b class="j">${i + 1}번 방</b><small>${r[0]}/100명${r[1] ? ' · ' + r[1] : ''}</small></div>${r[0] >= 100 ? '<em style="background:#8B9285">가득</em>' : S.room === i + 1 ? '<em style="background:#3E6B48">여기</em>' : ''}</div>`).join('')
+    + '<p class="note" style="margin-top:2px">한 방에는 <b>100명</b>까지 들어가요. 사람이 늘면 방이 저절로 늘어나고, <b>뜨친·같은 동네 이웃</b>이 있는 방으로 먼저 들어가요.</p>'
     + hd('다른 지역') + REGIONS.map(r => `<div class="mapi" data-a="region" data-v="${r.id}" style="${r.id === S.region ? 'box-shadow:inset 0 0 0 3px #3E6B48' : ''}"><i style="background:${r.col}"></i><div><b class="j">${r.name}</b><small>${r.sub}</small></div><em style="background:#3E6B48">${r.online}명</em></div>`).join('')
     + REGIONS_SOON.map(n => `<div class="mapi" style="opacity:.5;cursor:default"><i style="background:#C9D3C4"></i><div><b class="j">${n}</b><small>이웃이 모이면 열려요</small></div><em style="background:#8B9285">준비 중</em></div>`).join('')
     + '<p class="note">지역 마을에는 <b>그 지역의 실제 공방·카페</b>가 들어와요. 여행 가기 전에 들러 모임을 미리 볼 수도 있어요.</p>');
 }
 ACT.regions = () => openRegion();
-ACT.room = v => { const n = +v, r = RG().rooms[n - 1]; if (r[0] >= 50) return toast('이 방은 가득 찼어요'); closeSheet(); if (n === S.room) return; fade(() => { S.room = n; reshuffle(); regUi(); toast(`${n}번 방으로 옮겼어요`); }); };
+ACT.room = v => { const n = +v, r = RG().rooms[n - 1]; if (r[0] >= 100) return toast('이 방은 가득 찼어요'); closeSheet(); if (n === S.room) return; fade(() => { S.room = n; reshuffle(); regUi(); toast(`${n}번 방으로 옮겼어요`); }); };
 ACT.region = id => { closeSheet(); if (id === S.region) return; standUp(); fade(() => { setArea('city'); applyRegion(id); player.group.position.set(0, 0, 11); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.34; cam.td = D0(); const R = RG(); place(R.name, `${R.plaza} · ${R.sub}`); }); };
 $('reg').onclick = openRegion; regUi();
+
+// ---------- 거리의 가게 · 내 집
+function rndFit() { const by = k => ITEMS.filter(i => i.kind === k && !ME.mine.includes(i.id)), pick = a => a[Math.floor(Math.random() * a.length)], o = { top: pick(by('top')) }; if (Math.random() < 0.5) o.hat = pick(by('hat')); if (Math.random() < 0.5) o.scarf = pick(by('scarf')); if (Math.random() < 0.4) o.bag = pick(by('bag')); return o; }
+const KIND = { studio: '공방', yarn: '실 가게', cafe: '뜨개 카페' };
+function openShop(sh) {
+  if (sh.type === 'home') return sh.mine ? enter('home', sh) : toast(`${sh.name} · 초대를 받으면 들어갈 수 있어요`);
+  S.shop = sh; sheet(sh.name, `${sh.st} · ${KIND[sh.type]}`, `<div class="meta"><div><small>지금</small>${sh.now}명 뜨는 중</div><div><small>오늘 모임</small>${sh.meet}개</div></div><div class="buy"><button class="btn p" data-a="shopIn">들어가기</button><button class="btn" data-a="shopFollow">소식 받기</button></div><p class="note">이 자리에는 <b>그 지역의 실제 ${KIND[sh.type]}</b>가 들어와요. 가게마다 모임을 열고, 실·도안·키트를 팔 수 있어요.</p>`);
+}
+ACT.shopIn = () => { const sh = S.shop; closeSheet(); enter(sh.type, sh); };
+ACT.shopFollow = () => toast('새 모임이 열리면 알려 드릴게요');
+function leave() { const b = S.back; if (!b) return travel(S.area); standUp(); fade(() => { setArea('city'); player.group.position.set(b.x, 0, b.z); player.face = b.face; cam.yaw = cam.ty = b.face + Math.PI; cam.tp = 0.34; cam.td = D0(); place(b.st, b.name); S.back = null; }); }
+const HOME = { walls: ['#F3E9E0', '#E3EDD9', '#F6DDE4', '#DCE5F2'], floors: ['#FFFFFF', '#E6CFAE', '#BFA98E'], props: { plant: '화분', lamp: '스탠드', basket: '실 바구니', doll: '뜨개 인형' } };
+S.home = { wall: 0, floor: 0, rug: 's9', hang: new Set(ME.mine), props: { plant: 1, lamp: 1, basket: 1, doll: 1 } };
+function applyHome() { const H = W.home; H.I.wallMat.color.set(HOME.walls[S.home.wall]); H.I.floorMat.color.set(HOME.floors[S.home.floor]); H.rug.material = wearMat(I[S.home.rug], 'bag');
+  ME.mine.forEach((id, i) => { const f = H.frames[i]; if (!f) return; f.g.visible = S.home.hang.has(id); if (!f.set) { f.set = 1; H.setFrame(i, I[id]); } }); for (const k in H.props) H.props[k].visible = !!S.home.props[k]; }
+function openHome() {
+  const hd = t => `<p class="note" style="margin:10px 2px 6px;font-weight:800;color:#22362A">${t}</p>`, dots = (arr, k) => `<div style="display:flex;gap:8px">${arr.map((c, i) => `<button data-a="home" data-v="${k}:${i}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${S.home[k] === i ? '#3E6B48' : '#fff'};background:${c === '#FFFFFF' ? '#D9B98C' : c};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`).join('')}</div>`;
+  sheet('집 꾸미기', '내 작품과 소품으로', hd('벽지') + dots(HOME.walls, 'wall') + hd('바닥') + dots(HOME.floors, 'floor')
+    + hd('러그 · 내 작품 무늬로') + `<div class="grid" style="grid-template-columns:repeat(4,1fr)">${ME.mine.map(id => `<div class="cell ${S.home.rug === id ? 'on' : ''}" data-a="home" data-v="rug:${id}" style="padding:4px"><img src="${thumb(I[id])}" alt=""></div>`).join('')}</div>`
+    + hd('벽에 걸 작품') + `<div style="display:flex;gap:7px;flex-wrap:wrap">${ME.mine.map(id => `<button class="btn ${S.home.hang.has(id) ? 'p' : 'line'}" data-a="home" data-v="hang:${id}">${I[id].name}</button>`).join('')}</div>`
+    + hd('소품') + `<div style="display:flex;gap:7px;flex-wrap:wrap">${Object.entries(HOME.props).map(([k, t]) => `<button class="btn ${S.home.props[k] ? 'p' : 'line'}" data-a="home" data-v="prop:${k}">${t}</button>`).join('')}</div>`
+    + '<p class="note">집에 놓는 것은 <b>내가 떠서 인증한 작품</b>과 내 소품이에요. 담요·쿠션·인형처럼 옷이 아닌 작품도 여기에 놓여요.</p>', { side: true });
+}
+ACT.home = v => { const [k, val] = v.split(':'), h = S.home; if (k === 'wall' || k === 'floor') h[k] = +val; else if (k === 'rug') h.rug = val; else if (k === 'hang') h.hang.has(val) ? h.hang.delete(val) : h.hang.add(val); else if (k === 'prop') h.props[val] = !h.props[val]; applyHome(); openHome(); };
+ACT.invite = () => sheet('이웃 초대하기', '내 뜨친을 집으로', NPCS.slice(0, 4).map(n => `<div class="it" style="cursor:default"><div style="width:52px;height:52px;flex:none;border-radius:50%;background:${n.look.hair};border:4px solid ${n.look.skin}"></div><div><b>${n.name}</b><small>뜨개 ${n.lv}단계 · 지금 마을에 있어요</small></div><button class="btn p" style="margin-left:auto" data-a="inviteGo" data-v="${n.id}">초대</button></div>`).join('') + '<p class="note"><b>초대받은 이웃만</b> 내 집에 들어올 수 있어요. 집에서는 함께 뜨고, 벽에 건 작품을 구경하고, 방명록을 남겨요.</p>');
+ACT.inviteGo = id => { const d = NPCS.find(n => n.id === id); closeSheet(); toast(`${d.name}님에게 초대장을 보냈어요`);
+  setTimeout(() => { let gs = S.guest; if (!gs) { gs = S.guest = addNpc({ id: 'guest', name: d.name, lv: d.lv, look: d.look, outfit: d.outfit, lines: d.lines }, 'home'); gs.fixed = true; const s = W.home.guestSeat; s.taken = gs; gs.av.group.position.set(s.x, s.y, s.z); gs.av.group.rotation.y = s.rot; gs.av.mode = 'knit'; }
+    else { gs.name = d.name; gs.lv = d.lv; gs.lines = d.lines; gs.av.setName(d.name); gs.av.setOutfit(d.outfit); for (const k in (gs.cards || {})) gs.av.group.remove(gs.cards[k]); gs.cards = {}; }
+    if (S.area === 'home') { gs.av.wave(); gs.av.say('초대해 줘서 고마워요! 집이 정말 포근해요 🧶', 6); log(d.name, '초대해 줘서 고마워요! 집이 정말 포근해요'); } }, 1800); };
+$('bDecor').onclick = openHome; $('bInvite').onclick = () => ACT.invite(); applyHome();
 
 // ---------- 가까이 가면 뜨는 버튼
 let curAct = null;
@@ -231,7 +269,7 @@ function findAct() {
   for (const s of W.seats) { if (s.area !== S.area || s.taken) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = s; } }
   if (best) return { label: best.area === 'city' ? '벤치에 앉기' : '앉아서 함께 뜨기', fn: () => sit(best), key: best };
   for (const z of W.zones) { if (z.area !== S.area || Math.hypot(p.x - z.x, p.z - z.z) > z.r) continue;
-    const fn = z.id === 'exit' ? () => travel(S.area) : z.id === 'books' ? openBooks : z.id === 'closet' ? () => openCloset() : z.id === 'runway' ? runway : () => enter(z.id);
+    const fn = z.id === 'exit' ? leave : z.id === 'shop' ? () => openShop(z.shop) : z.id === 'books' ? openBooks : z.id === 'closet' ? () => openCloset() : z.id === 'runway' ? runway : () => enter(z.id);
     return { label: z.label, fn, key: z, g: z.id === 'exit' }; }
   return null;
 }
@@ -278,7 +316,7 @@ function stepNpc(n, dt) {
   stepCard(n, dt);
   const g = n.av.group; if (n.fixed) { if (n.area === S.area && !n.staff && !n.mq) { n.sayT -= dt; if (n.sayT < 0) { n.sayT = 14 + Math.random() * 16; if (n !== author && Math.random() < 0.5) n.av.say(['한 단만 더…', '여기 무늬 예쁘다', '코 수 세는 중 🧶', '실 색 고민돼요'][Math.floor(Math.random() * 4)], 3.5); } } n.av.update(dt); return; }
   const tgt = n.rw || n.tgt;
-  if (n.wait > 0 && !n.rw) { n.wait -= dt; n.av.mode = 'idle'; if (n.wait <= 0 && n !== S.focus) { for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, r = 2 + Math.random() * 6, x = n.home[0] + Math.sin(a) * r, z = n.home[1] + Math.cos(a) * r; if (!blocked(x, z, 'city') && Math.hypot(x, z) < 20) { n.tgt = [x, z]; break; } } } }
+  if (n.wait > 0 && !n.rw) { n.wait -= dt; n.av.mode = 'idle'; if (n.wait <= 0 && n !== S.focus) { if (n.st) { const s = n.st, t = (n.stI++ % 2) ? 27 + Math.random() * 10 : 68 + Math.random() * 16, l = (Math.random() - 0.5) * 4.4; n.tgt = [s.dx * t + s.rx * l, s.dz * t + s.rz * l]; } else for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, r = 2 + Math.random() * 6, x = n.home[0] + Math.sin(a) * r, z = n.home[1] + Math.cos(a) * r; if (!blocked(x, z, 'city') && Math.hypot(x, z) < 20) { n.tgt = [x, z]; break; } } } }
   else if (tgt) { const dx = tgt[0] - g.position.x, dz = tgt[1] - g.position.z, d = Math.hypot(dx, dz), sp = n.rw ? 3 : 1.25;
     if (d < 0.25) { if (n.rw) { n.av.mode = 'idle'; g.rotation.y = angLerp(g.rotation.y, Math.atan2(-g.position.x, player.group.position.z - g.position.z), 0.1); } else { n.tgt = null; n.wait = 2 + Math.random() * 5; } }
     else { const nx = g.position.x + dx / d * sp * dt, nz = g.position.z + dz / d * sp * dt; if (!n.rw && blocked(nx, nz, 'city')) { n.tgt = null; n.wait = 0.6; } else { g.position.x = nx; g.position.z = nz; g.rotation.y = angLerp(g.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-dt * 8)); n.av.mode = 'walk'; n.av.speed = sp; } } }
@@ -324,6 +362,8 @@ setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '�
 if (location.hash === '#go') { $('load').classList.add('off'); }
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
   const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); }
+  if (q.get('st')) { const s = W.streets.find(x => x.id === q.get('st')), d = +(q.get('s') || 30); $('load').style.display = 'none'; player.group.position.set(s.dx * d, 0, s.dz * d); player.face = s.a; cam.ty = cam.yaw = s.a + Math.PI + +(q.get('dy') || 0); cam.tp = cam.pitch = +(q.get('pitch') || 0.3); }
+  if (q.get('in')) { const id = q.get('in'), it = W.interiors[id]; $('load').style.display = 'none'; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z - 2); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = cam.pitch = 0.42; cam.td = cam.dist = 9; if (q.get('decor')) openHome(); if (q.get('guest')) ACT.inviteGo('n1'); }
   const n = people.find(p => p.id === q.get('at'));
   if (n) { $('load').style.display = 'none'; const g = n.av.group.position, yaw = +(q.get('yaw') || 0.4), d = +(q.get('dist') || 5); n.fixed = n.fixed || 'hold'; n.av.mode = n.av.mode === 'knit' ? 'knit' : 'idle'; n.av.group.rotation.y = yaw;
     player.group.position.set(g.x + Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, 0, g.z - Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6); player.face = yaw; cam.ty = cam.yaw = yaw; cam.td = cam.dist = d; cam.tp = cam.pitch = +(q.get('pitch') || 0.18); if (q.get('night')) $('bNight').click(); } }

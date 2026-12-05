@@ -269,3 +269,22 @@ export function makeCard(item) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
   sp.center.set(0.5, 0); sp.renderOrder = 6; sp.visible = false; return sp;
 }
+
+// 제주: 현무암 돌담 · 초가 지붕(새끼줄 그물)
+export function basaltTexture() {
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#2E2F31'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 46; i++) { const x = (i * 71) % w, y = (i * 113 + (i % 5) * 9) % h, rx = 16 + (i * 7) % 14, ry = 12 + (i * 5) % 10, l = 0.3 + ((i * 13) % 10) / 60;
+      for (const [ox, oy] of [[0, 0], [-w, 0], [0, -h], [-w, -h]]) { g.fillStyle = `hsl(210,3%,${Math.round(l * 100)}%)`; g.beginPath(); g.ellipse(x + ox, y + oy, rx, ry, (i % 7) * 0.4, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.ellipse(x + ox - 3, y + oy - 4, rx * 0.55, ry * 0.4, 0, 0, 7); g.fill(); } }
+    for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc((i * 37) % w, (i * 91) % h, 1 + (i % 3) * 0.6, 0, 7); g.fill(); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+export function thatchTexture() {
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#CDAE62'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 500; i++) { g.strokeStyle = i % 2 ? 'rgba(150,118,52,.35)' : 'rgba(236,214,150,.4)'; g.lineWidth = 1.4; const x = (i * 53) % w, y = (i * 29) % h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + 16); g.stroke(); }
+    g.strokeStyle = '#7A6234'; g.lineWidth = 5; for (let k = -4; k < 8; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(k * 64 + 256, 0); g.lineTo(k * 64, 256); g.stroke(); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2); return t;
+}

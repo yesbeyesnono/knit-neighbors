@@ -72,6 +72,12 @@ export const WORLD = {
     { id: 'books', name: '도안 서점', sub: '이웃의 작품을 도안으로', ...bp(64), wall: '#E6ECF3', roof: '#8E9CC0', awn: ['#5F6FA0', '#F3F1EA'], sign: '#3A4668', action: '도안 구경하기', desc: '작품 도안 · 실타래로 구매' },
     { id: 'closet', name: '내 옷장', sub: '인증한 작품을 입어요', ...bp(296), wall: '#F3E3EC', roof: '#B58BB0', awn: ['#B58BB0', '#fff'], sign: '#6A4A6A', action: '옷장 열기', desc: '완성작품 인증 = 내 옷' },
   ],
+  streets: [   // 광장에서 뻗어 나가는 길. 가게 이름은 모두 지어낸 것
+    { id: 'studio', type: 'studio', name: '공방 거리', sub: '작가 공방 8곳', deg: 96, col: '#3E6B48', shops: ['모루 공방', '실타래 작업실', '코바늘 다락', '한코 공방', '물레 공방', '꽈배기 작업실', '단추 공방', '보풀 공방'] },
+    { id: 'cafe', type: 'cafe', name: '뜨개 카페 거리', sub: '함께 뜨는 카페 8곳', deg: 264, col: '#8A5A3A', shops: ['한 단 카페', '뜨개 다방', '코코아 뜨개', '실 감는 오후', '담요 카페', '차와 바늘', '느린 카페', '털모자 다방'] },
+    { id: 'yarn', type: 'yarn', name: '실 가게 거리', sub: '실 브랜드 8곳', deg: 330, col: '#C0604A', shops: ['포근 털실', '양털 구름', '색실 창고', '메리노 상회', '면사 가게', '타래 상점', '바늘과 실', '모헤어 하우스'] },
+    { id: 'home', type: 'home', name: '우리 집 골목', sub: '내 집 · 이웃의 집', deg: 32, col: '#6A4A6A', shops: ['내 집', '솜사탕네', '모과네', '보리차네', '달무리네', '콩떡네', '새벽달네', '라떼네'] },
+  ],
   runway: { title: '이번 주 런웨이', sub: '주제 · 겨울 모자' },
   studio: { name: '숲길 공방', board: '오늘의 모임', boardSub: '대바늘 가디건 · 소매 줍기' },
   yarnShop: { name: '털실 상점', tag: '집어서 담으면 집으로 배송' },
@@ -92,9 +98,9 @@ export const WORLD = {
 };
 export const CHARGE = [{ n: 100, won: 1200 }, { n: 500, won: 5900, bonus: 25 }, { n: 1200, won: 12900, bonus: 100, best: true }, { n: 3000, won: 29900, bonus: 400 }];
 
-// 지역 마을(이름은 모두 지어낸 것). rooms = [지금 인원, 한마디] — 한 방은 50명까지, 넘으면 방이 늘어난다
+// 지역 마을(이름은 모두 지어낸 것). rooms = [지금 인원, 한마디] — 한 방은 100명까지, 넘으면 방이 늘어난다
 export const REGIONS = [
-  { id: 'seoul', name: '서울 성수 마을', short: '성수 마을', plaza: '실타래 광장', sub: '공방 12곳 · 오늘 모임 5개', online: 86, col: '#C98F7B', join: 2, rooms: [[50, ''], [36, '뜨친 2명이 있어요']], ground: '#BCD9A4',
+  { id: 'seoul', name: '서울 성수 마을', short: '성수 마을', plaza: '실타래 광장', sub: '공방 12곳 · 오늘 모임 5개', online: 186, col: '#C98F7B', join: 2, rooms: [[100, ''], [86, '뜨친 2명이 있어요']], ground: '#BCD9A4',
     sky: [[0, '#6FB7E6'], [0.38, '#A9D6EE'], [0.5, '#E4F1F2'], [0.56, '#F3EEDC'], [1, '#F3EEDC']],
     b: { studio: ['숲길 공방', '작가와 함께 뜨는 모임'], yarn: ['털실 상점', '브랜드가 입점하는 자리'], cafe: ['뜨개 카페', '아무 자리에나 앉아 함께 뜨기'], books: ['도안 서점', '이웃의 작품을 도안으로'] } },
   { id: 'jeju', name: '제주 마을', short: '제주 마을', plaza: '돌담 광장', sub: '공방 4곳 · 오늘 모임 2개', online: 31, col: '#F2A23A', join: 1, rooms: [[31, '뜨친 1명이 있어요']], ground: '#CFE0A0', sea: true,

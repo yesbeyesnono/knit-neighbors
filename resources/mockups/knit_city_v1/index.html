@@ -34,6 +34,7 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 .rb .n{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:#E5604A;color:#fff;font-size:11px;display:none;place-items:center;padding:0 5px}
 #reg{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 56px);height:38px;padding:0 13px;gap:7px;font-size:12.5px;cursor:pointer;white-space:nowrap}#reg i{width:9px;height:9px;border-radius:50%;background:#4CC36B}#reg b{font-weight:800}#reg span{color:var(--mut);font-size:11px}
 #walk{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 104px);width:206px;background:rgba(255,255,255,.92);border-radius:18px;box-shadow:var(--sh);padding:9px 12px;font-size:12.5px}
+#homeB{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 104px);display:none;flex-direction:column;gap:8px}body.athome #homeB{display:flex}body.athome #walk{display:none}
 #walk h4{margin:0;font-size:14px;display:flex;justify-content:space-between;cursor:pointer}#walk h4 span{color:var(--g)}
 #walk ul{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:4px}#walk.fold ul{display:none}
 #walk li{display:flex;gap:6px;align-items:center;color:var(--mut);font-weight:500}#walk li i{width:15px;height:15px;border-radius:50%;border:2px solid #B9C4B4;flex:none}
@@ -121,6 +122,7 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 <div id="hud">
   <div id="me" class="pill"><div class="face j">나</div><div><b class="j" id="meName">나</b><small id="meSub">3단계 · 인증 작품 4개</small></div></div>
   <div id="reg" class="pill"><i></i><b id="regT"></b><span>▾</span></div>
+  <div id="homeB"><button class="btn p" id="bDecor">집 꾸미기</button><button class="btn b" id="bInvite">이웃 초대하기</button></div>
   <div id="coin" class="pill"><div class="ball"></div><b class="j" id="coinN">120</b><div class="plus j">+</div></div>
   <div id="walk"><h4 class="j">오늘의 산책 <span id="walkN">0/6</span></h4><ul id="walkL"></ul></div>
   <div id="side">
