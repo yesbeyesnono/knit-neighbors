@@ -64,8 +64,8 @@ const D0 = () => innerWidth < innerHeight ? 11.5 : 9.5;
 const cam = { yaw: 0, pitch: 0.34, dist: D0(), ty: 0, tp: 0.34, td: D0() }; cam.ty = cam.yaw;
 const inp = { x: 0, y: 0, keys: {} };
 { const joy = $('joy'), knob = joy.firstElementChild; let id = null;
-  const mv = e => { const r = joy.getBoundingClientRect(); let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2; const d = Math.hypot(dx, dy), m = r.width / 2 - 12; if (d > m) { dx *= m / d; dy *= m / d; } knob.style.transform = `translate(${dx}px,${dy}px)`; inp.x = dx / m; inp.y = -dy / m; };
-  joy.addEventListener('pointerdown', e => { id = e.pointerId; joy.setPointerCapture(id); mv(e); e.stopPropagation(); });
+  let sx = 0, sy = 0; const mv = e => { const z = window.__z || 1, m = 50 * z; let dx = e.clientX - sx, dy = e.clientY - sy; const d = Math.hypot(dx, dy); if (d > m) { dx *= m / d; dy *= m / d; } knob.style.transform = `translate(${dx / z}px,${dy / z}px)`; inp.x = dx / m; inp.y = -dy / m; };
+  joy.addEventListener('pointerdown', e => { id = e.pointerId; sx = e.clientX; sy = e.clientY; joy.setPointerCapture(id); mv(e); e.stopPropagation(); });
   joy.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
   const up = e => { if (e.pointerId === id) { id = null; inp.x = inp.y = 0; knob.style.transform = ''; } }; joy.addEventListener('pointerup', up); joy.addEventListener('pointercancel', up); }
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; inp.keys[e.code] = true; if (e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); doAct(); } });
