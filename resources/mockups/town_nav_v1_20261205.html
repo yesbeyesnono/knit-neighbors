@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안: Lab 하단의 뜨개 마을 버튼 v1</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--sf:#fff;--mut:#55604F;--line:#E3E0D6;--ink3:#9AA394;--butter:#F6D58A}
+*{box-sizing:border-box}body{margin:0;background:#E9E6DC;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--pd)}
+.wrap{width:420px;margin:0 auto;padding:22px 16px 30px}
+h1{font-size:19px;margin:0 0 4px}.sub{font-size:13px;color:var(--mut);margin:0 0 20px;line-height:1.5}
+.opt{margin-bottom:26px}.tag{display:inline-block;background:var(--p);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:5px 12px;margin-bottom:6px}
+.tag.rec::after{content:" · 권함";color:var(--butter)}
+h2{font-size:16px;margin:0 0 4px}.d{font-size:13px;color:var(--mut);line-height:1.55;margin:0 0 10px}
+.ph{background:var(--bg);border-radius:26px;overflow:hidden;border:6px solid #22362A;position:relative}
+.scr{height:230px;position:relative;overflow:hidden}
+.map{background:#EEF1E8}
+.map i{position:absolute;background:#fff;border-radius:3px}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.feed{padding:12px}.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}.card u{width:54px;height:54px;border-radius:10px;background:var(--pl);flex:none}.card b{display:block;height:10px;border-radius:5px;background:#E3E0D6;margin:6px 0}.card div{flex:1}
+nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 6px 14px}
+nav button{flex:1;background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;border-radius:14px;position:relative}
+nav svg{width:26px;height:26px}nav .on{color:var(--p)}nav .plus{color:#fff;background:var(--p);border-radius:12px;margin:0 6px;flex:0 0 56px}
+nav .six.plus{flex:0 0 48px;margin:0 3px}
+.new{position:absolute;top:4px;left:calc(50% + 6px);background:var(--butter);color:var(--pd);font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px}
+.fab{position:absolute;right:12px;bottom:12px;background:var(--p);color:#fff;border-radius:99px;padding:10px 16px 10px 10px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;box-shadow:0 4px 0 rgba(34,54,42,.25)}
+.fab span{width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}.fab svg{width:22px;height:22px;color:var(--p)}
+.seg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border-radius:99px;padding:4px;display:flex;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.seg b{font-size:13px;padding:7px 16px;border-radius:99px;color:var(--mut)}.seg b.on{background:var(--p);color:#fff}
+.note{font-size:12.5px;color:var(--mut);line-height:1.6;background:#fff;border-radius:14px;padding:12px 14px}
+</style></head><body><div class="wrap">
+<h1>Lab 하단에 '뜨개 마을' 버튼</h1>
+<p class="sub">Lab 앱(관리자·테스터)에서만 보여요. 공개 앱의 하단 줄은 지금 그대로예요.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="i-home" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></g>
+<g id="i-map" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></g>
+<g id="i-plus" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g>
+<g id="i-chat" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></g>
+<g id="i-my" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></g>
+<g id="i-town" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"/><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"/><path d="M6.2 20.6v-3.4h2.4v3.4"/><path d="M15.4 14.2h2.4"/><path d="M1.8 20.6h20.4"/></g>
+</defs></svg>
+
+<div class="opt"><span class="tag rec">A</span><h2>하단 줄에 '마을' 칸 하나 더</h2>
+<p class="d">＋ 오른쪽에 집 두 채 그림. 다른 칸처럼 그림만, 처음 며칠은 작은 'NEW' 표시. 어느 화면에서든 한 번에 들어가요.</p>
+<div class="ph"><div class="scr feed"><div class="card"><u></u><div><b style="width:70%"></b><b style="width:45%"></b></div></div><div class="card"><u></u><div><b style="width:60%"></b><b style="width:80%"></b></div></div><div class="card"><u></u><div><b style="width:50%"></b><b style="width:65%"></b></div></div></div>
+<nav><button class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus six"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-town"/></svg><span class="new">NEW</span></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-my"/></svg></button></nav></div></div>
+
+<div class="opt"><span class="tag">B</span><h2>지도 화면에 '지도 | 마을' 바꾸기</h2>
+<p class="d">하단 줄은 다섯 칸 그대로. 지도 칸을 누르면 위에 '지도 | 마을'이 있고, 마을을 누르면 3D 마을로 바뀌어요. "실제 동네 ↔ 뜨개 마을"로 읽혀요. 다만 지도 칸을 눌러야 보여요.</p>
+<div class="ph"><div class="scr map"><i style="left:0;top:70px;width:100%;height:12px"></i><i style="left:120px;top:0;width:12px;height:100%"></i><i style="left:270px;top:0;width:10px;height:100%"></i><i style="left:0;top:160px;width:100%;height:9px"></i>
+<div class="pin" style="left:60px;top:100px;background:#C98F7B"></div><div class="pin" style="left:200px;top:120px;background:#8FBF8A"></div><div class="pin" style="left:300px;top:92px;background:#B9A7C9"></div>
+<div class="seg"><b class="on">지도</b><b>마을</b></div></div>
+<nav><button><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button class="on"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-my"/></svg></button></nav></div></div>
+
+<div class="opt"><span class="tag">C</span><h2>하단 줄 바로 위에 떠 있는 버튼</h2>
+<p class="d">하단 줄은 그대로, 커뮤니티·지도 화면 오른쪽 아래에 [뜨개 마을] 알약 버튼. 눈에 가장 잘 띄지만 화면을 조금 가려요.</p>
+<div class="ph"><div class="scr feed"><div class="card"><u></u><div><b style="width:70%"></b><b style="width:45%"></b></div></div><div class="card"><u></u><div><b style="width:60%"></b><b style="width:80%"></b></div></div><div class="card"><u></u><div><b style="width:50%"></b><b style="width:65%"></b></div></div>
+<div class="fab"><span><svg viewBox="0 0 24 24"><use href="#i-town"/></svg></span>뜨개 마을</div></div>
+<nav><button class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-my"/></svg></button></nav></div></div>
+
+<p class="note"><b>권하는 것은 A</b>예요. Lab 에서 써 보는 동안은 어디서든 바로 들어가야 자주 눌러 보게 돼요. 공개 앱에 낼 때는 여섯 칸이 부담되면 B 로 옮길 수 있어요.</p>
+</div></body></html>
