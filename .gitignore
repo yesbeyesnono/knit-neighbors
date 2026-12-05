@@ -45,3 +45,7 @@ resources/reports/private/
 # 남의 쇼핑몰 화면을 저장한 원본(사진 포함) — 올리지 않는다
 resources/yarn/lala/
 resources/yarn/fineart/
+
+# 뜨개 도시 시안: 회원 사진 주소
+resources/mockups/knit_city_v1/js/works.local.js
+resources/mockups/knit_city_v1/shots/
