@@ -258,6 +258,11 @@ begin
   out := pg_temp.must_fail(out, 'intro_skip(member)', 'select count(*) from public.intro_skip');
   out := pg_temp.must_fail(out, '_first_intro_pick(member)', 'select * from public._first_intro_pick(gen_random_uuid(), true)');
   out := pg_temp.must_fail(out, 'neighbor_wait_notify(member)', 'select public.neighbor_wait_notify()');
+  out := pg_temp.must_fail(out, 'knit_logs insert direct(member)', 'insert into public.knit_logs(profile_id, title) values (auth.uid(), ''x'')');   -- schema 183
+  out := pg_temp.must_fail(out, 'knit_logs update direct(member)', 'update public.knit_logs set title = ''x''');
+  out := pg_temp.must_fail(out, '_knit_log_recalc(member)', 'select public._knit_log_recalc(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_log_add other(member)', 'select public.knit_log_add(gen_random_uuid(), gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_log_fold other(member)', 'select public.knit_log_fold(gen_random_uuid(), true)');
   v := public.supporter_stats(); out := out || ' | ' || case when v is null then 'supporter_stats hidden' else 'FAIL supporter_stats visible' end;
   reset role;
   raise exception 'RESULT(rolled back): %', out;
@@ -358,6 +363,13 @@ begin
   out := pg_temp.must_fail(out, 'first_intro_from(anon)', 'select public.first_intro_from(gen_random_uuid())');
   out := pg_temp.must_fail(out, '_first_intro_pick(anon)', 'select * from public._first_intro_pick(gen_random_uuid(), true)');
   out := pg_temp.must_fail(out, 'neighbor_wait_notify(anon)', 'select public.neighbor_wait_notify()');
+  out := pg_temp.must_fail(out, 'knit_logs(anon)', 'select count(*) from public.knit_logs');   -- schema 183
+  out := pg_temp.must_fail(out, 'knit_log_start(anon)', 'select public.knit_log_start(''x'')');
+  out := pg_temp.must_fail(out, 'knit_log_add(anon)', 'select public.knit_log_add(gen_random_uuid(), gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_log_remove(anon)', 'select public.knit_log_remove(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_log_fold(anon)', 'select public.knit_log_fold(gen_random_uuid(), true)');
+  out := pg_temp.must_fail(out, 'knit_log_finish(anon)', 'select public.knit_log_finish(gen_random_uuid(), gen_random_uuid())');
+  out := pg_temp.must_fail(out, '_knit_log_recalc(anon)', 'select public._knit_log_recalc(gen_random_uuid())');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

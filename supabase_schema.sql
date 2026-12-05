@@ -2365,3 +2365,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 182. 가입 직후 첫 이웃 한 명 소개 · 근처에 이웃이 없으면 기다려 달라는 카드 (2026-12-03 대표 확정 시안 signup_neighbors_v3 · signup_wait_v1, 마이그레이션 first_intro · first_intro_2 — 원본 supabase/first_intro.sql)
 --   표 first_intros · neighbor_waits · intro_skip(첫 이웃으로 소개하지 않을 계정, 값은 DB 에만) · first_intro() · first_intro_wait() · first_intro_from() · neighbor_wait_notify()(크론 neighbor-wait 매시 5분)
+
+-- 183. 뜨개 일기: 뜨는 과정을 글로 묶어 완성작품 인증까지 잇는다 (2026-12-05 대표 확정 시안 work_journey_v3, 마이그레이션 knit_log · knit_log_2 — 원본 supabase/knit_log.sql)
+--   표 knit_logs · posts.log_id · profiles.ask_off(작가: '작가에게 물어보기' 목록에서 빠지기) · knit_log_start/add/remove/fold/finish · 글을 올릴 때 log_id 는 내 일기일 때만 남는다(트리거)
