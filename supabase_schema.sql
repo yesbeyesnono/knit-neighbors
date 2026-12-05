@@ -2368,3 +2368,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 183. 뜨개 일기: 뜨는 과정을 글로 묶어 완성작품 인증까지 잇는다 (2026-12-05 대표 확정 시안 work_journey_v3, 마이그레이션 knit_log · knit_log_2 — 원본 supabase/knit_log.sql)
 --   표 knit_logs · posts.log_id · profiles.ask_off(작가: '작가에게 물어보기' 목록에서 빠지기) · knit_log_start/add/remove/fold/finish · 글을 올릴 때 log_id 는 내 일기일 때만 남는다(트리거)
+
+-- 184. 도안 후보: 멀쩡한 것은 서버가 스스로 확인 (2026-12-05 대표 지시, 마이그레이션 source_auto_ok — 원본 supabase/source_auto_ok.sql)
+--   source_auto_ok() · 크론 source-auto-ok(매시 17분). 불분명한 것만 후보로 남는다

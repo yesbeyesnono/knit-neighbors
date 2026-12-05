@@ -354,6 +354,7 @@ begin
   out := pg_temp.must_fail(out, 'admin_supporter_applies(anon)', 'select public.admin_supporter_applies()');
   out := pg_temp.must_fail(out, '_src_tidy(anon)', 'select public._src_tidy(''pattern'', '''', ''x'')');   -- schema 181
   out := pg_temp.must_fail(out, '_src_known_maker(anon)', 'select public._src_known_maker(''x'')');
+  out := pg_temp.must_fail(out, 'source_auto_ok(anon)', 'select public.source_auto_ok()');   -- schema 184
   out := pg_temp.must_fail(out, 'select supporter_applies(anon)', 'select count(*) from public.supporter_applies');
   out := pg_temp.must_fail(out, 'first_intros(anon)', 'select count(*) from public.first_intros');   -- schema 182
   out := pg_temp.must_fail(out, 'neighbor_waits(anon)', 'select count(*) from public.neighbor_waits');
