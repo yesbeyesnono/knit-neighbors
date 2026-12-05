@@ -15,6 +15,7 @@ function geo() {
   G.shoe = new THREE.SphereGeometry(0.1, 16, 12);
   G.eye = new THREE.SphereGeometry(0.036, 14, 12);
   G.dot = new THREE.SphereGeometry(0.012, 8, 8);
+  G.brow = new THREE.CapsuleGeometry(0.007, 0.05, 3, 6).rotateZ(Math.PI / 2);
   G.cheek = new THREE.CircleGeometry(0.05, 18);
   G.mouth = new THREE.TorusGeometry(0.03, 0.008, 6, 14, Math.PI);
   G.hairCap = new THREE.SphereGeometry(0.313, 30, 20, 0, Math.PI * 2, 0, Math.PI * 0.52);
@@ -65,8 +66,10 @@ export class Avatar {
     }
     this.head = new THREE.Group(); this.head.position.y = 0.5 * BY + 0.245; this.head.scale.setScalar(0.9); this.torso.add(this.head);
     const hd = this._m(G.head, skin, this.head); hd.scale.set(1, 0.94, 0.96);
+    this.eyes = [];
     for (const sx of [-1, 1]) {
-      const e = this._m(G.eye, SKIN.eye, this.head, sx * 0.105, -0.02, 0.262); e.scale.set(1, 1.3, 0.6); e.castShadow = false;
+      const e = this._m(G.eye, SKIN.eye, this.head, sx * 0.105, -0.02, 0.262); e.scale.set(1, 1.3, 0.6); e.castShadow = false; this.eyes.push(e);
+      const br = this._m(G.brow, hair, this.head, sx * 0.105, 0.075, 0.275); br.rotation.z = -sx * 0.12; br.castShadow = false;
       const d = this._m(G.dot, SKIN.white, this.head, sx * 0.105 + 0.013, 0.0, 0.287); d.castShadow = false;
       const c = this._m(G.cheek, SKIN.cheek, this.head, sx * 0.178, -0.09, 0.238); c.rotation.y = sx * 0.62; c.castShadow = false;
     }
@@ -128,6 +131,7 @@ export class Avatar {
     if (this.bun) this.bun.visible = !o.hat;
     this.swatch.material = wearMat(top, 'swatch'); this.swatch.material.side = THREE.DoubleSide; this.lapBall.material = yarnBallMat(base.c1);
   }
+  restyle(look) { Object.assign(this.look, look); this.group.remove(this.root); this.root = new THREE.Group(); this.group.add(this.root); this.bun = null; this._body(); this.setOutfit(this.outfit); }
   setName(name, tag) {
     if (this.label) this.group.remove(this.label);
     this.label = makeLabel(name, tag === 'me' ? { bg: '#3E6B48', fg: '#fff' } : tag === 'author' ? { bg: '#22362A', fg: '#fff' } : {});
@@ -140,6 +144,7 @@ export class Avatar {
   wave() { this.waveT = 1.6; }
   update(dt) {
     this.t += dt; const c = this.cur, t = this.t; let tg;
+    this.blink = (this.blink ?? 2 + Math.random() * 3) - dt; if (this.blink < -0.12) this.blink = 2.5 + Math.random() * 3.5; const ey = this.blink < 0 ? 0.15 : 1.3; for (const e of this.eyes) e.scale.y = ey;
     const sitting = this.mode === 'sit' || this.mode === 'knit';
     if (this.mode === 'walk') { this.ph += dt * Math.max(1.2, this.speed) * 5.2; const s = Math.sin(this.ph); tg = { ll: s * 0.75, lr: -s * 0.75, alx: -s * 0.55, arx: s * 0.55, alz: -0.18, arz: 0.18, y: Math.abs(s) * 0.035 }; }
     else if (this.mode === 'knit') tg = { ll: -1.45, lr: -1.45, alx: -1.02 + Math.sin(t * 8) * 0.05, arx: -1.02 + Math.cos(t * 8) * 0.07, alz: 0.38, arz: -0.38, y: 0 };
