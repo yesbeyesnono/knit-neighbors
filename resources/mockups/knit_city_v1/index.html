@@ -30,7 +30,8 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 .rb svg{width:22px;height:22px;display:block;margin:0 auto 1px;stroke:var(--g);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rb:active,.act:active,.em:active,.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(34,54,42,.16)}
 .rb .n{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:#E5604A;color:#fff;font-size:11px;display:none;place-items:center;padding:0 5px}
-#walk{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 60px);width:206px;background:rgba(255,255,255,.92);border-radius:18px;box-shadow:var(--sh);padding:9px 12px;font-size:12.5px}
+#reg{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 56px);height:38px;padding:0 13px;gap:7px;font-size:12.5px;cursor:pointer;white-space:nowrap}#reg i{width:9px;height:9px;border-radius:50%;background:#4CC36B}#reg b{font-weight:800}#reg span{color:var(--mut);font-size:11px}
+#walk{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 104px);width:206px;background:rgba(255,255,255,.92);border-radius:18px;box-shadow:var(--sh);padding:9px 12px;font-size:12.5px}
 #walk h4{margin:0;font-size:14px;display:flex;justify-content:space-between;cursor:pointer}#walk h4 span{color:var(--g)}
 #walk ul{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:4px}#walk.fold ul{display:none}
 #walk li{display:flex;gap:6px;align-items:center;color:var(--mut);font-weight:500}#walk li i{width:15px;height:15px;border-radius:50%;border:2px solid #B9C4B4;flex:none}
@@ -110,13 +111,14 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 #load .link{display:inline-flex;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:var(--sh)}#load .link i{width:9px;height:9px;border-radius:50%;background:#4CC36B}
 #load button{margin-top:20px;width:210px}
 @media(max-width:899px){#sheetWrap.side #sheet{max-height:54vh}}
-@media(max-width:640px){#walk{width:168px;font-size:11.5px}#chat,#log{width:calc(100vw - 24px);left:12px;transform:none}#chat{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 158px);width:150px;left:auto;right:14px}#chat input{height:38px;font-size:12.5px}#log{bottom:calc(max(26px,env(safe-area-inset-bottom)) + 136px);width:58vw}#emotes .em{width:40px;height:40px;font-size:11px}#acts{bottom:max(30px,env(safe-area-inset-bottom))}#try{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 106px);left:12px;font-size:11.5px}#try span{white-space:normal;max-width:150px}#load h1{font-size:40px}.act{font-size:17px;height:56px;padding:0 20px}}
+@media(max-width:640px){#walk{width:168px;font-size:11.5px}#chat,#log{width:calc(100vw - 24px);left:12px;transform:none}#chat{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 158px);width:150px;left:auto;right:14px}#chat input{height:38px;font-size:12.5px}#log{bottom:calc(max(26px,env(safe-area-inset-bottom)) + 136px);width:58vw}#emotes .em{width:40px;height:40px;font-size:11px}#acts{bottom:max(30px,env(safe-area-inset-bottom))}#try{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 150px);left:12px;font-size:11.5px}#try span{white-space:normal;max-width:150px}#load h1{font-size:40px}.act{font-size:17px;height:56px;padding:0 20px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud">
   <div id="me" class="pill"><div class="face j">나</div><div><b class="j" id="meName">나</b><small id="meSub">3단계 · 인증 작품 4개</small></div></div>
+  <div id="reg" class="pill"><i></i><b id="regT"></b><span>▾</span></div>
   <div id="coin" class="pill"><div class="ball"></div><b class="j" id="coinN">120</b><div class="plus j">+</div></div>
   <div id="walk"><h4 class="j">오늘의 산책 <span id="walkN">0/6</span></h4><ul id="walkL"></ul></div>
   <div id="side">

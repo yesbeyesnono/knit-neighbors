@@ -91,3 +91,19 @@ export const WORLD = {
   patterns: ITEMS,
 };
 export const CHARGE = [{ n: 100, won: 1200 }, { n: 500, won: 5900, bonus: 25 }, { n: 1200, won: 12900, bonus: 100, best: true }, { n: 3000, won: 29900, bonus: 400 }];
+
+// 지역 마을(이름은 모두 지어낸 것). rooms = [지금 인원, 한마디] — 한 방은 50명까지, 넘으면 방이 늘어난다
+export const REGIONS = [
+  { id: 'seoul', name: '서울 성수 마을', short: '성수 마을', plaza: '실타래 광장', sub: '공방 12곳 · 오늘 모임 5개', online: 86, col: '#C98F7B', join: 2, rooms: [[50, ''], [36, '뜨친 2명이 있어요']], ground: '#BCD9A4',
+    sky: [[0, '#6FB7E6'], [0.38, '#A9D6EE'], [0.5, '#E4F1F2'], [0.56, '#F3EEDC'], [1, '#F3EEDC']],
+    b: { studio: ['숲길 공방', '작가와 함께 뜨는 모임'], yarn: ['털실 상점', '브랜드가 입점하는 자리'], cafe: ['뜨개 카페', '아무 자리에나 앉아 함께 뜨기'], books: ['도안 서점', '이웃의 작품을 도안으로'] } },
+  { id: 'jeju', name: '제주 마을', short: '제주 마을', plaza: '돌담 광장', sub: '공방 4곳 · 오늘 모임 2개', online: 31, col: '#F2A23A', join: 1, rooms: [[31, '뜨친 1명이 있어요']], ground: '#CFE0A0', sea: true,
+    sky: [[0, '#3FA9E8'], [0.38, '#8FD6F2'], [0.5, '#DDF4F2'], [0.56, '#F3F0DC'], [1, '#F3F0DC']],
+    b: { studio: ['귤밭 공방', '제주 작가의 모임'], yarn: ['바람 털실', '제주 실 가게'], cafe: ['돌담 카페', '바다 보며 함께 뜨기'], books: ['올레 도안 서점', '이웃의 작품을 도안으로'] },
+    names: ['한라봉', '돌담', '유채', '오름', '감귤', '바당', '동백', '올레'] },
+  { id: 'gangneung', name: '강릉 마을', short: '강릉 마을', plaza: '솔향 광장', sub: '공방 3곳 · 오늘 모임 1개', online: 24, col: '#5F8FC0', join: 1, rooms: [[24, '']], ground: '#B4D4AE', sea: true,
+    sky: [[0, '#6E9FDC'], [0.36, '#C9D6EE'], [0.5, '#F6DCCB'], [0.56, '#F7EBDD'], [1, '#F7EBDD']],
+    b: { studio: ['솔숲 공방', '강릉 작가의 모임'], yarn: ['파도 털실', '강릉 실 가게'], cafe: ['안목 뜨개 카페', '커피 향 속에서 함께 뜨기'], books: ['바닷가 도안 서점', '이웃의 작품을 도안으로'] },
+    names: ['솔향', '파도', '안목', '초당', '경포', '단오', '감자', '모래'] },
+];
+export const REGIONS_SOON = ['부산 마을', '전주 마을', '대구 마을'];

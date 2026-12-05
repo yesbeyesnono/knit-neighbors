@@ -13,7 +13,8 @@ export function buildWorld(scene, DATA) {
 
   // ---------- 땅 · 광장
   const grass = grassTexture(); grass.repeat.set(40, 40);
-  const ground = add(new THREE.CircleGeometry(120, 72), std('#BCD9A4', { map: grass, roughness: 1 }), scene, 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+  const ground = add(new THREE.CircleGeometry(120, 72), std('#BCD9A4', { map: grass, roughness: 1 }), scene, 0, 0, 0, false); ground.rotation.x = -Math.PI / 2; W.ground = ground; W.hills = [];
+  W.sea = add(new THREE.RingGeometry(61, 420, 72), std('#58B4DA', { roughness: 0.22 }), scene, 0, 0.05, 0, false); W.sea.rotation.x = -Math.PI / 2; W.sea.visible = false;
   const pave = paveTexture(); pave.repeat.set(14, 14);
   const plaza = add(new THREE.CircleGeometry(21.5, 72), std('#fff', { map: pave, roughness: 0.95 }), scene, 0, 0.02, 0, false); plaza.rotation.x = -Math.PI / 2;
   const ring = add(new THREE.RingGeometry(21.5, 22.4, 72), std('#D8CDB6'), scene, 0, 0.025, 0, false); ring.rotation.x = -Math.PI / 2;
@@ -65,7 +66,7 @@ export function buildWorld(scene, DATA) {
     if (def.live) { const lb = makeLabel(def.live, { bg: '#3E6B48', fg: '#fff', h: 0.62 }); lb.position.set(0, h + rh + 1.25, 0); g.add(lb); W.update.push(t => { lb.position.y = h + rh + 1.25 + Math.sin(t * 2) * 0.08; }); }
     W.zones.push({ id: def.id, x: door.x, z: door.z, r: 2.6, label: def.action, area: 'city' });
     W.places.push({ id: def.id, name, sub: def.desc, x: door.x + dir.x * 1.5, z: door.z + dir.z * 1.5, face: rot + Math.PI });
-    return { g, door, dir, rot };
+    return { g, door, dir, rot, sign: sg, def };
   }
   const B = {};
   for (const def of DATA.buildings) B[def.id] = building(def);
@@ -81,7 +82,7 @@ export function buildWorld(scene, DATA) {
     add(box(1.1, 1.9, 0.1), std('#8A6B45'), g, 0, 0.95, d / 2 + 0.02, false);
     for (const sx of [-1, 1]) add(box(1.1, 1.1, 0.1), W.windowMat, g, sx * w * 0.28, h * 0.62, d / 2 + 0.02, false);
   }
-  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, m = add(new THREE.SphereGeometry(30, 24, 16), std(i % 2 ? '#A9CF9A' : '#B7D9A6', { roughness: 1 }), scene, Math.sin(a) * 105, -14, Math.cos(a) * 105, false); m.scale.set(1.6, 0.55, 1); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, m = add(new THREE.SphereGeometry(30, 24, 16), std(i % 2 ? '#A9CF9A' : '#B7D9A6', { roughness: 1 }), scene, Math.sin(a) * 105, -14, Math.cos(a) * 105, false); m.scale.set(1.6, 0.55, 1); W.hills.push(m); }
 
   // ---------- 나무(털실 방울 나무) · 가로등 · 벤치 · 깃발 줄
   const treeCols = ['#8FBF8A', '#7FB08A', '#A7CF8F', '#F2B8C6', '#F6D58A'];
@@ -264,6 +265,35 @@ export function buildWorld(scene, DATA) {
   // 옷장 가게 앞 마네킹
   {
     const b = B.closet; W.mannequin = { x: b.door.x - b.dir.z * 3.4, z: b.door.z + b.dir.x * 3.4, rot: b.rot };
+  }
+  // ---------- 지역마다 다른 풍경(그 지역에서만 보인다)
+  W.marks = {};
+  const mark = id => { const g = new THREE.Group(); g.visible = false; scene.add(g); W.marks[id] = g; return g; };
+  const ringSpots = [0.55, 1.6, 2.65, 3.65, 4.7, 5.75].map(a => [Math.sin(a) * 19.3, Math.cos(a) * 19.3]);
+  { // 제주: 돌하르방 · 귤나무 · 멀리 한라산
+    const g = mark('jeju'), st = std('#5E5F5C', { roughness: 1 });
+    for (const sx of [-1, 1]) { const h = new THREE.Group(); h.position.set(sx * 5.4, 0, 15.2); g.add(h);
+      add(new THREE.CylinderGeometry(0.55, 0.68, 1.5, 14), st, h, 0, 0.75, 0); add(new THREE.SphereGeometry(0.62, 16, 12), st, h, 0, 1.92, 0); add(new THREE.CylinderGeometry(0.5, 0.66, 0.36, 14), st, h, 0, 2.5, 0);
+      add(new THREE.SphereGeometry(0.14, 8, 6), st, h, 0, 1.86, -0.6); for (const ex of [-1, 1]) add(new THREE.SphereGeometry(0.11, 8, 6), std('#3A3B39'), h, ex * 0.24, 2.05, -0.52, false);
+      for (const ex of [-1, 1]) { const arm = add(new THREE.CapsuleGeometry(0.13, 0.5, 4, 8), st, h, ex * 0.45, 0.95, -0.38); arm.rotation.z = ex * 0.9; }
+      W.colliders.push({ x: sx * 5.4, z: 15.2, r: 0.85, reg: 'jeju' }); }
+    const leaf = std('#5E9A58', { roughness: 1 }), fruit = std('#F59A23', { roughness: 0.6 });
+    for (const [x, z] of ringSpots) { const tr = new THREE.Group(); tr.position.set(x, 0, z); g.add(tr); add(new THREE.CylinderGeometry(0.14, 0.2, 1.1, 8), std('#8A6B45'), tr, 0, 0.55, 0); add(new THREE.SphereGeometry(1.0, 16, 12), leaf, tr, 0, 1.7, 0);
+      for (let i = 0; i < 9; i++) { const a = i * 2.4, e = 0.2 + (i % 3) * 0.45; add(new THREE.SphereGeometry(0.16, 10, 8), fruit, tr, Math.sin(a) * Math.cos(e) * 0.98, 1.7 + Math.sin(e) * 0.98 - 0.25, Math.cos(a) * Math.cos(e) * 0.98, false); }
+      W.colliders.push({ x, z, r: 0.5, reg: 'jeju' }); }
+    const mt = add(new THREE.ConeGeometry(70, 30, 40), std('#9DBE93', { roughness: 1 }), g, 0, 14, -135, false); const cap = add(new THREE.ConeGeometry(16, 7, 40), std('#F4F6F2', { roughness: 1 }), g, 0, 25.7, -135, false);
+  }
+  { // 강릉: 소나무 · 등대 · 커피잔
+    const g = mark('gangneung'), pine = std('#3F7A56', { roughness: 1 });
+    for (const [x, z] of ringSpots) { const tr = new THREE.Group(); tr.position.set(x, 0, z); g.add(tr); add(new THREE.CylinderGeometry(0.13, 0.2, 1.6, 8), std('#8A5A3A'), tr, 0, 0.8, 0);
+      for (let i = 0; i < 3; i++) add(new THREE.ConeGeometry(1.15 - i * 0.28, 1.5, 12), pine, tr, 0, 1.9 + i * 0.85, 0); W.colliders.push({ x, z, r: 0.5, reg: 'gangneung' }); }
+    const lh = new THREE.Group(); lh.position.set(30, 0, -66); g.add(lh);
+    add(new THREE.CylinderGeometry(4.5, 5.5, 1.2, 20), std('#8C8F92'), lh, 0, 0.6, 0); add(new THREE.CylinderGeometry(1.5, 2.2, 15, 20), std('#FBF8F0'), lh, 0, 8.6, 0, false);
+    for (const y of [5, 11]) add(new THREE.CylinderGeometry(1.75 - (y - 5) * 0.045, 1.95 - (y - 5) * 0.045, 2, 20), std('#D8453A'), lh, 0, y, 0, false);
+    add(new THREE.CylinderGeometry(1.3, 1.3, 1.8, 16), W.bulbMat, lh, 0, 17, 0, false); add(new THREE.ConeGeometry(1.9, 1.8, 16), std('#D8453A'), lh, 0, 18.8, 0, false);
+    const cup = new THREE.Group(); cup.position.set(5.4, 0, 15.2); g.add(cup);
+    add(new THREE.CylinderGeometry(0.9, 1.0, 0.3, 24), std('#E9E1D0'), cup, 0, 0.15, 0); add(new THREE.CylinderGeometry(0.75, 0.55, 1.1, 24), std('#FFFFFF', { roughness: 0.4 }), cup, 0, 0.85, 0); add(new THREE.CylinderGeometry(0.68, 0.68, 0.04, 24), std('#6B4A3A', { roughness: 0.3 }), cup, 0, 1.39, 0, false);
+    const hd = add(new THREE.TorusGeometry(0.3, 0.07, 8, 18), std('#FFFFFF', { roughness: 0.4 }), cup, 0.8, 0.9, 0); W.colliders.push({ x: 5.4, z: 15.2, r: 1.1, reg: 'gangneung' });
   }
   W.B = B;
   return W;
