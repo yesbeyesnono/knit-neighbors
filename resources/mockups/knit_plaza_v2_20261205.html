@@ -1,0 +1,105 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>뜨개 광장 (시안 v2)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#E9E6DC;font-family:'Pretendard','Malgun Gothic',sans-serif;color:#22362A;width:420px}
+.wrap{padding:18px 14px 26px}h1{font-size:19px;margin:0 0 4px}.lead{font-size:12.8px;line-height:1.6;color:#55604F;margin:0 0 16px}
+.cap{font-size:14.5px;font-weight:800;margin:18px 0 3px}.desc{font-size:12.4px;line-height:1.6;color:#55604F;margin:0 0 9px}
+.ph{background:#F3F1EA;border-radius:26px;overflow:hidden;border:6px solid #22362A;position:relative}
+.top{background:#22362A;color:#fff;padding:11px 14px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px}
+.top small{margin-left:auto;font-weight:600;font-size:11.5px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9BD17F;margin-right:5px}
+.room{position:relative;height:520px;background:#D9C7A3;overflow:hidden}
+.room svg{position:absolute;inset:0;width:100%;height:100%}
+.tagz{position:absolute;font-size:10.5px;font-weight:800;background:#22362A;color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.nm{position:absolute;font-size:9.8px;font-weight:700;background:rgba(255,255,255,.88);border-radius:999px;padding:1px 7px;white-space:nowrap;transform:translateX(-50%)}
+.nm.me{background:#3E6B48;color:#fff}
+.side{position:absolute;left:10px;bottom:16px;display:flex;flex-direction:column;gap:7px}
+.side b{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:10px;font-weight:800;color:#22362A;line-height:1.15;text-align:center}
+.joy{position:absolute;right:16px;bottom:16px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.8)}.joy i{position:absolute;left:34px;top:22px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.act{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);background:#3E6B48;color:#fff;font-weight:800;font-size:13.5px;border-radius:999px;padding:10px 18px;box-shadow:0 4px 12px rgba(34,54,42,.3);white-space:nowrap}
+.chatb{position:absolute;right:122px;top:102px;background:rgba(255,255,255,.92);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800}
+.chatb em{font-style:normal;background:#C0503C;color:#fff;border-radius:999px;padding:0 6px;margin-left:4px;font-size:10px}
+.sh{background:#fff;border-radius:22px 22px 0 0;padding:10px 14px 16px;position:absolute;left:0;right:0;bottom:0;box-shadow:0 -6px 20px rgba(34,54,42,.18)}
+.grab{width:40px;height:4px;border-radius:2px;background:#D9DDD3;margin:0 auto 10px}.sh h3{font-size:15px;margin:0 0 9px}
+.it{display:flex;gap:11px;align-items:center;padding:8px;border:1.5px solid #E4E2D8;border-radius:14px;margin-bottom:8px}.it.on{border-color:#3E6B48;background:#F1F6EE}
+.it i{flex:none;width:62px;height:62px;border-radius:11px}.it b{display:block;font-size:13.4px}.it span{display:block;font-size:11.4px;color:#55604F;margin-top:2px}
+.k1{background:linear-gradient(140deg,#C98F7B,#E9C9B5 55%,#B77863)}.k2{background:linear-gradient(140deg,#8FA98A,#CFE0C4 55%,#6F9070)}.k3{background:linear-gradient(140deg,#B9A7C9,#E2D8EC 55%,#9A86AE)}.k4{background:linear-gradient(140deg,#D9B66A,#F1E1B4 55%,#C49B45)}
+.btns{display:flex;gap:7px;margin-top:4px}.btns b{flex:1;text-align:center;border-radius:13px;padding:10px 4px;font-size:12.4px;font-weight:800;background:#DDE8D6;color:#22362A}.btns b.p{background:#3E6B48;color:#fff}
+.seat{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #EEECE4}.seat:last-of-type{border-bottom:0}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:#DDE8D6;display:grid;place-items:center;font-weight:800;font-size:13px;color:#3E6B48}
+.seat b{display:block;font-size:13px}.seat span{display:block;font-size:11.4px;color:#55604F}.seat i{margin-left:auto;flex:none;width:40px;height:40px;border-radius:9px}
+.msg{background:#F3F1EA;border-radius:12px;padding:8px 11px;font-size:12px;margin-top:8px;color:#55604F}
+.note{background:#fff;border-radius:16px;padding:13px 14px;font-size:12.6px;line-height:1.7;margin-top:18px}.note b{color:#3E6B48}
+
+.bld{position:absolute;font-size:10.5px;font-weight:800;background:#fff;color:#22362A;border-radius:10px;padding:4px 9px;white-space:nowrap;box-shadow:0 2px 6px rgba(34,54,42,.15);text-align:center;line-height:1.35}
+.bld small{display:block;font-weight:700;font-size:9.6px;color:#3E6B48}.bld.on{background:#3E6B48;color:#fff}.bld.on small{color:#DDE8D6}
+.wear{display:flex;gap:11px;align-items:center;padding:8px;border:1.5px solid #E4E2D8;border-radius:14px;margin-bottom:8px}.wear i{flex:none;width:62px;height:62px;border-radius:11px}.wear b{display:block;font-size:13.4px}.wear span{display:block;font-size:11.4px;color:#55604F;margin-top:2px}
+.wear u{margin-left:auto;text-decoration:none;font-size:11.5px;font-weight:800;color:#3E6B48;background:#DDE8D6;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.host{background:#F1F6EE;border:1.5px solid #3E6B48;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;margin-bottom:9px}.host b{display:block;font-size:13.4px}.host span{display:block;font-size:11.4px;color:#55604F}
+.q{background:#F3F1EA;border-radius:12px;padding:8px 11px;font-size:12px;margin-top:7px}.q.a{background:#DDE8D6}.q b{color:#3E6B48}
+.inp{display:flex;gap:7px;margin-top:9px}.inp div{flex:1;border:1.5px solid #E4E2D8;border-radius:999px;padding:9px 13px;font-size:12px;color:#8B9285}.inp b{background:#3E6B48;color:#fff;border-radius:999px;padding:9px 14px;font-size:12px}
+.slot{display:flex;gap:8px;margin-bottom:10px}.slot div{flex:1;border:1.5px solid #E4E2D8;border-radius:14px;padding:7px;text-align:center;font-size:11.4px;font-weight:700}.slot div.on{border-color:#3E6B48;background:#F1F6EE}.slot i{display:block;height:64px;border-radius:10px;margin-bottom:5px}
+.slot .emp{border-style:dashed;color:#8B9285}.slot .emp i{background:#F3F1EA}
+</style></head><body><div class="wrap">
+<h1>뜨개 광장 (시안 v2) — 입고 다니기 · 뜨개 거리</h1>
+<p class="lead">① 내가 <b>인증한 옷·가방을 캐릭터가 입고</b> 돌아다니고 ② 마음에 드는 이웃의 작품은 <b>도안·키트로 사고</b> ③ 거리의 <b>카페·공방에 들어가 작가가 여는 모임에 앉아</b> 함께 뜨며 물어보는 곳.</p>
+
+<div class="cap">① 뜨개 거리 — 카페·공방이 늘어선 길</div>
+<div class="desc">건물 간판에 <b>지금 열린 모임</b>이 보여요(작가 이름 · 인원). 이웃들은 각자 인증한 작품을 입고 다녀요.</div>
+<div class="ph"><div class="top">뜨개 거리 <small><span class="live"></span>31명이 함께 있어요</small></div>
+<div class="room" style="background:#CFE0C4"><svg viewBox="0 0 408 520" preserveAspectRatio="none"><defs><symbol id="pp" overflow="visible"><ellipse cx="0" cy="24" rx="14" ry="5" fill="rgba(34,54,42,.18)"/><rect x="-7" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="2" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="-12" y="-2" width="24" height="20" rx="8" style="fill:var(--c)"/><path d="M-12 4h24" stroke="rgba(255,255,255,.45)" stroke-width="2"/><circle cx="0" cy="-11" r="11" fill="#FBE9D7"/><path d="M-11 -13a11 11 0 0 1 22 0z" style="fill:var(--h)"/><rect x="11" y="6" width="9" height="10" rx="3" style="fill:var(--b)"/></symbol></defs>
+<rect width="408" height="520" fill="#CFE0C4"/><rect x="0" y="210" width="408" height="120" fill="#E9E0CC"/><path d="M0 270h408" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/>
+<g><rect x="14" y="70" width="118" height="128" rx="10" fill="#F1E1B4"/><path d="M8 78l65-44 65 44z" fill="#C98F7B"/><rect x="58" y="146" width="30" height="52" rx="4" fill="#8A6B45"/><rect x="26" y="104" width="24" height="24" rx="4" fill="#fff"/><rect x="96" y="104" width="24" height="24" rx="4" fill="#fff"/></g>
+<g><rect x="146" y="56" width="118" height="142" rx="10" fill="#fff"/><path d="M140 64l65-44 65 44z" fill="#3E6B48"/><rect x="190" y="146" width="30" height="52" rx="4" fill="#8A6B45"/><rect x="158" y="92" width="24" height="24" rx="4" fill="#DDE8D6"/><rect x="228" y="92" width="24" height="24" rx="4" fill="#DDE8D6"/></g>
+<g><rect x="278" y="76" width="118" height="122" rx="10" fill="#E2D8EC"/><path d="M272 84l65-44 65 44z" fill="#9A86AE"/><rect x="322" y="146" width="30" height="52" rx="4" fill="#8A6B45"/><rect x="290" y="108" width="24" height="24" rx="4" fill="#fff"/><rect x="360" y="108" width="24" height="24" rx="4" fill="#fff"/></g>
+<g><rect x="36" y="346" width="130" height="110" rx="10" fill="#fff"/><path d="M30 354l71-40 71 40z" fill="#D9B66A"/><circle cx="70" cy="400" r="12" fill="#C98F7B"/><circle cx="100" cy="400" r="12" fill="#8FA98A"/><circle cx="130" cy="400" r="12" fill="#B9A7C9"/></g>
+<use href="#pp" transform="translate(96 244) scale(1)" style="--c:#C98F7B;--h:#8A6B45;--b:#D9B66A"/><use href="#pp" transform="translate(250 236) scale(1)" style="--c:#8FA98A;--h:#3E6B48;--b:none"/><use href="#pp" transform="translate(330 292) scale(1)" style="--c:#B9A7C9;--h:#C98F7B;--b:#6F9070"/><use href="#pp" transform="translate(60 304) scale(1)" style="--c:#D9B66A;--h:#8A6B45;--b:none"/><use href="#pp" transform="translate(206 286) scale(1.15)" style="--c:#3E6B48;--h:#22362A;--b:#E9C9B5"/>
+</svg>
+<span class="bld" style="left:26px;top:44px">연희 뜨개카페</span>
+<span class="bld on" style="left:150px;top:26px">달아이 공방<small>● 지금 모임 중 · 5명</small></span>
+<span class="bld" style="left:296px;top:50px">뜨마 공방<small>오늘 19:00 모임</small></span>
+<span class="bld" style="left:70px;top:326px">실 가게</span>
+<span class="nm" style="left:96px;top:274px">봄카롱</span><span class="nm" style="left:250px;top:266px">별망구</span><span class="nm me" style="left:206px;top:320px">나</span>
+<div class="side"><b>인사</b><b>내<br>옷장</b><b>지도</b></div><div class="joy"><i></i></div>
+<div class="act" style="bottom:126px;left:66%">달아이 공방 들어가기</div></div></div>
+
+<div class="cap">② 이웃을 누르면 — 입고 있는 작품</div>
+<div class="desc">그 이웃이 <b>직접 떠서 인증한 작품</b>이에요. 마음에 들면 도안이나 키트(실+도안)로 살 수 있어요.</div>
+<div class="ph"><div class="top">뜨개 거리 <small><span class="live"></span>31명이 함께 있어요</small></div>
+<div class="room" style="height:500px;background:#E9E0CC"><svg viewBox="0 0 408 500" preserveAspectRatio="none"><defs><symbol id="pp" overflow="visible"><ellipse cx="0" cy="24" rx="14" ry="5" fill="rgba(34,54,42,.18)"/><rect x="-7" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="2" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="-12" y="-2" width="24" height="20" rx="8" style="fill:var(--c)"/><path d="M-12 4h24" stroke="rgba(255,255,255,.45)" stroke-width="2"/><circle cx="0" cy="-11" r="11" fill="#FBE9D7"/><path d="M-11 -13a11 11 0 0 1 22 0z" style="fill:var(--h)"/><rect x="11" y="6" width="9" height="10" rx="3" style="fill:var(--b)"/></symbol></defs><rect width="408" height="500" fill="#E9E0CC"/><use href="#pp" transform="translate(204 74) scale(2.4)" style="--c:#C98F7B;--h:#8A6B45;--b:#D9B66A"/></svg>
+<div class="sh"><div class="grab"></div><h3>봄카롱 님이 입은 작품</h3>
+<div class="wear"><i class="k1"></i><div><b>꽈배기 가디건</b><span>직접 뜬 작품 · 30일 · 달아이 도안</span></div><u>작품 보기</u></div>
+<div class="wear"><i class="k4"></i><div><b>네트 백</b><span>직접 뜬 작품 · 1주 · 창작</span></div><u>작품 보기</u></div>
+<div class="btns"><b class="p">도안 사기 · 6,000원</b><b>키트 사기 · 실+도안</b></div>
+<div class="btns" style="margin-top:7px"><b>입어 보기</b><b>뜨친 신청</b></div></div></div></div>
+
+<div class="cap">③ 공방 안 — 작가가 여는 모임에 앉기</div>
+<div class="desc">작가가 정한 시간에 열리는 모임이에요. <b>빈 의자에 앉으면</b> 옆자리 이웃이 뜨는 작품이 보이고, 작가에게 바로 물어볼 수 있어요.</div>
+<div class="ph"><div class="top">달아이 공방 <small><span class="live"></span>모임 중 · 16:00 까지</small></div>
+<div class="room" style="height:560px;background:#F3EBDD"><svg viewBox="0 0 408 560" preserveAspectRatio="none"><defs><symbol id="pp" overflow="visible"><ellipse cx="0" cy="24" rx="14" ry="5" fill="rgba(34,54,42,.18)"/><rect x="-7" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="2" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="-12" y="-2" width="24" height="20" rx="8" style="fill:var(--c)"/><path d="M-12 4h24" stroke="rgba(255,255,255,.45)" stroke-width="2"/><circle cx="0" cy="-11" r="11" fill="#FBE9D7"/><path d="M-11 -13a11 11 0 0 1 22 0z" style="fill:var(--h)"/><rect x="11" y="6" width="9" height="10" rx="3" style="fill:var(--b)"/></symbol></defs><rect width="408" height="560" fill="#F3EBDD"/><rect width="408" height="46" fill="#E4D6BC"/>
+<ellipse cx="204" cy="150" rx="130" ry="62" fill="#fff"/><circle cx="170" cy="140" r="10" fill="#C98F7B"/><circle cx="214" cy="158" r="9" fill="#8FA98A"/><circle cx="246" cy="136" r="8" fill="#D9B66A"/>
+<use href="#pp" transform="translate(204 64) scale(1.2)" style="--c:#3E6B48;--h:#22362A;--b:none"/><use href="#pp" transform="translate(74 128) scale(1)" style="--c:#C98F7B;--h:#8A6B45;--b:none"/><use href="#pp" transform="translate(334 128) scale(1)" style="--c:#B9A7C9;--h:#C98F7B;--b:none"/><use href="#pp" transform="translate(116 216) scale(1)" style="--c:#D9B66A;--h:#8A6B45;--b:none"/>
+<circle cx="292" cy="212" r="17" fill="none" stroke="#3E6B48" stroke-width="2.5" stroke-dasharray="5 4"/><text x="292" y="216" text-anchor="middle" font-size="11" font-weight="800" fill="#3E6B48">앉기</text></svg>
+<span class="nm me" style="left:204px;top:98px;background:#22362A">달아이 작가</span><span class="nm" style="left:74px;top:158px">봄카롱</span><span class="nm" style="left:334px;top:158px">별망구</span>
+<div class="sh"><div class="grab"></div>
+<div class="host"><div class="av">달</div><div><b>달아이 작가의 수요 함께뜨기</b><span>매주 수 14:00~16:00 · 지금 4명 · 자리 2개 남음</span></div></div>
+<div class="seat"><div class="av">봄</div><div><b>봄카롱</b><span>꽈배기 가디건 · 12일째</span></div><i class="k1"></i></div>
+<div class="q"><b>봄카롱</b> 소매 코 줍기는 어디서 시작하나요?</div>
+<div class="q a"><b>달아이 작가</b> 겨드랑이 가운데 코부터 주우면 틈이 안 생겨요.</div>
+<div class="inp"><div>작가에게 물어보기</div><b>보내기</b></div></div></div></div>
+
+<div class="cap">④ 내 옷장 — 인증한 작품 입기</div>
+<div class="desc"><b>승인된 완성작품 인증만</b> 입을 수 있어요(뜬 만큼 옷장이 늘어요). 옷 · 모자 · 가방 한 가지씩.</div>
+<div class="ph"><div class="top">내 옷장 <small>인증 작품 7개</small></div>
+<div class="room" style="height:470px;background:#F3F1EA"><svg viewBox="0 0 408 470" preserveAspectRatio="none"><defs><symbol id="pp" overflow="visible"><ellipse cx="0" cy="24" rx="14" ry="5" fill="rgba(34,54,42,.18)"/><rect x="-7" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="2" y="14" width="5" height="10" rx="2" fill="#6B5B4A"/><rect x="-12" y="-2" width="24" height="20" rx="8" style="fill:var(--c)"/><path d="M-12 4h24" stroke="rgba(255,255,255,.45)" stroke-width="2"/><circle cx="0" cy="-11" r="11" fill="#FBE9D7"/><path d="M-11 -13a11 11 0 0 1 22 0z" style="fill:var(--h)"/><rect x="11" y="6" width="9" height="10" rx="3" style="fill:var(--b)"/></symbol></defs><rect width="408" height="470" fill="#F3F1EA"/><use href="#pp" transform="translate(204 70) scale(2.4)" style="--c:#3E6B48;--h:#C98F7B;--b:#D9B66A"/></svg>
+<div class="sh"><div class="grab"></div><h3>지금 입은 것</h3>
+<div class="slot"><div class="on"><i class="k2"></i>옷 · 숲색 스웨터</div><div class="on"><i class="k1"></i>모자 · 비니</div><div class="on"><i class="k4"></i>가방 · 네트 백</div></div>
+<div class="slot"><div><i class="k3"></i>모헤어 숄</div><div><i class="k1"></i>꽈배기 가디건</div><div class="emp"><i></i>＋ 인증하면 늘어요</div></div>
+<div class="btns"><b class="p">이대로 입기</b></div></div></div></div>
+
+<div class="note"><b>정해 주실 것</b><br>
+· <b>옷 모양</b>: 작품 사진을 그대로 입힐 수는 없어서, <b>종류별 기본 모양(스웨터·가디건·조끼·모자·숄·가방…)에 작품 색을 입히는 방식</b>을 권해요. 사진은 눌렀을 때 보여 줘요.<br>
+· <b>키트</b>: 실 가게·도안 판매가 열려야 해요. 그 전에는 [작품 보기]·[입어 보기]까지만 켜 둘 수 있어요.<br>
+· <b>공방 건물</b>: 작가·공방 계정마다 한 채(지금의 작가·공방 화면과 연결), 모임 시간은 지금의 모임·클래스 기능에서 가져와요.<br>
+· <b>만드는 순서(권함)</b>: ① 거리 + 걷기 + 함께 있는 이웃 ② 내 옷장(인증 작품 입기) ③ 공방 안 모임·작가에게 묻기 ④ 도안·키트 사기.<br>
+· 방식(위에서 본 그림 / 입체)과 들어가는 곳(탭 / 지도 버튼)은 v1 의 질문 그대로예요.</div>
+</div></body></html>
