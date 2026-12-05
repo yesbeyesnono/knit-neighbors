@@ -199,7 +199,7 @@ $('bAsk').onclick = () => sheet('작가에게 질문', '모임 중에는 바로 
 $('bVoice').onclick = () => { S.voice = !S.voice; $('bVoice').textContent = S.voice ? '음성 끄기' : '음성 켜기'; $('bVoice').classList.toggle('p', S.voice); $('sess').classList.toggle('voice', S.voice); toast(S.voice ? '음성 방에 들어왔어요 (시안: 소리는 나지 않아요)' : '음성을 껐어요'); };
 setInterval(() => { if (!S.voice) return; const sp = [...$('sessP').children]; sp.forEach(s => s.classList.remove('talk')); sp[Math.floor(Math.random() * sp.length)]?.classList.add('talk'); }, 1400);
 
-// ---------- 지역 · 방: 지역마다 마을이 있고, 한 방은 100명까지(넘으면 방이 늘어난다)
+// ---------- 지역 · 방: 지역마다 마을이 있고, 방에 인원 한도는 없다(붐비면 방이 늘어난다)
 function RG() { return REGIONS.find(r => r.id === S.region); }
 const SKYD = Object.fromEntries(REGIONS.map(r => [r.id, skyTex(r.sky)]));
 function regUi() { const R = RG(); $('regT').textContent = `${R.short} · ${S.room}번 방 ${R.rooms[S.room - 1][0]}명`; }
@@ -222,7 +222,7 @@ function applyRegion(id) {
 }
 const REG_AT = { seoul: [35, 22], gangneung: [71, 21], jeju: [33, 91], '부산 마을': [79, 66], '전주 마을': [37, 58], '대구 마을': [66, 50] };
 const satCol = p => p >= 0.9 ? '#D9644E' : p >= 0.6 ? '#E2A93B' : '#4FA36B', satWord = p => p >= 0.9 ? '붐벼요' : p >= 0.6 ? '활발해요' : '여유 있어요';
-const regSat = r => r.online / (r.rooms.length * 100);
+const BUSY = 110, regSat = r => Math.min(1, Math.max(...r.rooms.map(x => x[0])) / BUSY);   // 한도는 없다 — 가장 붐비는 방 기준으로 느낌만
 function openRegion(pick) {
   const P = REGIONS.find(r => r.id === (pick || S.regPick || S.region)); S.regPick = P.id; const here = P.id === S.region, ps = regSat(P);
   const pin = (r, soon) => { const at = REG_AT[soon ? r : r.id], on = !soon && r.id === P.id, p = soon ? 0 : regSat(r), c = soon ? '#B9C2B4' : satCol(p);
@@ -234,16 +234,16 @@ function openRegion(pick) {
     ${REGIONS_SOON.map(n => pin(n, true)).join('')}${REGIONS.map(r => pin(r)).join('')}
     <div style="position:absolute;right:10px;bottom:9px;display:flex;gap:9px;font-size:10.5px;font-weight:700;color:#55604F;background:rgba(255,255,255,.85);border-radius:99px;padding:4px 10px">${[['#4FA36B', '여유'], ['#E2A93B', '활발'], ['#D9644E', '붐빔']].map(([c, t]) => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:4px"></i>${t}</span>`).join('')}</div></div>`;
   const bar = (n, c) => `<div style="height:8px;border-radius:99px;background:#E3E0D6;overflow:hidden;margin-top:6px"><div style="width:${Math.min(100, n)}%;height:100%;border-radius:99px;background:${c}"></div></div>`;
-  const rooms = P.rooms.map((r, i) => { const full = r[0] >= 100, cur = here && S.room === i + 1; return `<div class="mapi" ${here ? `data-a="room" data-v="${i + 1}"` : 'style="cursor:default"'} ${cur ? 'style="box-shadow:inset 0 0 0 3px #3E6B48"' : ''}><i style="background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-weight:800;color:#22362A">${i + 1}</i><div style="flex:1;min-width:0"><b class="j">${i + 1}번 방</b><small>${r[0]}/100명${r[1] ? ' · ' + r[1] : ''}</small>${bar(r[0], satCol(r[0] / 100))}</div>${full ? '<em style="background:#8B9285">가득</em>' : cur ? '<em style="background:#3E6B48">여기</em>' : ''}</div>`; }).join('');
+  const rooms = P.rooms.map((r, i) => { const cur = here && S.room === i + 1; return `<div class="mapi" ${here ? `data-a="room" data-v="${i + 1}"` : 'style="cursor:default"'} ${cur ? 'style="box-shadow:inset 0 0 0 3px #3E6B48"' : ''}><i style="background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-weight:800;color:#22362A">${i + 1}</i><div style="flex:1;min-width:0"><b class="j">${i + 1}번 방</b><small>지금 ${r[0]}명${r[1] ? ' · ' + r[1] : ''}</small>${bar(r[0] / BUSY * 100, satCol(r[0] / BUSY))}</div>${cur ? '<em style="background:#3E6B48">여기</em>' : `<em style="background:${satCol(r[0] / BUSY)}">${satWord(r[0] / BUSY)}</em>`}</div>`; }).join('');
   sheet('마을 옮기기', `지금 ${RG().name} · ${S.room}번 방`, map
     + `<div style="background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 10px"><div style="display:flex;align-items:center;gap:10px"><i style="width:14px;height:14px;border-radius:50%;background:${P.col};flex:none"></i><b class="j" style="font-size:18px;flex:1">${P.name}</b><em style="font-style:normal;font-weight:800;font-size:12px;color:#fff;background:${satCol(ps)};border-radius:99px;padding:4px 10px">${satWord(ps)}</em></div>
-      <div style="display:flex;gap:14px;margin-top:8px;font-size:13px;color:#55604F"><span>방 <b style="color:#22362A">${P.rooms.length}개</b></span><span>지금 <b style="color:#22362A">${P.online}명</b> / ${P.rooms.length * 100}명</span><span>${P.sub.split(' · ')[1] || ''}</span></div>${bar(ps * 100, satCol(ps))}</div>`
+      <div style="display:flex;gap:14px;margin-top:8px;font-size:13px;color:#55604F"><span>방 <b style="color:#22362A">${P.rooms.length}개</b></span><span>지금 <b style="color:#22362A">${P.online}명</b></span><span>${P.sub.split(' · ')[1] || ''}</span></div>${bar(ps * 100, satCol(ps))}</div>`
     + rooms + (here ? '' : `<div class="buy"><button class="btn p" style="flex:1" data-a="region" data-v="${P.id}">${P.short}로 가기</button></div>`)
-    + '<p class="note">한 방에는 <b>100명</b>까지 들어가요. 사람이 늘면 방이 저절로 늘어나고, <b>뜨친·같은 동네 이웃</b>이 있는 방으로 먼저 들어가요. 지역 마을에는 그 지역의 실제 공방·카페가 들어와요.</p>');
+    + '<p class="note">방에 <b>인원 한도는 없어요</b>. 붐비면 새 방이 열리고, <b>뜨친·같은 동네 이웃</b>이 있는 방으로 먼저 들어가요. 어느 방이든 언제나 옮길 수 있어요. 지역 마을에는 그 지역의 실제 공방·카페가 들어와요.</p>');
 }
 ACT.regPick = id => openRegion(id);
 ACT.regions = () => { S.regPick = null; openRegion(); };
-ACT.room = v => { const n = +v, r = RG().rooms[n - 1]; if (r[0] >= 100) return toast('이 방은 가득 찼어요'); closeSheet(); if (n === S.room) return; fade(() => { S.room = n; reshuffle(); regUi(); toast(`${n}번 방으로 옮겼어요`); }); };
+ACT.room = v => { const n = +v, r = RG().rooms[n - 1]; closeSheet(); if (n === S.room) return; fade(() => { S.room = n; reshuffle(); regUi(); toast(`${n}번 방으로 옮겼어요`); }); };
 ACT.region = id => { closeSheet(); if (id === S.region) return; standUp(); fade(() => { setArea('city'); applyRegion(id); player.group.position.set(0, 0, 11); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.34; cam.td = D0(); const R = RG(); place(R.name, `${R.plaza} · ${R.sub}`); }); };
 $('reg').onclick = () => ACT.regions(); regUi();
 

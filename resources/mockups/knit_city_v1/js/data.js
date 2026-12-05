@@ -98,9 +98,9 @@ export const WORLD = {
 };
 export const CHARGE = [{ n: 100, won: 1200 }, { n: 500, won: 5900, bonus: 25 }, { n: 1200, won: 12900, bonus: 100, best: true }, { n: 3000, won: 29900, bonus: 400 }];
 
-// 지역 마을(이름은 모두 지어낸 것). rooms = [지금 인원, 한마디] — 한 방은 100명까지, 넘으면 방이 늘어난다
+// 지역 마을(이름은 모두 지어낸 것). rooms = [지금 인원, 한마디] — 인원 한도는 없고, 붐비면 방이 늘어난다
 export const REGIONS = [
-  { id: 'seoul', name: '서울 성수 마을', short: '성수 마을', plaza: '실타래 광장', sub: '공방 12곳 · 오늘 모임 5개', online: 186, col: '#C98F7B', join: 2, rooms: [[100, ''], [86, '뜨친 2명이 있어요']], ground: '#BCD9A4',
+  { id: 'seoul', name: '서울 성수 마을', short: '성수 마을', plaza: '실타래 광장', sub: '공방 12곳 · 오늘 모임 5개', online: 186, col: '#C98F7B', join: 2, rooms: [[118, ''], [68, '뜨친 2명이 있어요']], ground: '#BCD9A4',
     sky: [[0, '#6FB7E6'], [0.38, '#A9D6EE'], [0.5, '#E4F1F2'], [0.56, '#F3EEDC'], [1, '#F3EEDC']],
     b: { studio: ['숲길 공방', '작가와 함께 뜨는 모임'], yarn: ['털실 상점', '브랜드가 입점하는 자리'], cafe: ['뜨개 카페', '아무 자리에나 앉아 함께 뜨기'], books: ['도안 서점', '이웃의 작품을 도안으로'] } },
   { id: 'jeju', name: '제주 마을', short: '제주 마을', plaza: '돌담 광장', sub: '공방 4곳 · 오늘 모임 2개', online: 31, col: '#F2A23A', join: 1, rooms: [[31, '뜨친 1명이 있어요']], ground: '#CFE0A0', sea: true,
