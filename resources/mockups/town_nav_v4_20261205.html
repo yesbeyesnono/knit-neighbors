@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안: 마이는 위 오른쪽 끝, 그 자리에 뜨개 마을 v4 화면별</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--line:#E3E0D6;--ink3:#9AA394;--butter:#F6D58A}
+*{box-sizing:border-box}body{margin:0;background:#E9E6DC;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--pd)}
+.wrap{width:420px;margin:0 auto;padding:22px 16px 30px}
+h1{font-size:19px;margin:0 0 4px}.sub{font-size:13px;color:var(--mut);margin:0 0 18px;line-height:1.5}
+h2{font-size:15px;margin:0 0 8px}.opt{margin-bottom:24px}
+.ph{background:var(--bg);border-radius:26px;overflow:hidden;border:6px solid #22362A;position:relative}
+.top{background:var(--pd);color:#fff;padding:26px 14px 14px 18px;display:flex;align-items:center;gap:8px}
+.top .t{flex:1;font-size:20px;font-weight:700;letter-spacing:.5px}.top .t i{display:block;height:4px;width:150px;border-radius:4px;background:#DDE8D6;margin-top:7px;opacity:.9}
+.ib{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#F1C9B6;position:relative;flex:none}
+.ib.my{color:#fff;background:rgba(255,255,255,.22)}.ib svg{width:22px;height:22px}
+.bd{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#E0483A;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--pd)}
+.tabs{margin:10px 12px;background:var(--pl);border-radius:99px;padding:5px;display:flex}.tabs b{flex:1;text-align:center;font-size:13.5px;padding:8px 0;border-radius:99px;color:var(--p);font-weight:600}.tabs b.on{background:var(--p);color:#fff}
+.feed{padding:4px 12px 0;height:150px;overflow:hidden}.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}.card u{width:54px;height:54px;border-radius:10px;background:#F0C9CF;flex:none}.card b{display:block;height:10px;border-radius:5px;background:#E3E0D6;margin:6px 0}.card div{flex:1}
+.map{height:200px;background:#EEF1E8;position:relative}.map i{position:absolute;background:#fff;border-radius:3px}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.chips{z-index:2;position:absolute;left:10px;top:10px;display:flex;gap:6px;white-space:nowrap}.chips b{background:#fff;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--mut);box-shadow:0 1px 4px rgba(0,0,0,.12)}.chips b.on{background:var(--p);color:#fff}
+.ft{position:absolute;right:12px;top:12px;display:flex;gap:8px}.ft .ib{background:#fff;color:var(--p);box-shadow:0 2px 6px rgba(0,0,0,.15)}.ft .bd{box-shadow:0 0 0 2px #fff}
+nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 6px 14px}
+nav button{flex:1;background:none;border:0;color:var(--ink3);display:flex;align-items:center;justify-content:center;padding:10px 0;position:relative}
+nav svg{width:27px;height:27px}nav .on{color:var(--p)}nav .plus{color:#fff;background:var(--p);border-radius:12px;margin:0 6px;flex:0 0 58px}
+.new{position:absolute;top:3px;left:calc(50% + 8px);background:var(--butter);color:var(--pd);font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px}
+.arrow{font-size:12.5px;color:var(--p);font-weight:800;text-align:right;margin:6px 6px 0}
+.note{font-size:12.5px;color:var(--mut);line-height:1.65;background:#fff;border-radius:14px;padding:12px 14px}
+.icons{display:flex;gap:10px}.icons div{flex:1;background:#fff;border-radius:14px;padding:12px 6px;text-align:center;font-size:12px;color:var(--mut)}.icons svg{width:30px;height:30px;color:var(--p);display:block;margin:0 auto 6px}.icons .pick{outline:3px solid var(--p)}
+.btnsm{border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700;flex:none}
+.rows{height:170px;overflow:hidden;padding:6px 14px}.row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row u{width:46px;height:46px;border-radius:50%;background:var(--pl);flex:none}.row div{flex:1}.row b{display:block;height:9px;border-radius:5px;background:#E3E0D6;margin:6px 0}
+.pg{flex:1;display:flex;justify-content:center}.pg span{background:rgba(255,255,255,.14);border-radius:99px;padding:4px;display:flex}.pg b{font-size:12.5px;padding:6px 12px;border-radius:99px;color:#DDE8D6}.pg b.on{background:#fff;color:var(--pd)}
+.ib.on{background:#fff;color:var(--pd)}
+.mybody{height:170px;padding:14px;overflow:hidden}.pf{display:flex;gap:12px;align-items:center;margin-bottom:12px}.pf u{width:60px;height:60px;border-radius:50%;background:#C9D8C0}.gcard{background:var(--pl);border-radius:14px;height:60px}
+.town{height:300px;position:relative;background:linear-gradient(#CFE6F2 0 46%,#E7DCC4 46% 100%);overflow:hidden}
+.town .h{position:absolute;bottom:46%;width:70px;height:58px;border-radius:4px}.town .h::before{content:"";position:absolute;left:-8px;right:-8px;top:-30px;height:30px;clip-path:polygon(50% 0,100% 100%,0 100%);background:inherit;filter:brightness(.8)}
+.town .road{position:absolute;left:50%;bottom:0;width:240px;height:46%;transform:translateX(-50%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);background:#EAD9B8}
+.town .me{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:34px;height:52px}.town .me::before{content:"";position:absolute;left:5px;top:0;width:24px;height:24px;border-radius:50%;background:#5A4433}.town .me::after{content:"";position:absolute;left:3px;top:22px;width:28px;height:30px;border-radius:10px 10px 6px 6px;background:#8FBF8A}
+.hud{position:absolute;left:10px;top:10px;background:#fff;border-radius:99px;padding:5px 12px 5px 5px;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;box-shadow:0 3px 0 rgba(34,54,42,.15)}.hud u{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;text-decoration:none}
+.hud.r{left:auto;right:10px;padding:0;background:none;box-shadow:none}.hud.r .ib{background:#fff;color:var(--p);box-shadow:0 3px 0 rgba(34,54,42,.15)}.hud.r .bd{box-shadow:0 0 0 2px #fff}
+.joy{position:absolute;left:14px;bottom:14px;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.7);border:2px solid #fff}.joy::after{content:"";position:absolute;inset:20px;border-radius:50%;background:#fff}
+.sub2{display:flex;align-items:center;gap:10px;background:var(--pd);color:#fff;padding:24px 14px 12px}.sub2 b{flex:1;font-size:16px}
+.d{font-size:12.5px;color:var(--mut);line-height:1.55;margin:-2px 0 8px}
+</style></head><body><div class="wrap">
+<h1>화면별 시안 — 마이는 위 오른쪽 끝, 아래 끝은 뜨개 마을</h1>
+<p class="sub">하단 줄은 다섯 칸 그대로예요. 마이(빨간 숫자 포함)는 모든 화면의 위 오른쪽 끝에 항상 있어요.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="i-home" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></g>
+<g id="i-map" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></g>
+<g id="i-plus" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g>
+<g id="i-chat" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></g>
+<g id="i-my" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></g>
+<g id="i-town" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"/><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"/><path d="M6.2 20.6v-3.4h2.4v3.4"/><path d="M15.4 14.2h2.4"/><path d="M1.8 20.6h20.4"/></g>
+<g id="i-search" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></g>
+<g id="i-face" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.4"/><path d="M5.2 10.4C6.6 5.6 10 4.2 12 4.2s5.4 1.4 6.8 6.2"/><circle cx="9.3" cy="13.4" r=".6" fill="currentColor"/><circle cx="14.7" cy="13.4" r=".6" fill="currentColor"/><path d="M10 16.4c1.2 1 2.8 1 4 0"/></g>
+<g id="i-gate" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9.5a8 8 0 0 1 16 0V21"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/><path d="M2.5 21h19"/><path d="M8.5 9h7"/></g>
+<g id="i-bell" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a5.8 5.8 0 0 0-5.8 5.8c0 3-.7 4.4-1.6 5.5-.3.36-.05.9.4.9h14c.45 0 .7-.54.4-.9-.9-1.1-1.6-2.5-1.6-5.5A5.8 5.8 0 0 0 12 3.2Z"/><path d="M9.9 19.5a2.2 2.2 0 0 0 4.2 0"/></g>
+<g id="i-set" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.2h7"/><circle cx="14.2" cy="6.2" r="2.1"/><path d="M17.6 6.2H20"/><path d="M4 12h2.6"/><circle cx="9.3" cy="12" r="2.1"/><path d="M12.7 12H20"/><path d="M4 17.8h11.2"/><circle cx="17.9" cy="17.8" r="2.1"/></g>
+<g id="i-back" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></g>
+<g id="i-more" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></g>
+</defs></svg>
+
+
+<div class="opt"><h2>① 커뮤니티</h2><p class="d">돋보기 오른쪽에 마이.</p>
+<div class="ph"><div class="top"><div class="t">우리 동네 뜨개 이야기<i></i></div><div class="ib"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></div><div class="ib my"><svg viewBox="0 0 24 24"><use href="#i-my"/></svg><span class="bd">2</span></div></div><div class="tabs"><b class="on">추천</b><b>최신</b><b>모임</b><b>작품</b><b>동네</b><b>친구</b></div><div class="feed"><div class="card"><u></u><div><b style="width:70%"></b><b style="width:45%"></b></div></div><div class="card"><u></u><div><b style="width:70%"></b><b style="width:45%"></b></div></div></div><nav><button class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-town"/></svg><span class="new">NEW</span></button></nav></div></div>
+
+<div class="opt"><h2>② 지도</h2><p class="d">비어 있던 윗줄 오른쪽에 마이.</p>
+<div class="ph"><div class="top"><div class="t">우리 동네 뜨개 지도<i></i></div><div class="ib my"><svg viewBox="0 0 24 24"><use href="#i-my"/></svg><span class="bd">2</span></div></div><div class="map"><div class="chips"><b class="on">전체</b><b>친구 찾는 이웃</b><b>모임</b><b>가게</b><b>작가</b></div><i style="left:0;top:80px;width:100%;height:12px"></i><i style="left:120px;top:0;width:12px;height:100%"></i><i style="left:270px;top:0;width:10px;height:100%"></i><i style="left:0;top:150px;width:100%;height:9px"></i><div class="pin" style="left:60px;top:100px;background:#C98F7B"></div><div class="pin" style="left:200px;top:112px;background:#8FBF8A"></div><div class="pin" style="left:300px;top:96px;background:#B9A7C9"></div></div><nav><button><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button class="on"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-town"/></svg></button></nav></div></div>
+
+<div class="opt"><h2>③ 채팅</h2><p class="d">[＋ 단체방] 오른쪽에 마이. 제목이 길어 글자를 조금 줄여요.</p>
+<div class="ph"><div class="top"><div class="t" style="font-size:17px">친구·모임·클래스 대화<i></i></div><div class="btnsm">＋ 단체방</div><div class="ib my"><svg viewBox="0 0 24 24"><use href="#i-my"/></svg><span class="bd">2</span></div></div><div class="rows"><div class="row"><u></u><div><b style="width:40%"></b><b style="width:75%"></b></div></div><div class="row"><u></u><div><b style="width:40%"></b><b style="width:75%"></b></div></div><div class="row"><u></u><div><b style="width:40%"></b><b style="width:75%"></b></div></div></div><nav><button><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button class="on"><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-town"/></svg></button></nav></div></div>
+
+<div class="opt"><h2>④ 마이</h2><p class="d">위 오른쪽 끝의 마이가 켜진 모양(흰색). 설정은 그 왼쪽으로 한 칸. 하단 줄은 켜진 칸이 없어요.</p>
+<div class="ph"><div class="top" style="padding-left:14px"><div class="ib" style="color:#fff"><svg viewBox="0 0 24 24"><use href="#i-bell"/></svg></div><div class="pg"><span><b class="on">Dashboard</b><b>Thread</b></span></div><div class="ib" style="color:#fff"><svg viewBox="0 0 24 24"><use href="#i-set"/></svg></div><div class="ib on"><svg viewBox="0 0 24 24"><use href="#i-my"/></svg></div></div><div class="mybody"><div class="pf"><u></u><div style="flex:1"><b style="display:block;height:11px;width:45%;border-radius:6px;background:#D5D2C8;margin-bottom:8px"></b><b style="display:block;height:9px;width:65%;border-radius:6px;background:#E3E0D6"></b></div></div><div class="gcard"></div></div><nav><button><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-town"/></svg></button></nav></div></div>
+
+<div class="opt"><h2>⑤ 뜨개 마을</h2><p class="d">화면 가득 3D. 위 왼쪽은 마을 안의 나(단계·방), 위 오른쪽 끝은 여기서도 마이. 하단 줄은 그대로 두어 다른 화면으로 바로 나가요.</p>
+<div class="ph"><div class="town"><div class="h" style="left:18px;background:#E6B8A2"></div><div class="h" style="left:104px;background:#B9C9A7;height:46px"></div><div class="h" style="right:104px;background:#D9C58A;height:46px"></div><div class="h" style="right:18px;background:#B8A9C9"></div><div class="road"></div><div class="me"></div>
+<div class="hud"><u>나</u>성수 마을 · 2번 방</div><div class="hud r"><div class="ib my"><svg viewBox="0 0 24 24"><use href="#i-my"/></svg><span class="bd">2</span></div></div><div class="joy"></div></div><nav><button><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button class="on"><svg viewBox="0 0 24 24"><use href="#i-town"/></svg></button></nav></div></div>
+
+<div class="opt"><h2>⑥ 안쪽 화면 (글 · 프로필 · 채팅방 · 글쓰기)</h2><p class="d">지금처럼 [뒤로]와 제목만. 하단 줄이 없는 화면이라 마이 버튼도 넣지 않아요.</p>
+<div class="ph"><div class="sub2"><div class="ib" style="color:#fff"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></div><b>글</b><div class="ib" style="color:#fff"><svg viewBox="0 0 24 24"><use href="#i-more"/></svg></div></div><div class="feed" style="height:110px;padding-top:12px"><div class="card"><u></u><div><b style="width:70%"></b><b style="width:45%"></b></div></div></div></div></div>
+
+<p class="note"><b>먼저 Lab 앱에만</b> 이렇게 바꿔요. 공개 앱은 뜨개 마을을 낼 때까지 지금 그대로예요.<br>마을 칸의 그림은 '집 두 채'로 그렸어요(내 캐릭터 얼굴 · 마을 문으로 바꿀 수 있어요).</p>
+</div></body></html>
