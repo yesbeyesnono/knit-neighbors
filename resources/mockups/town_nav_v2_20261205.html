@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안: 마이는 위 오른쪽 끝, 그 자리에 뜨개 마을 v2</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--line:#E3E0D6;--ink3:#9AA394;--butter:#F6D58A}
+*{box-sizing:border-box}body{margin:0;background:#E9E6DC;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--pd)}
+.wrap{width:420px;margin:0 auto;padding:22px 16px 30px}
+h1{font-size:19px;margin:0 0 4px}.sub{font-size:13px;color:var(--mut);margin:0 0 18px;line-height:1.5}
+h2{font-size:15px;margin:0 0 8px}.opt{margin-bottom:24px}
+.ph{background:var(--bg);border-radius:26px;overflow:hidden;border:6px solid #22362A;position:relative}
+.top{background:var(--pd);color:#fff;padding:26px 14px 14px 18px;display:flex;align-items:center;gap:8px}
+.top .t{flex:1;font-size:20px;font-weight:700;letter-spacing:.5px}.top .t i{display:block;height:4px;width:150px;border-radius:4px;background:#DDE8D6;margin-top:7px;opacity:.9}
+.ib{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#F1C9B6;position:relative;flex:none}
+.ib.my{color:#fff;background:rgba(255,255,255,.22)}.ib svg{width:22px;height:22px}
+.bd{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#E0483A;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--pd)}
+.tabs{margin:10px 12px;background:var(--pl);border-radius:99px;padding:5px;display:flex}.tabs b{flex:1;text-align:center;font-size:13.5px;padding:8px 0;border-radius:99px;color:var(--p);font-weight:600}.tabs b.on{background:var(--p);color:#fff}
+.feed{padding:4px 12px 0;height:150px;overflow:hidden}.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}.card u{width:54px;height:54px;border-radius:10px;background:#F0C9CF;flex:none}.card b{display:block;height:10px;border-radius:5px;background:#E3E0D6;margin:6px 0}.card div{flex:1}
+.map{height:200px;background:#EEF1E8;position:relative}.map i{position:absolute;background:#fff;border-radius:3px}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.ft{position:absolute;right:12px;top:12px;display:flex;gap:8px}.ft .ib{background:#fff;color:var(--p);box-shadow:0 2px 6px rgba(0,0,0,.15)}.ft .bd{box-shadow:0 0 0 2px #fff}
+nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 6px 14px}
+nav button{flex:1;background:none;border:0;color:var(--ink3);display:flex;align-items:center;justify-content:center;padding:10px 0;position:relative}
+nav svg{width:27px;height:27px}nav .on{color:var(--p)}nav .plus{color:#fff;background:var(--p);border-radius:12px;margin:0 6px;flex:0 0 58px}
+.new{position:absolute;top:3px;left:calc(50% + 8px);background:var(--butter);color:var(--pd);font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px}
+.arrow{font-size:12.5px;color:var(--p);font-weight:800;text-align:right;margin:6px 6px 0}
+.note{font-size:12.5px;color:var(--mut);line-height:1.65;background:#fff;border-radius:14px;padding:12px 14px}
+.icons{display:flex;gap:10px}.icons div{flex:1;background:#fff;border-radius:14px;padding:12px 6px;text-align:center;font-size:12px;color:var(--mut)}.icons svg{width:30px;height:30px;color:var(--p);display:block;margin:0 auto 6px}.icons .pick{outline:3px solid var(--p)}
+</style></head><body><div class="wrap">
+<h1>마이는 위 오른쪽 끝, 그 자리에 '뜨개 마을'</h1>
+<p class="sub">하단 줄은 다섯 칸 그대로예요. 마이(빨간 숫자 포함)는 모든 화면의 위 오른쪽 끝에 항상 있어요.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="i-home" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></g>
+<g id="i-map" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></g>
+<g id="i-plus" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g>
+<g id="i-chat" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></g>
+<g id="i-my" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></g>
+<g id="i-town" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"/><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"/><path d="M6.2 20.6v-3.4h2.4v3.4"/><path d="M15.4 14.2h2.4"/><path d="M1.8 20.6h20.4"/></g>
+<g id="i-search" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></g>
+<g id="i-face" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.4"/><path d="M5.2 10.4C6.6 5.6 10 4.2 12 4.2s5.4 1.4 6.8 6.2"/><circle cx="9.3" cy="13.4" r=".6" fill="currentColor"/><circle cx="14.7" cy="13.4" r=".6" fill="currentColor"/><path d="M10 16.4c1.2 1 2.8 1 4 0"/></g>
+<g id="i-gate" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9.5a8 8 0 0 1 16 0V21"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/><path d="M2.5 21h19"/><path d="M8.5 9h7"/></g>
+</defs></svg>
+
+<div class="opt"><h2>① 커뮤니티 화면</h2>
+<div class="ph"><div class="top"><div class="t">우리 동네 뜨개 이야기<i></i></div><div class="ib"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></div><div class="ib my"><svg viewBox="0 0 24 24"><use href="#i-my"/></svg><span class="bd">2</span></div></div>
+<div class="tabs"><b class="on">추천</b><b>최신</b><b>모임</b><b>작품</b><b>동네</b><b>친구</b></div>
+<div class="feed"><div class="card"><u></u><div><b style="width:70%"></b><b style="width:45%"></b></div></div><div class="card"><u></u><div><b style="width:60%"></b><b style="width:80%"></b></div></div></div>
+<nav><button class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-town"/></svg><span class="new">NEW</span></button></nav></div>
+<p class="arrow">↑ 위 오른쪽 끝 = 마이 · ↓ 아래 오른쪽 끝 = 뜨개 마을</p></div>
+
+<div class="opt"><h2>② 지도 화면 (윗줄이 없는 화면에서는 지도 위에 떠 있어요)</h2>
+<div class="ph"><div class="map"><i style="left:0;top:80px;width:100%;height:12px"></i><i style="left:120px;top:0;width:12px;height:100%"></i><i style="left:270px;top:0;width:10px;height:100%"></i><i style="left:0;top:150px;width:100%;height:9px"></i>
+<div class="pin" style="left:60px;top:100px;background:#C98F7B"></div><div class="pin" style="left:200px;top:112px;background:#8FBF8A"></div><div class="pin" style="left:300px;top:96px;background:#B9A7C9"></div>
+<div class="ft"><div class="ib my"><svg viewBox="0 0 24 24"><use href="#i-my"/></svg><span class="bd">2</span></div></div></div>
+<nav><button><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></button><button class="on"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></button><button class="plus"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></button><button><svg viewBox="0 0 24 24"><use href="#i-town"/></svg></button></nav></div></div>
+
+<div class="opt"><h2>③ 마을 칸의 그림 (하나 고르기)</h2>
+<div class="icons"><div class="pick"><svg viewBox="0 0 24 24"><use href="#i-town"/></svg>가 · 집 두 채<br>(위 그림)</div><div><svg viewBox="0 0 24 24"><use href="#i-face"/></svg>나 · 내 캐릭터 얼굴</div><div><svg viewBox="0 0 24 24"><use href="#i-gate"/></svg>다 · 마을 문</div></div></div>
+
+<p class="note"><b>먼저 Lab 앱에만</b> 이렇게 바꿔요. 공개 앱은 뜨개 마을을 낼 때까지 지금 그대로(마이가 아래 오른쪽)예요.<br>마이 화면 안의 윗줄(활동 종 · Dashboard/Thread · 설정)은 그대로 두고, 마이에 들어가 있을 때는 위의 마이 버튼이 눌린 모양이 돼요.</p>
+</div></body></html>
