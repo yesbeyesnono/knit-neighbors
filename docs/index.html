@@ -4002,7 +4002,7 @@ async function loadFeed(more){
     let nr=null; try{ const r=await sb.rpc('feed_near_ids', { p_before:feedCursor||null, p_limit:FEED_PAGE }); if(!r.error && r.data && !r.data.noloc) nr=r.data; }catch(e){}
     if(nr){ if(!more) feedNear=nr; if(!(nr.ids||[]).length){ $('#feedMore').hidden=true; if(!feedRows.length) renderFeed(); return; } q = q.in('id', nr.ids); }
     else { feedNear=null; q = q.eq('dong_code', myProfile.dong_code); } }
-  if(commFilter==='all') q = q.is('work_id', null).is('meetup_id', null);   // 최신 = 일반 글만. 완성작품 인증은 '작품', 모임 글은 '모임' 칸에서만(2026-12-05 대표)
+  if(commFilter==='all') q = q.is('work_id', null);   // 최신 = 일반 글 + 모임 글. 완성작품 인증은 '작품' 칸에서만(2026-12-05 대표 — 모임 글은 아직 적어 최신에 그대로 둔다)
   if(commFilter==='friends'){ const ids=await friendIds(); ids.push(me.id); q = q.in('author_id', ids); if(!feedRows.length){ loadFriendRec(); loadFollowNews(); } }
   const { data, error } = await q;
   if(error){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
