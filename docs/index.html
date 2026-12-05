@@ -1944,7 +1944,7 @@ document.addEventListener('click', e => { const a=e.target.closest('a[target="_b
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(!b) return; if(b.dataset.v==='comm') commTag=null; if(b.dataset.v==='plus'){ if(!myProfile?.onboarded_at) return toast('프로필을 먼저 완성해 주세요'); openPlusSheet(); return; } go(b.dataset.v); };
 // Lab: 마이 버튼을 위 오른쪽 끝으로 옮기고, 하단 그 자리에 뜨개 마을(시안 town_nav_v4). 공개 앱은 그대로
 if(FULL){ document.body.classList.add('lab'); const mb=$('#nav button[data-v="my"]'); $('#myTop').appendChild(mb); mb.addEventListener('click', ()=>go('my')); $('#nav button[data-v="town"]').hidden=false; }
-function townOpen(){ const f=$('#townFrame'); if(!f || f.dataset.on) return; f.dataset.on='1'; window.KN_TOWN_ME={ name:(myProfile&&myProfile.nickname)||'나', level:Math.max((myProfile&&myProfile.level_knit)||0, (myProfile&&myProfile.level_crochet)||0) }; f.src='town/index.html?app=1'; }
+function townOpen(){ const f=$('#townFrame'); if(!f || f.dataset.on) return; f.dataset.on='1'; window.KN_TOWN_ME={ name:(myProfile&&myProfile.nickname)||'나', level:Math.max((myProfile&&myProfile.level_knit)||0, (myProfile&&myProfile.level_crochet)||0), dong:(myProfile&&myProfile.dong_name)||'', homeReg:(c=>c==='50'?'jeju':(c==='42'||c==='51')?'gangneung':'seoul')(String((myProfile&&myProfile.dong_code)||'').slice(0,2)) }; f.src='town/index.html?app=1'; }
 
 // ============ 온보딩 ============
 seg('#f_exp', EXP); seg('#f_avail', AVAIL, true);

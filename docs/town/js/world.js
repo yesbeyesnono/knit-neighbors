@@ -320,7 +320,7 @@ export function buildWorld(scene, DATA) {
       const [bx, bz] = at(sz, side * 6.8); W.boxes.push({ x: bx, z: bz, rot: a + sg.rotation.y, hw: w / 2 + 0.2, hd: d / 2 + 0.2 });
       const [zx, zz] = at(sz - side * 1.6, side * 2.3), shop = { name, type: S.type, st: S.name, x: zx, z: zz, face: a, mine: name === '내 집', now: 2 + (i * 3 + S.deg) % 7, meet: 1 + i % 3 };
       W.zones.push({ id: 'shop', shop, x: zx, z: zz, r: 1.9, label: S.type === 'home' ? (shop.mine ? '내 집 들어가기' : `${name} 문 두드리기`) : `${name} 구경하기`, area: 'city' });
-      if (shop.mine) W.places.push({ id: 'home', name: '내 집', sub: '내 작품으로 꾸민 집', x: zx, z: zz, face: a });
+      if (shop.mine) { W.places.push({ id: 'home', name: '내 집', sub: '내 작품으로 꾸민 집', x: zx, z: zz, face: a }); const alt = makeLabel('도토리네', { h: 0.56 }); alt.position.copy(lb.position); alt.visible = false; sg.add(alt); W.myHome = { lb, alt, shop, zone: W.zones[W.zones.length - 1] }; }
     });
     for (const [z0, z1] of [[25.6, 35.6], [44.4, 47.6], [56.4, 59.6], [68.4, 71.6], [80.4, 87]]) for (const sx of [-1, 1]) add(box(0.55, 0.95, z1 - z0), W.wallMat, g, sx * 4.0, 0.475, (z0 + z1) / 2);
     for (const [z, sx] of [[33, -1], [58, 1], [83, -1]]) { add(new THREE.CylinderGeometry(0.07, 0.1, 3.2, 8), std('#3D4A40'), g, sx * 3.75, 1.6, z); add(new THREE.SphereGeometry(0.28, 12, 10), W.bulbMat, g, sx * 3.75, 3.35, z, false); }
