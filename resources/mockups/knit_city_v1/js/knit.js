@@ -250,3 +250,22 @@ export function wearMat(item, part) {
   return new THREE.MeshStandardMaterial({ color: tone(t.c1, -0.14), roughness: 0.95 });
 }
 export function itemThumb(item) { return item.photo || knitThumb(item.tex); }
+
+// 가까이 가면 머리 위에 뜨는 작품 사진 카드(진짜 사진이 디테일을 보여 준다)
+export const CARD_R = 346 / 256;
+export function makeCard(item) {
+  const W = 256, H = 346, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const draw = im => {
+    g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(0, 0, W, H - 20, 28); g.fill();
+    g.beginPath(); g.moveTo(W / 2 - 16, H - 22); g.lineTo(W / 2, H); g.lineTo(W / 2 + 16, H - 22); g.fill();
+    g.save(); g.beginPath(); g.roundRect(10, 10, 236, 236, 20); g.clip(); g.fillStyle = '#DDE8D6'; g.fillRect(10, 10, 236, 236);
+    if (im) { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, s = Math.min(w, h); g.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 10, 10, 236, 236); }
+    g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#22362A'; g.font = `800 24px ${FONT}`; g.fillText(item.name, W / 2, 271, 234);
+    g.fillStyle = '#3E6B48'; g.font = `700 17px ${FONT}`; g.fillText(`♥ ${item.likes} · 눌러서 입어 보기`, W / 2, 302, 234);
+  };
+  draw(null); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  getImg(itemThumb(item)).then(im => { draw(im); tex.needsUpdate = true; }).catch(() => {});
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
+  sp.center.set(0.5, 0); sp.renderOrder = 6; sp.visible = false; return sp;
+}

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Avatar } from './avatar.js';
 import { buildWorld } from './world.js';
-import { itemThumb, knitThumb } from './knit.js';
+import { itemThumb, knitThumb, makeCard, CARD_R } from './knit.js';
 import { ITEMS, I, ME, NPCS, STUDIO_NPCS, CAFE_NPCS, QNA, CHAT_REPLY, WORLD, CHARGE } from './data.js';
 
 try { await Promise.race([document.fonts.load('40px Jua', '뜨개 마을'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
@@ -81,7 +81,7 @@ addEventListener('keyup', e => { inp.keys[e.code] = false; });
 const ray = new THREE.Raycaster();
 function tap(cx, cy) {
   if (S.lock) return; ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), camera);
-  for (const h of ray.intersectObjects(pickables, true)) { let o = h.object; while (o) { if (o.userData.npc) { const n = o.userData.npc; if (n.area !== 'in' && n.area !== S.area) break; return n.staff ? n.av.say('천천히 둘러보세요 :)') : openNpc(n); } if (o.userData.pick) return S.area === 'yarn' ? openGoods(o.userData.pick) : null; o = o.parent; } }
+  for (const h of ray.intersectObjects(pickables, true)) { let o = h.object; if (o.userData.cardItem) { if (!o.visible) continue; walk('look'); return openItem(o.userData.cardItem); } while (o) { if (o.userData.npc) { const n = o.userData.npc; if (n.area !== 'in' && n.area !== S.area) break; return n.staff ? n.av.say('천천히 둘러보세요 :)') : openNpc(n); } if (o.userData.pick) return S.area === 'yarn' ? openGoods(o.userData.pick) : null; o = o.parent; } }
 }
 
 // ---------- 창 · 알림
@@ -233,7 +233,17 @@ $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !==
 // ---------- 매 프레임
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(); let T = 0, night = 0;
 const angLerp = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머리 위에 뜬다(여러 개면 번갈아)
+  if (n.staff) return; const its = Object.values(n.av.outfit).filter(Boolean); if (!its.length) return;
+  const g = n.av.group, near = n.area === S.area && !S.auto && !n.av.bubble && g.position.distanceTo(player.group.position) < 6.5;
+  n.cT = (n.cT || 0) + dt; if (n.cT > 3 && its.length > 1) { n.cT = 0; n.cI = ((n.cI || 0) + 1) % its.length; n.cA = Math.min(n.cA || 0, 0.5); }
+  const it = its[(n.cI || 0) % its.length]; n.cards = n.cards || {};
+  if (!n.cards[it.id] && near) { const sp = n.cards[it.id] = makeCard(it); sp.position.y = 2.04; sp.userData.cardItem = it.id; g.add(sp); }
+  n.cA = (n.cA || 0) + ((near ? 1 : 0) - (n.cA || 0)) * Math.min(1, dt * 7);
+  for (const id in n.cards) { const c = n.cards[id], on = id === it.id; c.material.opacity = on ? n.cA : 0; c.visible = on && n.cA > 0.03; const s = 0.9 + 0.12 * n.cA; c.scale.set(s, s * CARD_R, 1); }
+}
 function stepNpc(n, dt) {
+  stepCard(n, dt);
   const g = n.av.group; if (n.fixed) { if (n.area === S.area && !n.staff && !n.mq) { n.sayT -= dt; if (n.sayT < 0) { n.sayT = 14 + Math.random() * 16; if (n !== author && Math.random() < 0.5) n.av.say(['한 단만 더…', '여기 무늬 예쁘다', '코 수 세는 중 🧶', '실 색 고민돼요'][Math.floor(Math.random() * 4)], 3.5); } } n.av.update(dt); return; }
   const tgt = n.rw || n.tgt;
   if (n.wait > 0 && !n.rw) { n.wait -= dt; n.av.mode = 'idle'; if (n.wait <= 0 && n !== S.focus) { for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, r = 2 + Math.random() * 6, x = n.home[0] + Math.sin(a) * r, z = n.home[1] + Math.cos(a) * r; if (!blocked(x, z, 'city') && Math.hypot(x, z) < 20) { n.tgt = [x, z]; break; } } } }
@@ -280,4 +290,8 @@ function frame() {
 frame();
 setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '마을 들어가기'; b.onclick = () => { $('load').classList.add('off'); cam.dist = 46; cam.pitch = 1.0; cam.yaw = cam.ty + 1.5; S.intro = 3.4; setTimeout(() => place('실타래 광장', '이웃을 눌러 입은 작품을 구경해 보세요'), 1800); setTimeout(() => toast(innerWidth < 900 ? '조이스틱으로 걷고, 화면을 끌어 둘러보세요' : 'WASD·조이스틱으로 걷고, 화면을 끌어 둘러보세요'), 5200); }; }, 900);
 if (location.hash === '#go') { $('load').classList.add('off'); }
+{ // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
+  const q = new URLSearchParams(location.search), n = people.find(p => p.id === q.get('at'));
+  if (n) { $('load').style.display = 'none'; const g = n.av.group.position, yaw = +(q.get('yaw') || 0.4), d = +(q.get('dist') || 5); n.fixed = n.fixed || 'hold'; n.av.mode = n.av.mode === 'knit' ? 'knit' : 'idle'; n.av.group.rotation.y = yaw;
+    player.group.position.set(g.x + Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, 0, g.z - Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6); player.face = yaw; cam.ty = cam.yaw = yaw; cam.td = cam.dist = d; cam.tp = cam.pitch = +(q.get('pitch') || 0.18); if (q.get('night')) $('bNight').click(); } }
 window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT };

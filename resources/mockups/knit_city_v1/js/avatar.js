@@ -4,6 +4,8 @@ import { wearMat, makeLabel, makeBubble, yarnBallMat, tone } from './knit.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...o });
 const G = {}, BK = 1.12, BY = 1.2;
+const PROF = [[0.2, 0], [0.236, 0.05], [0.242, 0.2], [0.216, 0.34], [0.162, 0.44], [0.104, 0.49]];
+const INNER = std('#FBF8F0', { roughness: 0.9 });
 function geo() {
   if (G.ok) return G; G.ok = true;
   const pts = [[0, 0], [0.2, 0], [0.236, 0.05], [0.242, 0.2], [0.216, 0.34], [0.162, 0.44], [0.104, 0.49], [0, 0.5]].map(p => new THREE.Vector2(p[0], p[1]));
@@ -46,7 +48,7 @@ export class Avatar {
   _m(geom, mat, parent, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(geom, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; }
   _body() {
     const L = this.look, skin = std(L.skin || '#FBE3D0', { roughness: 0.7 }), hair = std(L.hair || '#5B4636', { roughness: 0.9 });
-    const pants = std(L.pants || '#5F6B7A'), shoe = std(L.shoes || '#F3F1EA');
+    const pants = std(L.pants || '#5F6B7A'), shoe = std(L.shoes || '#F3F1EA'); this.skin = skin; this.armWear = [];
     this.legL = new THREE.Group(); this.legR = new THREE.Group();
     for (const [lg, sx] of [[this.legL, -1], [this.legR, 1]]) {
       lg.position.set(sx * 0.1, 0.42, 0); this.root.add(lg);
@@ -97,15 +99,39 @@ export class Avatar {
   setOutfit(o) {
     this.outfit = o;
     for (const g of [this.wear, this.hatG]) while (g.children.length) g.remove(g.children[0]);
+    for (const m of this.armWear) m.parent && m.parent.remove(m); this.armWear = [];
     const PLAIN = { tex: { pattern: 'plain', c1: '#F7F3EA' } };
-    const top = o.top || PLAIN, base = top.tex, vest = top.type === 'vest';
-    const ribMat = wearMat(top, 'rib'), sleeveMat = vest ? wearMat(PLAIN, 'sleeve') : wearMat(top, 'sleeve');
-    this.torsoMesh.material = wearMat(top, 'body'); this.hem.material = ribMat; this.collar.material = ribMat;
-    this.sleeves.forEach(s => s.material = sleeveMat); this.cuffs.forEach(c => c.material = vest ? sleeveMat : ribMat);
+    const top = o.top || PLAIN, base = top.tex, f = top.fit || {};
+    const ribMat = wearMat(top, 'rib'), sleeveMat = wearMat(top, 'sleeve');
+    // 옷 모양: 길이(crop·reg·long·dress) · 품(wide) · 목(crew·turtle·v·collar) · 소매(long·short·none·puff·bell)
+    const len = f.len || 'reg', k = f.wide ? 1.15 : 1.05, neck = f.neck || 'crew', slv = top.type === 'vest' ? 'none' : (f.sleeve || 'long');
+    const y0 = len === 'crop' ? 0.17 : len === 'long' ? -0.14 : len === 'dress' ? -0.3 : 0, flare = len === 'dress' ? 0.5 : 0.3;
+    const rAt = y => { if (y <= 0) return 0.2 - y * flare; for (let i = 1; i < PROF.length; i++) if (y <= PROF[i][1]) { const a = PROF[i - 1], b = PROF[i]; return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return 0.104; };
+    this.torsoMesh.material = INNER; this.hem.visible = this.collar.visible = false;
+    const pts = [new THREE.Vector2(rAt(y0) * k, y0)]; if (y0 < 0) pts.push(new THREE.Vector2(0.2 * k, 0));
+    for (const p of PROF) if (p[1] > Math.max(y0, 0) + 0.01) pts.push(new THREE.Vector2(p[0] * k, p[1]));
+    const bodyMat = wearMat(top, 'body'); bodyMat.side = THREE.DoubleSide; this._m(new THREE.LatheGeometry(pts, 36), bodyMat, this.wear);
+    const hem = this._m(G.hem, ribMat, this.wear, 0, y0 + 0.03, 0); hem.rotation.x = Math.PI / 2; hem.scale.setScalar(rAt(y0) * k / 0.222 * 0.97);
+    // 몸판 위에 덧대는 조각(브이넥 · 앞단)
+    const patch = (yA, yB, wFn, off, mat) => { const n = 8, c = 4, pos = [], idx = []; for (let i = 0; i <= n; i++) { const y = yA + (yB - yA) * i / n, r = rAt(y) * k + off, w = Math.min(wFn(y), r * 0.95); for (let j = 0; j <= c; j++) { const x = -w + 2 * w * j / c; pos.push(x, y, Math.sqrt(r * r - x * x)); } } for (let i = 0; i < n; i++) for (let j = 0; j < c; j++) { const a = i * (c + 1) + j, b = a + c + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = this._m(g, mat, this.wear); m.castShadow = false; return m; };
+    const trim = std(tone(base.c1, -0.12), { roughness: 0.95, side: THREE.DoubleSide });
+    if (neck === 'v') { patch(0.33, 0.492, y => 0.012 + 0.095 * (y - 0.33) / 0.16, 0.004, top.photo ? wearMat(top, 'trim') : trim); const sk = this.skin.clone(); sk.side = THREE.DoubleSide; patch(0.36, 0.494, y => 0.078 * (y - 0.36) / 0.134, 0.008, sk); }
+    else if (neck === 'turtle') { const c = this._m(new THREE.TorusGeometry(0.108, 0.058, 12, 26), ribMat, this.wear, 0, 0.5, 0); c.rotation.x = Math.PI / 2; }
+    else { const c = this._m(G.collar, ribMat, this.wear, 0, 0.485, 0); c.rotation.x = Math.PI / 2; if (k > 1.1) c.scale.setScalar(1.08); }
+    if (neck === 'collar') for (const sx of [-1, 1]) { const w = this._m(new THREE.BoxGeometry(0.12, 0.018, 0.075), ribMat, this.wear, sx * 0.07, 0.468, 0.128); w.rotation.set(0.95, 0, -sx * 0.55); }
+    // 소매
+    const aw = (geom, mat, ar, y) => { const m = this._m(geom, mat, ar, 0, y, 0); this.armWear.push(m); return m; };
+    [this.armL, this.armR].forEach((ar, i) => {
+      const s = this.sleeves[i], c = this.cuffs[i], bare = slv === 'short' || slv === 'none', sk = f.wide && !bare ? 1.3 : 1;
+      s.material = bare ? this.skin : sleeveMat; s.scale.set(sk, 1, sk); c.material = ribMat; c.visible = slv !== 'none' && slv !== 'bell'; c.position.y = slv === 'short' ? -0.15 : -0.3; c.scale.setScalar(slv === 'short' ? 1.25 : sk);
+      if (slv === 'short') aw(new THREE.CapsuleGeometry(0.088, 0.07, 6, 16), sleeveMat, ar, -0.07);
+      if (slv === 'puff') { const p = aw(G.ball, sleeveMat, ar, -0.07); p.scale.set(0.125, 0.115, 0.125); }
+      if (slv === 'bell') { const m = wearMat(top, 'sleeve'); m.side = THREE.DoubleSide; aw(new THREE.CylinderGeometry(0.078, 0.14, 0.18, 18, 1, true), m, ar, -0.27); }
+    });
     if (top.type === 'cardigan' && !top.photo) {
-      const pm = std(tone(base.c1, -0.12), { roughness: 0.95 }), bm = std(base.c2 || '#F3F1EA', { roughness: 0.35 });
-      const pl = this._m(new THREE.BoxGeometry(0.055, 0.42, 0.02), pm, this.wear, 0, 0.24, 0.222); pl.rotation.x = -0.2;
-      [[0.1, 0.248], [0.22, 0.228], [0.34, 0.2]].forEach(([y, z]) => this._m(new THREE.SphereGeometry(0.02, 10, 8), bm, this.wear, 0, y, z));
+      const bm = std(base.c2 || '#F3F1EA', { roughness: 0.35 }), yT = neck === 'v' ? 0.34 : 0.45, yB = y0 + 0.03;
+      patch(yB, yT, () => 0.03, 0.005, trim);
+      for (let i = 0; i < 3; i++) { const y = yB + (yT - yB) * (0.18 + i * 0.32); this._m(new THREE.SphereGeometry(0.02, 10, 8), bm, this.wear, 0, y, rAt(y) * k + 0.012); }
     }
     if (o.scarf) {
       const s = this._m(G.scarf, wearMat(o.scarf, 'scarf'), this.wear, 0, 0.5, 0.01); s.rotation.x = Math.PI / 2; s.scale.set(1, 0.92, 0.9);
@@ -124,9 +150,12 @@ export class Avatar {
     }
     if (o.hat) {
       const hg = new THREE.Group(); hg.rotation.x = -0.2; hg.position.y = 0.02; this.hatG.add(hg);
+      const hs = (o.hat.fit || {}).hat || 'beanie';   // 모자 모양: beanie · bucket · pixie
       this._m(G.beanie, wearMat(o.hat, 'hat'), hg);
-      const br = this._m(G.brim, wearMat(o.hat, 'brim'), hg); br.rotation.x = Math.PI / 2;
-      if (!o.hat.noPom) { const pp = this._m(G.ball, wearMat(o.hat, 'pom'), hg, 0, 0.35, 0); pp.scale.setScalar(0.1); }
+      if (hs === 'bucket') { const m = wearMat(o.hat, 'brim'); m.side = THREE.DoubleSide; this._m(new THREE.CylinderGeometry(0.325, 0.5, 0.13, 30, 1, true), m, hg, 0, -0.045, 0); }
+      else { const br = this._m(G.brim, wearMat(o.hat, 'brim'), hg); br.rotation.x = Math.PI / 2; }
+      if (hs === 'pixie') { const c = this._m(new THREE.ConeGeometry(0.22, 0.46, 22), wearMat(o.hat, 'hat'), hg, 0, 0.4, -0.06); c.rotation.x = -0.4; const pp = this._m(G.ball, wearMat(o.hat, 'pom'), hg, 0, 0.6, -0.16); pp.scale.setScalar(0.065); }
+      else if (!o.hat.noPom) { const pp = this._m(G.ball, wearMat(o.hat, 'pom'), hg, 0, 0.35, 0); pp.scale.setScalar(0.1); }
     }
     if (this.bun) this.bun.visible = !o.hat;
     this.swatch.material = wearMat(top, 'swatch'); this.swatch.material.side = THREE.DoubleSide; this.lapBall.material = yarnBallMat(base.c1);

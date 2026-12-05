@@ -2,21 +2,22 @@
 // 작품 사진 주소는 works.local.js(저장소에 올리지 않음)에서 붙인다 — 없으면 그려 낸 무늬로 보인다.
 const T = (pattern, c1, c2, c3) => ({ pattern, c1, c2, c3 });
 
+// fit = 옷 모양(시안에서는 이름을 보고 손으로 정함 — 실제로는 승인할 때 고름)
 // crop = 사진 가운데 정사각형에서 편물이 보이는 곳 [x, y, w, h]
 export const ITEMS = [
   { id: 's1', kind: 'top', type: 'sweater', name: '페어아일 요크 스웨터', maker: '솜사탕', took: '3주', yarn: '울 100% · 6볼', lv: 4, pat: 55, kit: 62000, likes: 41, tex: T('fairisle', '#D9CBD6', '#F3EBDD', '#C7A58C'), crop: [0.08, 0.1, 0.8, 0.68], crop2: [0.15, 0.3, 0.4, 0.18], ribCrop: [0.2, 0.68, 0.5, 0.08] },
-  { id: 's2', kind: 'top', type: 'sweater', name: '블루 케이블 스웨터', maker: '모과', took: '한 달', yarn: '메리노 · 9볼', lv: 5, pat: 60, kit: 74000, likes: 37, tex: T('cable', '#5B7FD6'), crop: [0.05, 0.05, 0.9, 0.85], crop2: [0.1, 0.3, 0.4, 0.4] },
-  { id: 's4', kind: 'top', type: 'cardigan', name: '그레이 아란 가디건', maker: '보리차', took: '한 달', yarn: '울 혼방 · 10볼', lv: 5, pat: 60, kit: 79000, likes: 52, tex: T('cable', '#7C8794'), crop: [0.22, 0.12, 0.56, 0.75], crop2: [0.25, 0.3, 0.2, 0.4], ribCrop: [0.25, 0.86, 0.5, 0.1] },
-  { id: 's6', kind: 'top', type: 'cardigan', name: '파스텔 페어아일 가디건', maker: '달무리', took: '더 오래', yarn: '소프트 울 · 색 7가지', lv: 5, pat: 65, kit: 88000, likes: 68, tex: T('fairisle', '#EADFE6', '#8E7A99', '#F2D98A'), crop: [0.12, 0.16, 0.7, 0.72], crop2: [0.15, 0.4, 0.25, 0.3], base: '#E9DDE4' },
-  { id: 's8', kind: 'top', type: 'cardigan', name: '아이보리 방울 가디건', maker: '콩떡', took: '3주', yarn: '코튼 울 · 8볼', lv: 4, pat: 50, kit: 66000, likes: 33, tex: T('net', '#F1E8D3', '#E4D8BC'), crop: [0.1, 0.12, 0.85, 0.68], crop2: [0.15, 0.4, 0.3, 0.3] },
-  { id: 's9', kind: 'top', type: 'cardigan', name: '민트 가디건', maker: '나', took: '2주', yarn: '메리노 · 6볼', lv: 3, pat: 40, kit: 54000, likes: 18, tex: T('plain', '#9DB8A4'), crop: [0.2, 0.14, 0.48, 0.72], crop2: [0.3, 0.4, 0.25, 0.3], ribCrop: [0.3, 0.74, 0.3, 0.05] },
-  { id: 's3', kind: 'top', type: 'sweater', name: '차콜 카라 스웨터', maker: '밤톨', took: '3주', yarn: '울 캐시미어 · 7볼', lv: 4, pat: 50, kit: 82000, likes: 29, tex: T('plain', '#5E6676'), crop: [0.12, 0.12, 0.7, 0.82], crop2: [0.2, 0.5, 0.3, 0.3] },
-  { id: 's5', kind: 'top', type: 'cardigan', name: '크림 꽈배기 가디건', maker: '유자', took: '한 달', yarn: '울 100% · 9볼', lv: 5, pat: 60, kit: 76000, likes: 47, tex: T('cable', '#EDE6D2'), crop: [0.24, 0.3, 0.5, 0.42], crop2: [0.26, 0.34, 0.2, 0.3] },
+  { id: 's2', kind: 'top', type: 'sweater', fit: { wide: 1, neck: 'turtle' }, name: '블루 케이블 스웨터', maker: '모과', took: '한 달', yarn: '메리노 · 9볼', lv: 5, pat: 60, kit: 74000, likes: 37, tex: T('cable', '#5B7FD6'), crop: [0.05, 0.05, 0.9, 0.85], crop2: [0.1, 0.3, 0.4, 0.4] },
+  { id: 's4', kind: 'top', type: 'cardigan', fit: { len: 'long', neck: 'v' }, name: '그레이 아란 가디건', maker: '보리차', took: '한 달', yarn: '울 혼방 · 10볼', lv: 5, pat: 60, kit: 79000, likes: 52, tex: T('cable', '#7C8794'), crop: [0.22, 0.12, 0.56, 0.75], crop2: [0.25, 0.3, 0.2, 0.4], ribCrop: [0.25, 0.86, 0.5, 0.1] },
+  { id: 's6', kind: 'top', type: 'cardigan', fit: { len: 'crop', sleeve: 'puff' }, name: '파스텔 페어아일 가디건', maker: '달무리', took: '더 오래', yarn: '소프트 울 · 색 7가지', lv: 5, pat: 65, kit: 88000, likes: 68, tex: T('fairisle', '#EADFE6', '#8E7A99', '#F2D98A'), crop: [0.12, 0.16, 0.7, 0.72], crop2: [0.15, 0.4, 0.25, 0.3], base: '#E9DDE4' },
+  { id: 's8', kind: 'top', type: 'cardigan', fit: { sleeve: 'bell' }, name: '아이보리 방울 가디건', maker: '콩떡', took: '3주', yarn: '코튼 울 · 8볼', lv: 4, pat: 50, kit: 66000, likes: 33, tex: T('net', '#F1E8D3', '#E4D8BC'), crop: [0.1, 0.12, 0.85, 0.68], crop2: [0.15, 0.4, 0.3, 0.3] },
+  { id: 's9', kind: 'top', type: 'cardigan', fit: { neck: 'v' }, name: '민트 가디건', maker: '나', took: '2주', yarn: '메리노 · 6볼', lv: 3, pat: 40, kit: 54000, likes: 18, tex: T('plain', '#9DB8A4'), crop: [0.2, 0.14, 0.48, 0.72], crop2: [0.3, 0.4, 0.25, 0.3], ribCrop: [0.3, 0.74, 0.3, 0.05] },
+  { id: 's3', kind: 'top', type: 'sweater', fit: { neck: 'collar' }, name: '차콜 카라 스웨터', maker: '밤톨', took: '3주', yarn: '울 캐시미어 · 7볼', lv: 4, pat: 50, kit: 82000, likes: 29, tex: T('plain', '#5E6676'), crop: [0.12, 0.12, 0.7, 0.82], crop2: [0.2, 0.5, 0.3, 0.3] },
+  { id: 's5', kind: 'top', type: 'cardigan', fit: { len: 'long', neck: 'v', wide: 1 }, name: '크림 꽈배기 가디건', maker: '유자', took: '한 달', yarn: '울 100% · 9볼', lv: 5, pat: 60, kit: 76000, likes: 47, tex: T('cable', '#EDE6D2'), crop: [0.24, 0.3, 0.5, 0.42], crop2: [0.26, 0.34, 0.2, 0.3] },
 
   { id: 'h3', kind: 'hat', name: '핑크 청키 비니', maker: '나', took: '하루', yarn: '청키 울 · 1볼', lv: 2, pat: 25, kit: 21000, likes: 22, noPom: true, tex: T('garter', '#F29BC0'), crop: [0.25, 0.06, 0.5, 0.36], brim: [0.2, 0.47, 0.6, 0.13] },
   { id: 'h5', kind: 'hat', name: '눈꽃 페어아일 비니', maker: '새벽달', took: '1주', yarn: '울 · 색 4가지', lv: 4, pat: 35, kit: 32000, likes: 58, pom: '#E8DDC2', tex: T('fairisle', '#A9C0E0', '#D8262B', '#F1E8D3'), crop: [0.3, 0.26, 0.6, 0.36], brim: [0.2, 0.74, 0.6, 0.18] },
-  { id: 'h6', kind: 'hat', name: '노랑 요정 모자', maker: '잣송이', took: '하루', yarn: '코튼 · 1볼', lv: 2, pat: 20, kit: 18000, likes: 26, pom: '#F2CF45', tex: T('garter', '#F2CF45'), crop: [0.41, 0.19, 0.14, 0.1] },
-  { id: 'h4', kind: 'hat', name: '꽃무늬 코바늘 버킷햇', maker: '라떼', took: '1주', yarn: '코튼 · 2볼', lv: 3, pat: 30, kit: 26000, likes: 31, noPom: true, tex: T('net', '#CFC3AC', '#BDB098'), crop: [0.25, 0.1, 0.6, 0.6], brim: [0.1, 0.76, 0.5, 0.14] },
+  { id: 'h6', kind: 'hat', fit: { hat: 'pixie' }, name: '노랑 요정 모자', maker: '잣송이', took: '하루', yarn: '코튼 · 1볼', lv: 2, pat: 20, kit: 18000, likes: 26, pom: '#F2CF45', tex: T('garter', '#F2CF45'), crop: [0.41, 0.19, 0.14, 0.1] },
+  { id: 'h4', kind: 'hat', fit: { hat: 'bucket' }, name: '꽃무늬 코바늘 버킷햇', maker: '라떼', took: '1주', yarn: '코튼 · 2볼', lv: 3, pat: 30, kit: 26000, likes: 31, noPom: true, tex: T('net', '#CFC3AC', '#BDB098'), crop: [0.25, 0.1, 0.6, 0.6], brim: [0.1, 0.76, 0.5, 0.14] },
 
   { id: 'c1', kind: 'scarf', name: '아가일 목도리', maker: '보리차', took: '2주', yarn: '울 · 색 3가지', lv: 4, pat: 35, kit: 38000, likes: 44, tex: T('check', '#F3B9B4', '#7B3F2E'), crop: [0.33, 0.55, 0.35, 0.4] },
   { id: 'c4', kind: 'scarf', name: '올리브 프린지 목도리', maker: '나', took: '1주', yarn: '청키 울 · 3볼', lv: 2, pat: 25, kit: 33000, likes: 15, tex: T('plain', '#5C6B2E'), crop: [0.05, 0.5, 0.7, 0.4] },
