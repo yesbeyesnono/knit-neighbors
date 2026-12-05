@@ -258,7 +258,7 @@ $('reg').onclick = () => ACT.regions(); regUi();
 function rndFit() { const by = k => ITEMS.filter(i => i.kind === k && !ME.mine.includes(i.id)), pick = a => a[Math.floor(Math.random() * a.length)], o = { top: pick(by('top')) }; if (Math.random() < 0.5) o.hat = pick(by('hat')); if (Math.random() < 0.5) o.scarf = pick(by('scarf')); if (Math.random() < 0.4) o.bag = pick(by('bag')); return o; }
 const KIND = { studio: '공방', yarn: '실 가게', cafe: '뜨개 카페' };
 function openShop(sh) {
-  if (sh.type === 'home') return sh.mine ? enter('home', sh) : toast(`${sh.name} · 초대를 받으면 들어갈 수 있어요`);
+  if (sh.type === 'home') return sh.mine ? enter('home', sh) : toast(`${sh.name} · 뜨친이 초대하면 들어갈 수 있어요`);
   S.shop = sh; sheet(sh.name, `${sh.st} · ${KIND[sh.type]}`, `<div class="meta"><div><small>지금</small>${sh.now}명 뜨는 중</div><div><small>오늘 모임</small>${sh.meet}개</div></div><div class="buy"><button class="btn p" data-a="shopIn">들어가기</button><button class="btn" data-a="shopFollow">소식 받기</button></div><p class="note">이 자리에는 <b>그 지역의 실제 ${KIND[sh.type]}</b>가 들어와요. 가게마다 모임을 열고, 실·도안·키트를 팔 수 있어요.</p>`);
 }
 ACT.shopIn = () => { const sh = S.shop; closeSheet(); enter(sh.type, sh); };
@@ -277,11 +277,16 @@ function openHome() {
     + '<p class="note">집에 놓는 것은 <b>내가 떠서 인증한 작품</b>과 내 소품이에요. 담요·쿠션·인형처럼 옷이 아닌 작품도 여기에 놓여요.</p>', { side: true });
 }
 ACT.home = v => { const [k, val] = v.split(':'), h = S.home; if (k === 'wall' || k === 'floor') h[k] = +val; else if (k === 'rug') h.rug = val; else if (k === 'hang') h.hang.has(val) ? h.hang.delete(val) : h.hang.add(val); else if (k === 'prop') h.props[val] = !h.props[val]; applyHome(); openHome(); };
-ACT.invite = () => sheet('이웃 초대하기', '내 뜨친을 집으로', NPCS.slice(0, 4).map(n => `<div class="it" style="cursor:default"><div style="width:52px;height:52px;flex:none;border-radius:50%;background:${n.look.hair};border:4px solid ${n.look.skin}"></div><div><b>${n.name}</b><small>뜨개 ${n.lv}단계 · 지금 마을에 있어요</small></div><button class="btn p" style="margin-left:auto" data-a="inviteGo" data-v="${n.id}">초대</button></div>`).join('') + '<p class="note"><b>초대받은 이웃만</b> 내 집에 들어올 수 있어요. 집에서는 함께 뜨고, 벽에 건 작품을 구경하고, 방명록을 남겨요.</p>');
-ACT.inviteGo = id => { const d = NPCS.find(n => n.id === id); closeSheet(); toast(`${d.name}님에게 초대장을 보냈어요`);
-  setTimeout(() => { let gs = S.guest; if (!gs) { gs = S.guest = addNpc({ id: 'guest', name: d.name, lv: d.lv, look: d.look, outfit: d.outfit, lines: d.lines }, 'home'); gs.fixed = true; const s = W.home.guestSeat; s.taken = gs; gs.av.group.position.set(s.x, s.y, s.z); gs.av.group.rotation.y = s.rot; gs.av.mode = 'knit'; }
-    else { gs.name = d.name; gs.lv = d.lv; gs.lines = d.lines; gs.av.setName(d.name); gs.av.setOutfit(d.outfit); for (const k in (gs.cards || {})) gs.av.group.remove(gs.cards[k]); gs.cards = {}; }
-    if (S.area === 'home') { gs.av.wave(); gs.av.say('초대해 줘서 고마워요! 집이 정말 포근해요 🧶', 6); log(d.name, '초대해 줘서 고마워요! 집이 정말 포근해요'); } }, 1800); };
+// 집 초대: 뜨친만, 한 번에 세 명까지 (카페·공방 같은 건물의 모임은 작가·공방만 연다)
+const BUDDY = new Set(NPCS.slice(0, 4).map(n => n.id)), MAXG = 3; S.guests = [];
+const isBuddy = id => BUDDY.has(id) || S.friends.has(id);
+ACT.invite = () => { const full = S.guests.length >= MAXG, face = n => `<div style="width:52px;height:52px;flex:none;border-radius:50%;background:${n.look.hair};border:4px solid ${n.look.skin}"></div>`;
+  const row = n => { const g = S.guests.find(x => x.src === n.id), ok = isBuddy(n.id); return `<div class="it" style="cursor:default;${ok ? '' : 'opacity:.55'}">${face(n)}<div><b>${n.name}</b><small>${ok ? `뜨친 · 뜨개 ${n.lv}단계` : '아직 뜨친이 아니에요'}</small></div>${g ? `<button class="btn line" style="margin-left:auto" data-a="inviteOut" data-v="${n.id}">배웅하기</button>` : ok ? `<button class="btn p" style="margin-left:auto" data-a="inviteGo" data-v="${n.id}" ${full ? 'disabled' : ''}>${full ? '자리 없음' : '초대'}</button>` : ''}</div>`; };
+  sheet('뜨친 초대하기', `함께 뜨는 자리 ${S.guests.length}/${MAXG}`, NPCS.filter(n => isBuddy(n.id)).map(row).join('') + NPCS.filter(n => !isBuddy(n.id)).slice(0, 2).map(row).join('') + '<p class="note">내 집에는 <b>뜨친만, 한 번에 세 명까지</b> 초대할 수 있어요. 마을에서 만난 이웃과 뜨친이 되면 여기에 나타나요.<br>카페·공방처럼 누구나 들어오는 모임은 <b>작가·공방</b>이 엽니다.</p>'); };
+ACT.inviteGo = id => { const d = NPCS.find(n => n.id === id); if (!isBuddy(id) || S.guests.length >= MAXG || S.guests.some(g => g.src === id)) return; const seat = W.home.guestSeats.find(s => !s.taken); if (!seat) return toast('앉을 자리가 없어요');
+  const gs = addNpc({ id: 'guest_' + id, name: d.name, lv: d.lv, look: d.look, outfit: d.outfit, lines: d.lines }, 'home'); gs.src = id; gs.fixed = true; gs.seatRef = seat; seat.taken = gs; gs.av.group.visible = false; S.guests.push(gs); toast(`${d.name}님에게 초대장을 보냈어요`); ACT.invite();
+  setTimeout(() => { if (!S.guests.includes(gs)) return; gs.av.group.visible = true; gs.av.group.position.set(seat.x, seat.y, seat.z); gs.av.group.rotation.y = seat.rot; gs.av.mode = 'knit'; if (S.area === 'home') { gs.av.wave(); gs.av.say('초대해 줘서 고마워요! 같이 떠요 🧶', 5); log(d.name, '초대해 줘서 고마워요! 같이 떠요'); } }, 1600); };
+ACT.inviteOut = id => { const gs = S.guests.find(g => g.src === id); if (!gs) return; S.guests = S.guests.filter(g => g !== gs); gs.seatRef.taken = null; scene.remove(gs.av.group); people.splice(people.indexOf(gs), 1); const pi = pickables.indexOf(gs.av.group); if (pi >= 0) pickables.splice(pi, 1); toast(`${gs.name}님을 배웅했어요`); ACT.invite(); };
 // 마을에서 만난 이웃 → 앱의 뜨친·채팅으로 이어짐(시안: 신청하면 잠시 뒤 수락한 것으로)
 ACT.befriend = id => { const n = people.find(p => p.id === id); S.asked.add(id); closeSheet(); toast(`${n.name}님에게 뜨친 신청을 보냈어요`);
   setTimeout(() => { S.asked.delete(id); S.friends.add(id); n.av.wave && n.av.wave(); n.av.say && n.av.say('뜨친 해요! 🧶', 4); sheet('뜨친이 됐어요', `${n.name}님이 신청을 받았어요`, `<p class="note" style="font-size:15px">이제 마을 밖에서도 <b>knitup 앱의 채팅</b>으로 이야기할 수 있어요.</p><div class="buy"><button class="btn p" data-a="dm" data-v="${id}">채팅 열기</button><button class="btn" data-a="close">나중에</button></div>`); }, 2200); };
@@ -397,7 +402,7 @@ if (location.hash === '#go') { $('load').classList.add('off'); }
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
   const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(q.get('pick') || undefined); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); }
   if (q.get('st')) { const s = W.streets.find(x => x.id === q.get('st')), d = +(q.get('s') || 30); $('load').style.display = 'none'; player.group.position.set(s.dx * d, 0, s.dz * d); player.face = s.a; cam.ty = cam.yaw = s.a + Math.PI + +(q.get('dy') || 0); cam.tp = cam.pitch = +(q.get('pitch') || 0.3); }
-  if (q.get('fr')) { const n = people.find(p => !p.mq && !p.fixed && p.id !== 'guest'); if (q.get('fr') === '2') { S.friends.add(n.id); ACT.dm(n.id); } else { if (q.get('fr') === '3') S.friends.add(n.id); openNpc(n); } }
+  if (q.get('fr')) { const n = people.find(p => !p.mq && !p.fixed && !p.src); if (q.get('fr') === '2') { S.friends.add(n.id); ACT.dm(n.id); } else { if (q.get('fr') === '3') S.friends.add(n.id); openNpc(n); } }
   if (q.get('in')) { const id = q.get('in'), it = W.interiors[id]; $('load').style.display = 'none'; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z - 2); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = cam.pitch = 0.42; cam.td = cam.dist = 9; if (q.get('decor')) openHome(); if (q.get('cs')) { S.cafe = +q.get('cs'); applyCafe(); if (q.get('pick')) openCafe(); } if (q.get('guest')) ACT.inviteGo('n1'); }
   const n = people.find(p => p.id === q.get('at'));
   if (n) { $('load').style.display = 'none'; const g = n.av.group.position, yaw = +(q.get('yaw') || 0.4), d = +(q.get('dist') || 5); n.fixed = n.fixed || 'hold'; n.av.mode = n.av.mode === 'knit' ? 'knit' : 'idle'; n.av.group.rotation.y = yaw;

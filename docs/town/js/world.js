@@ -339,7 +339,8 @@ export function buildWorld(scene, DATA) {
     const sf = std('#B9C7B0', { roughness: 1 }); add(box(3.2, 0.5, 1.1), sf, g, -2.9, 0.33, -3.3); add(box(3.2, 1.0, 0.32), sf, g, -2.9, 0.75, -3.75); for (const sx of [-1, 1]) add(box(0.3, 0.75, 1.1), sf, g, -2.9 + sx * 1.6, 0.5, -3.3);
     W.boxes.push({ x: 597.1, z: -3.4, rot: 0, hw: 1.85, hd: 0.75, area: 'home' });
     for (const sx of [-0.7, 0.7]) W.seats.push({ area: 'home', x: 597.1 + sx, z: -3.1, y: 0.2, rot: 0, kind: 'sofa', taken: null });
-    H.guestSeat = W.seats[W.seats.length - 1];
+    H.guestSeats = [W.seats[W.seats.length - 1]];
+    for (const [cx, cz, col] of [[-0.7, 1.3, '#E9C9B5'], [2.0, 1.3, '#DDE8D6']]) { const c = add(new THREE.CylinderGeometry(0.46, 0.5, 0.2, 24), std(col, { roughness: 1 }), g, cx, 0.1, cz); W.seats.push({ area: 'home', x: 600 + cx, z: cz, y: -0.2, rot: Math.atan2(0.6 - cx, -0.6 - cz), kind: 'cushion', taken: null }); H.guestSeats.push(W.seats[W.seats.length - 1]); }
     [[-2.9, 2.75], [0.5, 2.5], [2.2, 2.5], [3.9, 2.5]].forEach(([x, y]) => { const fg = new THREE.Group(); fg.position.set(x, y, -4.42); g.add(fg); add(box(1.34, 1.34, 0.08), std('#fff'), fg, 0, 0, 0, false); const pm = add(new THREE.PlaneGeometry(1.14, 1.14), new THREE.MeshStandardMaterial({ color: '#DDE8D6', roughness: 0.9 }), fg, 0, 0, 0.05, false); H.frames.push({ g: fg, m: pm }); });
     H.setFrame = (i, item) => { const m = H.frames[i].m.material;
       if (item.photo) new THREE.TextureLoader().setCrossOrigin('anonymous').load(item.photo, t => { t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height; if (ar > 1) { t.repeat.set(1 / ar, 1); t.offset.x = (1 - 1 / ar) / 2; } else { t.repeat.set(1, ar); t.offset.y = (1 - ar) / 2; } m.map = t; m.color.set('#fff'); m.needsUpdate = true; });
