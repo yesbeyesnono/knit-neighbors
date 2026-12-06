@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함께 뜨기 방 — 시안 knit_room_v1</title>
+<style>
+:root{--p:#3E6B48;--d:#22362A;--l:#DDE8D6;--bg:#F3F1EA;--s:#fff;--m:#55604F;--y:#F6E3A1}
+*{box-sizing:border-box}body{margin:0;background:#e9e6dc;color:var(--d);font:14px/1.5 -apple-system,"Malgun Gothic",sans-serif}
+main{width:420px;margin:0 auto;padding:18px 0 50px}
+.h{padding:0 14px}.h h1{font-size:19px;margin:0 0 2px}.h p{margin:0;color:var(--m);font-size:12.5px}
+.no{display:flex;gap:8px;align-items:flex-start;margin:26px 14px 8px}.no b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--d);color:#fff;display:grid;place-items:center;font-size:13px}
+.no div{font-size:13px;color:var(--m)}.no div strong{display:block;color:var(--d);font-size:15px}
+.ph{position:relative;margin:0 14px;background:var(--bg);border-radius:26px;border:6px solid #1c1c1c;overflow:hidden}
+.top{background:var(--p);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}.top .t{font-weight:700;font-size:15px;flex:1}.top small{opacity:.85;font-size:11.5px;font-weight:400;display:block}
+.pill{background:rgba(255,255,255,.18);border-radius:20px;padding:3px 10px;font-size:12px}
+.card{background:var(--s);border-radius:16px;padding:14px;margin:12px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;background:var(--p);color:#fff;text-align:center}
+.btn.g{background:var(--l);color:var(--p)}.btn.w{background:#fff;color:var(--m);border:1px solid #dcd9cf;font-weight:600}
+.mut{color:var(--m);font-size:12.5px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4CAF50;margin-right:5px}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;margin-left:-8px}
+/* 뜨개 견본 (사진 자리) */
+.sw{position:relative;background-color:var(--c);background-image:repeating-linear-gradient(60deg,rgba(255,255,255,.22) 0 3px,transparent 3px 9px),repeating-linear-gradient(-60deg,rgba(0,0,0,.13) 0 3px,transparent 3px 9px),radial-gradient(circle at 30% 25%,rgba(255,255,255,.25),transparent 60%)}
+.sw.b{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 6px,transparent 6px 14px),repeating-linear-gradient(60deg,rgba(0,0,0,.1) 0 3px,transparent 3px 9px)}
+.sw.c{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 4px,transparent 4px 16px),repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 4px,transparent 4px 10px)}
+.sw::after{content:"사진";position:absolute;right:6px;top:5px;font-size:9px;color:rgba(255,255,255,.75)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
+.tile{border-radius:14px;overflow:hidden;background:#fff}
+.tile .sw{height:104px}.tile .i{padding:7px 9px 8px}.tile .n{font-weight:700;font-size:13px;display:flex;justify-content:space-between}.tile .n span{font-weight:600;color:var(--p);font-variant-numeric:tabular-nums}
+.tile .w{font-size:11.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ch{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.45);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px}
+.tile.rest .sw{filter:grayscale(.7) brightness(1.08)}.tile.rest .n span{color:#a09c8f}
+.tile.me{outline:2.5px solid var(--p)}
+.host{margin:10px 12px 8px;border-radius:16px;overflow:hidden;background:#fff;display:flex}.host .sw{width:132px;flex:none}.host .i{padding:10px 12px;flex:1;min-width:0}
+.tag{display:inline-block;background:var(--l);color:var(--p);border-radius:8px;padding:0 7px;font-size:11px;font-weight:700}
+.say{background:var(--bg);border-radius:10px;padding:6px 9px;font-size:12.5px;margin-top:6px}.say i{display:block;font-style:normal;color:var(--m);font-size:11px}
+.bar{display:flex;gap:6px;padding:10px 12px calc(12px + 6px);background:#fff;margin-top:10px;border-top:1px solid #e4e1d7}
+.bar div{flex:1;text-align:center;font-size:11.5px;color:var(--m)}.bar div b{display:block;font-size:19px;line-height:1.3}
+.bar .on{color:var(--p);font-weight:700}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;background:rgba(34,54,42,.92);color:#fff;border-radius:20px;padding:7px 14px;font-size:12.5px;white-space:nowrap}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px 14px 18px}
+.sheet h3,.pop h3{margin:0 0 3px;font-size:16px}
+.pick{display:flex;gap:8px;margin:12px 0}.pick .o{flex:1;border-radius:12px;overflow:hidden;border:2.5px solid transparent;background:var(--bg)}.pick .o.on{border-color:var(--p)}.pick .sw{height:92px}.pick .o p{margin:5px 7px 6px;font-size:12px;font-weight:600}.pick .o p small{display:block;font-weight:400;color:var(--m)}
+.inp{border:1px solid #dcd9cf;border-radius:12px;padding:10px 12px;color:#a09c8f;font-size:13.5px;margin-bottom:12px}
+.pop{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-50%);background:#fff;border-radius:20px;padding:16px;text-align:center}
+.pop .sw{height:150px;border-radius:14px;margin:8px 0 10px}
+.em{display:flex;gap:6px;justify-content:center;margin:10px 0}.em span{width:48px;height:48px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:22px}.em span.on{background:var(--y)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 12px}.chips span{border:1px solid #dcd9cf;border-radius:16px;padding:5px 11px;font-size:12.5px}
+.st{display:flex;gap:8px;margin:12px 0}.st div{flex:1;background:var(--bg);border-radius:12px;padding:10px 4px}.st b{display:block;font-size:19px}.st small{color:var(--m);font-size:11.5px}
+.two{display:flex;gap:8px}.two .btn{flex:1}
+.note{margin:8px 14px 0;font-size:12.5px;color:var(--m);background:#fff;border-radius:12px;padding:10px 12px}
+.note b{color:var(--d)}
+</style></head><body><main>
+<div class="h"><h1>함께 뜨기 방 — 시안 <span style="color:var(--p)">knit_room_v1</span></h1>
+<p>카메라·마이크 없이: 뜨는 작품 사진 + 타이머 + 응원 + 끝나면 뜨개 일기 · 회색 '사진' 칸은 회원의 작품 사진 자리(닉네임·가게 이름은 꾸민 것)</p></div>
+
+<!-- 1 -->
+<div class="no"><b>1</b><div><strong>들어가기 전 — 열린 방 카드</strong>작가·공방이 연 방. 인원 숫자와 버튼 하나.</div></div>
+<div class="ph"><div class="top"><div class="t">함께 뜨기</div></div>
+<div class="card">
+  <span class="tag">지금 열려 있어요</span>
+  <div style="font-size:17px;font-weight:700;margin:6px 0 2px">숲길 공방의 수요 뜨개 밤</div>
+  <div class="mut">여는 분 · 숲길 작가 &nbsp;|&nbsp; 매주 수요일 밤 9시~11시</div>
+  <div style="display:flex;align-items:center;margin:12px 0 12px 8px">
+    <span class="av" style="background:#C98B6B">모</span><span class="av" style="background:#6B8BC9">보</span><span class="av" style="background:#B77BB0">솜</span><span class="av" style="background:#7FA36B">유</span>
+    <span style="margin-left:10px;font-weight:700"><span class="dot"></span>12명이 뜨는 중</span>
+  </div>
+  <div class="btn">들어가기</div>
+  <div class="mut" style="text-align:center;margin-top:8px">카메라·마이크는 쓰지 않아요. 작품 사진과 닉네임만 보여요</div>
+</div>
+<div class="card" style="margin-top:0;opacity:.8">
+  <span class="tag" style="background:#eceae2;color:var(--m)">토요일 오전 10시에 열려요</span>
+  <div style="font-size:15px;font-weight:700;margin:6px 0 2px">포근한 다방 · 주말 아침 뜨개</div>
+  <div class="mut">여는 분 · 달무리 &nbsp;|&nbsp; 열리면 알려 드려요</div>
+  <div class="btn g" style="margin-top:10px">알림 받기</div>
+</div></div>
+
+<!-- 2 -->
+<div class="no"><b>2</b><div><strong>자리에 앉기 — 오늘 뜰 작품 고르기</strong>뜨개 일기의 '뜨는 중' 작품에서 고름. 한마디는 선택.</div></div>
+<div class="ph" style="height:520px"><div class="top"><div class="t">숲길 공방의 수요 뜨개 밤</div></div><div class="dim"></div>
+<div class="sheet"><h3>오늘은 무엇을 뜨시나요?</h3><div class="mut">이 사진이 내 자리에 보여요</div>
+  <div class="pick">
+    <div class="o on"><div class="sw" style="--c:#6E8F5E"></div><p>올리브 목도리<small>뜨는 중 · 12일째</small></p></div>
+    <div class="o"><div class="sw b" style="--c:#C7A27A"></div><p>꽈배기 조끼<small>뜨는 중 · 3일째</small></p></div>
+    <div class="o"><div style="height:92px;display:grid;place-items:center;font-size:26px;color:var(--p)">＋</div><p>새 작품<small>이름만 적기</small></p></div>
+  </div>
+  <div class="inp">오늘의 한마디 (선택) — 예: 소매 끝까지!</div>
+  <div class="btn">자리에 앉기</div>
+</div></div>
+
+<!-- 3 -->
+<div class="no"><b>3</b><div><strong>방 안</strong>여는 분이 맨 위. 칸마다 작품 사진·닉네임·한마디·오늘 뜬 시간. 말하지 않아도 됨.</div></div>
+<div class="ph"><div class="top"><div class="t">숲길 공방의 수요 뜨개 밤<small>함께 뜬 지 47분</small></div><span class="pill"><span class="dot"></span>12명</span></div>
+<div class="host"><div class="sw c" style="--c:#8A6FA8"></div><div class="i"><span class="tag">여는 분</span> <b>숲길 작가</b>
+  <div class="mut">페어아일 요크 스웨터 · 요크 줄임 중</div>
+  <div class="say">오늘은 배색 실 엉키지 않게 잡는 법을 보여 드릴게요<i>10분 전</i></div></div></div>
+<div class="grid">
+  <div class="tile me"><div class="sw" style="--c:#6E8F5E"><span class="ch">응원 3</span></div><div class="i"><div class="n">나 <span>00:47</span></div><div class="w">소매 끝까지!</div></div></div>
+  <div class="tile"><div class="sw b" style="--c:#D98C8C"><span class="ch">응원 5</span></div><div class="i"><div class="n">솜사탕 <span>01:12</span></div><div class="w">핑크 청키 비니 · 두 번째 도전</div></div></div>
+  <div class="tile"><div class="sw c" style="--c:#6B8BC9"></div><div class="i"><div class="n">보리차 <span>00:31</span></div><div class="w">하늘색 목도리</div></div></div>
+  <div class="tile rest"><div class="sw" style="--c:#C98B6B"></div><div class="i"><div class="n">모과 <span>쉬는 중</span></div><div class="w">차 한 잔 하고 올게요</div></div></div>
+  <div class="tile"><div class="sw b" style="--c:#E0C56A"></div><div class="i"><div class="n">유자 <span>00:09</span></div><div class="w">노랑 요정 모자</div></div></div>
+  <div class="tile"><div class="sw" style="--c:#8C8C8C"></div><div class="i"><div class="n">밤톨 <span>00:52</span></div><div class="w">그레이 아란 가디건 · 앞판</div></div></div>
+</div>
+<div style="height:44px"></div><div class="toast">🧶 솜사탕님이 응원을 보냈어요</div>
+<div class="bar"><div class="on"><b>🧶</b>뜨는 중</div><div><b>☕</b>쉬기</div><div><b>💬</b>한마디</div><div><b>📷</b>사진 바꾸기</div><div><b>🚪</b>나가기</div></div></div>
+<div class="note"><b>쉬기</b>를 누르면 내 칸이 흐려지고 타이머가 멈춰요. <b>사진 바꾸기</b>로 진도가 나간 모습을 다시 찍어 올릴 수 있어요(이 사진은 방에서만 보이고, 끝날 때 일기에 담을지 물어요).</div>
+
+<!-- 4 -->
+<div class="no"><b>4</b><div><strong>이웃 칸을 누르면 — 응원·한마디</strong>가운데 작은 창. 응원은 누르기 한 번, 한마디는 정해진 문장에서.</div></div>
+<div class="ph" style="height:560px"><div class="top"><div class="t">숲길 공방의 수요 뜨개 밤</div><span class="pill"><span class="dot"></span>12명</span></div><div class="dim"></div>
+<div class="pop"><h3>솜사탕</h3><div class="mut">핑크 청키 비니 · 오늘 1시간 12분째</div>
+  <div class="sw b" style="--c:#D98C8C"></div>
+  <div class="em"><span class="on">🧶</span><span>👏</span><span>❤️</span><span>🔥</span><span>☕</span></div>
+  <div class="chips"><span>색이 예뻐요</span><span>코가 고르네요</span><span>거의 다 왔어요</span><span>같이 떠서 좋아요</span></div>
+  <div class="two"><div class="btn w">닫기</div><div class="btn g">프로필 보기</div></div>
+</div></div>
+<div class="note">자유롭게 쓰는 채팅은 <b>작가·공방의 큰 방에는 두지 않고</b>(여는 분의 한마디와 정해진 문장만), <b>집 방(뜨친 세 명)에서만</b> 엽니다 — 점검 부담을 줄이기 위해서예요.</div>
+
+<!-- 5 -->
+<div class="no"><b>5</b><div><strong>나갈 때 — 오늘의 기록</strong>가운데 카드. 큰 버튼 하나로 뜨개 일기에 이어 붙임.</div></div>
+<div class="ph" style="height:520px"><div class="top"><div class="t">숲길 공방의 수요 뜨개 밤</div></div><div class="dim"></div>
+<div class="pop"><div style="font-size:30px">🧶</div><h3>오늘도 함께 떴어요</h3><div class="mut">올리브 목도리</div>
+  <div class="st"><div><b>47분</b><small>함께 뜬 시간</small></div><div><b>12명</b><small>함께한 이웃</small></div><div><b>3번</b><small>받은 응원</small></div></div>
+  <div class="mut" style="margin-bottom:12px">응원해 준 이웃 · 솜사탕 · 보리차 · 숲길 작가</div>
+  <div class="btn">뜨개 일기에 남기기</div>
+  <div class="btn w" style="margin-top:8px">닫기</div>
+</div></div>
+
+<!-- 6 -->
+<div class="no"><b>6</b><div><strong>집 방 — 뜨친 세 명까지</strong>같은 화면, 네 칸. 여기서는 채팅을 엽니다.</div></div>
+<div class="ph"><div class="top"><div class="t">우리 집 뜨개 시간<small>뜨친과 함께 · 23분</small></div><span class="pill">3 / 4</span></div>
+<div class="grid" style="padding-top:10px">
+  <div class="tile me"><div class="sw" style="--c:#6E8F5E"></div><div class="i"><div class="n">나 <span>00:23</span></div><div class="w">올리브 목도리</div></div></div>
+  <div class="tile"><div class="sw c" style="--c:#6B8BC9"></div><div class="i"><div class="n">보리차 <span>00:21</span></div><div class="w">하늘색 목도리</div></div></div>
+  <div class="tile"><div class="sw b" style="--c:#C98B6B"></div><div class="i"><div class="n">모과 <span>00:18</span></div><div class="w">꽈배기 조끼</div></div></div>
+  <div class="tile" style="background:var(--l);display:grid;place-items:center;min-height:150px;color:var(--p);font-weight:700;text-align:center;font-size:13px">＋<br>뜨친 초대하기</div>
+</div>
+<div class="card" style="margin-bottom:0"><div class="say" style="margin:0"><b>모과</b> 이 부분 코 줄임 어떻게 했어요?</div><div class="say"><b>보리차</b> 사진 바꿔서 보여 줄게요!</div>
+<div class="inp" style="margin:8px 0 0">뜨친에게 말하기</div></div>
+<div class="bar"><div class="on"><b>🧶</b>뜨는 중</div><div><b>☕</b>쉬기</div><div><b>📷</b>사진 바꾸기</div><div><b>🚪</b>나가기</div></div></div>
+
+<div class="no"><b>?</b><div><strong>정해 주실 것</strong></div></div>
+<div class="note" style="margin-top:0">
+① 큰 방에 자유 채팅을 두지 않는 것(정해진 문장만)이 괜찮은지<br>
+② 응원 표시 다섯 가지(🧶 👏 ❤️ 🔥 ☕)와 정해진 문장 네 가지<br>
+③ 방 여는 시간: 여는 분이 정한 시간에만 열림(늘 열린 방은 회원이 늘어난 뒤)<br>
+④ 3D 마을과의 관계: 마을의 카페·집 문을 누르면 이 방으로 들어오는 것으로
+</div>
+</main></body></html>
