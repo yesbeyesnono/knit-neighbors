@@ -644,7 +644,12 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 .klpk{display:flex;gap:8px;margin:10px 0 8px}.klpk button{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--color-surface);border-radius:16px;padding:7px 7px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer}.klpk button.on{border-color:var(--color-primary);background:var(--color-primary-light)}
 .klpk i{display:block;height:118px;border-radius:11px;background:var(--color-bg) center/cover;margin-bottom:7px}.klpk b{display:block;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.klpk span{display:block;font-size:.72rem;color:var(--color-text-muted);margin-top:2px}
 .klnew{display:block;width:100%;border:1.5px dashed var(--line);background:none;border-radius:14px;padding:12px;font:inherit;font-weight:800;color:var(--color-primary);text-align:left;cursor:pointer;margin-bottom:8px}.klnew span{display:block;font-weight:400;font-size:.78rem;color:var(--color-text-muted)}
-.klau{max-height:46vh;overflow:auto;margin:8px 0}.klau button{display:flex;gap:11px;align-items:center;width:100%;border:1.5px solid var(--line);background:var(--color-surface);border-radius:14px;padding:9px 12px;margin-bottom:7px;font:inherit;color:inherit;text-align:left;cursor:pointer}.klau button.on{border-color:var(--color-primary);background:var(--color-primary-light)}.klau b{display:block;font-size:.92rem}.klau span.s{display:block;font-size:.76rem;color:var(--color-text-muted)}
+.klau{max-height:46vh;overflow:auto;margin:8px 0}.klau button{display:flex;gap:11px;align-items:center;width:100%;border:1.5px solid var(--line);background:var(--color-surface);border-radius:14px;padding:9px 12px;margin-bottom:7px;font:inherit;color:inherit;text-align:left;cursor:pointer}.klau button.on{border-color:var(--color-primary);background:var(--color-primary-light)}.klau button.first{border-color:var(--color-primary);border-width:2px}.klau b{display:block;font-size:.92rem}.klau span.s{display:block;font-size:.76rem;color:var(--color-text-muted)}
+.klsec{font-size:.76rem;font-weight:800;color:var(--color-primary);margin:4px 2px 6px}.klsec.oth{color:var(--color-text-muted);margin-top:10px}
+.klsl{font-size:.8rem;font-weight:800;margin:10px 2px 6px;display:flex;justify-content:space-between}.klsl span{font-weight:600;color:var(--color-text-muted)}
+.klsrc{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:1.5px dashed var(--line);background:none;border-radius:13px;padding:11px 13px;font:inherit;font-size:.9rem;font-weight:800;color:var(--color-primary);text-align:left;cursor:pointer;margin-bottom:10px}.klsrc u{margin-left:auto;text-decoration:none}
+.klsrc.on{border-style:solid;border-color:var(--color-primary);background:var(--color-primary-light);color:inherit;cursor:default}.klsrc.on div{flex:1;min-width:0}.klsrc.on b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.klsrc.on small{display:block;font-weight:600;font-size:.76rem;color:var(--color-text-muted);margin-top:2px}.klsrc.on button{flex:none;border:0;background:none;font:inherit;font-size:1rem;padding:4px 6px;cursor:pointer;color:inherit}
+.klsrcb{display:inline-flex;align-items:center;margin-top:9px;border:0;font:inherit;font-size:.8rem;font-weight:800;color:var(--color-primary);background:var(--color-primary-light);border-radius:999px;padding:5px 11px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .klchips{display:flex;flex-wrap:wrap;gap:6px}.klchips button{border:1.5px solid var(--line);background:var(--color-surface);border-radius:999px;padding:6px 12px;font:inherit;font-size:.84rem;cursor:pointer;color:inherit}.klchips button.on{border-color:var(--color-primary);background:var(--color-primary-light);font-weight:700}
 .klhd{padding:4px 2px 14px}.klhd h2{font-size:1.25rem;margin:0 0 4px}.klhd p{margin:0;color:var(--color-text-muted);font-size:.86rem}.klhd .ow{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:.84rem;font-weight:700;cursor:pointer}
 .klit{display:flex;gap:10px;margin-bottom:12px}.klit .dt{flex:none;width:52px;text-align:center;padding-top:6px}.klit .dt b{display:block;font-size:.8rem;color:var(--color-primary)}.klit .dt span{font-size:.72rem;color:var(--color-text-muted)}
@@ -4492,12 +4497,13 @@ function howHtml(){ const k=wStory.how||'', sr=wStory.src;
   else if(k) slot=`<button type="button" class="hwslot a" onclick="howOpen()">＋ ${HOW[k].add}</button>`;
   return seg+slot; }
 function howDraw(){ const b=$('#hwBox'); if(b) b.innerHTML=howHtml(); }
-function howPick(k){ if(wStory.how===k){ if(k!=='original' && !wStory.src) return howOpen(); wStory.how=''; wStory.src=null; wStory.note=''; howDraw(); return; }   // 고른 칸을 다시 누르면 빼기
+function howPick(k){ howCb=null; if(wStory.how===k){ if(k!=='original' && !wStory.src) return howOpen(); wStory.how=''; wStory.src=null; wStory.note=''; howDraw(); return; }   // 고른 칸을 다시 누르면 빼기
   wStory.how=k; wStory.src=null; wStory.note=''; howDraw(); if(k!=='original') howOpen(); }
-function howOpen(){ const k=wStory.how; if(!HOW[k] || k==='original') return; if(k!=='pattern') return howWrite(k);
+function howOpen(cb){ howCb=typeof cb==='function'?cb:null; const k=howCb?'pattern':wStory.how; if(!HOW[k] || k==='original') return; if(k!=='pattern') return howWrite(k);
   openSheet(`<b>도안 찾기</b><input id="hwQ" maxlength="40" autocomplete="off" placeholder="브랜드(작가) 이름 + 도안 이름" oninput="howSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();howGo()}" enterkeyhint="done"><div id="hwRes" class="hwres">${howEx()}</div><button class="btn" id="hwGo" onclick="howGo()" hidden>저장</button>`); setTimeout(()=>{ const q=$('#hwQ'); if(q) q.focus(); }, 280); }
 const howEx=()=>'<p class="hwex">예: <b>쁘띠니트 에바 가디건</b><br>예: <b>바늘이야기 꽈배기 조끼</b><br>브랜드나 도안 이름 하나만 적어도 찾아요.</p>';
-let howRows=[], howT=null, howSeq=0;
+let howRows=[], howT=null, howSeq=0, howCb=null;
+function howDone(k, src){ if(howCb){ const cb=howCb; howCb=null; closeSheet(); return cb(src); } wStory.how=k; wStory.src=src; closeSheet(); howDraw(); }
 function howMark(t, toks){ let h=esc(t||''); toks.forEach(k=>{ const e=esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); if(e) h=h.replace(new RegExp(e,'gi'), m=>'\u0001'+m+'\u0002'); }); return h.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>'); }
 function howSearch(){ clearTimeout(howT); howT=setTimeout(async()=>{ const el=$('#hwQ'), box=$('#hwRes'); if(!el||!box) return; const q=el.value.trim(); const go=$('#hwGo'); if(go) go.hidden=q.replace(/\s/g,'').length<2; if(q.replace(/\s/g,'').length<2){ howRows=[]; box.innerHTML=howEx(); return; }
   const my=++howSeq; let rows=[], au=[]; try{ const [a,b]=await Promise.all([sb.rpc('work_source_search',{ p_kind:'pattern', p_q:q }), sb.rpc('work_source_suggest',{ p_q:q })]); rows=a.data||[]; au=Array.isArray(b.data)?b.data:[]; }catch(e){} if(my!==howSeq || !$('#hwRes')) return; const toks=q.split(/\s+/).filter(Boolean);
@@ -4515,12 +4521,12 @@ async function howGo(){ const q=($('#hwQ')?.value||'').trim().replace(/\s+/g,' '
   await loadBanned(); if(hasBanned(q)) return toast('커뮤니티 가이드라인에 맞지 않는 표현이 있어요');
   const b=$('#hwGo'); if(b) b.disabled=true; const { data, error }=await sb.rpc('work_source_add',{ p_kind:'pattern', p_maker:m, p_title:t }); if(b) b.disabled=false;
   if(error || !data) return toast(error?error.message.replace(/^.*?: /,''):'넣지 못했어요');
-  wStory.how='pattern'; wStory.src={ id:data.id, maker:data.maker||'', title:data.title||'' }; closeSheet(); howDraw(); }
+  howDone('pattern', { id:data.id, maker:data.maker||'', title:data.title||'' }); }
 // 작가 줄을 누르면 그 작가의 도안으로 바로 들어간다(이름 없는 줄 — schema 166). 도안 이름은 뜨개 이야기에서 알면 적는다
 async function howFill(v){ if(!v) return; const { data, error }=await sb.rpc('work_source_maker',{ p_kind:'pattern', p_maker:v });
   if(error || !data){ const el=$('#hwQ'); if(el){ el.value=v+' '; el.focus(); howSearch(); } return; }   // 못 만들면 예전처럼 이름만 채운다
-  wStory.how='pattern'; wStory.src={ id:data.id, maker:data.maker||v, title:'' }; wStory.srcTitle=''; closeSheet(); howDraw(); }
-function howTake(i){ const r=howRows[i]; if(!r) return; wStory.how='pattern'; wStory.src={ id:r.id, maker:r.maker||'', title:r.title||'' }; closeSheet(); howDraw(); }
+  if(!howCb) wStory.srcTitle=''; howDone('pattern', { id:data.id, maker:data.maker||v, title:'' }); }
+function howTake(i){ const r=howRows[i]; if(!r) return; howDone('pattern', { id:r.id, maker:r.maker||'', title:r.title||'' }); }
 function howWrite(k, fromQ){ const c=HOW[k]; if(!c) return; let m='', t='';
   if(fromQ){ const q=($('#hwQ')?.value||'').trim().replace(/\s+/g,' '), i=q.indexOf(' '); if(i>0){ m=q.slice(0,i); t=q.slice(i+1); } else t=q; }   // "브랜드 도안이름" 으로 친 것을 두 칸에 나눠 넣어 준다(고칠 수 있음)
   openSheet(`<b>${c.q}</b><label class="f">${c.m}<input id="hwM" maxlength="40" autocomplete="off" placeholder="${c.mp}" value="${esc(m)}" ${k==='pattern'?'':`oninput="howMakers('${k}')"`}></label><div id="hwMk" class="hwmk"></div><label class="f">${c.t}<input id="hwT" maxlength="40" autocomplete="off" placeholder="${c.tp}" value="${esc(t)}"></label>${c.hint?`<p class="muted" style="margin:0;font-size:.78rem">${c.hint}</p>`:''}<button class="btn" id="hwAdd" onclick="howAdd('${k}')">넣기</button>`);
@@ -4534,7 +4540,7 @@ async function howAdd(k){ const m=($('#hwM')?.value||'').trim(), t=($('#hwT')?.v
   const b=$('#hwAdd'); if(b) b.disabled=true;
   const { data, error }=await sb.rpc('work_source_add',{ p_kind:k, p_maker:m, p_title:t }); if(b) b.disabled=false;
   if(error || !data) return toast(error?error.message.replace(/^.*?: /,''):'넣지 못했어요');
-  wStory.how=k; wStory.src={ id:data.id, maker:data.maker||'', title:data.title||'' }; closeSheet(); howDraw(); }
+  howDone(k, { id:data.id, maker:data.maker||'', title:data.title||'' }); }
 function howNote(){ openSheet(`<b>창작 작품 한 줄 설명</b><label class="f">어떻게 구상했나요? (선택)<input id="hwN" maxlength="60" autocomplete="off" placeholder="예: 조카 인형 옷을 보고 구상했어요" value="${esc(wStory.note||'')}"></label><button class="btn" onclick="wStory.note=($('#hwN').value||'').trim();closeSheet();howDraw()">넣기</button>`); setTimeout(()=>{ const f=$('#hwN'); if(f) f.focus(); }, 280); }
 async function certToday(){ try{ const t=new Date(Date.now()+9*36e5); t.setUTCHours(0,0,0,0); const since=new Date(t.getTime()-9*36e5).toISOString(); const { count }=await sb.from('works').select('id',{count:'exact',head:true}).eq('profile_id', me.id).gte('created_at', since); return count||0; }catch(e){ return 0; } }
 function storyRead(){ const k=$('#stKnow'), r=$('#stReg'); if(k) wStory.knowhow=k.value; if(r) wStory.regret=r.value; }
@@ -5010,13 +5016,14 @@ const SVG_PIN = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentCo
 // ===== 뜨개 일기 (2026-12-05 대표 확정 시안 work_journey_v3, schema 183) =====
 // 뜨는 중인 작품(knit_logs)에 보통 글을 묶는다(posts.log_id). 완성작품 인증을 올릴 때 그 일기를 고르면 과정이 인증에 이어진다. 옛 앱에는 보통 글로 보인다
 let composeLog=null, composeLogNext=null, composeAsk=null, myKlogs=null, wLog=null, wLogNext=null, klPickSel=null, klPickFor='new', klAuthors=null;
-const KLOGS={};
+const KLOGS={}; let KLSRC={}, klNew={ name:'', src:null };   // KLSRC: 내 일기의 도안(schema 186) { 일기 id: { id, maker, title, author } }
+const klSrcTx=s=>s.title||((s.maker||'')+' 도안');
 const klMD=t=>{ const d=new Date(t); return (d.getMonth()+1)+'.'+d.getDate(); };
 const klBg=u=>u?` style="background-image:url(${esc(u)})"`:'';
 function klDay(k, t){ const a=new Date(k.started_at), b=t?new Date(t):new Date(); a.setHours(0,0,0,0); b.setHours(0,0,0,0); return Math.max(1, Math.round((b-a)/864e5)+1); }
 const klDayTx=d=>d<=1?'첫날':d+'일째';
 function klNth(n){ const w=['첫','두','세','네','다섯','여섯','일곱','여덟','아홉','열'][n-1]; return w?w+' 번째':n+'번째'; }
-async function klMine(force){ if(myKlogs && !force) return myKlogs; const { data }=await sb.from('knit_logs').select('*').eq('profile_id', me.id).order('created_at',{ascending:false}).limit(40); myKlogs=data||[]; myKlogs.forEach(k=>KLOGS[k.id]=k); return myKlogs; }
+async function klMine(force){ if(myKlogs && !force) return myKlogs; const { data }=await sb.from('knit_logs').select('*').eq('profile_id', me.id).order('created_at',{ascending:false}).limit(40); myKlogs=data||[]; myKlogs.forEach(k=>KLOGS[k.id]=k); if(myKlogs.some(k=>k.source_id)){ try{ const r=await sb.rpc('knit_log_srcs'); if(r.data) KLSRC=r.data; }catch(e){} } else KLSRC={}; return myKlogs; }
 const klActive=()=>(myKlogs||[]).filter(k=>!k.work_id && !k.folded_at);
 async function klAttach(rows){ try{ rows=rows||[]; const lids=[...new Set(rows.map(r=>r.log_id).filter(Boolean))], wids=[...new Set(rows.map(r=>r.work_id).filter(Boolean))]; if(!lids.length && !wids.length) return;
   const qs=[]; if(lids.length) qs.push(sb.from('knit_logs').select('*').in('id', lids)); if(wids.length) qs.push(sb.from('knit_logs').select('*').in('work_id', wids));
@@ -5035,16 +5042,27 @@ async function klOpenPick(forWhat){
   const add=klPickFor.startsWith('add:');
   openSheet(`<b style="font-size:1.05rem">어떤 작품의 기록인가요?</b>
     ${act.length?`<div class="klpk">${act.map(k=>`<button type="button" data-k="${k.id}" class="${k.id===klPickSel?'on':''}" onclick="klPickSel=this.dataset.k;[...this.parentNode.children].forEach(x=>x.classList.toggle('on',x===this))"><i${klBg(k.last_photo)}></i><b>${esc(k.title)}</b><span>${klMD(k.started_at)} 시작 · 기록 ${k.post_count}개</span></button>`).join('')}</div>`:'<div class="muted">뜨는 중인 작품의 이름만 적으면 시작할 수 있어요. 기록은 완성작품 인증에 그대로 이어져요.</div>'}
-    <button type="button" class="klnew" onclick="klNewAsk()">＋ 새 작품 시작하기<span>이름만 적으면 돼요</span></button>
+    <button type="button" class="klnew" onclick="klNewAsk(true)">＋ 새 작품 시작하기<span>이름만 적으면 돼요</span></button>
     ${act.length?`<button class="btn" type="button" onclick="klPickGo()">${add?'이 일기에 담기':klPickFor==='swap'?'이 작품으로':'기록 쓰기'}</button>`:''}<button class="btn o" type="button" onclick="closeSheet()">닫기</button>`);
 }
-function klNewAsk(){
+function klNewAsk(fresh){
   if(klActive().length>=3) return toast('뜨는 중인 작품은 세 개까지예요. 쉬는 작품은 일기에서 접어 두세요');
-  openSheet(`<b>새 작품 시작하기</b><div class="muted">작품 이름만 적으면 돼요. 나중에 완성작품 인증으로 이어져요.</div><input id="klName" maxlength="30" placeholder="예: 꽈배기 가디건"><button class="btn" type="button" onclick="klNewGo(this)">시작하기</button><button class="btn o" type="button" onclick="closeSheet()">닫기</button>`, 'c');
-  setTimeout(()=>$('#klName')?.focus(), 200);
+  if(fresh) klNew={ name:'', src:null }; const s=klNew.src;
+  openSheet(`<b>새 작품 시작하기</b><div class="muted">작품 이름만 적으면 돼요. 나중에 완성작품 인증으로 이어져요.</div><input id="klName" maxlength="30" placeholder="예: 꽈배기 가디건" value="${esc(klNew.name)}">
+    <div class="klsl">어떤 도안으로 뜨나요? <span>선택</span></div>${s?`<div class="klsrc on"><div><b>${esc(klSrcTx(s))}</b>${s.title && s.maker?`<small>${esc(s.maker)}</small>`:''}</div><button type="button" aria-label="도안 빼기" onclick="klNew.name=$('#klName').value;klNew.src=null;klNewAsk()">✕</button></div>`:`<button type="button" class="klsrc" onclick="klNewSrc()">＋ 도안 찾기<u>›</u></button>`}
+    <button class="btn" type="button" onclick="klNewGo(this)">시작하기</button><button class="btn o" type="button" onclick="closeSheet()">닫기</button>`, 'c');
+  if(!klNew.name) setTimeout(()=>$('#klName')?.focus(), 200);
 }
+// 도안 찾기는 완성작품 인증의 것을 그대로 쓴다. 고르면 이 창으로 돌아온다(적던 이름은 그대로)
+function klNewSrc(){ klNew.name=$('#klName')?.value||''; howOpen(s=>{ klNew.src=s; klNewAsk(); }); }
+function klSrcEdit(id){ const s=KLSRC[id]; if(!s) return klSrcFind(id);
+  openSheet(`<b>이 작품의 도안</b><div class="muted">${esc(klSrcTx(s))}${s.title && s.maker?' · '+esc(s.maker):''}</div><button class="btn" type="button" data-k="${id}" onclick="klSrcFind(this.dataset.k)">바꾸기</button><button class="btn o" type="button" data-k="${id}" onclick="klSrcSet(this.dataset.k, null)">도안 빼기</button><button class="btn o" type="button" onclick="closeSheet()">닫기</button>`, 'c'); }
+function klSrcFind(id){ howOpen(s=>klSrcSet(id, s)); }
+async function klSrcSet(id, s){ closeSheet(); const { error }=await sb.rpc('knit_log_source_set', { p_log:id, p_source:s?s.id:null }); if(error) return toast(error.message.replace(/^.*?: /,''));
+  await klMine(true); toast(s?'도안을 적어 두었어요':'도안을 뺐어요'); if($('#klSrcB')) klOpen(id); }
 async function klNewGo(btn){ const t=($('#klName')?.value||'').trim(); if(!t) return toast('작품 이름을 적어 주세요'); if(btn) btn.disabled=true;
   const { data, error }=await sb.rpc('knit_log_start', { p_title:t }); if(error){ if(btn) btn.disabled=false; return toast(error.message.replace(/^.*?: /,'')); }
+  if(klNew.src && data){ try{ await sb.rpc('knit_log_source_set', { p_log:data, p_source:klNew.src.id }); }catch(e){} } klNew={ name:'', src:null };
   if(myProfile) myProfile.now_making=t; await klMine(true); klPickSel=data; klPickGo(); }
 async function klPickGo(){ const id=klPickSel; if(!id) return; closeSheet();
   if(klPickFor.startsWith('add:')){ const pid=klPickFor.slice(4); const { error }=await sb.rpc('knit_log_add', { p_log:id, p_post:pid }); if(error) return toast(error.message.replace(/^.*?: /,''));
@@ -5062,8 +5080,11 @@ function klAskUi(){ const b=$('#sAsk'); if(!b) return; b.hidden = composeKind!==
 async function klAskOpen(){
   if(!klAuthors){ let q=sb.from('profiles').select('id,nickname,avatar_url,bio').eq('is_author', true).eq('ask_off', false).is('deleted_at', null).neq('id', me.id); if(!myProfile?.is_test) q=q.eq('is_test', false); const { data }=await q.order('nickname').limit(80); klAuthors=(data||[]).filter(a=>a.nickname); }
   if(!klAuthors.length) return toast('아직 물어볼 수 있는 작가가 없어요');
+  if(composeLog && !myKlogs){ try{ await klMine(); }catch(e){} }
+  const src=composeLog && KLSRC[composeLog], first=src && src.author ? klAuthors.find(a=>a.id===src.author) : null, rest=klAuthors.filter(a=>a!==first);
+  const row=(a, sub)=>`<button type="button" data-a="${a.id}" class="${composeAsk && composeAsk.id===a.id?'on':sub?'first':''}" onclick="klAskPick(this.dataset.a)">${avatar(a)}<div><b>${esc(a.nickname)} <span class="authbadge">작가</span></b><span class="s">${esc(sub||((a.bio||'').split('\n')[0]||'').slice(0,34))}</span></div></button>`;
   openSheet(`<b style="font-size:1.05rem">어느 작가에게 물어볼까요?</b><div class="muted">한 분을 고르면 글에 @이름이 들어가고, 작가에게 알림이 가요.</div>
-    <div class="klau">${klAuthors.map(a=>`<button type="button" data-a="${a.id}" class="${composeAsk && composeAsk.id===a.id?'on':''}" onclick="klAskPick(this.dataset.a)">${avatar(a)}<div><b>${esc(a.nickname)} <span class="authbadge">작가</span></b><span class="s">${esc(((a.bio||'').split('\n')[0]||'').slice(0,34))}</span></div></button>`).join('')}</div>
+    <div class="klau">${first?`<div class="klsec">이 작품의 도안 작가</div>${row(first, src.title?`'${src.title}' 도안을 만든 분`:'이 작품의 도안을 만든 분')}${rest.length?'<div class="klsec oth">다른 작가</div>':''}`:''}${rest.map(a=>row(a)).join('')}</div>
     ${composeAsk?'<button class="btn o" type="button" onclick="klAskPick(null)">묻지 않기</button>':''}<button class="btn o" type="button" onclick="closeSheet()">닫기</button>`);
 }
 // 작가는 한 분만: 다시 고르면 앞의 @이름을 지우고 바꾼다
@@ -5078,10 +5099,12 @@ async function toggleAsk(v){ const { error }=await sb.from('profiles').update({ 
 async function klOpen(id){
   const [r1, r2]=await Promise.all([sb.from('knit_logs').select('*').eq('id', id).maybeSingle(), sb.from('posts').select('id,body,photos,created_at,like_count,reply_count').eq('log_id', id).is('parent_id', null).eq('hidden', false).is('archived_at', null).order('created_at').limit(100)]);
   const k=r1.data; if(!k) return toast('일기를 찾을 수 없어요'); KLOGS[k.id]=k; const ps=r2.data||[], mine=k.profile_id===me.id;
+  if(mine && k.source_id && !KLSRC[k.id]){ try{ const r=await sb.rpc('knit_log_srcs'); if(r.data) KLSRC=r.data; }catch(e){} }
+  const ks=mine && KLSRC[k.id], srcH=!mine?'':!k.work_id?`<div><button type="button" class="klsrcb" id="klSrcB" data-k="${k.id}" onclick="klSrcEdit(this.dataset.k)">${ks?'도안 · '+esc(klSrcTx(ks)):'＋ 도안 적기'}</button></div>`:ks?`<div><span class="klsrcb" style="cursor:default">도안 · ${esc(klSrcTx(ks))}</span></div>`:'';
   const [r3, r4]=await Promise.all([sb.from('profiles').select('id,nickname,avatar_url').eq('id', k.profile_id).maybeSingle(), k.work_id ? sb.from('posts').select('id,photos,created_at').eq('work_id', k.work_id).is('parent_id', null).limit(1) : Promise.resolve({ data:[] })]);
   const ow=r3.data, wp=(r4.data||[])[0]||null;
   const item=(dt, sub, ph, body, meta, pid)=>`<div class="klit"><div class="dt"><b>${dt}</b><span>${sub}</span></div><div class="cd" onclick="closeSub();openPost('${pid}')">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:''}${body?`<p>${esc(body)}</p>`:''}${meta?`<small>${meta}</small>`:''}</div></div>`;
-  const html=`<div class="klhd"><h2>${esc(k.title)}</h2><p>${klMD(k.started_at)} 시작 · ${wp?'완성 · '+klDay(k, wp.created_at)+'일':(k.folded_at?'쉬는 중':klDayTx(klDay(k)))} · 기록 ${ps.length}개</p>${ow?`<span class="ow" onclick="closeSub();openProfile('${ow.id}')">${avatar(ow)}${esc(ow.nickname||'')}</span>`:''}</div>
+  const html=`<div class="klhd"><h2>${esc(k.title)}</h2><p>${klMD(k.started_at)} 시작 · ${wp?'완성 · '+klDay(k, wp.created_at)+'일':(k.folded_at?'쉬는 중':klDayTx(klDay(k)))} · 기록 ${ps.length}개</p>${ow?`<span class="ow" onclick="closeSub();openProfile('${ow.id}')">${avatar(ow)}${esc(ow.nickname||'')}</span>`:''}${srcH}</div>
     ${ps.length?ps.map((p,i)=>item(i===0?'시작':klDay(k, p.created_at)+'일째', klMD(p.created_at), (p.photos||[])[0], p.body, [p.like_count?'좋아요 '+p.like_count:'', p.reply_count?'댓글 '+p.reply_count:''].filter(Boolean).join(' · '), p.id)).join(''):'<div class="empty">아직 기록이 없어요</div>'}
     ${wp?item('완성', klMD(wp.created_at), (wp.photos||[])[0], '완성작품 인증', '', wp.id):''}
     ${mine?`<div class="klacts">${k.work_id?'':`<button class="btn" type="button" onclick="closeSub();composeLogNext='${k.id}';openCompose('post')">＋ 이어서 기록하기</button><button class="btn o" type="button" onclick="closeSub();wLogNext='${k.id}';openCert()">완성했어요 · 인증하기</button><button class="lnk2" type="button" onclick="klFold('${k.id}',${k.folded_at?'false':'true'})">${k.folded_at?'다시 뜨는 중으로':'잠시 접어 두기'}</button>`}</div>`:''}`;
@@ -5099,7 +5122,7 @@ async function klCertUi(){ const el=$('#wLogRow'); if(!el) return; el.hidden=tru
   const act=klActive().filter(k=>k.post_count>0 || k.id===wLog); if(!act.length) return; el.hidden=false;
   el.innerHTML=`<div class="cfl" style="margin-top:12px">뜨는 중이던 작품을 완성하셨나요? <span class="muted">(선택)</span></div><div class="klchips">${act.map(k=>`<button type="button" data-k="${k.id}" class="${wLog===k.id?'on':''}" onclick="klCertPick(this.dataset.k)">${esc(k.title)} · 기록 ${k.post_count}개</button>`).join('')}</div>${wLog?'<p class="muted" style="font-size:.78rem;margin:6px 0 0">인증을 올리면 그동안의 기록이 이 작품에 이어져요.</p>':''}`; }
 function klCertPick(id){ wLog = wLog===id ? null : id; const k=wLog && KLOGS[wLog];
-  if(k){ const t=$('#wTitle'); if(t && !t.value.trim()){ t.value=k.title; certCheck(); try{ wItemAuto(); }catch(e){} } if(!wStory.took){ const d=klDay(k); wStory.took = d<=1?'1d':d<=7?'1w':d<=14?'2w':d<=21?'3w':d<=31?'1m':'long'; } }
+  if(k){ const t=$('#wTitle'); if(t && !t.value.trim()){ t.value=k.title; certCheck(); try{ wItemAuto(); }catch(e){} } if(!wStory.took){ const d=klDay(k); wStory.took = d<=1?'1d':d<=7?'1w':d<=14?'2w':d<=21?'3w':d<=31?'1m':'long'; } const s=KLSRC[k.id]; if(s && !wStory.how){ wStory.how='pattern'; wStory.src={ id:s.id, maker:s.maker||'', title:s.title||'' }; wStory.srcTitle=''; } }
   klCertUi(); }
 
 function openPlusSheet(){

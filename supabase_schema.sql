@@ -2374,3 +2374,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 185. 콘솔 통계: 채팅은 '대화가 오간 대화방 수'로, 지기 안내는 뺀다 (2026-12-06 대표 지시, 마이그레이션 stats_rooms — 원본 supabase/stats_rooms.sql)
 --   admin_stats: daily.rooms_active(+ messages 는 회원끼리만) · totals.rooms_talked · rooms_talked7
+
+-- 186. 뜨개 일기에 도안 적어 두기 (2026-12-06 대표 확정 시안 ask_author_top_v1, 마이그레이션 knit_log_source — 원본 supabase/knit_log_source.sql)
+--   knit_logs.source_id · knit_log_source_set(일기, 도안) · knit_log_srcs()(내 일기의 도안과 그 도안이 묶인 앱 작가)
