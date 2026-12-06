@@ -99,6 +99,17 @@ textarea{width:100%;min-height:90px}
 .info .rk{display:grid;grid-template-columns:54px 1fr 34px;gap:8px;align-items:center;font-size:12.5px;padding:2px 0}
 .info .rk .w{background:var(--bg2);border-radius:3px}.info .rk b{display:block;height:10px;border-radius:3px;background:var(--olive)}
 @media(max-width:900px){.info{grid-template-columns:1fr}}
+.dov{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"map top" "map new" "map spot";grid-template-rows:auto auto 1fr;gap:12px;align-items:start;max-width:1000px}
+.dov .card{margin:0}.dov .dv-top{grid-area:top}.dov .dv-map{grid-area:map}.dov .dv-new{grid-area:new}.dov .dv-spot{grid-area:spot}
+.dov .t{font-size:12px;color:var(--ink2);font-weight:700;margin-bottom:8px}
+.dov .big{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em}.dov .big small{font-size:15px;font-weight:700}.dov .sub{font-size:12.5px;color:var(--ink2);margin-top:6px}.dov .sub b{color:var(--green)}
+.dov .k3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.dov .k{background:var(--bg2);border-radius:12px;padding:9px 10px}.dov .k .l{font-size:10.5px;color:var(--ink2)}.dov .k .v{font-size:19px;font-weight:800;margin-top:2px}.dov .k .s{font-size:10px;color:var(--ink2)}
+.dov .k.warn{background:#fbeaec}.dov .k.warn .v{color:var(--red)}
+.dov .dv-map>svg{width:100%;height:auto;display:block}
+.dov .lgp{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--ink2);line-height:1.55;margin-top:4px}.dov .lgp svg{flex:none}
+.dov .more{display:inline-block;font-size:11.5px;color:var(--green);font-weight:700;margin-top:6px;cursor:pointer}
+.dov .li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--bg2)}.dov .li:first-of-type{border-top:0}.dov .li>span:last-child{color:var(--ink2);text-align:right}.dov .li b{color:var(--green)}
+@media(max-width:900px){.dov{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"top" "map" "new" "spot"}}
 #dongMap{height:520px;border:1px solid var(--line);border-radius:12px;background:#eee;z-index:1}
 .leaflet-tooltip.dlabel{background:var(--olive);color:#fff;border:0;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;box-shadow:none;white-space:nowrap}
 .leaflet-tooltip.dlabel::before{display:none}
@@ -499,44 +510,39 @@ const SIDO_LABEL={'서울':[126.98,37.56],'부산':[129.08,35.2],'대구':[128.5
 function inRing(x,y,ring){ let c=false; for(let i=0,j=ring.length-1;i<ring.length;j=i++){ const xi=ring[i][0], yi=ring[i][1], xj=ring[j][0], yj=ring[j][1]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
 function sidoOf(lng,lat){ for(const f of KR){ if(f.rings.some(r=>inRing(lng,lat,r))) return SIDO_SHORT[f.name]||f.name; } let best=null,bd=1e9; for(const [k,[x,y]] of Object.entries(SIDO_LABEL)){ const dd=(x-lng)**2+(y-lat)**2; if(dd<bd){bd=dd;best=k;} } return best; }
 VIEWS.dong = async()=>{
-  const { data:m, error } = await sb.rpc('admin_dong_map'); if(error) throw error;
   const tabs=`<div class="tabs"><button class="${dongTab==='info'?'on':''}" onclick="dongTab='info';route()">전국 인포그래픽</button><button class="${dongTab==='map'?'on':''}" onclick="dongTab='map';route()">상세 지도</button></div>`;
-  if(dongTab==='map') return renderDongLeaflet(m, tabs);
+  if(dongTab==='map'){ const { data:m, error } = await sb.rpc('admin_dong_map'); if(error) throw error; return renderDongLeaflet(m, tabs); }
+  // 전국 인포그래픽(2026-12-06 대표 확정 시안 dong_overview_v4): 시·도마다 원 하나 — 크기 = 회원 수 · 안쪽 짙은 원 = 요즘 오는 이웃 · 테두리 굵기 = 이번 주 늘어난 정도
+  const { data:o, error } = await sb.rpc('admin_dong_overview'); if(error) throw error;
   if(!KR){ const r=await fetch('kr-provinces.json'); KR=await r.json(); }
-  const dongs=(m.dongs||[]).filter(d=>d.lat!=null); const total=dongs.reduce((a,d)=>a+d.n,0); const waving=dongs.reduce((a,d)=>a+(d.waving||0),0);
-  const bySido={}; dongs.forEach(d=>{ d.sido=sidoOf(d.lng,d.lat); bySido[d.sido]=(bySido[d.sido]||0)+d.n; });
-  const maxS=Math.max(1,...Object.values(bySido));
-  // 투영: 경도 124.6~131.0, 위도 33.0~38.7 (위도 36°에서 가로 보정)
-  const W=560,H=640,k=Math.cos(36*Math.PI/180), X0=124.6,X1=131.0,Y0=33.0,Y1=38.75; const sx=W/((X1-X0)*k), sy=H/(Y1-Y0), sc=Math.min(sx,sy);
-  const PX=lng=>((lng-X0)*k)*sc+ (W-(X1-X0)*k*sc)/2, PY=lat=>(Y1-lat)*sc;
-  const shade=n=>{ if(!n) return '#ececec'; const t=Math.sqrt(n/maxS); const v=Math.round(200-t*183); return `rgb(${v},${v},${v})`; };
-  const paths=KR.map(f=>{ const sn=SIDO_SHORT[f.name]; const n=bySido[sn]||0; return `<path d="${f.rings.map(r=>'M'+r.map(([x,y])=>PX(x).toFixed(1)+','+PY(y).toFixed(1)).join('L')+'Z').join('')}" fill="${shade(n)}" stroke="#fff" stroke-width="1"><title>${f.name} ${n}명</title></path>`; }).join('');
-  const labels=Object.entries(SIDO_LABEL).map(([sn,[x,y]])=>{ const n=bySido[sn]||0; const dark=n && Math.sqrt(n/maxS)>.45; return `<text x="${PX(x).toFixed(1)}" y="${PY(y).toFixed(1)}" text-anchor="middle" font-size="${n?12:10}" font-weight="${n?700:400}" fill="${dark?'#fff':n?'#111':'#9a9a9a'}">${sn}${n?' '+n:''}</text>`; }).join('');
-  const maxD=Math.max(1,...dongs.map(d=>d.n));
-  const bubbles=dongs.slice().sort((a,b)=>b.n-a.n).map(d=>`<circle cx="${PX(d.lng).toFixed(1)}" cy="${PY(d.lat).toFixed(1)}" r="${(4+Math.sqrt(d.n/maxD)*12).toFixed(1)}" fill="#ff3040" fill-opacity=".8" stroke="${d.waving?'#ffb300':'#fff'}" stroke-width="${d.waving?2.5:1.2}"><title>${esc(d.dong)} ${d.n}명${d.waving?' · 친구 찾는 중 '+d.waving:''}</title></circle>`).join('');
-  const sq=(x,y,c,t)=>`<rect x="${(PX(x)-4).toFixed(1)}" y="${(PY(y)-4).toFixed(1)}" width="8" height="8" rx="2" fill="${c}" stroke="#fff" stroke-width="1.2"><title>${esc(t)}</title></rect>`;
-  const extras=(m.meetups||[]).filter(x=>x.lat!=null).map(x=>sq(x.lng,x.lat,'#185fa5','모임 · '+x.title)).join('')+(m.shops||[]).filter(x=>x.lat!=null).map(x=>sq(x.lng,x.lat,'#111','가게 · '+x.name)).join('');
-  // 수도권 확대 인셋 (동해 쪽 빈 공간에 배치): 사용자가 몰린 서울·경기 동네를 이름과 함께 표시
-  const IX=372, IY=250, IW=180, IH=170, bx0=126.55, bx1=127.35, by0=37.2, by1=37.8; const isc=Math.min(IW/((bx1-bx0)*k), IH/(by1-by0));
-  const QX=lng=>IX+((lng-bx0)*k)*isc, QY=lat=>IY+(by1-lat)*isc;
-  const inBox=d=>d.lng>=bx0&&d.lng<=bx1&&d.lat>=by0&&d.lat<=by1;
-  const insetPaths=KR.filter(f=>['서울특별시','경기도','인천광역시'].includes(f.name)).map(f=>`<path d="${f.rings.map(r=>'M'+r.map(([x,y])=>QX(x).toFixed(1)+','+QY(y).toFixed(1)).join('L')+'Z').join('')}" fill="${f.name==='서울특별시'?'#dcdcdc':'#efefef'}" stroke="#fff" stroke-width="1"/>`).join('');
-  const insetDongs=dongs.filter(inBox).sort((a,b)=>b.n-a.n);
-  const insetBubbles=insetDongs.map((d,i)=>`<circle cx="${QX(d.lng).toFixed(1)}" cy="${QY(d.lat).toFixed(1)}" r="${(4+Math.sqrt(d.n/maxD)*9).toFixed(1)}" fill="#ff3040" fill-opacity=".85" stroke="${d.waving?'#ffb300':'#fff'}" stroke-width="${d.waving?2.2:1}"><title>${esc(d.dong)} ${d.n}명</title></circle>${i<6?`<text x="${(QX(d.lng)+8+Math.sqrt(d.n/maxD)*9).toFixed(1)}" y="${(QY(d.lat)+3.5).toFixed(1)}" font-size="9.5" font-weight="600" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="2.5">${esc(d.dong)} ${d.n}</text>`:''}`).join('');
-  const inset = insetDongs.length ? `<rect x="${PX(bx0).toFixed(1)}" y="${PY(by1).toFixed(1)}" width="${(PX(bx1)-PX(bx0)).toFixed(1)}" height="${(PY(by0)-PY(by1)).toFixed(1)}" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="3 2"/><line x1="${PX(bx1).toFixed(1)}" y1="${PY(by1).toFixed(1)}" x2="${IX}" y2="${IY}" stroke="#111" stroke-width=".7" stroke-dasharray="3 2"/><line x1="${PX(bx1).toFixed(1)}" y1="${PY(by0).toFixed(1)}" x2="${IX}" y2="${IY+IH}" stroke="#111" stroke-width=".7" stroke-dasharray="3 2"/><clipPath id="insetClip"><rect x="${IX}" y="${IY}" width="${IW}" height="${IH}" rx="10"/></clipPath><rect x="${IX}" y="${IY}" width="${IW}" height="${IH}" rx="10" fill="#fafafa" stroke="#111" stroke-width="1"/><g clip-path="url(#insetClip)">${insetPaths}${insetBubbles}</g><text x="${IX+8}" y="${IY+15}" font-size="10.5" font-weight="700" fill="#111">수도권 확대</text>` : '';
-  const sidoRank=Object.entries(bySido).sort((a,b)=>b[1]-a[1]);
+  const dongs=(o.dongs||[]).filter(d=>d.lat!=null), t=o.totals||{}; const num=n=>(n||0).toLocaleString('ko-KR'), pc=(x,y)=>y?Math.round(x/y*100):0;
+  const S={}; dongs.forEach(d=>{ if(d.lng<124||d.lng>132||d.lat<33||d.lat>39) return;  /* 나라 밖에 핀을 둔 회원은 지도에서 뺌 */ d.sido=sidoOf(d.lng,d.lat); const x=S[d.sido]||(S[d.sido]={n:0,nw:0,ac:0}); x.n+=d.n; x.nw+=d.new7||0; x.ac+=d.act7||0; });
+  const mx=Math.max(1,...Object.values(S).map(x=>x.n));
+  const W=372,H=430,k=Math.cos(36*Math.PI/180), X0=124.6,X1=131.0,Y0=33.0,Y1=38.75; const sc=Math.min(W/((X1-X0)*k), H/(Y1-Y0));
+  const PX=lng=>((lng-X0)*k)*sc+(W-(X1-X0)*k*sc)/2, PY=lat=>(Y1-lat)*sc;
+  const paths=KR.map(f=>`<path d="${f.rings.map(r=>'M'+r.map(([x,y])=>PX(x).toFixed(1)+','+PY(y).toFixed(1)).join('L')+'Z').join('')}" fill="#e3e8dc" stroke="#fff" stroke-width="1"/>`).join('');
+  // 원을 놓는 자리(경도, 위도) · 서울·인천은 바다 쪽으로 빼고 제자리까지 선
+  const POS={'경기':[127.65,37.15],'강원':[128.5,37.8],'충북':[128.05,36.5],'충남':[126.6,36.5],'전북':[127.1,35.75],'전남':[127.0,34.58],'경북':[128.9,36.55],'경남':[128.2,35.35],'제주':[126.55,33.38],'세종':[127.2,36.74],'대전':[127.45,36.22],'광주':[126.82,35.17],'대구':[128.58,35.85],'울산':[129.38,35.62],'부산':[129.0,35.02],'서울':[125.75,38.2,126.98,37.56],'인천':[125.55,37.25,126.6,37.47]};
+  const marks=Object.entries(POS).filter(([sn])=>S[sn]).sort((p,q)=>S[q[0]].n-S[p[0]].n).map(([sn,[x,y,tx,ty]])=>{
+    const {n,nw,ac}=S[sn], a=pc(ac,n), r=5+Math.sqrt(n/mx)*26, ri=r*Math.sqrt(a/100), sw=1+Math.min(1,nw/n)*5, cx=PX(x), cy=PY(y);
+    const line=tx?`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${PX(tx).toFixed(1)}" y2="${PY(ty).toFixed(1)}" stroke="#22362A" stroke-width=".7"/><circle cx="${PX(tx).toFixed(1)}" cy="${PY(ty).toFixed(1)}" r="2" fill="#22362A"/>`:'';
+    const name=r>=24?`<text x="${cx.toFixed(1)}" y="${(cy-1).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${sn}</text><text x="${cx.toFixed(1)}" y="${(cy+11).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${n}</text>`
+      :`<text x="${cx.toFixed(1)}" y="${(cy+r+sw/2+10).toFixed(1)}" text-anchor="middle" font-size="${n>=40?10.5:9.5}" font-weight="800" fill="#22362A" paint-order="stroke" stroke="#fff" stroke-width="2.6">${sn} ${n}</text>`;
+    return `${line}<g><title>${sn} ${n}명 · 이번 주 +${nw} · 요즘 오는 이웃 ${ac}명(${a}%)</title><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" fill-opacity=".92" stroke="#7FB069" stroke-width="${sw.toFixed(1)}"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ri.toFixed(1)}" fill="${a<60?'#c9303f':'#3E6B48'}"/>${name}</g>`; }).join('');
+  const grew=dongs.filter(d=>d.new7>0).sort((p,q)=>q.new7-p.new7||q.n-p.n).slice(0,3);
+  const li=(l,r)=>`<div class="li"><span>${l}</span><span>${r}</span></div>`, sd=x=>` <span class="muted">${x||''}</span>`;
   $('#main').innerHTML=`<h1>동네 분포 <small>${new Date().toLocaleDateString('ko-KR')} 기준</small></h1>${tabs}
-  <div class="info">
-    <div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="전국 사용자 분포">${paths}${labels}${extras}${bubbles}${inset}</svg>
-      <div class="legend"><span><i style="background:#ff3040"></i>동네(원 크기 = 사용자 수)</span><span><i style="background:#fff;border:2.5px solid #ffb300"></i>친구 찾는 중 있음</span><span><i style="background:#185fa5;border-radius:3px"></i>예정 모임</span><span><i style="background:#111;border-radius:3px"></i>파트너 가게</span></div></div>
-    <div>
-      <div class="muted">뜨개동네 이웃</div><div class="big">${total}<span style="font-size:18px;font-weight:600">명</span></div>
-      <div class="kpis"><div class="kpi"><div class="l">활동 동네</div><div class="v">${dongs.length}곳</div></div><div class="kpi"><div class="l">시·도</div><div class="v">${sidoRank.length}곳</div></div><div class="kpi"><div class="l">친구 찾는 중</div><div class="v">${waving}명</div></div><div class="kpi"><div class="l">예정 모임 · 가게</div><div class="v">${(m.meetups||[]).length} · ${(m.shops||[]).length}</div></div></div>
-      <h3>시·도별</h3>${sidoRank.map(([sn,n])=>`<div class="rk"><span>${sn}</span><span class="w"><b style="width:${Math.round(n/maxS*100)}%"></b></span><span class="muted">${n}</span></div>`).join('')||'<div class="muted">데이터 없음</div>'}
-      <h3>동네 상위 10</h3>${dongs.slice().sort((a,b)=>b.n-a.n).slice(0,10).map(d=>`<div class="rk" style="grid-template-columns:110px 1fr 34px"><span>${esc(d.dong)} <span class="muted">${d.sido||''}</span></span><span class="w"><b style="width:${Math.round(d.n/maxD*100)}%;background:#ff3040"></b></span><span class="muted">${d.n}</span></div>`).join('')}
-    </div>
+  <div class="dov">
+    <div class="card dv-top"><div class="t">뜨개동네 이웃</div><div class="big">${num(t.total)}<small>명</small></div><div class="sub">이번 주 <b>+${num(t.new7)}명</b> · 요즘 오는 이웃(7일) <b>${num(t.act7)}명 · ${pc(t.act7,t.total)}%</b></div>
+      <div class="k3"><div class="k"><div class="l">작품 올린 이웃</div><div class="v">${num(t.certed)}</div><div class="s">전체의 ${pc(t.certed,t.total)}%</div></div><div class="k"><div class="l">손 든 이웃</div><div class="v">${num(t.waving)}</div><div class="s">뜨친 찾는 중</div></div><div class="k warn"><div class="l">이웃이 없는 회원</div><div class="v">${num(t.alone)}</div><div class="s">10km 안에 아무도</div></div></div></div>
+    <div class="card dv-map"><div class="t">어디에 모여 있고, 잘 오고, 늘고 있나요</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="시·도별 회원 분포">${paths}${marks}</svg>
+      <div class="lgp"><svg viewBox="0 0 132 64" width="132"><circle cx="34" cy="32" r="26" fill="#fff" stroke="#7FB069" stroke-width="5"/><circle cx="34" cy="32" r="18" fill="#3E6B48"/><circle cx="104" cy="32" r="18" fill="#fff" stroke="#7FB069" stroke-width="1.5"/><circle cx="104" cy="32" r="9" fill="#c9303f"/></svg>
+      <div><div><b>원 크기</b> 회원 수</div><div><b style="color:#3E6B48">안쪽 짙은 원</b> 요즘 오는 이웃 — 꽉 찰수록 잘 옴 (<b style="color:#c9303f">빨강</b> = 열에 여섯도 안 옴)</div><div><b style="color:#5c9a48">테두리 굵기</b> 이번 주에 많이 늘어난 곳일수록 굵게</div></div></div>
+      <a class="more" onclick="dongTab='map';route()">동네 하나하나는 [상세 지도]에서 ›</a></div>
+    <div class="card dv-new"><div class="t">이번 주 많이 늘어난 동네</div>${grew.map(d=>li(esc(d.dong)+sd(d.sido),`<b>+${d.new7}</b> · 모두 ${d.n}명`)).join('')||'<div class="muted">이번 주에 늘어난 동네가 없어요</div>'}</div>
+    <div class="card dv-spot"><div class="t">모임이 열릴 만한 곳 <span style="font-weight:400">— 요즘 오는 이웃이 5km 안에 10명 넘는데 모임이 없는 곳</span></div>${(o.spots||[]).slice(0,3).map(x=>li(esc(x.dong)+' 주변'+sd(sidoOf(x.lng,x.lat)),`요즘 오는 이웃 <b>${x.act}명</b> · 손 든 이웃 ${x.waving}`)).join('')||'<div class="muted">지금은 없어요</div>'}</div>
   </div>
-  <p class="muted">시·도는 저장된 좌표(200m 격자)로 판정해요. 원·도형에 마우스를 올리면 이름과 수가 보여요. 동네 단위로 확대해 보려면 "상세 지도" 탭.</p>`;
+  <p class="muted">탈퇴·테스트 계정은 뺀 숫자예요. 시·도는 저장된 좌표(200m 격자)로 판정해요. 원에 마우스를 올리면 숫자가 보여요.</p>`;
 };
 function renderDongLeaflet(m, tabs){
   const dongs=m.dongs||[]; const max=Math.max(1,...dongs.map(d=>d.n)); const total=dongs.reduce((a,d)=>a+d.n,0);

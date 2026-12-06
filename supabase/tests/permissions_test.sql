@@ -109,6 +109,7 @@ begin
   out := pg_temp.must_fail(out, 'admin_set_admin', format('select public.admin_set_admin(%L, true)', d1));
   out := pg_temp.must_fail(out, 'admin_suspend_user', format('select public.admin_suspend_user(%L, true, ''x'')', d2));
   out := pg_temp.must_fail(out, 'admin_stats', 'select public.admin_stats()');
+  out := pg_temp.must_fail(out, 'admin_dong_overview', 'select public.admin_dong_overview()');
   out := pg_temp.must_fail(out, 'admin_broadcast_send', 'select public.admin_broadcast_send(''{}''::jsonb)');
   out := pg_temp.must_fail(out, 'admin_yarn_update', 'select public.admin_yarn_update(''{}''::jsonb)');
   out := pg_temp.must_fail(out, 'admin_yarn_overview', 'select public.admin_yarn_overview(365)');   -- schema 140

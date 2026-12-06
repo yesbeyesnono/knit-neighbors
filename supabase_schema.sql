@@ -2377,3 +2377,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 186. 뜨개 일기에 도안 적어 두기 (2026-12-06 대표 확정 시안 ask_author_top_v1, 마이그레이션 knit_log_source — 원본 supabase/knit_log_source.sql)
 --   knit_logs.source_id · knit_log_source_set(일기, 도안) · knit_log_srcs()(내 일기의 도안과 그 도안이 묶인 앱 작가)
+
+-- 187. 콘솔 › 동네 분포를 한눈에 (2026-12-06 대표 확정 시안 dong_overview_v4, 마이그레이션 dong_overview · dong_overview_2 — 원본 supabase/dong_overview.sql)
+--   admin_dong_overview(): 동네별 회원·이번 주 가입·요즘 오는 이웃(7일)·손 든 이웃 + 전체 합계 + 모임이 열릴 만한 곳. 탈퇴·테스트 계정 제외, 이름이 같은 다른 도시의 동네는 가름. 옛 admin_dong_map 은 상세 지도 탭이 그대로 씀
