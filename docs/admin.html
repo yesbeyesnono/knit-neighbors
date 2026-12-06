@@ -475,7 +475,7 @@ function friendBox(f){ if(!f) return ''; const n=x=>Number(x||0).toLocaleString(
 function frCopy(b){ const t=b.querySelector('span').textContent; const done=()=>toast('복사했어요'); if(navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(()=>prompt('복사해 쓰세요', t)); else prompt('복사해 쓰세요', t); }
 VIEWS.dash = async()=>{
   const s=await stats(true); const t=s.totals; const {data:fs}=await sb.rpc('admin_friend_stats');
-  const bar=(key,label)=>{ const max=Math.max(1,...s.daily.map(d=>d[key])); return `<div class="card"><div class="l">${label} · 최근 30일 (합계 ${s.daily.reduce((a,d)=>a+d[key],0)})</div><div class="bar">${s.daily.map(d=>`<i style="height:${Math.round(d[key]/max*100)}%" data-t="${d.d.slice(5)} · ${d[key]}"></i>`).join('')}</div></div>`; };
+  const bar=(key,label)=>{ const max=Math.max(1,...s.daily.map(d=>d[key]||0)); const sum=s.daily.reduce((a,d)=>a+(d[key]||0),0); return `<div class="card"><div class="l">${label} · 최근 30일 (${key==='rooms_active'?'하루 평균 '+Math.round(sum/Math.max(1,s.daily.length)*10)/10+'곳':'합계 '+sum})</div><div class="bar">${s.daily.map(d=>`<i style="height:${Math.round((d[key]||0)/max*100)}%" data-t="${d.d.slice(5)} · ${d[key]||0}"></i>`).join('')}</div></div>`; };
   const lvRow=(obj,label)=>`<div class="hbar"><span>${label}</span><span class="w">${[1,2,3,4,5].map(l=>`<span class="chip">${l}단계 ${obj[l]||0}</span>`).join('')}</span><span class="muted">${obj[0]||0} 없음</span></div>`;
   $('#main').innerHTML=`<h1>대시보드 <small>${new Date().toLocaleString('ko-KR')}</small></h1>
   <div class="cards">
@@ -484,12 +484,12 @@ VIEWS.dash = async()=>{
     <div class="card"><div class="l">글 / 댓글</div><div class="v">${t.posts} / ${t.replies}</div><div class="s">좋아요·댓글 활동 포함</div></div>
     <div class="card"><div class="l">완성작품 인증</div><div class="v">${t.works}</div><div class="s">댓글이 달린 글 ${s.solved.questions_with_replies}</div></div>
     <div class="card"><div class="l">모임</div><div class="v">${t.meetups}</div><div class="s">예정 ${t.upcoming}</div></div>
-    <div class="card"><div class="l">회원끼리 주고받은 메시지</div><div class="v">${t.messages_member??t.messages}<span style="font-size:.9rem;font-weight:400"> 개</span></div><div class="s">대화방 ${t.rooms_member??t.rooms}개 · 친구 관계 ${t.friendships}${t.rooms_support!=null?` · 지기 채팅방 ${t.rooms_support}은 뺐어요`:''}</div></div>
+    <div class="card"><div class="l">대화가 오간 대화방 · 최근 7일</div><div class="v">${t.rooms_talked7??'–'}<span style="font-size:.9rem;font-weight:400"> 곳</span></div><div class="s">지금까지 ${t.rooms_talked??'–'}곳 · 친구 관계 ${t.friendships} · 지기 안내·지기 채팅방은 뺐어요</div></div>
     <div class="card"><div class="l">친구 찾는 중(손 들기)</div><div class="v">${t.waving}</div></div>
     <div class="card" style="${t.reports_open?'border-color:#c9303f':''}"><div class="l">미처리 신고</div><div class="v" style="${t.reports_open?'color:#c9303f':''}">${t.reports_open}</div><div class="s"><a href="#reports">신고함 열기</a></div></div>
   </div>
   ${friendBox(fs)}
-  <div class="cards">${bar('signups','가입')}${bar('posts','글·댓글')}${bar('works','완성작품 인증')}${bar('messages','채팅 메시지')}</div>
+  <div class="cards">${bar('signups','가입')}${bar('posts','글·댓글')}${bar('works','완성작품 인증')}${bar('rooms_active','대화가 오간 대화방')}</div>
   <h2>뜨개 단계 분포</h2><div class="card">${lvRow(s.levels.crochet,'코바늘')}${lvRow(s.levels.knit,'대바늘')}</div>`;
 };
 // ===== 동네 분포 =====

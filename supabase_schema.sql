@@ -2371,3 +2371,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 184. 도안 후보: 멀쩡한 것은 서버가 스스로 확인 (2026-12-05 대표 지시, 마이그레이션 source_auto_ok — 원본 supabase/source_auto_ok.sql)
 --   source_auto_ok() · 크론 source-auto-ok(매시 17분). 불분명한 것만 후보로 남는다
+
+-- 185. 콘솔 통계: 채팅은 '대화가 오간 대화방 수'로, 지기 안내는 뺀다 (2026-12-06 대표 지시, 마이그레이션 stats_rooms — 원본 supabase/stats_rooms.sql)
+--   admin_stats: daily.rooms_active(+ messages 는 회원끼리만) · totals.rooms_talked · rooms_talked7
