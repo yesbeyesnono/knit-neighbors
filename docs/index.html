@@ -5049,7 +5049,6 @@ function klNewAsk(fresh){
   if(klActive().length>=3) return toast('뜨는 중인 작품은 세 개까지예요. 쉬는 작품은 일기에서 접어 두세요');
   if(fresh) klNew={ name:'', src:null }; const s=klNew.src;
   openSheet(`<b>새 작품 시작하기</b><div class="muted">작품 이름만 적으면 돼요. 나중에 완성작품 인증으로 이어져요.</div><input id="klName" maxlength="30" placeholder="예: 꽈배기 가디건" value="${esc(klNew.name)}">
-    <div class="klsl">어떤 도안으로 뜨나요? <span>선택</span></div>${s?`<div class="klsrc on"><div><b>${esc(klSrcTx(s))}</b>${s.title && s.maker?`<small>${esc(s.maker)}</small>`:''}</div><button type="button" aria-label="도안 빼기" onclick="klNew.name=$('#klName').value;klNew.src=null;klNewAsk()">✕</button></div>`:`<button type="button" class="klsrc" onclick="klNewSrc()">＋ 도안 찾기<u>›</u></button>`}
     <button class="btn" type="button" onclick="klNewGo(this)">시작하기</button><button class="btn o" type="button" onclick="closeSheet()">닫기</button>`, 'c');
   if(!klNew.name) setTimeout(()=>$('#klName')?.focus(), 200);
 }
