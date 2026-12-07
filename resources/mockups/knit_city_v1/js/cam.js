@@ -53,7 +53,7 @@ const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-directi
 .ct u{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;display:none;text-decoration:none}.ct.mic u{display:block}
 #camSay{position:absolute;left:10px;right:10px;bottom:18px;z-index:2;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}#camBox.focus #camSay{bottom:100px}
 #camSay span{background:rgba(0,0,0,.6);border-radius:12px;padding:4px 10px;font-size:12.5px;max-width:100%;word-break:break-all}
-#camType{display:none;gap:6px;padding:8px 10px 0}#camType.on{display:flex}#camType input{flex:1;min-width:0;border:0;border-radius:14px;padding:10px 12px;font:500 15px "Noto Sans KR";-webkit-user-select:text;user-select:text}#camType button{border:0;border-radius:14px;background:#fff;color:#22362A;padding:0 14px;font:700 13px "Noto Sans KR"}
+#camType{display:none;gap:6px;padding:8px 10px calc(max(10px,env(safe-area-inset-bottom)) + 2px)}#camBox.typing #camBar{display:none}#camType.on{display:flex}#camType input{flex:1;min-width:0;border:0;border-radius:14px;padding:10px 12px;font:500 15px "Noto Sans KR";-webkit-user-select:text;user-select:text}#camType button{border:0;border-radius:14px;background:#fff;color:#22362A;padding:0 14px;font:700 13px "Noto Sans KR"}
 #camBar{display:flex;gap:6px;padding:9px 10px calc(max(10px,env(safe-area-inset-bottom)) + 4px)}
 #camBar button{flex:1;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;padding:9px 0 8px;font:700 11px "Noto Sans KR"}#camBar button.on{background:#fff;color:#22362A}#camBar button:disabled{opacity:.35}
 #camBar button em{display:block;font-style:normal;font-size:18px;line-height:1.1;margin-bottom:2px}`;
@@ -77,9 +77,10 @@ function ui() {
   bCam.onclick = () => (local.cam ? camOff() : camOn()); bFlip.onclick = flip; bMic.onclick = () => (local.mic ? micOff() : micOn());
   q('.bk').onclick = out; q('.up').onclick = out;
   q('#camGo').onclick = () => { startBox.hidden = true; camOn(); }; q('#camSkip').onclick = () => { startBox.hidden = true; };
-  bChat.onclick = () => { const on = typeBox.classList.toggle('on'); bChat.classList.toggle('on', on); if (on) typeIn.focus(); };
-  const send = () => { const t = typeIn.value.trim().slice(0, 80); if (!t) return; typeIn.value = ''; Cam.chat(t); say(name, t); if (cb.chat) cb.chat(name, t); };
-  q('#camSend').onclick = send; typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  const typing = on => { typeBox.classList.toggle('on', on); box.classList.toggle('typing', on); if (on) typeIn.focus(); };   // 글 쓰는 동안에는 버튼 줄을 감추고, 입력 칸을 벗어나면 되돌린다
+  bChat.onclick = () => typing(true); typeIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== typeIn) typing(false); }, 200));
+  const send = () => { const t = typeIn.value.trim().slice(0, 80); if (!t) return; typeIn.value = ''; Cam.chat(t); say(name, t); if (cb.chat) cb.chat(name, t); typeIn.focus(); };
+  q('#camSend').onclick = () => { typeIn.focus(); send(); }; typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
   pages.addEventListener('scroll', marks, { passive: true });
 }
 function tile(nm, mine, id) {
@@ -271,7 +272,7 @@ export const Cam = {
   join(id, nm, callbacks = {}) {
     if (room === id) return; if (room) Cam.leave();
     if (!window.RTCPeerConnection) { if (callbacks.note) callbacks.note('이 기기에서는 카메라로 함께 뜨기를 쓸 수 없어요'); return; }
-    ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; typeBox.classList.remove('on'); bChat.classList.remove('on'); typeIn.value = '';
+    ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; typeBox.classList.remove('on'); box.classList.remove('typing'); typeIn.value = '';
     titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null }); }); };
     mode = 'p2p'; count();
@@ -279,7 +280,7 @@ export const Cam = {
   },
   leave() {
     if (!room) return; try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
-    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus'); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
+    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing'); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
   },
   chat(text) { if (room && tx) tx.send({ t: 'chat', id: uid, name, text: String(text).slice(0, 80) }); },
   debug() { return { room, uid, mode, pub: S.pub && { sid: !!S.pub.sid, ready: S.pub.ready, state: S.pub.pc.connectionState }, sub: S.sub && { state: S.sub.pc.connectionState, mids: S.mid.size, last: S.last }, tx: tx && tx.kind, cam: !!local.cam, mic: !!local.mic, peers: [...peers.values()].map(P => ({ id: P.id, state: P.pc ? P.pc.connectionState : 'sfu', ice: P.pc ? P.pc.iceConnectionState : '', sid: !!P.sid, dead: !!P.dead, tracks: P.ms.getTracks().map(t => t.kind + ':' + t.readyState + (t.muted ? ':muted' : '')), w: P.T.v.videoWidth, off: P.T.el.classList.contains('off'), cam: P.cam, tries: P.tries })) }; },
