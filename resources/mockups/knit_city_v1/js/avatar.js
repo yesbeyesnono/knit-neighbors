@@ -163,7 +163,7 @@ export class Avatar {
   restyle(look) { Object.assign(this.look, look); this.group.remove(this.root); this.root = new THREE.Group(); this.group.add(this.root); this.bun = null; this._body(); this.setOutfit(this.outfit); }
   setName(name, tag) {
     if (this.label) this.group.remove(this.label);
-    this.label = makeLabel(name, tag === 'me' ? { bg: '#3E6B48', fg: '#fff' } : tag === 'author' ? { bg: '#22362A', fg: '#fff' } : {});
+    this.label = makeLabel(name, tag === 'me' ? { bg: '#3E6B48', fg: '#fff' } : tag === 'author' ? { bg: '#22362A', fg: '#fff' } : tag === 'real' ? { bg: '#B8432F', fg: '#fff' } : {});
     this.label.position.y = 1.86; this.group.add(this.label); this.name = name;
   }
   say(text, sec = 4.5) {

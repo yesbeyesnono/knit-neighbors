@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Avatar } from './avatar.js';
 import { buildWorld } from './world.js';
 import { Cam } from './cam.js';
+import { Net } from './net.js';
 import { itemThumb, knitThumb, makeCard, CARD_R, signTexture, wearMat } from './knit.js';
 import { ITEMS, I, ME, NPCS, STUDIO_NPCS, CAFE_NPCS, QNA, CHAT_REPLY, WORLD, CHARGE, REGIONS, REGIONS_SOON, CAFE_STYLES } from './data.js';
 
@@ -335,7 +336,7 @@ function heart(x, y, z, big = 1) { const s = new THREE.Sprite(new THREE.SpriteMa
 function burst(p, n) { for (let i = 0; i < n; i++) setTimeout(() => heart(p.x + (Math.random() - 0.5) * 1.6, p.y + 1.2 + Math.random() * 0.8, p.z + (Math.random() - 0.5) * 1.6), i * 60); }
 function spinShow() { S.spin = 1.1; }
 let vy = 0, jumpY = 0;
-document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.dataset.e, p = player.group.position; if (e === 'wave') { player.wave(); player.say('안녕하세요 🧶', 2.5); } if (e === 'heart') burst(p, 6); if (e === 'spin') spinShow(); if (e === 'jump' && !S.seat && jumpY === 0) vy = 5.2; });
+document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.dataset.e, p = player.group.position; if (e === 'wave') { player.wave(); player.say('안녕하세요 🧶', 2.5); Net.emote('wave'); } if (e === 'heart') burst(p, 6); if (e === 'spin') spinShow(); if (e === 'jump' && !S.seat && jumpY === 0) vy = 5.2; });
 
 // ---------- 런웨이
 function runway() {
@@ -351,7 +352,7 @@ $('bTryOff').onclick = () => { S.tryOn = {}; dress(); toast('원래 옷으로 �
 $('bMusic').onclick = () => { if (Carol.on) { Carol.stop(); $('musicT').textContent = '캐럴'; } else { Carol.start(); $('musicT').textContent = '끄기'; } };
 $('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.night ? '낮' : '밤'; sky.material.map = S.night ? SKY.night : SKY.day; if (S.area === 'city') scene.fog.color.set(S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); };
 $('bShot').onclick = () => { document.body.classList.add('shot'); setTimeout(() => { renderer.render(scene, camera); S.shot = canvas.toDataURL('image/png'); document.body.classList.remove('shot'); sheet('찰칵!', '내 코디를 사진으로', `<div class="hero" style="aspect-ratio:auto"><img src="${S.shot}" alt=""></div><div class="buy"><button class="btn p" data-a="save">사진 저장</button><button class="btn" data-a="close">닫기</button></div><p class="note">찍은 사진은 knitup 앱 커뮤니티에 바로 올릴 수 있게 이어져요.</p>`); }, 280); };
-$('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Cam.chat(v);
+$('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v);
   const p = player.group.position, near = people.filter(n => !n.staff && !n.mq && (n.area === S.area) && n.av.group.position.distanceTo(p) < 9)[0]; if (near) setTimeout(() => { const l = CHAT_REPLY[Math.floor(Math.random() * CHAT_REPLY.length)]; near.av.say(l); log(near.name, l); }, 1100 + Math.random() * 600); });
 
 // ---------- 매 프레임
@@ -392,6 +393,7 @@ function frame() {
   if (!S.seat) { const gy = S.area === 'city' ? W.heightAt(p.x, p.z) : 0; if (vy !== 0 || jumpY > 0) { vy -= 16 * dt; jumpY += vy * dt; if (jumpY <= 0) { jumpY = 0; vy = 0; } } S.gy = (S.gy || 0) + (gy - (S.gy || 0)) * Math.min(1, dt * 12); p.y = S.gy + jumpY; }
   if (S.spin > 0) { S.spin -= dt; player.group.rotation.y = player.face + (1.1 - Math.max(0, S.spin)) / 1.1 * Math.PI * 2; } else player.group.rotation.y = angLerp(player.group.rotation.y, player.face, 1 - Math.exp(-dt * 12));
   player.update(dt); if (S.seat && S.seat.area !== 'city') { S.sessT += dt; $('sessTime').textContent = `함께 뜬 시간 ${Math.floor(S.sessT / 60)}:${String(Math.floor(S.sessT % 60)).padStart(2, '0')}`; }
+  Net.tick(dt);
   for (const n of people) { stepNpc(n, dt); if (n.av.label) n.av.label.visible = n.av.group.position.distanceTo(camera.position) > 3.2; }
   // 버튼
   const a = findAct(), key = a && (a.key || a.label); if (key !== (curAct && (curAct.key || curAct.label))) { const b = $('act'); b.classList.remove('on'); if (a) { b.textContent = a.label; b.classList.toggle('g', !!a.g); void b.offsetWidth; b.classList.add('on'); } } curAct = a;
@@ -415,6 +417,10 @@ function frame() {
 frame();
 setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '마을 들어가기'; b.onclick = () => { $('load').classList.add('off'); cam.dist = 46; cam.pitch = 1.0; cam.yaw = cam.ty + 1.5; S.intro = 3.4; setTimeout(() => place(RG().plaza, '이웃을 눌러 입은 작품을 구경해 보세요'), 1800); setTimeout(() => toast(innerWidth < 900 ? '조이스틱으로 걷고, 화면을 끌어 둘러보세요' : 'WASD·조이스틱으로 걷고, 화면을 끌어 둘러보세요'), 5200); }; }, 900);
 if (location.hash === '#go') { $('load').classList.add('off'); }
+// 실제 이웃이 서로 보이기: 같은 마을에 있는 사람끼리 위치·자세·말풍선을 주고받는다(js/net.js)
+Net.start({ scene, seats: W.seats, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t),
+  outfit: w => { const ids = {}; for (const k of ['top', 'hat', 'scarf', 'bag']) if (typeof w[k] === 'string' && I[w[k]]) ids[k] = w[k]; return outfitOf(ids); },
+  me: () => { const p = player.group.position; return { n: new URLSearchParams(location.search).get('name') || ME.name, a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: { ...S.worn } }; } });
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
   const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(q.get('pick') || undefined); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); } else applyRegion('santa');   // 성탄절 타운: 처음 들어오면 산타 마을(2026-12-07)
   if (q.get('st')) { const s = W.streets.find(x => x.id === q.get('st')), d = +(q.get('s') || 30); $('load').style.display = 'none'; player.group.position.set(s.dx * d, 0, s.dz * d); player.face = s.a; cam.ty = cam.yaw = s.a + Math.PI + +(q.get('dy') || 0); cam.tp = cam.pitch = +(q.get('pitch') || 0.3); }
