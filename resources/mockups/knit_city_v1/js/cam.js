@@ -25,10 +25,15 @@ function openTx(id, recv, ready) {
 // 화면(시안 town_cam_screen_v2): 자리에 앉으면 화면 전체가 '함께 뜨기'로 넘어간다. 평소에는 똑같이 나눠 보고(여섯 칸까지, 넘으면 옆으로 넘김), 칸을 누르면 그 사람만 크게.
 const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;background:#22362A;color:#fff;font-family:"Noto Sans KR",sans-serif;opacity:0;transform:translateY(18px);transition:opacity .28s,transform .28s;-webkit-user-select:none;user-select:none}
 #camBox.on{display:flex}#camBox.in{opacity:1;transform:none}#camBox button{cursor:pointer}
-#camTop{display:flex;align-items:center;gap:9px;padding:calc(max(10px,env(safe-area-inset-top)) + 4px) 12px 10px}
-#camTop .bk{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;line-height:1}
-#camTop div{min-width:0;flex:1}#camTop b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#camTop span{font-size:11.5px;opacity:.75}
-#camTop .up{flex:none;border:0;border-radius:16px;background:#fff;color:#22362A;padding:8px 13px;font:700 12.5px "Noto Sans KR"}
+#camTop{display:flex;align-items:center;gap:8px;padding:calc(max(10px,env(safe-area-inset-top)) + 4px) 12px 10px}
+#camTop .out{flex:none;display:flex;align-items:center;gap:2px;border:0;border-radius:18px;background:rgba(255,255,255,.14);color:#fff;padding:9px 13px 9px 8px;font:700 12.5px "Noto Sans KR"}#camTop .out svg{width:16px;height:16px}
+#camTop div{min-width:0;flex:1}#camTop b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#camTop span{font-size:11.5px;opacity:.75}
+.cic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#camTop .cb{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;padding:0}#camTop .cb.on{background:#fff;color:#3E6B48}#camTop .cb.on .sl{display:none}
+#camMenu{position:absolute;right:56px;top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:6;display:none;width:164px;background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);padding:5px}#camMenu.on{display:block}
+#camMenu:before{content:"";position:absolute;right:18px;top:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+#camMenu button{position:relative;display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:#22362A;padding:11px 10px;font:700 13.5px "Noto Sans KR";border-radius:10px;text-align:left}#camMenu button+button{border-top:1px solid #eef0ea}#camMenu button:disabled{opacity:.35}#camMenu .cic{width:19px;height:19px;color:#3E6B48}
+#camChat{position:absolute;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)));z-index:2;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(20,32,25,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#e6ece3;display:flex;align-items:center;gap:8px;padding:0 15px;font:500 13.5px "Noto Sans KR";text-align:left}#camChat .cic{width:18px;height:18px;opacity:.85}#camBox.typing #camChat{display:none}
 #camMain{position:relative;flex:1;min-height:0;background:#111;overflow:hidden}
 #camStart{position:absolute;inset:0;z-index:3;background:#2b4034;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 28px;text-align:center}#camStart[hidden]{display:none}
 #camStart h3{margin:0;font-size:18px}#camStart p{margin:0;font-size:13px;line-height:1.6;color:#DDE8D6}
@@ -38,28 +43,35 @@ const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-directi
 #camPages{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#camPages::-webkit-scrollbar{display:none}
 .cpg{flex:none;width:100%;height:100%;scroll-snap-align:start;display:grid;gap:3px}
 .cpg.n1{grid-template:1fr/1fr}.cpg.n2{grid-template:1fr 1fr/1fr}.cpg.n4{grid-template:1fr 1fr/1fr 1fr}.cpg.n6{grid-template:1fr 1fr 1fr/1fr 1fr}
-@media (min-aspect-ratio:1/1){.cpg.n2{grid-template:1fr/1fr 1fr}.cpg.n6{grid-template:1fr 1fr/1fr 1fr 1fr}#camRow .ct{width:96px;height:128px}#camStart{padding:0 20%}}
 #camBig{position:absolute;inset:0;display:none}#camBox.focus #camBig{display:block}#camBox.focus #camPages{display:none}
-#camRow{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:2}#camRow::-webkit-scrollbar{display:none}#camBox.focus #camRow{display:flex}
-#camRow .ct{flex:none;width:62px;height:82px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.4)}#camRow .ct b{font-size:9.5px;left:4px;bottom:4px;padding:1px 6px}#camRow .ct i{font-size:9px}#camRow .ct u{display:none}
-#camBig .ct b{left:auto;right:10px;bottom:auto;top:10px}#camBig .ct u{top:40px;right:10px}
+#camRow{position:absolute;left:8px;right:8px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px);display:none;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:2}#camRow::-webkit-scrollbar{display:none}#camBox.focus #camRow{display:flex}
+#camRow .ct{flex:none;width:62px;height:82px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.4)}#camRow .ct b{font-size:9.5px;left:4px;top:auto;bottom:4px;padding:1px 6px}#camRow .ct i{font-size:9px}#camRow .ct u{display:none}
+#camHint{left:50%!important;transform:translateX(-50%);white-space:nowrap}
 #camHint{position:absolute;left:10px;top:10px;z-index:2;background:rgba(0,0,0,.5);border-radius:12px;padding:4px 10px;font-size:11.5px;font-weight:700;display:none;pointer-events:none}
-#camDots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:5px;z-index:2;pointer-events:none}#camDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}#camDots i.on{background:#fff}#camBox.focus #camDots{display:none}
+#camDots{position:absolute;left:0;right:0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);display:flex;justify-content:center;gap:5px;z-index:2;pointer-events:none}#camDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}#camDots i.on{background:#fff}#camBox.focus #camDots{display:none}
 .ct{position:relative;overflow:hidden;background:#2b4034;min-width:0;min-height:0;width:100%;height:100%}
 .ct.me{outline:3px solid #8fd09c;outline-offset:-3px}
 .ct video{width:100%;height:100%;object-fit:cover;display:block;background:#22362A}.ct.off video{visibility:hidden}
 .ct{background:linear-gradient(#3d5947,#2b4034)}
 .ct img.av{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:none;pointer-events:none}.ct.off.pic img.av{display:block}
-.ct.off.pic i{inset:auto 8px 8px auto;display:block;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 8px;font-size:10.5px;line-height:1.5;color:#fff}.ct.pic i br{display:none}#camRow .ct.pic i{display:none}
+.ct.off.pic i{inset:36px auto auto 8px;display:block;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 8px;font-size:10.5px;line-height:1.5;color:#fff}.ct.pic i br{display:none}#camRow .ct.pic i{display:none}
 .ct i{position:absolute;inset:0;display:none;place-items:center;color:#DDE8D6;font:600 12px "Noto Sans KR";font-style:normal;text-align:center;line-height:1.5}.ct.off i{display:grid}
-.ct b{position:absolute;left:8px;bottom:8px;max-width:75%;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct b{position:absolute;left:8px;top:8px;max-width:70%;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct u{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;display:none;text-decoration:none}.ct.mic u{display:block}
-#camSay{position:absolute;left:10px;right:10px;bottom:18px;z-index:2;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}#camBox.focus #camSay{bottom:100px}
+#camSay{position:absolute;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 54px);z-index:2;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}#camBox.focus #camSay{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 146px)}#camBox.typing #camSay{bottom:12px}#camBox.typing.focus #camSay{bottom:100px}#camBox.typing #camRow{bottom:8px}#camBox.typing #camDots{bottom:6px}
 #camSay span{background:rgba(0,0,0,.6);border-radius:12px;padding:4px 10px;font-size:12.5px;max-width:100%;word-break:break-all}
-#camType{display:none;gap:6px;padding:8px 10px calc(max(10px,env(safe-area-inset-bottom)) + 2px)}#camBox.typing #camBar{display:none}#camType.on{display:flex}#camType input{flex:1;min-width:0;border:0;border-radius:14px;padding:10px 12px;font:500 15px "Noto Sans KR";-webkit-user-select:text;user-select:text}#camType button{border:0;border-radius:14px;background:#fff;color:#22362A;padding:0 14px;font:700 13px "Noto Sans KR"}
-#camBar{display:flex;gap:6px;padding:9px 10px calc(max(10px,env(safe-area-inset-bottom)) + 4px)}
-#camBar button{flex:1;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;padding:9px 0 8px;font:700 11px "Noto Sans KR"}#camBar button.on{background:#fff;color:#22362A}#camBar button:disabled{opacity:.35}
-#camBar button em{display:block;font-style:normal;font-size:18px;line-height:1.1;margin-bottom:2px}`;
+#camType{display:none;gap:6px;padding:8px 10px calc(max(10px,env(safe-area-inset-bottom)) + 2px)}#camType.on{display:flex}#camType input{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 15px;font:500 15px "Noto Sans KR";-webkit-user-select:text;user-select:text}#camType button{border:0;border-radius:22px;background:#fff;color:#22362A;padding:0 14px;font:700 13px "Noto Sans KR"}
+
+
+@media (min-aspect-ratio:1/1){.cpg.n2{grid-template:1fr/1fr 1fr}.cpg.n6{grid-template:1fr 1fr/1fr 1fr 1fr}#camStart{padding:0 20%}
+#camTop{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}#camMenu{right:calc(max(12px,env(safe-area-inset-right)) + 44px)}
+#camChat{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+#camRow,#camBox.typing #camRow{left:auto;right:max(8px,env(safe-area-inset-right));top:8px;bottom:8px;flex-direction:column;overflow-x:hidden;overflow-y:auto}#camRow .ct{width:100px;height:75px}
+#camBox.focus #camBig{right:calc(max(8px,env(safe-area-inset-right)) + 108px)}#camBox.focus #camChat,#camBox.focus #camSay{right:calc(max(8px,env(safe-area-inset-right)) + 116px)}
+#camBox.focus #camSay{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 54px)}#camBox.typing.focus #camSay{bottom:12px}}
+@media (min-width:600px) and (max-aspect-ratio:1/1){#camRow .ct{width:102px;height:136px}#camBox.focus #camSay{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 200px)}#camBox.typing.focus #camSay{bottom:154px}}
+@media (min-aspect-ratio:1/1) and (min-height:600px){#camRow .ct{width:152px;height:114px}#camBox.focus #camBig{right:calc(max(8px,env(safe-area-inset-right)) + 160px)}#camBox.focus #camChat,#camBox.focus #camSay{right:calc(max(8px,env(safe-area-inset-right)) + 168px)}}
+`;
 
 let focusId = null, pages, big, row, hint, dots, sayBox, startBox, whoBox, subT, titleT, typeBox, typeIn, bChat;
 const out = () => { if (cb.leave) cb.leave(); else Cam.leave(); };
@@ -67,18 +79,22 @@ function ui() {
   if (box) return;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   box = document.createElement('div'); box.id = 'camBox';
-  box.innerHTML = '<div id="camTop"><button class="bk" aria-label="마을로">‹</button><div><b id="camTitle"></b><span id="camSub"></span></div><button class="up">일어나기</button></div>'
-    + '<div id="camMain"><div id="camPages"></div><div id="camBig"></div><div id="camRow"></div><div id="camHint"></div><div id="camDots"></div><div id="camSay"></div>'
+  box.innerHTML = '<div id="camTop"><button class="out" aria-label="일어나기"><svg class="cic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</button><div><b id="camTitle"></b><span id="camSub"></span></div><button id="camOn" class="cb" aria-label="카메라"><svg class="cic" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/><path class="sl" d="M4 4l16 16"/></svg></button><button id="camMic" class="cb" aria-label="마이크"><svg class="cic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>'
+    + '<div id="camMenu"><button id="camFlip"><svg class="cic" viewBox="0 0 24 24"><path d="M5 9a7.500 7.500 0 0 1 13-2.500L20 8.500M19 15a7.500 7.500 0 0 1-13 2.500L4 15.500"/><path d="M20 4.500v4h-4M4 19.500v-4h4"/></svg>앞뒤 바꾸기</button><button id="camOffB"><svg class="cic" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/><path d="M4 4l16 16"/></svg>카메라 끄기</button></div>'
+    + '<div id="camMain"><div id="camPages"></div><div id="camBig"></div><div id="camRow"></div><div id="camHint"></div><div id="camDots"></div><div id="camSay"></div><button id="camChat"><svg class="cic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>이웃에게 말하기</button>'
     + '<div id="camStart"><h3>함께 뜨는 자리예요</h3><div id="camWho"></div><p>손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.</p><button id="camGo">카메라 켜고 함께 뜨기</button><button id="camSkip">켜지 않고 구경만 하기</button></div></div>'
-    + '<div id="camType"><input id="camIn" maxlength="80" placeholder="같은 자리 이웃에게 말하기" enterkeyhint="send"><button id="camSend">보내기</button></div>'
-    + '<div id="camBar"><button id="camOn"><em>📷</em>카메라</button><button id="camFlip" disabled><em>🔄</em>앞뒤</button><button id="camMic"><em>🎙</em>마이크</button><button id="camChat"><em>💬</em>대화</button></div>';
+    + '<div id="camType"><input id="camIn" maxlength="80" placeholder="같은 자리 이웃에게 말하기" enterkeyhint="send"><button id="camSend">보내기</button></div>';
+
   document.body.appendChild(box);
   for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'wheel', 'keydown', 'keyup']) box.addEventListener(ev, e => e.stopPropagation());
   const q = id => box.querySelector(id);
   pages = q('#camPages'); big = q('#camBig'); row = q('#camRow'); hint = q('#camHint'); dots = q('#camDots'); sayBox = q('#camSay'); startBox = q('#camStart'); whoBox = q('#camWho'); subT = q('#camSub'); titleT = q('#camTitle'); typeBox = q('#camType'); typeIn = q('#camIn');
   bCam = q('#camOn'); bFlip = q('#camFlip'); bMic = q('#camMic'); bChat = q('#camChat');
-  bCam.onclick = () => (local.cam ? camOff() : camOn()); bFlip.onclick = flip; bMic.onclick = () => (local.mic ? micOff() : micOn());
-  q('.bk').onclick = out; q('.up').onclick = out;
+  const menu = q('#camMenu');
+  bCam.onclick = e => { e.stopPropagation(); if (!local.cam) { menu.classList.remove('on'); camOn(); } else menu.classList.toggle('on'); };   // 꺼져 있으면 바로 켜고, 켜져 있으면 작은 창(앞뒤 바꾸기·끄기)
+  bFlip.onclick = () => { menu.classList.remove('on'); flip(); }; q('#camOffB').onclick = () => { menu.classList.remove('on'); camOff(); };
+  bMic.onclick = () => (local.mic ? micOff() : micOn()); box.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.remove('on'); });
+  q('.out').onclick = out;
   q('#camGo').onclick = () => { startBox.hidden = true; camOn(); }; q('#camSkip').onclick = () => { startBox.hidden = true; };
   const typing = on => { typeBox.classList.toggle('on', on); box.classList.toggle('typing', on); if (on) typeIn.focus(); };   // 글 쓰는 동안에는 버튼 줄을 감추고, 입력 칸을 벗어나면 되돌린다
   bChat.onclick = () => typing(true); typeIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== typeIn) typing(false); }, 200));
@@ -87,7 +103,7 @@ function ui() {
   pages.addEventListener('scroll', marks, { passive: true });
 }
 function tile(nm, mine, id) {
-  const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<img class="av" alt=""><video playsinline autoplay></video><i>카메라<br>꺼짐</i><u></u><b></b>';
+  const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<img class="av" alt=""><video playsinline autoplay></video><i>카메라 <br>꺼짐</i><u></u><b></b>';
   el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => pick(id);
   return { el, v };
 }
@@ -127,7 +143,7 @@ const sendSt = () => tx && tx.send({ t: 'st', id: uid, cam: !!local.cam, mic: !!
 
 function show(P) {
   const s = P.pc ? P.pc.connectionState : P.dead ? 'failed' : (!P.sid || !P.cam) ? 'idle' : (S.sub && P.got && P.sub.cam === 2 ? S.sub.pc.connectionState : 'connecting'), ok = s === 'connected';
-  P.T.el.querySelector('i').innerHTML = (ok || s === 'idle') ? '카메라<br>꺼짐' : (s === 'failed' || P.dead) ? '연결이<br>안 돼요' : '연결 중…';
+  P.T.el.querySelector('i').innerHTML = (ok || s === 'idle') ? '카메라 <br>꺼짐' : (s === 'failed' || P.dead) ? '연결이<br>안 돼요' : '연결 중…';
   P.T.el.classList.toggle('off', !(ok && P.cam)); if (ok && P.cam) P.T.v.play().catch(() => {}); else pics();
 }
 function retry(P) {   // 연결이 끊기면 건 쪽이 길을 다시 찾는다(두 번까지)
@@ -290,7 +306,7 @@ export const Cam = {
     if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; }).catch(() => {}).then(go); else go();
   },
   leave() {
-    if (!room) return; try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
+    if (!room) return; const mn = box && box.querySelector('#camMenu'); if (mn) mn.classList.remove('on'); try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
     camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); nids.clear(); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing'); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
   },
   chat(text) { if (room && tx) tx.send({ t: 'chat', id: uid, name, text: String(text).slice(0, 80) }); },
