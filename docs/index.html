@@ -1736,7 +1736,7 @@ if(isNative) sb.from('app_config').select('value').eq('key','min_version').maybe
 async function nativeOAuth(provider){
   const { data, error } = await sb.auth.signInWithOAuth({ provider, options:{ redirectTo: NATIVE_REDIRECT, skipBrowserRedirect: true } });
   if(error) return toast('로그인 오류: '+error.message);
-  await CAP.Plugins.Browser.open({ url: data.url, presentationStyle: 'popover' });
+  await CAP.Plugins.Browser.open({ url: data.url, presentationStyle: (Math.min(innerWidth,innerHeight)>=600 ? 'fullscreen' : 'popover') });   // 아이패드에서는 popover 가 작은 빈 창으로 떠 로그인 화면이 안 보임 → 전체 화면
 }
 if(isNative){
   CAP.Plugins.App.addListener('appUrlOpen', async ({ url }) => {
