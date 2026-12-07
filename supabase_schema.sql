@@ -2387,3 +2387,5 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 189. 도안 후보 자동 확인: AI '같아 보여요'의 짝이 오타 초안이면 막지 않는다 (2026-12-07, 마이그레이션 source_auto_ok_2 — 원본 supabase/source_auto_ok.sql)
 --   짝(ai_result.into)이 이미 합쳐졌거나 어느 인증에도 안 붙은 후보면 자동 확인 대상에 넣는다
+
+-- (번호 없음, 2026-12-07) 문구만: friend_milestone_check 의 텔레그램 글에서 뜨친 '쌍' → '팀'(대표) — pg_get_functiondef 를 replace 해 다시 만듦, 구조 변화 없음

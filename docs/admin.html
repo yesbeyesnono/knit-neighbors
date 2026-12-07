@@ -463,26 +463,26 @@ async function stats(force){ if(STATS&&!force) return STATS; const { data, error
 // 대시보드 '뜨친' 칸(schema 94): 성사된 쌍 → 맺어지는 길 5단계 → 날짜·동네·홍보 문구. 숫자만(누가 누구와 뜨친인지는 안 나옴), 테스트·운영 계정 제외
 function friendBox(f){ if(!f) return ''; const n=x=>Number(x||0).toLocaleString(), mx=Math.max(1,...(f.daily||[]).map(d=>d.n)), rmx=Math.max(1,...(f.regions||[]).map(r=>r.n));
   const prev=[0,10,50,100,200,300,500,1000].filter(g=>g<f.next_goal).pop()||Math.max(0,f.next_goal-1000), pct=Math.max(4,Math.min(100,Math.round((f.pairs-prev)/(f.next_goal-prev)*100)));
-  const lines=[`지금까지 뜨친 ${n(f.pairs)}쌍이 맺어졌어요`, `이번 주에만 뜨친 ${n(f.week)}쌍이 새로 생겼어요`].concat(f.same_dong?[`같은 동네에서 만난 뜨친이 ${n(f.same_dong)}쌍이에요`]:[]);
+  const lines=[`지금까지 뜨친 ${n(f.pairs)}팀이 맺어졌어요`, `이번 주에만 뜨친 ${n(f.week)}팀이 새로 생겼어요`].concat(f.same_dong?[`같은 동네에서 만난 뜨친이 ${n(f.same_dong)}팀이에요`]:[]);
   const weak=f.pairs>=5 && f.chat_pct<30;
-  return `<section class="frsec"><h2>뜨친 <small>신청을 상대가 수락한 쌍 · 테스트·운영 계정 제외</small></h2>
+  return `<section class="frsec"><h2>뜨친 <small>신청을 상대가 수락한 팀 · 테스트·운영 계정 제외</small></h2>
   <div class="frrow1">
-    <div class="frbig"><small>성사된 뜨친</small><b>${n(f.pairs)}<i>쌍</i></b><div class="s">이번 주 <em>+${n(f.week)}</em> · 뜨친이 있는 회원 ${n(f.members)}명</div>
-      <div class="frgoal">다음 고비 ${n(f.next_goal)}쌍까지 ${n(f.next_goal-f.pairs)}쌍 남았어요<div><i style="width:${pct}%"></i></div></div></div>
+    <div class="frbig"><small>성사된 뜨친</small><b>${n(f.pairs)}<i>팀</i></b><div class="s">이번 주 <em>+${n(f.week)}</em> · 뜨친이 있는 회원 ${n(f.members)}명</div>
+      <div class="frgoal">다음 고비 ${n(f.next_goal)}팀까지 ${n(f.next_goal-f.pairs)}팀 남았어요<div><i style="width:${pct}%"></i></div></div></div>
     <div class="frfun">
       <div><small>① 손 든 회원</small><b>${n(f.waving)}<i>명</i></b><span>지금 뜨친을 찾는 중</span></div>
       <div><small>② 뜨친 신청</small><b>${n(f.requests)}<i>건</i></b><span>대기 중 ${n(f.pending)}건</span></div>
-      <div class="hl"><small>③ 성사 (수락)</small><b>${n(f.pairs)}<i>쌍</i></b><span>수락률 ${f.accept_pct}%</span></div>
-      <div class="${weak?'weak':''}"><small>④ 채팅까지</small><b>${n(f.chatted)}<i>쌍</i></b><span>성사된 쌍의 ${f.chat_pct}%</span></div>
-      <div><small>⑤ 같은 모임 참여</small><b>${n(f.same_meetup)}<i>쌍</i></b><span>실제로 만난 뜨친</span></div>
+      <div class="hl"><small>③ 성사 (수락)</small><b>${n(f.pairs)}<i>팀</i></b><span>수락률 ${f.accept_pct}%</span></div>
+      <div class="${weak?'weak':''}"><small>④ 채팅까지</small><b>${n(f.chatted)}<i>팀</i></b><span>성사된 팀의 ${f.chat_pct}%</span></div>
+      <div><small>⑤ 같은 모임 참여</small><b>${n(f.same_meetup)}<i>팀</i></b><span>실제로 만난 뜨친</span></div>
     </div>
   </div>
   <div class="frrow2">
-    <div class="frbox"><h3>날짜별 성사 <small>최근 14일</small></h3><div class="frbars">${(f.daily||[]).map(d=>`<i class="${d.n?'on':''}" style="height:${d.n?Math.max(8,Math.round(d.n/mx*100)):0}%" title="${d.d} · ${d.n}쌍">${d.n?`<em>${d.n}</em>`:''}</i>`).join('')}</div><div class="frdays">${(f.daily||[]).map(d=>`<span>${+d.d.slice(3)}</span>`).join('')}</div></div>
-    <div class="frbox"><h3>어느 동네에서 <small>신청한 회원 기준</small></h3>${(f.regions||[]).slice(0,6).map(r=>`<div class="frhb"><span>${esc(r.name)}</span><i style="width:${Math.round(r.n/rmx*100)}%"></i><span>${r.n}</span></div>`).join('')||'<div class="muted">아직 없어요</div>'}<p>같은 동네끼리 맺어진 뜨친 <b>${n(f.same_dong)}쌍</b></p></div>
-    <div class="frbox"><h3>홍보에 쓸 문구 <small>눌러서 복사</small></h3>${lines.map(l=>`<button class="frcopy" onclick="frCopy(this)"><span>${esc(l)}</span><u>복사</u></button>`).join('')}<p>10·50·100쌍을 넘으면 텔레그램으로 알려 드려요.</p></div>
+    <div class="frbox"><h3>날짜별 성사 <small>최근 14일</small></h3><div class="frbars">${(f.daily||[]).map(d=>`<i class="${d.n?'on':''}" style="height:${d.n?Math.max(8,Math.round(d.n/mx*100)):0}%" title="${d.d} · ${d.n}팀">${d.n?`<em>${d.n}</em>`:''}</i>`).join('')}</div><div class="frdays">${(f.daily||[]).map(d=>`<span>${+d.d.slice(3)}</span>`).join('')}</div></div>
+    <div class="frbox"><h3>어느 동네에서 <small>신청한 회원 기준</small></h3>${(f.regions||[]).slice(0,6).map(r=>`<div class="frhb"><span>${esc(r.name)}</span><i style="width:${Math.round(r.n/rmx*100)}%"></i><span>${r.n}</span></div>`).join('')||'<div class="muted">아직 없어요</div>'}<p>같은 동네끼리 맺어진 뜨친 <b>${n(f.same_dong)}팀</b></p></div>
+    <div class="frbox"><h3>홍보에 쓸 문구 <small>눌러서 복사</small></h3>${lines.map(l=>`<button class="frcopy" onclick="frCopy(this)"><span>${esc(l)}</span><u>복사</u></button>`).join('')}<p>10·50·100팀을 넘으면 텔레그램으로 알려 드려요.</p></div>
   </div>
-  <p class="muted" style="margin:14px 0 0;font-size:12.5px">채팅까지 = 두 사람이 모두 한 번 이상 말한 쌍 · 같은 모임 = 두 사람이 같은 모임에 참여한 쌍</p></section>`; }
+  <p class="muted" style="margin:14px 0 0;font-size:12.5px">채팅까지 = 두 사람이 모두 한 번 이상 말한 팀 · 같은 모임 = 두 사람이 같은 모임에 참여한 팀</p></section>`; }
 function frCopy(b){ const t=b.querySelector('span').textContent; const done=()=>toast('복사했어요'); if(navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(()=>prompt('복사해 쓰세요', t)); else prompt('복사해 쓰세요', t); }
 VIEWS.dash = async()=>{
   const s=await stats(true); const t=s.totals; const {data:fs}=await sb.rpc('admin_friend_stats');
@@ -1599,7 +1599,7 @@ const AUTO_MSGS=[
   ['초대한 분과 비슷한 이름·이메일로 가입했을 때','대표','텔레그램','🔔 초대하신 분으로 보이는 가입이 있어요 (초대 기록 · 닉네임 · 가입 시각)','partner-invite-watch'],
   ['가게 등록 신청이 들어왔을 때','대표','텔레그램','(지기 AI 가 사업자등록증을 읽어 신청 내용과 모두 맞으면 자동 승인 보고, 아니면 [승인] [반려] 버튼과 함께 알림)','jigi-scan'],
   ['작가 신청이 들어와 있을 때','대표','텔레그램 (아침 브리핑)','브리핑의 "작가 신청 N건" 줄 — 콘솔 › 작가 신청에서 처리','jigi-brief'],
-  ['뜨친 성사 수가 고비(10·50·100쌍…)를 넘은 순간','대표','텔레그램','🧶 뜨친 N쌍 돌파!'],
+  ['뜨친 성사 수가 고비(10·50·100팀…)를 넘은 순간','대표','텔레그램','🧶 뜨친 N팀 돌파!'],
   ['#뜨친인증 글이 들어온 순간 (이벤트 기간)','대표','텔레그램','☕ 뜨친 인증 이벤트 — 새 인증 글이 들어왔어요.',null,'ev'],
   ['신고 건에 대표 확인이 필요하거나 자동 처리됐을 때','대표','텔레그램','[신고 건 · 대표 확인 필요] … / [신고 건 · 자동 처리 보고] …','report-case-tick'],
   ['회원 문의를 지기 AI 가 전달할 때','대표','텔레그램','(문의 내용 정리 + 추천 답변 — 답장으로 답변)','jigi-support-sweep'],
@@ -2133,7 +2133,7 @@ VIEWS.events = async()=>{
 };
 // ---- 뜨친 인증 이벤트(schema 100): 서버가 확인한 인증 글 목록 → 쿠폰 이미지 2장을 골라 두 사람의 지기 채팅으로 보낸다
 let DD={tab:'ok', d:null};
-const DD_ST={ok:'쿠폰 보낼 쌍', review:'직접 볼 것', sent:'보냄', excluded:'제외'};
+const DD_ST={ok:'쿠폰 보낼 팀', review:'직접 볼 것', sent:'보냄', excluded:'제외'};
 async function ddLoad(){ const box=$('#ddBox'); if(!box) return; const {data,error}=await sb.rpc('admin_ddeuchin_list'); if(error){ box.innerHTML=''; return; } DD.d=data; ddDraw(); }
 function ddDraw(){ const box=$('#ddBox'), d=DD.d; if(!box||!d) return; const st=d.stats||{}, c=d.cfg||{};
   const on=c.active && (!c.until||Date.now()<new Date(c.until));
@@ -2142,9 +2142,9 @@ function ddDraw(){ const box=$('#ddBox'), d=DD.d; if(!box||!d) return; const st=
   const ai=r=>r.ai==='pass'?'<span class="chip g">통과</span>':r.ai==='unsure'?`<span class="chip y">애매함${r.ai_note?' — '+esc(r.ai_note):''}</span>`:(r.status==='excluded'&&!r.ai?'—':`<span class="chip">판별 전${r.ai_note?' — '+esc(r.ai_note):''}</span>`);
   const act=r=>`<button onclick="event.stopPropagation();ddPost('${r.post_id}')">글 보기</button> `+(r.status==='ok'?`<button class="p" onclick="event.stopPropagation();ddSendOpen(${r.id})">두 분에게 쿠폰 보내기</button> <button onclick="event.stopPropagation();ddDecide(${r.id},false)">제외</button>`:r.status==='review'?`<button class="p" onclick="event.stopPropagation();ddDecide(${r.id},true)">통과</button> <button onclick="event.stopPropagation();ddDecide(${r.id},false)">제외</button>`:(r.status==='excluded'&&r.friend_id&&/사진에서|확인하지/.test(r.reason||'')?`<button onclick="event.stopPropagation();ddDecide(${r.id},true)">다시 통과</button>`:''));
   box.innerHTML=`<div class="card" style="margin-bottom:24px"><h3 style="margin:0 0 4px">뜨친 인증 <small class="muted" style="font-weight:400">뜨친 생겼다 축하 이벤트 · ${on?`진행 중${c.until?' (~'+fmtd(new Date(new Date(c.until).getTime()-60000))+')':''}`:'꺼짐·종료'}</small></h3>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:12px 0 16px">${[['인증 글',st.all||0],['확인 완료 (쿠폰 보낼 쌍)',st.ok||0],['직접 볼 것',st.review||0],['쿠폰 보냄',`${st.sent||0}쌍 · ${(st.sent||0)*2}장`]].map(x=>`<div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:88px"><div class="muted" style="font-size:12.5px">${x[0]}</div><b style="font-size:24px">${x[1]}</b></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:12px 0 16px">${[['인증 글',st.all||0],['확인 완료 (쿠폰 보낼 팀)',st.ok||0],['직접 볼 것',st.review||0],['쿠폰 보냄',`${st.sent||0}팀 · ${(st.sent||0)*2}장`]].map(x=>`<div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:88px"><div class="muted" style="font-size:12.5px">${x[0]}</div><b style="font-size:24px">${x[1]}</b></div>`).join('')}</div>
     <div class="row" style="gap:8px;margin-bottom:8px">${Object.keys(DD_ST).map(k=>`<button class="${DD.tab===k?'p':''}" style="border-radius:999px" onclick="DD.tab='${k}';ddDraw()">${DD_ST[k]} ${st[k]||0}</button>`).join('')}<button onclick="ddLoad()" style="margin-left:auto">새로 고침</button></div>
-    ${rows.length?`<table><tr><th></th><th>올린 회원 · 뜨친</th><th>올린 날</th><th>글</th><th>사진(AI)</th><th>${DD.tab==='excluded'?'제외 이유':'상태'}</th><th></th></tr>${rows.map(r=>`<tr><td>${r.photo?`<img src="${esc(r.photo)}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;display:block" loading="lazy">`:''}</td><td><b>${esc(r.author||'?')}</b> · ${esc(r.friend||'—')}</td><td class="muted">${fmtd(r.created_at)}</td><td class="muted" style="max-width:260px">${esc((r.body||'').slice(0,60))}</td><td>${ai(r)}</td><td>${r.status==='excluded'?esc(r.reason||''):r.status==='sent'?'보냄 '+fmtd(r.sent_at):DD_ST[r.status]}</td><td style="white-space:nowrap">${act(r)}</td></tr>`).join('')}</table>`:`<p class="muted" style="margin:8px 0 0">${DD.tab==='ok'?'쿠폰을 보낼 쌍이 아직 없어요.':'해당하는 글이 없어요.'}</p>`}
+    ${rows.length?`<table><tr><th></th><th>올린 회원 · 뜨친</th><th>올린 날</th><th>글</th><th>사진(AI)</th><th>${DD.tab==='excluded'?'제외 이유':'상태'}</th><th></th></tr>${rows.map(r=>`<tr><td>${r.photo?`<img src="${esc(r.photo)}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;display:block" loading="lazy">`:''}</td><td><b>${esc(r.author||'?')}</b> · ${esc(r.friend||'—')}</td><td class="muted">${fmtd(r.created_at)}</td><td class="muted" style="max-width:260px">${esc((r.body||'').slice(0,60))}</td><td>${ai(r)}</td><td>${r.status==='excluded'?esc(r.reason||''):r.status==='sent'?'보냄 '+fmtd(r.sent_at):DD_ST[r.status]}</td><td style="white-space:nowrap">${act(r)}</td></tr>`).join('')}</table>`:`<p class="muted" style="margin:8px 0 0">${DD.tab==='ok'?'쿠폰을 보낼 팀이 아직 없어요.':'해당하는 글이 없어요.'}</p>`}
     <p class="muted" style="margin:10px 0 0;font-size:12.5px">서버가 확인하는 것: #뜨친인증 글 · 사진 있음 · 적힌 @닉네임이 실제 뜨친 · 기간 안 · 같은 두 분은 한 번. 사진은 AI 가 통과/애매함만 나눠요. 쿠폰은 한 장에 한 번만 쓸 수 있으니 두 분에게 서로 다른 이미지를 보내 주세요.</p></div>`; }
 function ddPost(id){ openPostPanel(id); }
 async function ddDecide(id, pass){ let reason=null; if(!pass){ reason=prompt('제외하는 이유를 적어 주세요(회원에게 알림으로 가요)', '사진에서 함께 뜬 모습을 확인하지 못했어요'); if(reason===null) return; } else if(!confirm('이 글을 통과로 바꿀까요?\n\n그 글에 지기 계정으로 축하 댓글이 달려요(쿠폰은 12월 1~4일 안내).')) return;
