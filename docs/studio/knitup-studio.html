@@ -8604,7 +8604,7 @@ let penEditId=null, penPending=null, penReady=false;
 function penPost(){ const f=document.getElementById('penFrame'); if(!f||!penReady||!penPending) return; try{ f.contentWindow.postMessage(penPending,'*'); penPending=null; }catch(e){} }
 function openPenChart(editId,state){ penEditId=(editId&&state)?editId:null;
   if(!penWrap){ penWrap=document.createElement('div'); penWrap.id='penwrap'; penWrap.style.cssText='position:fixed;inset:0;z-index:880;background:#F3F4EC;display:flex;flex-direction:column';
-    penWrap.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid #E4E6D9"><b style="color:#3F4F22">✍️ 펜 차트<\/b><span id="penSub" style="font-size:12px;color:#6A6E73"><\/span><span style="flex:1"><\/span><button class="tb-btn" id="penClose">✕ 닫기<\/button><\/div><iframe id="penFrame" style="flex:1;border:0;width:100%" src="penchart.html?embed=1&v=1202a"><\/iframe>';
+    penWrap.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid #E4E6D9"><b style="color:#3F4F22">✍️ 펜 차트<\/b><span id="penSub" style="font-size:12px;color:#6A6E73"><\/span><span style="flex:1"><\/span><button class="tb-btn" id="penClose">✕ 닫기<\/button><\/div><iframe id="penFrame" style="flex:1;border:0;width:100%" src="penchart.html?embed=1&v=1207a"><\/iframe>';
     document.body.appendChild(penWrap); penWrap.querySelector('#penClose').addEventListener('click',closePenChart);
     penWrap.querySelector('#penFrame').addEventListener('load',function(){ penReady=true; setTimeout(penPost,150); }); }
   penWrap.querySelector('#penSub').textContent=penEditId?'캔버스의 차트를 고치는 중 — 다 되면 아래 📤 를 누르면 그 차트로 되돌아갑니다':'펜으로 기호를 긋고, 다 되면 아래 📤 [Studio로 보내기]';
