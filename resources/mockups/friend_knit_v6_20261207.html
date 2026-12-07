@@ -1,0 +1,220 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 함뜨 시안 v6</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F}
+*{box-sizing:border-box;margin:0}body{width:420px;margin:0;background:var(--bg);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 14px 30px}
+h1{font-size:19px;margin-bottom:4px}.lead{font-size:13px;color:var(--mut);line-height:1.55;margin-bottom:12px}
+h2{font-size:15px;margin:24px 0 4px;display:flex;align-items:center;gap:7px}h2 em{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+.cap{font-size:12.5px;color:var(--mut);line-height:1.5;margin-bottom:9px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-bottom:4px}
+.flow b{background:#fff;border-radius:12px;padding:5px 9px;color:var(--pd);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.ph{width:300px;margin:0 auto;border-radius:30px;background:#111;padding:7px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.sc{position:relative;width:100%;border-radius:24px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.h520{height:520px}.h440{height:440px}.h560{height:560px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* 채팅방 */
+.rt{display:flex;align-items:center;gap:8px;padding:12px 10px 10px;background:var(--pd);color:#fff}
+.rt .bk{width:28px;height:28px;display:grid;place-items:center}.rt .av{width:30px;height:30px;border-radius:50%;background:#c9b79c;flex:none}
+.rt b{font-size:13.5px;flex:1}
+.rt .kt{display:flex;align-items:center;gap:5px;background:#fff;color:var(--p);border-radius:16px;padding:7px 11px 7px 9px;font-size:11.5px;font-weight:800;flex:none}.rt .kt .ic{width:16px;height:16px}
+.rt .kt.ring{box-shadow:0 0 0 3px rgba(233,185,60,.95)}
+.ms{flex:1;display:flex;flex-direction:column;gap:6px;padding:12px 12px;overflow:hidden}
+.m{max-width:74%;border-radius:15px;padding:8px 11px;font-size:12.5px;line-height:1.5}
+.m.t{align-self:flex-start;background:#fff}.m.i{align-self:flex-end;background:var(--p);color:#fff}
+.sys{align-self:center;font-size:11px;color:var(--mut);background:rgba(34,54,42,.07);border-radius:10px;padding:3px 10px}
+.inv{align-self:flex-start;width:210px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.inv.i{align-self:flex-end}
+.inv .pic{height:84px;background:linear-gradient(#3d5947,#2b4034);display:flex;align-items:flex-end;justify-content:center;gap:14px;padding-bottom:0;position:relative}
+.inv .pic i{font-style:normal;font-size:40px;line-height:1.15}
+.inv .pic u{position:absolute;left:10px;top:9px;text-decoration:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:2px 8px;font-size:10.5px;font-weight:700}
+.inv .tx{padding:10px 12px 4px;font-size:12.5px;line-height:1.5}.inv .tx b{display:block;font-size:13.5px;margin-bottom:1px}.inv .tx span{color:var(--mut);font-size:11.5px}
+.inv .go{margin:8px 10px 10px;background:var(--p);color:#fff;border-radius:12px;text-align:center;padding:10px 0;font-size:13px;font-weight:800}
+.inv .go.w{background:var(--pl);color:var(--pd)}
+.inb{display:flex;gap:7px;align-items:center;padding:8px 10px 12px;background:#fff;border-top:1px solid #e6e3d9}
+.inb span{flex:1;background:var(--bg);border-radius:18px;padding:9px 13px;font-size:12px;color:#9aa293}.inb em{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center}
+/* 확인 창 */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.42);display:grid;place-items:center;z-index:5}
+.ask{width:244px;background:#fff;border-radius:18px;padding:18px 16px 12px;text-align:center}
+.ask b{display:block;font-size:14.5px;margin-bottom:6px}.ask p{font-size:12px;line-height:1.6;color:var(--mut)}
+.ask .bt{display:flex;gap:8px;margin-top:14px}.ask .bt div{flex:1;border-radius:12px;padding:10px 0;font-size:13px;font-weight:800}
+.ask .no{background:var(--bg)}.ask .ok{background:var(--p);color:#fff}
+/* 알림 */
+.lock{background:linear-gradient(#5d7a66,#2b4034);padding:16px 12px 22px;display:flex;flex-direction:column;gap:8px}
+.lock .tm{color:#fff;text-align:center;font-size:40px;font-weight:300;margin:10px 0 14px}
+.pn{background:rgba(255,255,255,.9);border-radius:16px;padding:10px 12px;display:flex;gap:9px;align-items:center}
+.pn .lg{width:30px;height:30px;border-radius:8px;background:var(--p);flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.pn b{display:block;font-size:12px}.pn span{font-size:12px;color:#333}
+/* 함께 뜨기 화면 */
+.dk{background:var(--pd)}
+.top2{display:flex;align-items:center;gap:8px;padding:12px 12px 9px;color:#fff;background:var(--pd)}
+.top2 .out{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.14);border-radius:17px;padding:8px 10px 8px 7px;font-size:11px;font-weight:700;flex:none}
+.top2 .tt{flex:1;min-width:0}.top2 .tt b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top2 .tt span{font-size:10.5px;opacity:.75;white-space:nowrap}
+.c{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;flex:none}.c.on{background:#fff;color:var(--p)}
+.start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:0 24px;text-align:center;background:#2b4034;color:#fff}
+.start h3{font-size:16px}.start p{font-size:12px;line-height:1.6;color:var(--pl)}
+.start .big{width:100%;background:#fff;color:var(--pd);border-radius:16px;padding:13px 0;font-size:14.5px;font-weight:800;margin-top:6px}
+.start .sm{font-size:12px;color:var(--pl);text-decoration:underline}
+.who{display:flex;gap:6px}.who span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:11.5px}
+.grid{position:relative;flex:1;display:grid;gap:3px;background:#111;min-height:0;grid-template-rows:1fr 1fr}
+.v{position:relative;overflow:hidden;display:grid;place-items:center}
+.v.a{background:linear-gradient(160deg,#c9b79c,#8d775d)}
+.v.avt{background:linear-gradient(#3d5947,#2b4034)}.v .fig{font-size:11.5px;color:var(--pl);text-align:center;line-height:1.5}.v .fig u{display:block;text-decoration:none;font-size:52px;line-height:1.1}
+.v svg{width:52%;max-width:140px;opacity:.95}
+.nm{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.me{outline:3px solid #8fd09c;outline-offset:-3px}
+.wait{position:absolute;left:8px;top:34px;background:rgba(0,0,0,.45);color:#fff;border-radius:10px;padding:2px 8px;font-size:10.5px}
+.chat{position:absolute;left:10px;right:10px;bottom:12px;height:42px;border-radius:21px;background:rgba(20,32,25,.45);border:1px solid rgba(255,255,255,.18);color:#e6ece3;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:12.5px}.chat .ic{width:17px;height:17px;opacity:.85}
+.say{position:absolute;left:10px;bottom:62px;display:flex;flex-direction:column;gap:4px}.say i{font-style:normal;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:4px 10px;font-size:11.5px}.say i b{color:#cfe6cf;margin-right:5px}
+.box{background:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin-top:22px}.box b{display:block;margin-bottom:2px}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:8px 14px 14px;z-index:6}
+.sheet:before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:#d9d6cc;margin:0 auto 10px}
+.sheet h4{font-size:14.5px;margin-bottom:2px}.sheet p{font-size:11.5px;color:var(--mut);margin-bottom:10px}
+.sheet label{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin:8px 0 5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{border:1.5px solid #e2dfd4;border-radius:14px;padding:7px 11px;font-size:12px;font-weight:700;background:#fff}
+.chips span.on{background:var(--p);border-color:var(--p);color:#fff}
+.sheet .big{margin-top:14px;background:var(--p);color:#fff;border-radius:14px;text-align:center;padding:12px 0;font-size:14px;font-weight:800}
+.dim2{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:5}
+.inv{width:222px}
+.inv .hd{background:var(--pl);padding:10px 12px;display:flex;align-items:center;gap:8px}
+.inv .hd .ic{width:20px;height:20px;color:var(--p)}.inv .hd b{font-size:12px;color:var(--p)}
+.inv .when{padding:10px 12px 2px;font-size:17px;font-weight:800}.inv .when small{display:block;font-size:11.5px;font-weight:500;color:var(--mut);margin-top:1px}
+.inv .go.off{background:#eceae2;color:#8b9285}
+.inv .two{display:flex;gap:6px;margin:8px 10px 10px}.inv .two div{flex:1;border-radius:12px;text-align:center;padding:9px 0;font-size:12.5px;font-weight:800;background:var(--bg)}.inv .two .ok{background:var(--p);color:#fff}
+.inv .ok2{margin:6px 12px 0;font-size:11.5px;color:var(--p);font-weight:700}
+.nudge{align-self:stretch;background:#fff;border:1.5px solid var(--pl);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:9px;font-size:12px;line-height:1.45}
+.nudge u{text-decoration:none;font-size:20px}.nudge div{flex:1}.nudge b{display:block;font-size:12.5px}
+.nudge em{font-style:normal;background:var(--p);color:#fff;border-radius:12px;padding:8px 11px;font-size:12px;font-weight:800;flex:none}
+.h480{height:480px}.h400{height:400px}
+
+h2 em.rec{background:#E9B93C;color:#3a2c00}
+.h620{height:620px}.h600{height:600px}
+.dim2{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:8px 14px 14px;z-index:6}
+.sheet:before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:#d9d6cc;margin:0 auto 10px}
+.sh{display:flex;align-items:flex-start;gap:8px}.sh div{flex:1}.sh h4{font-size:14.5px;margin-bottom:2px}.sh p{font-size:11.5px;color:var(--mut)}
+.sh .now{flex:none;border:1.5px solid var(--p);color:var(--p);border-radius:14px;padding:6px 10px;font-size:11.5px;font-weight:800}
+.sheet label{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--mut);margin:12px 0 6px}.sheet label i{font-style:normal;font-weight:500}
+.days{display:flex;gap:5px;overflow:hidden;margin-right:-14px}
+.days div{flex:none;width:40px;border-radius:12px;background:var(--bg);text-align:center;padding:6px 0 7px;font-size:10.5px;color:var(--mut)}
+.days div b{display:block;font-size:15px;color:var(--pd);margin-top:1px}.days div.on{background:var(--p);color:#fff}.days div.on b{color:#fff}
+.days div.sun{color:#c0564b}.days div.sat{color:#4b6fc0}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;width:120px}.seg span{flex:1;text-align:center;padding:6px 0;font-size:12px;font-weight:700;border-radius:10px;color:var(--mut)}.seg span.on{background:#fff;color:var(--pd);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.hrs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.hrs span,.mins span{text-align:center;padding:8px 0;border-radius:10px;background:var(--bg);font-size:13px;font-weight:700}
+.hrs span.on,.mins span.on{background:var(--p);color:#fff}
+.mins{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.sheet .big{margin-top:14px;background:var(--p);color:#fff;border-radius:14px;text-align:center;padding:12px 0;font-size:14px;font-weight:800}
+.wh{position:relative;display:flex;gap:4px;height:150px;margin-top:10px;overflow:hidden}
+.wh:before{content:"";position:absolute;left:0;right:0;top:57px;height:36px;border-radius:10px;background:var(--pl);z-index:0}
+.wh:after{content:"";position:absolute;inset:0;background:linear-gradient(#fff,rgba(255,255,255,0) 35%,rgba(255,255,255,0) 65%,#fff);z-index:2;pointer-events:none}
+.wh ul{position:relative;z-index:1;flex:1;list-style:none;padding:0;margin:0;text-align:center}.wh ul.w2{flex:2.2}
+.wh li{height:36px;line-height:36px;font-size:14px;color:#9aa293}.wh li.on{color:var(--pd);font-weight:800;font-size:16px}
+.wh ul{margin-top:-15px}
+
+.inv{width:228px}.inv .when{font-size:15.5px}
+.lnk{display:flex;justify-content:center;gap:16px;padding:0 0 10px;font-size:11.5px;color:var(--mut)}.lnk span{text-decoration:underline}
+.inv .go{margin-bottom:8px}
+
+.fm{background:#fff;flex:1;display:flex;flex-direction:column;padding:10px 16px 14px;position:relative}
+.fm .x{width:26px;height:26px;margin:2px 0 12px -4px}.fm .x svg{width:22px;height:22px;stroke:var(--pd);fill:none;stroke-width:2;stroke-linecap:round}
+.fm h3{font-size:19px}.fm .sub{font-size:12px;color:var(--mut);margin:3px 0 10px}
+.row{display:flex;align-items:center;gap:8px;padding:13px 0;border-bottom:1px solid #eeece4;font-size:13px}
+.row .ic{width:18px;height:18px;color:var(--pd);flex:none}.row b{flex:1}.row span{color:var(--pd);display:flex;align-items:center;gap:4px}.row span.mu{color:#9aa293}.row span svg{width:14px;height:14px;stroke:#9aa293;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row.nb{border-bottom:0;padding-bottom:6px}.row.hi{background:var(--pl);margin:0 -16px;padding-left:16px;padding-right:16px}
+.tg{width:42px;height:25px;border-radius:13px;background:var(--p);position:relative;flex:none}.tg:after{content:"";position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.pre{display:flex;gap:4px;padding:2px 0 12px;border-bottom:1px solid #eeece4}.pre span{background:var(--bg);border-radius:13px;padding:6px 0;flex:1;text-align:center;font-size:10.5px;font-weight:700;white-space:nowrap}.pre span.on{background:var(--pd);color:#fff}
+.fm .big{margin-top:auto;background:var(--p);color:#fff;border-radius:14px;text-align:center;padding:13px 0;font-size:14.5px;font-weight:800}
+.fm .dimf{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:4}
+.bs{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px 14px 14px;z-index:6}
+.bs h5{font-size:13.5px;margin-bottom:8px}.bs .mo{display:flex;align-items:center;font-size:14px;font-weight:800;margin-bottom:8px}.bs .mo i{margin-left:auto;font-style:normal;color:#9aa293;letter-spacing:14px;font-weight:500}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;text-align:center;font-size:12px}
+.cal em{font-style:normal;font-size:10px;color:#9aa293;padding-bottom:4px}
+.cal span{height:32px;line-height:32px;border-radius:50%;width:32px;margin:0 auto}.cal span.p{color:#c9cdc4}.cal span.t{background:var(--bg);font-weight:800}.cal span.on{background:var(--p);color:#fff;font-weight:800}
+.bs .big{margin-top:12px;background:var(--p);color:#fff;border-radius:14px;text-align:center;padding:12px 0;font-size:14px;font-weight:800}
+.bs .wh{margin-top:0}
+.h640{height:640px}
+.rt .kt.ring{box-shadow:0 0 0 3px rgba(233,185,60,.95)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><g id="k">
+<circle cx="60" cy="70" r="34" fill="#F3F1EA"/><path d="M34 60c16-10 36-10 52 0M30 74c20-9 40-9 60 0M38 90c14-6 30-6 44 0" stroke="#cdbfa6" stroke-width="3" fill="none"/>
+<path d="M18 26l66 62" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M104 22L40 92" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="16" cy="24" r="6" fill="#fff"/><circle cx="106" cy="20" r="6" fill="#fff"/></g>
+<g id="yarn"><circle cx="12" cy="13" r="7.5"/><path d="M6.500 9.500c3.500 0 8 2.500 10.500 7M5 14c3-1 7 .5 9.500 5.500M10 6c3.500 1.500 6.500 4.500 8.500 9"/><path d="M17.500 7.500L21 3.500"/></g></defs></svg>
+
+
+<h1>온라인 함뜨 — 시안 v6</h1>
+<p class="lead"><b>v6 에서 바뀐 것</b>: 위 버튼 이름을 <b>[약속잡기]</b>로 · 실수로 나갔을 때 <b>[다시 들어가기]</b>. <br>보내 주신 약속 화면의 방식으로 다시 그렸어요: <b>약속 화면 한 장</b>에 날짜·시간·미리 알림이 줄로 놓이고, 날짜는 <b>달력</b>, 시간은 <b>돌림판</b>으로 고릅니다. 온라인이라 장소 고르기는 없어요.</p>
+<div class="flow"><b>① 채팅방 버튼</b>→<b>② 약속 화면</b>→<b>③ 약속 카드</b>→<b>④ 알림</b>→<b>⑤ 입장하기</b>→<b>⑥ 함뜨</b></div>
+<h2><em>①</em> 채팅방 위 [약속잡기]</h2>
+<p class="cap">맺어진 뜨친과의 대화방에만 보여요. 누르면 약속 화면이 열립니다.</p>
+<div class="ph"><div class="sc h400"><div class="rt"><div class="bk"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></div><div class="av" style="background:#c9b79c"></div><b>포근한실</b><div class="kt ring"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>약속잡기</div></div>
+  <div class="ms"><div class="m t">저녁에 주로 떠요. 이번 주에 같이 뜰까요?</div><div class="m i">좋아요! 수요일 8시 20분 어때요?</div><div class="m t">좋아요 😊</div></div><div class="inb"><span>메시지 보내기</span><em><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12l16-8-6 16-3-6z"/></svg></em></div>
+</div></div>
+<h2><em>②</em> 약속 화면</h2>
+<p class="cap">처음 열면 오늘 날짜와 가까운 시간이 들어 있어요. 줄을 누르면 고르는 창이 아래에서 올라옵니다. 미리 알림은 켜진 채(15분 전)로 시작해요.</p>
+<div class="ph" style="margin-bottom:12px"><div class="sc h560"><div class="fm"><div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h3>온라인 함뜨 약속</h3><div class="sub">포근한실 님과 둘이서</div><div class="row"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b>날짜</b><span class="">12월 9일 수요일<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="row"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><b>시간</b><span class="">오후 8:20<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-6.500 8 6.500V20H4z"/><path d="M10 20v-5h4v5"/></svg><b>어디서</b><span class="mu">온라인 · 함뜨 방</span></div><div class="row nb"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500h4"/></svg><b>약속 전 미리 알림</b><div class="tg"></div></div><div class="pre"><span>5분 전</span><span class="on">15분 전</span><span>30분 전</span><span>1시간 전</span><span>2시간 전</span></div><div class="big">약속 만들기</div></div></div></div>
+<div class="cap" style="font-weight:700;color:var(--pd)">날짜 줄을 누르면 — 달력</div>
+<div class="ph" style="margin-bottom:12px"><div class="sc h560"><div class="fm"><div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h3>온라인 함뜨 약속</h3><div class="sub">포근한실 님과 둘이서</div><div class="row hi"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b>날짜</b><span class="">12월 7일 월요일<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="row"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><b>시간</b><span class="">오후 8:00<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-6.500 8 6.500V20H4z"/><path d="M10 20v-5h4v5"/></svg><b>어디서</b><span class="mu">온라인 · 함뜨 방</span></div><div class="row nb"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500h4"/></svg><b>약속 전 미리 알림</b><div class="tg"></div></div><div class="pre"><span>5분 전</span><span class="on">15분 전</span><span>30분 전</span><span>1시간 전</span><span>2시간 전</span></div><div class="big">약속 만들기</div><div class="dimf"></div><div class="bs"><h5>날짜</h5><div class="mo">2026년 12월<i>‹›</i></div><div class="cal"><em>일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em>토</em><span></span><span></span><span class="p">1</span><span class="p">2</span><span class="p">3</span><span class="p">4</span><span class="p">5</span><span class="p">6</span><span class="t">7</span><span class="">8</span><span class="on">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span></div><div class="big">확인</div></div></div></div></div>
+<div class="cap" style="font-weight:700;color:var(--pd)">시간 줄을 누르면 — 돌림판(5분 단위)</div>
+<div class="ph"><div class="sc h560"><div class="fm"><div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h3>온라인 함뜨 약속</h3><div class="sub">포근한실 님과 둘이서</div><div class="row"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b>날짜</b><span class="">12월 9일 수요일<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="row hi"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><b>시간</b><span class="">오후 8:00<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-6.500 8 6.500V20H4z"/><path d="M10 20v-5h4v5"/></svg><b>어디서</b><span class="mu">온라인 · 함뜨 방</span></div><div class="row nb"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500h4"/></svg><b>약속 전 미리 알림</b><div class="tg"></div></div><div class="pre"><span>5분 전</span><span class="on">15분 전</span><span>30분 전</span><span>1시간 전</span><span>2시간 전</span></div><div class="big">약속 만들기</div><div class="dimf"></div><div class="bs"><h5>시간</h5><div class="wh"><ul class=""><li></li><li>오전</li><li class=on>오후</li><li></li><li></li></ul><ul class=""><li>06</li><li>07</li><li class=on>08</li><li>09</li><li>10</li></ul><ul class=""><li>10</li><li>15</li><li class=on>20</li><li>25</li><li>30</li></ul></div><div class="big">확인</div></div></div></div></div>
+<h2><em>③</em> 약속 카드 — 누르지 않아도 바로 약속</h2>
+<p class="cap">이미 대화로 정한 시간이라 <b>[좋아요] 단계는 없어요.</b> [약속 만들기]를 누르는 순간 두 분 모두에게 약속이 정해지고, 상대에게는 알림이 한 번 가요. 시간이 안 맞으면 누구든 [시간 바꾸기]·[약속 취소].</p>
+<div class="cap" style="font-weight:700;color:var(--pd)">받은 쪽 화면</div>
+<div class="ph" style="margin-bottom:12px"><div class="sc lock" style="padding-bottom:16px">
+  <div class="pn"><div class="lg">🧶</div><div><b>knitup</b><span>달빛코바늘 님이 온라인 함뜨 약속을 잡았어요 · 수요일 오후 8:20</span></div></div>
+</div></div>
+<div class="ph"><div class="sc h520"><div class="rt"><div class="bk"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></div><div class="av" style="background:#b9c6b0"></div><b>달빛코바늘</b><div class="kt"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>약속잡기</div></div>
+  <div class="ms"><div class="m i">좋아요! 수요일 8시 20분 어때요?</div>
+  <div class="inv"><div class="hd"><svg class="ic" viewBox="0 0 24 24"><use href="#yarn"/></svg><b>온라인 함뜨 약속</b></div><div class="when">12월 9일(수) 오후 8:20<small>달빛코바늘 님이 약속을 잡았어요</small></div><div class="ok2">✓ 약속했어요 · 15분 전에 알려 드려요</div><div class="go off">수요일 오후 8:20 에 열려요</div><div class="lnk"><span>시간 바꾸기</span><span>약속 취소</span></div></div>
+  <div class="nudge"><u>🔔</u><div><b>알림을 켜 두세요</b>약속 시간에 놓치지 않게 알려 드려요</div><em>알림 켜기</em></div>
+  </div><div class="inb"><span>메시지 보내기</span><em><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12l16-8-6 16-3-6z"/></svg></em></div>
+</div></div>
+<p class="cap" style="margin-top:9px">알림 켜기 줄은 알림을 꺼 둔 분에게만 보여요. 약속을 잡은 쪽 화면에도 같은 카드가 오른쪽에 올라가요.</p>
+<h2><em>④</em> 알림 두 번 — 미리 알림과 약속 시간</h2>
+<p class="cap">두 분 모두에게 가요. 누르면 그 뜨친과의 채팅방이 바로 열립니다.</p>
+<div class="ph"><div class="sc lock">
+  <div class="tm">8:20</div>
+  <div class="pn"><div class="lg">🧶</div><div><b>knitup · 지금</b><span>포근한실 님과 온라인 함뜨 시간이에요</span></div></div>
+  <div class="pn" style="opacity:.8"><div class="lg">🧶</div><div><b>knitup · 15분 전</b><span>15분 뒤 포근한실 님과 온라인 함뜨가 있어요</span></div></div>
+</div></div>
+<h2><em>⑤</em> 채팅방에서 [입장하기]</h2>
+<p class="cap">약속 시간이 되면 카드의 버튼이 녹색으로 바뀌어요. 먼저 들어온 사람이 있으면 '기다리고 있어요'가 보입니다.</p>
+<div class="ph"><div class="sc h400"><div class="rt"><div class="bk"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></div><div class="av" style="background:#c9b79c"></div><b>포근한실</b><div class="kt"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>약속잡기</div></div>
+  <div class="ms">
+  <div class="inv i"><div class="hd"><svg class="ic" viewBox="0 0 24 24"><use href="#yarn"/></svg><b>온라인 함뜨 약속</b></div><div class="when">12월 9일(수) 오후 8:20<small>포근한실 님이 기다리고 있어요</small></div><div class="go">입장하기</div></div>
+  <div class="sys">🔔 온라인 함뜨 시간이에요</div>
+  </div><div class="inb"><span>메시지 보내기</span><em><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12l16-8-6 16-3-6z"/></svg></em></div>
+</div></div>
+
+<h2><em>⑥</em> 입장 → 함께 뜨기</h2>
+<p class="cap">지금 있는 화면 그대로예요. 카메라를 켤지 고르고, 켜지 않아도 캐릭터로 앉아 글로 이야기해요.</p>
+<div class="ph" style="margin-bottom:12px"><div class="sc h440 dk"><div class="top2"><div class="out"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</div><div class="tt"><b>온라인 함뜨</b><span>함께 뜨는 자리</span></div><div class="c"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/><path d="M4 4l16 16"/></svg></div><div class="c"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path d="M4 4l16 16"/></svg></div></div>
+  <div class="start"><h3>뜨친과 함께 뜨는 자리예요</h3><div class="who"><span>달빛코바늘</span><span>나</span></div><p>손과 뜨개만 비춰 주세요.<br>이 자리에는 두 분만 있어요.</p><div class="big">카메라 켜고 함께 뜨기</div><div class="sm">켜지 않고 함께 앉기</div></div>
+</div></div>
+<div class="ph"><div class="sc h520 dk"><div class="top2"><div class="out"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</div><div class="tt"><b>온라인 함뜨</b><span>함께 뜨는 중 · 12분</span></div><div class="c on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/></svg></div><div class="c"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path d="M4 4l16 16"/></svg></div></div>
+  <div class="grid"><div class="v avt"><div class="fig"><u>🧶</u>캐릭터가<br>앉아 뜨는 모습</div><span class="nm">달빛코바늘</span></div><div class="v a me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div>
+    <div class="say"><i><b>달빛코바늘</b>오늘은 소매 시작했어요</i></div>
+    <div class="chat"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>뜨친에게 말하기</div></div>
+</div></div>
+
+<h2><em>⑦</em> 실수로 나갔을 때 — [다시 들어가기]</h2>
+<p class="cap">[일어나기]를 누르면 채팅방으로 돌아오고, 카드의 버튼은 [다시 들어가기]로 남아요. 앱을 껐다 켜도 같아요. 나갈 때 "정말 나갈까요?"는 묻지 않습니다.</p>
+<div class="ph"><div class="sc h400"><div class="rt"><div class="bk"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></div><div class="av" style="background:#c9b79c"></div><b>포근한실</b><div class="kt"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>약속잡기</div></div>
+  <div class="ms">
+  <div class="inv i"><div class="hd"><svg class="ic" viewBox="0 0 24 24"><use href="#yarn"/></svg><b>온라인 함뜨 약속</b></div><div class="when">12월 9일(수) 오후 8:20<small>포근한실 님이 기다리고 있어요</small></div><div class="go">다시 들어가기</div></div>
+  <div class="sys">방에서 나왔어요</div>
+  </div><div class="inb"><span>메시지 보내기</span><em><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12l16-8-6 16-3-6z"/></svg></em></div>
+</div></div>
+
+<h2><em>⑧</em> 함뜨가 끝나면</h2>
+<p class="cap">두 분이 모두 나가고 5분이 지나거나 약속 시간에서 1시간이 지나면 카드가 '끝났어요'로 바뀌어요. 다음 약속은 같은 버튼으로 다시 잡습니다.</p>
+<div class="ph"><div class="sc h400"><div class="rt"><div class="bk"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></div><div class="av" style="background:#c9b79c"></div><b>포근한실</b><div class="kt"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>약속잡기</div></div>
+  <div class="ms">
+  <div class="inv i"><div class="hd"><svg class="ic" viewBox="0 0 24 24"><use href="#yarn"/></svg><b>온라인 함뜨 약속</b></div><div class="when">12월 9일(수) 오후 8:20<small>포근한실 님과 둘이서</small></div><div class="go w">끝났어요 · 32분</div></div>
+  <div class="m t">덕분에 소매 한쪽 다 떴어요!</div><div class="m i">저도요 😊 다음엔 카페에서 같이 떠요</div>
+  </div><div class="inb"><span>메시지 보내기</span><em><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12l16-8-6 16-3-6z"/></svg></em></div>
+</div></div>
+
+<div class="box"><b>제가 정해 넣은 것(바꿔 주세요)</b>· 약속은 [약속 만들기]를 누르는 순간 정해져요(상대가 누를 것 없음)<br>· 날짜는 달력에서 아무 날이나 · 시간은 5분 단위<br>· 미리 알림은 켜진 채 15분 전으로 시작 — 약속을 만든 사람이 고른 값이 두 분 모두에게 적용<br>· 약속 시간 정각에도 한 번 더 알림<br>· 위 버튼 이름은 [약속잡기], 화면 제목은 '온라인 함뜨 약속'<br>· [입장하기]·[다시 들어가기]는 약속 시간부터 1시간 동안 · 처음에는 둘이서만</div>
+<div class="box"><b>보내 주신 화면에서 뺀 것</b>· 장소 고르기 — 온라인이라 '온라인 · 함뜨 방'으로 고정<br>· 캘린더에 추가 — 휴대폰 달력에 넣으려면 앱에 새 부품이 필요해요. 원하시면 다음 단계로 넣겠습니다</div>
+</body></html>
