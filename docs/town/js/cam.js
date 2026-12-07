@@ -3,7 +3,7 @@
 //          ② 기기끼리 바로(P2P) — 열쇠가 없거나 시안(탭끼리)일 때
 // 연결 신호는 앱 안에서는 Supabase Realtime(부모 창이 넘겨 준 KN_TOWN_SB), 시안에서는 같은 브라우저의 탭끼리(BroadcastChannel).
 // 시험: 주소에 ?fakecam 을 붙이면 카메라 대신 그림으로 만든 영상을 보낸다.
-const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+let ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
 const FAKE = new URLSearchParams(location.search).has('fakecam');
 const uid = Math.random().toString(36).slice(2, 10);
 let room = null, tx = null, name = '나', cb = {}, box = null, myT, bCam, bFlip, bMic, fakeId = 0;
@@ -304,7 +304,7 @@ export const Cam = {
     titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null }); }); };
     mode = 'p2p'; count();
-    if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; }).catch(() => {}).then(go); else go();
+    if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; if (mode === 'sfu') return fn('ice').then(x => { if (x && Array.isArray(x.iceServers) && x.iceServers.length) ICE = x.iceServers; }); }).catch(() => {}).then(go);   // 통신사 망처럼 바로 이어지지 않는 곳은 중계 길(TURN)로 돌아간다 else go();
   },
   leave() {
     if (!room) return; const mn = box && box.querySelector('#camMenu'); if (mn) mn.classList.remove('on'); try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }

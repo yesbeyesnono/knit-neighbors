@@ -1,6 +1,7 @@
 // 뜨개 마을 '카메라로 함께 뜨기' — 영상 중계(Cloudflare Realtime SFU)를 대신 불러 주는 창구(2026-12-07 대표: 한 자리에 열 명도 서로 보이게).
 // 앱은 영상을 Cloudflare 로 보내고 받는다. 그 연결을 만드는 요청(세션 만들기 · 내 영상 올리기 · 이웃 영상 받기)만 이 함수를 거친다.
 // 영상·소리는 이 함수를 지나가지 않고, 어디에도 저장하지 않는다.
+// 환경변수(선택): CF_TURN_KEY_ID · CF_TURN_KEY_TOKEN (Cloudflare › Realtime › TURN 서버) — 통신사 망처럼 바로 이어지지 않는 기기를 위한 중계 길. 없으면 { iceServers:null }.
 // 환경변수: CF_RTC_APP_ID · CF_RTC_APP_TOKEN (Cloudflare › Realtime › SFU 앱). 값은 어디에도 내보내지 않는다. 없으면 { on:false } — 앱은 기기끼리 바로 잇는 옛 방식으로 돈다.
 // 세션은 만든 사람만 다룬다: 만들 때 서버가 서명한 key 를 함께 주고, 그 뒤 요청마다 확인한다(세션 번호는 같은 자리 이웃에게 알려지기 때문).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -52,6 +53,20 @@ Deno.serve(async (req: Request) => {
       const j = await r.json().catch(() => null);
       return { ok: r.ok, status: r.status, j };
     };
+
+    if (body.op === "ice") {         // 연결 길 목록(STUN + 잠깐 쓰는 TURN 자격). 열쇠 자체는 내보내지 않는다
+      const tid = Deno.env.get("CF_TURN_KEY_ID") ?? "", ttok = Deno.env.get("CF_TURN_KEY_TOKEN") ?? "";
+      if (!tid || !ttok) return json({ iceServers: null });
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${tid}/credentials/generate-ice-servers`, {
+        method: "POST", headers: { Authorization: `Bearer ${ttok}`, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: 21600 }),
+      });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !Array.isArray(j?.iceServers)) { console.error("[town-cam] ice", r.status); return json({ iceServers: null }); }
+      const list = j.iceServers.map((s: { urls?: string | string[]; username?: string; credential?: string }) => ({
+        ...s, urls: (Array.isArray(s.urls) ? s.urls : [String(s.urls ?? "")]).filter((u) => u && !/:53(\?|$)/.test(u)),   // 53번은 브라우저가 막는다
+      })).filter((s: { urls: string[] }) => s.urls.length);
+      return json({ iceServers: list });
+    }
 
     if (body.op === "new") {
       const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
