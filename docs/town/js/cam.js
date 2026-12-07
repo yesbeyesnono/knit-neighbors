@@ -1,7 +1,7 @@
 // 함께 뜨기 카메라: 같은 자리에 앉은 사람끼리 영상(과 마이크)을 직접 주고받는다(P2P, 서버를 거치지 않음).
 // 연결 신호는 앱 안에서는 Supabase Realtime(부모 창이 넘겨 준 KN_TOWN_SB), 시안에서는 같은 브라우저의 탭끼리(BroadcastChannel).
 // 시험: 주소에 ?fakecam 을 붙이면 카메라 대신 그림으로 만든 영상을 보낸다.
-const ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }];
+const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
 const FAKE = new URLSearchParams(location.search).has('fakecam');
 const uid = Math.random().toString(36).slice(2, 10);
 let room = null, tx = null, name = '나', cb = {}, box = null, strip, myT, bCam, bFlip, bMic, fakeId = 0;
@@ -44,24 +44,33 @@ function ui() {
 }
 function tile(nm, mine) {
   const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<video playsinline autoplay></video><i>카메라<br>꺼짐</i><u></u><b></b>';
-  el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => el.classList.toggle('big');
+  el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => { el.classList.toggle('big'); v.play().catch(() => {}); };
   if (mine) strip.prepend(el); else strip.appendChild(el); return { el, v };
 }
 const note = t => { if (cb.note) cb.note(t); };
 const count = () => { if (cb.count) cb.count(peers.size + 1); };
 const sendSt = () => tx && tx.send({ t: 'st', id: uid, cam: !!local.cam, mic: !!local.mic });
 
+function show(P) {
+  const s = P.pc.connectionState, ok = s === 'connected';
+  P.T.el.querySelector('i').innerHTML = ok ? '카메라<br>꺼짐' : (s === 'failed' || P.dead) ? '연결이<br>안 돼요' : '연결 중…';
+  P.T.el.classList.toggle('off', !(ok && P.cam)); if (ok && P.cam) P.T.v.play().catch(() => {});
+}
+function retry(P) {   // 연결이 끊기면 건 쪽이 길을 다시 찾는다(두 번까지)
+  if (!P.offerer || P.tries >= 2 || !tx) { P.dead = true; show(P); return; }
+  P.tries++; P.pc.createOffer({ iceRestart: true }).then(o => P.pc.setLocalDescription(o)).then(() => tx && tx.send({ t: 'offer', id: uid, to: P.id, name, sdp: P.pc.localDescription.sdp })).catch(e => console.warn('[cam] retry', e));
+}
 function feed(P) {
   if (P.vs) P.vs.replaceTrack(local.cam ? local.cam.getVideoTracks()[0] : null).catch(() => {});
   if (P.as) P.as.replaceTrack(local.mic ? local.mic.getAudioTracks()[0] : null).catch(() => {});
 }
 function mkPeer(id, nm, offerer) {
   if (peers.has(id)) return peers.get(id);
-  const pc = new RTCPeerConnection({ iceServers: ICE }), T = tile(nm || '이웃', false), P = { id, pc, T, vs: null, as: null, ms: new MediaStream(), pend: [], ready: false };
-  peers.set(id, P); T.v.srcObject = P.ms;
+  const pc = new RTCPeerConnection({ iceServers: ICE }), T = tile(nm || '이웃', false), P = { id, pc, T, vs: null, as: null, ms: new MediaStream(), pend: [], ready: false, cam: false, offerer: !!offerer, tries: 0, dead: false };
+  peers.set(id, P); show(P);
   pc.onicecandidate = e => { if (e.candidate && tx) tx.send({ t: 'ice', id: uid, to: id, c: e.candidate.toJSON() }); };
-  pc.ontrack = e => { P.ms.addTrack(e.track); T.v.play().catch(() => {}); };
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') drop(id); };
+  pc.ontrack = e => { P.ms = new MediaStream([...P.ms.getTracks().filter(t => t !== e.track), e.track]); T.v.srcObject = P.ms; const go = () => T.v.play().catch(() => {}); go(); e.track.onunmute = go; };
+  pc.onconnectionstatechange = () => { const s = pc.connectionState; if (s === 'closed') { drop(id); return; } if (s === 'connected') { P.dead = false; sendSt(); } show(P); if (s === 'failed') retry(P); };
   if (offerer) {
     P.vs = pc.addTransceiver('video', { direction: 'sendrecv' }).sender; P.as = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender; feed(P);
     pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => tx && tx.send({ t: 'offer', id: uid, to: id, name, sdp: pc.localDescription.sdp })).catch(e => console.warn('[cam] offer', e));
@@ -84,7 +93,7 @@ async function recv(m) {
     }
     else if (m.t === 'answer') { const P = peers.get(m.id); if (P) { await P.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); await flush(P); setTimeout(sendSt, 500); } }
     else if (m.t === 'ice') { const P = peers.get(m.id); if (P) await addIce(P, m.c); }
-    else if (m.t === 'st') { const P = peers.get(m.id); if (P) { P.T.el.classList.toggle('off', !m.cam); P.T.el.classList.toggle('mic', !!m.mic); } }
+    else if (m.t === 'st') { const P = peers.get(m.id); if (P) { P.cam = !!m.cam; P.T.el.classList.toggle('mic', !!m.mic); show(P); } }
     else if (m.t === 'chat') { if (cb.chat) cb.chat(String(m.name || '이웃').slice(0, 20), String(m.text || '').slice(0, 80)); }
     else if (m.t === 'bye') drop(m.id);
   } catch (e) { console.warn('[cam]', m.t, e); }
@@ -123,7 +132,7 @@ export const Cam = {
     camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on');
   },
   chat(text) { if (room && tx) tx.send({ t: 'chat', id: uid, name, text: String(text).slice(0, 80) }); },
-  debug() { return { room, uid, tx: tx && tx.kind, cam: !!local.cam, mic: !!local.mic, peers: [...peers.values()].map(P => ({ id: P.id, state: P.pc.connectionState, ice: P.pc.iceConnectionState, tracks: P.ms.getTracks().map(t => t.kind + ':' + t.readyState + (t.muted ? ':muted' : '')), w: P.T.v.videoWidth, off: P.T.el.classList.contains('off') })) }; },
+  debug() { return { room, uid, tx: tx && tx.kind, cam: !!local.cam, mic: !!local.mic, peers: [...peers.values()].map(P => ({ id: P.id, state: P.pc.connectionState, ice: P.pc.iceConnectionState, tracks: P.ms.getTracks().map(t => t.kind + ':' + t.readyState + (t.muted ? ':muted' : '')), w: P.T.v.videoWidth, off: P.T.el.classList.contains('off'), cam: P.cam, tries: P.tries })) }; },
 };
 addEventListener('pagehide', () => Cam.leave());
 window.__cam = Cam;
