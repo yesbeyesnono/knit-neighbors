@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>시안: 뜨개 일기 알리기 v1</title><style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--ink3:#8A9384;--line:#E2DFD5}
+*{box-sizing:border-box}html,body{margin:0;background:#E9E6DC}
+body{width:420px;font-family:'Malgun Gothic',sans-serif;color:var(--pd);letter-spacing:-.02em;padding:20px 16px 26px}
+h1{font-size:21px;margin:0 0 6px}.sub{color:var(--mut);font-size:13px;margin-bottom:18px;line-height:1.6}
+.col{margin-bottom:28px}.cap{font-weight:800;font-size:15.5px;margin-bottom:3px}
+.desc{font-size:12.6px;color:var(--mut);line-height:1.6;margin-bottom:9px}
+.dim{background:#5b6157;border-radius:24px;padding:26px 22px 16px}
+.card{border-radius:22px;overflow:hidden;background:#fff}
+.art{height:210px;background:var(--pl);position:relative;overflow:hidden}
+.st{position:absolute;width:150px;height:118px;border-radius:14px;border:4px solid #fff;box-shadow:0 4px 12px rgba(34,54,42,.22)}
+.st.a{left:38px;top:54px;transform:rotate(-9deg);background:linear-gradient(140deg,#D9C2A2,#EFE0C6)}
+.st.b{left:112px;top:42px;transform:rotate(3deg);background:linear-gradient(140deg,#C9A37A,#E7CFAE)}
+.st.c{left:186px;top:50px;transform:rotate(10deg);background:linear-gradient(140deg,#B88A62,#D9B48C)}
+.st small{position:absolute;left:8px;bottom:6px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(34,54,42,.55);border-radius:999px;padding:2px 7px}
+.art em{position:absolute;left:0;right:0;top:14px;text-align:center;font-style:normal;font-size:12px;font-weight:800;color:var(--p);letter-spacing:.12em}
+.tx{padding:15px 18px 17px;text-align:center}.tx b{display:block;font-size:17px;margin-bottom:6px}.tx p{margin:0 0 13px;font-size:13.4px;color:var(--mut);line-height:1.6}
+.btn{background:var(--p);color:#fff;border-radius:14px;padding:13px;font-weight:800;font-size:14.6px;text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;margin:13px 0 9px}.dots i{width:6px;height:6px;border-radius:50%;background:#8e958a}.dots i.on{background:#fff}
+.bt{display:flex;justify-content:space-between;color:#e6e8e2;font-size:13px;padding:0 6px}
+.ph{border:5px solid var(--pd);border-radius:26px;overflow:hidden;background:#fff}
+.bar{background:var(--pd);color:#fff;font-weight:800;font-size:15px;padding:13px 16px}
+.news{padding:18px 18px 20px;font-size:13.8px;line-height:1.8}.news h2{font-size:18.5px;margin:0 0 3px}.news .dt{color:var(--ink3);font-size:11.6px;margin-bottom:12px}
+.stp{display:flex;gap:11px;background:var(--bg);border-radius:14px;padding:12px 13px;margin:8px 0}
+.stp i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--p);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+.stp b{display:block;font-size:13.6px}.stp span{font-size:12.4px;color:var(--mut);line-height:1.55;display:block}
+.box{background:var(--pl);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13px;line-height:1.7}
+.pad{padding:12px;background:var(--bg)}
+.post{background:#fff;border-radius:16px;overflow:hidden}
+.post .im{height:170px;background:linear-gradient(140deg,#B88A62,#E7CFAE 60%,#C9A37A)}
+.post .bd{padding:12px 14px 14px}.post b.t{font-size:15px;display:block}.post .mt{font-size:12px;color:var(--mut);margin-top:3px}
+.open{margin-top:11px;border:1.5px solid var(--pl);border-radius:13px;padding:10px 12px;display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--p)}
+.tl{margin-top:10px;border-left:2px solid var(--pl);margin-left:7px;padding-left:14px}
+.tl div{position:relative;display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:12.4px;color:var(--mut);line-height:1.5}
+.tl div:before{content:"";position:absolute;left:-20px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--p)}
+.tl u{flex:none;width:52px;height:52px;border-radius:10px;background:linear-gradient(140deg,#D9C2A2,#EFE0C6);text-decoration:none}
+.tl b{display:block;color:var(--pd);font-size:12.6px}
+.bk{background:#fff;border-radius:16px;padding:16px 14px}
+.stack{height:118px;position:relative;margin-bottom:10px}
+.stack i{position:absolute;left:50%;width:150px;height:100px;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 9px rgba(34,54,42,.2)}
+.stack i:nth-child(1){margin-left:-98px;top:14px;transform:rotate(-8deg);background:#E7D6BD}
+.stack i:nth-child(2){margin-left:-84px;top:9px;transform:rotate(-3deg);background:#DCC3A2}
+.stack i:nth-child(3){margin-left:-70px;top:6px;transform:rotate(3deg);background:#CFAE88}
+.stack i:nth-child(4){margin-left:-56px;top:8px;transform:rotate(8deg);background:linear-gradient(140deg,#B88A62,#E7CFAE)}
+.pg{height:9px;border-radius:999px;background:var(--pl);overflow:hidden}.pg i{display:block;height:100%;width:40%;background:var(--p)}
+.pgt{display:flex;justify-content:space-between;font-size:12.2px;color:var(--mut);margin-top:6px}.pgt b{color:var(--pd)}
+.note{background:#fff;border-radius:16px;padding:13px 15px;font-size:12.6px;line-height:1.75;color:var(--mut)}.note b{color:var(--pd)}
+</style>
+<h1>뜨개 일기 알리기 (시안 v1)</h1>
+<div class="sub">1.0.15 가 스토어에 나온 뒤에 켜는 공지 카드와 소식 글, 그리고 다음에 만들 것 두 가지예요.</div>
+
+<div class="col"><div class="cap">① 앱을 열면 뜨는 공지 카드</div>
+<div class="desc">1.0.15 가 양쪽 스토어에 나온 날 켜요. 새 앱에서는 [자세히 보기]가 ②의 글을 펼쳐 열어요.</div>
+<div class="dim"><div class="card">
+<div class="art"><em>뜨개 일기</em><div class="st a"><small>1일째</small></div><div class="st b"><small>9일째</small></div><div class="st c"><small>완성</small></div></div>
+<div class="tx"><b>뜨개 일기가 생겼어요 🧶</b><p>뜨는 동안 사진과 글을 차곡차곡 남겨요.<br>다 뜨면 그대로 완성작품 인증이 돼요.</p><div class="btn">자세히 보기</div></div>
+</div><div class="dots"><i></i><i></i><i class="on"></i><i></i></div><div class="bt"><span>오늘 그만 보기</span><span>닫기</span></div></div></div>
+
+<div class="col"><div class="cap">② [자세히 보기] — 공지·새 소식 글</div>
+<div class="desc">홈페이지 업데이트 소식에도 같은 글을 올려요.</div>
+<div class="ph"><div class="bar">‹ 공지·새 소식</div><div class="news">
+<h2>뜨개 일기가 생겼어요</h2><div class="dt">knitup · v1.0.15</div>
+완성한 뒤에 한 번에 올리는 <b>완성작품 인증</b>은 그대로예요.<br>여기에 더해, 뜨는 과정을 처음부터 남기는 <b>뜨개 일기</b>가 생겼어요.
+<div class="stp"><i>1</i><div><b>이름만 적고 시작해요</b><span>아래 ＋ 버튼 › 뜨개 일기. 작품 이름 한 줄이면 돼요.</span></div></div>
+<div class="stp"><i>2</i><div><b>뜨는 동안 사진과 글을 남겨요</b><span>오늘 뜬 만큼 사진 한 장, 한 줄이면 충분해요.</span></div></div>
+<div class="stp"><i>3</i><div><b>막히면 물어봐요</b><span>[@ 작가에게 물어보기]로 작가님을 불러 질문할 수 있어요. 이웃들도 댓글로 도와줘요.</span></div></div>
+<div class="stp"><i>4</i><div><b>다 뜨면 완성작품 인증으로</b><span>이름과 걸린 시간이 미리 채워져요. 올리면 그동안의 일기가 작품에 이어져요.</span></div></div>
+<div class="box">완성작품에는 대표 사진 한 장이 보이고, <b>'뜨개 과정'</b>을 누르면 첫 코부터 완성까지가 날짜순으로 펼쳐져요.<br>나에게는 작품의 기록이 되고, 같은 작품을 뜨려는 이웃에게는 가장 좋은 길잡이가 돼요.</div>
+</div></div></div>
+
+<div class="col"><div class="cap">③ 다음에 만들 것 — 완성작품에서 과정 펼치기</div>
+<div class="desc">지금은 '뜨개 과정'을 누르면 일기 화면으로 넘어가요. 이것을 그 자리에서 펼쳐 보이게 바꾸는 안이에요.</div>
+<div class="ph"><div class="pad"><div class="post"><div class="im"></div><div class="bd"><b class="t">꽈배기 가디건</b><div class="mt">걸린 시간 3주 · 꽈배기 · 겉뜨기</div>
+<div class="open"><span>뜨개 과정 · 21일 · 기록 8개</span><span>접기 ⌃</span></div>
+<div class="tl"><div><u></u><span><b>1일째 · 코 잡기</b>실을 받았어요. 게이지부터 떴어요.</span></div><div><u style="background:linear-gradient(140deg,#C9A37A,#E7CFAE)"></u><span><b>9일째 · 몸판</b>꽈배기가 자꾸 반대로 꼬여요 @작가님…</span></div><div><u style="background:linear-gradient(140deg,#B88A62,#D9B48C)"></u><span><b>21일째 · 완성</b>단추까지 달았어요!</span></div></div>
+</div></div></div></div></div>
+
+<div class="col"><div class="cap">④ 다음에 만들 것 — 기록 30개면 작품집</div>
+<div class="desc">일기 기록이 사진첩처럼 한 장씩 포개져 쌓이고, 30개가 되면 PDF 작품집을 만들어 보내 드려요.</div>
+<div class="ph"><div class="pad"><div class="bk">
+<div class="stack"><i></i><i></i><i></i><i></i></div>
+<div class="pg"><i></i></div><div class="pgt"><span>작품집까지 <b>12 / 30</b></span><span>18개 더 쓰면 만들어 드려요</span></div>
+</div>
+<div class="bk" style="margin-top:9px;text-align:center"><b style="font-size:15px">기록 30개를 채우셨어요 🎉</b><div style="font-size:12.8px;color:var(--mut);line-height:1.6;margin:6px 0 12px">그동안의 뜨개 일기를 한 권의 작품집(PDF)으로<br>만들어 가입하신 이메일로 보내 드릴게요.</div><div class="btn">작품집 받기</div></div>
+</div></div></div>
+
+<div class="note"><b>정할 것</b><br>· ①② 문구 — 이대로 좋으면 1.0.15 가 나온 날 켜요.<br>· 영상 — 1.0.15 가 나오면 실제 화면을 20초쯤 녹화해 ②의 글과 홈페이지에 넣을 수 있어요.<br>· ③④ 는 1.0.15 에는 들어가지 않아요(다음 버전).<br>· ④ '30개'는 <b>내 일기 기록을 모두 합쳐 30개</b>로 그렸어요. 작품 하나에 30개라는 뜻이면 알려 주세요.<br>· ④ 이메일 발송은 메일 보내는 서비스가 새로 필요해요. 처음에는 앱에서 PDF 를 바로 내려받게 하는 방법도 있어요.</div>
