@@ -33,7 +33,7 @@
 - 버터 옐로(평소 색과 별개)는 뜨친 신청·축하 팝업과 **지도의 모임 핀**에만(2026-11-20 대표 확정 시안 `map_meetpin_v3` B안: 노란 카드에 '모임' + 날짜 크게 "○월 ○일" + 요일·시간, 이름은 눌러서 봄, 회원 핀보다 항상 위)
 
 ## 3. 구조
-- 앱: `docs/index.html` 한 파일 · 콘솔: `docs/admin.html`(관리자: knitup.official, yesbeyesnono, cocos.jay) · 법적 문서 5개 `docs/*.html` · 뷰어 `docs/viewer.html`(직접 수정 금지, `node tools/build-viewer.js`)
+- 앱: `docs/index.html` 한 파일 · 콘솔: `docs/admin.html`(관리자: knitup.official, yesbeyesnono, cocos.jay + 팀원 한 분 2026-12-07 — 각자 Google 로그인, 비밀번호 공유 없음) · 법적 문서 5개 `docs/*.html` · 뷰어 `docs/viewer.html`(직접 수정 금지, `node tools/build-viewer.js`)
 - GitHub Pages(main `/docs`) → https://yesbeyesnono.github.io/knit-neighbors/ (웹 앱·콘솔 `…/admin.html`)
 - 홈페이지 https://app.knitup.co.kr = 저장소 `yesbeyesnono/knitup-home`. **홈페이지 수정·올리기는 이 세션에서만.** 법적 문서 5개의 원본은 이 저장소 `docs/` — 고쳐 푸시한 날 `gh workflow run sync-legal.yml -R yesbeyesnono/knitup-home` 후 `curl` 확인. 초대장·사용법: `author-invite.html` · `authors.html` · `shops.html` · `shop-guide.html`(주소 끝 `#이름`)
 - **회원 데이터 백업**: 비공개 저장소 `yesbeyesnono/knitup-backup` 의 Actions `daily-db-backup` 이 매일 03:30 KST 전체 사본(pg_dump)을 받아 30일 보관(대표 결정 2026-11-16). 열쇠 `SUPABASE_DB_URL`·`BACKUP_PASSPHRASE` 는 대표가 넣음. **사진 파일**은 같은 실행이 새로 올라온 것만 받아 Cloudflare R2 보관함 `knitup-backup`(대표 계정, 10GB 까지 무료)에 쌓는다(2026-11-17~, 회원 사진은 같은 암호로 잠금) — 그 저장소 README
