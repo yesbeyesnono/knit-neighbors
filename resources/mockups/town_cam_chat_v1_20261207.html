@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함께 뜨기 화면 대화 시안</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F}
+*{box-sizing:border-box;margin:0}body{width:420px;margin:0;background:var(--bg);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 14px 30px}
+h1{font-size:19px;margin-bottom:4px}.lead{font-size:13px;color:var(--mut);line-height:1.55;margin-bottom:16px}
+h2{font-size:15px;margin:22px 0 4px;display:flex;align-items:center;gap:7px}h2 em{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+h2 em.rec{background:#E9B93C;color:#3a2c00}.cap{font-size:12.5px;color:var(--mut);line-height:1.5;margin-bottom:9px}
+.ph{width:300px;height:600px;margin:0 auto;border-radius:30px;background:#111;padding:7px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.sc{position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:var(--pd);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 9px;color:#fff;background:var(--pd)}
+.top .bk{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:15px}
+.top b{font-size:13.5px}.top span{font-size:11px;opacity:.75;display:block;margin-top:1px}
+.top .up{margin-left:auto;background:#fff;color:var(--pd);border-radius:14px;padding:6px 11px;font-size:11.5px;font-weight:700}
+.grid{flex:1;display:grid;gap:3px;background:#111;min-height:0}.g2{grid-template-rows:1fr 1fr}.g4{grid-template:1fr 1fr/1fr 1fr}
+.v{position:relative;overflow:hidden;display:grid;place-items:center}
+.v.a{background:linear-gradient(160deg,#c9b79c,#8d775d)}.v.b{background:linear-gradient(160deg,#b9c6b0,#6f8a70)}.v.c{background:linear-gradient(160deg,#d8c1c1,#9a7676)}.v.d{background:linear-gradient(160deg,#bcc5d6,#70809c)}
+.v.offv{background:#2b4034}.v.offv p{color:var(--pl);font-size:12px;text-align:center;line-height:1.5}
+.v svg{width:58%;max-width:150px;opacity:.95}
+.nm{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.me{outline:3px solid #8fd09c;outline-offset:-3px}.mic{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;font-size:11px;display:grid;place-items:center}
+.say{position:absolute;left:10px;right:10px;bottom:112px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.say i{font-style:normal;align-self:flex-start;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:4px 10px;font-size:11.5px}
+.bar{display:flex;gap:6px;padding:9px 10px 14px;background:var(--pd)}
+.bar div{flex:1;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;text-align:center;padding:8px 0 7px;font-size:10.5px;font-weight:700}
+.bar div u{display:block;text-decoration:none;font-size:17px;margin-bottom:2px}.bar div.on{background:#fff;color:var(--pd)}
+.start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 26px;text-align:center;background:#2b4034;color:#fff}
+.start h3{font-size:16px}.start p{font-size:12px;line-height:1.6;color:var(--pl)}
+.start .big{width:100%;background:#fff;color:var(--pd);border-radius:16px;padding:13px 0;font-size:14.5px;font-weight:800;margin-top:6px}
+.start .sm{font-size:12px;color:var(--pl);text-decoration:underline}
+.who{display:flex;gap:6px;margin-top:2px}.who span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:11.5px}
+.pip{position:absolute;right:10px;top:62px;width:84px;height:112px;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.pip .v{width:100%;height:100%}.pip .nm{font-size:10px;left:5px;bottom:5px}
+.th{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:6px}.th .v{width:54px;height:72px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.35)}.th svg{width:70%}
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 10px;font-size:12px;color:var(--mut)}
+.flow b{background:#fff;border-radius:12px;padding:6px 10px;color:var(--pd);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.box{background:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.65;margin-top:20px}
+.say{bottom:14px}.say i{font-size:12px;padding:5px 11px;max-width:92%}.say i b{font-weight:800;margin-right:5px;color:#cfe6cf}.say i.mine b{color:#ffe7a3}.say i.old{opacity:.45}
+.type{display:flex;gap:6px;padding:8px 10px 0;background:var(--pd)}.type span{flex:1;background:#fff;color:#8a9187;border-radius:14px;padding:9px 12px;font-size:12.5px}.type span.w{color:var(--pd)}.type span.w:after{content:"";display:inline-block;width:1.5px;height:13px;background:var(--p);vertical-align:-2px;margin-left:1px}.type em{font-style:normal;background:#fff;color:var(--pd);border-radius:14px;padding:9px 13px;font-size:12px;font-weight:700}
+.kb{height:150px;background:#cfd3d8;display:grid;place-items:center;color:#6b7078;font-size:12px}
+.row{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow:hidden}.row .v{flex:none;width:58px;height:76px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.4)}.row svg{width:70%}.row .nm{font-size:9.5px;left:4px;bottom:4px;padding:1px 6px}
+.g6{grid-template:1fr 1fr 1fr/1fr 1fr}.g6 svg{width:50%}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><g id="k">
+<circle cx="60" cy="70" r="34" fill="#F3F1EA"/><path d="M34 60c16-10 36-10 52 0M30 74c20-9 40-9 60 0M38 90c14-6 30-6 44 0" stroke="#cdbfa6" stroke-width="3" fill="none"/>
+<path d="M18 26l66 62" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M104 22L40 92" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="16" cy="24" r="6" fill="#fff"/><circle cx="106" cy="20" r="6" fill="#fff"/></g></defs></svg>
+
+<h1>함께 뜨기 — 대화가 오갈 때</h1>
+<p class="lead">대화는 <b>같은 자리에 앉은 이웃에게만</b> 가요. 영상을 가리지 않게 화면 아래에 잠깐(6초) 떴다 사라지고, 한 번에 세 줄까지만 보입니다.</p>
+
+<h2><em>①</em> 이웃이 말을 걸었을 때</h2>
+<p class="cap">말한 사람 이름 + 글. 새 말이 아래에 쌓이고 오래된 것부터 흐려지며 사라져요.</p>
+<div class="ph"><div class="sc"><div class="top"><div class="bk">‹</div><div><b>카페 창가 자리</b><span>2명 함께 뜨는 중</span></div><div class="up">일어나기</div></div>
+  <div class="grid g2" style="position:relative"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span><span class="mic">🎙</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div>
+  <div class="say"><i class="old"><b>윤재롱</b>안녕하세요 🧶</i><i><b>윤재롱</b>이 무늬 몇 단째예요?</i></div></div><div class="bar"><div class="on"><u>📷</u>카메라</div><div><u>🔄</u>앞뒤</div><div><u>🎙</u>마이크</div><div><u>💬</u>대화</div></div>
+</div></div>
+
+<h2><em>②</em> 내가 답할 때 — 💬 대화를 누르면</h2>
+<p class="cap">버튼 줄 바로 위에 입력 칸이 열리고 자판이 올라와요. 영상은 그대로 보이고, 보내면 내 말도 같은 자리에 뜹니다(내 이름은 노란색).</p>
+<div class="ph"><div class="sc"><div class="top"><div class="bk">‹</div><div><b>카페 창가 자리</b><span>2명 함께 뜨는 중</span></div><div class="up">일어나기</div></div>
+  <div class="grid g2" style="position:relative"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span><span class="mic">🎙</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div>
+  <div class="say"><i><b>윤재롱</b>이 무늬 몇 단째예요?</i><i class="mine"><b>나</b>스물두 단이요</i></div></div>
+  <div class="type"><span class="w">코 줄임은 다음 단부터예요</span><em>보내기</em></div><div class="bar"><div class="on"><u>📷</u>카메라</div><div><u>🔄</u>앞뒤</div><div><u>🎙</u>마이크</div><div class="on"><u>💬</u>대화</div></div>
+  <div class="kb">자판</div>
+</div></div>
+
+<h2><em>③</em> 여럿이 이야기할 때</h2>
+<p class="cap">여섯 칸으로 나눠 볼 때도 같은 자리(화면 왼쪽 아래)에 세 줄까지. 누가 말했는지 이름으로 구분해요.</p>
+<div class="ph"><div class="sc"><div class="top"><div class="bk">‹</div><div><b>숲길 작가의 모임</b><span>6명 함께 뜨는 중</span></div><div class="up">일어나기</div></div>
+  <div class="grid g6" style="position:relative"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">숲길 작가</span><span class="mic">🎙</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span></div><div class="v d"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">보리</span></div><div class="v offv"><p>카메라<br>꺼짐</p><span class="nm">솜이</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">단추</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div>
+  <div class="say" style="bottom:34px"><i class="old"><b>보리</b>소매는 몇 코 주웠어요?</i><i><b>숲길 작가</b>겨드랑이에서 8코 더 주워요</i><i><b>솜이</b>저는 구경만 할게요 ☺️</i></div></div><div class="bar"><div class="on"><u>📷</u>카메라</div><div><u>🔄</u>앞뒤</div><div><u>🎙</u>마이크</div><div><u>💬</u>대화</div></div>
+</div></div>
+
+<h2><em>④</em> 한 사람을 크게 볼 때</h2>
+<p class="cap">작은 칸 줄 바로 위에 떠요.</p>
+<div class="ph"><div class="sc"><div class="top"><div class="bk">‹</div><div><b>숲길 작가의 모임</b><span>6명 함께 뜨는 중</span></div><div class="up">일어나기</div></div>
+  <div class="grid" style="position:relative"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">숲길 작가</span><span class="mic">🎙</span></div>
+  <div class="say" style="bottom:96px"><i><b>숲길 작가</b>바늘을 이렇게 뒤에서 넣어요</i><i class="mine"><b>나</b>아, 이제 보여요!</i></div>
+  <div class="row"><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span></div><div class="v d"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">보리</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">단추</span></div></div></div><div class="bar"><div class="on"><u>📷</u>카메라</div><div><u>🔄</u>앞뒤</div><div><u>🎙</u>마이크</div><div><u>💬</u>대화</div></div>
+</div></div>
+
+<div class="box"><b>지금 만들어 둔 것과 같은 점 · 다른 점</b><br>· 같은 점: 아래에 세 줄까지 · 6초 뒤 사라짐 · 💬 를 누르면 입력 칸 · 80자까지<br>· 이 시안에서 더한 것: 이름 색 구분(이웃 연녹색 · 나 노란색), 오래된 줄이 흐려지는 효과<br>· 지난 대화를 다시 보는 목록은 없어요(필요하면 말씀해 주세요)</div>
+</body></html>
