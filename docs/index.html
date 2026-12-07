@@ -3879,7 +3879,7 @@ async function pushStatusText(){ if(!PushN) return ''; try{ const p = await Push
 
 // ============ 채팅 ============
 const SUPPORT_ID = 'e120eb67-b254-4008-92d8-08c95c821e9e';   // 뜨개동네 지기(운영진) 계정
-const SUPPORT_NOTICE = '뜨개동네를 만드는 사람들에게 바로 닿는 창구예요. 궁금한 점, 불편한 점, 바라는 기능을 편하게 남겨 주세요. 먼저 <b>지기 AI</b>가 몇 가지 여쭤보고 대표에게 정확히 전달해요. 답변은 보통 하루 안에 이 채팅으로 드려요.';
+const SUPPORT_NOTICE = '뜨개동네를 만드는 사람들에게 바로 닿는 창구예요. 궁금한 점, 불편한 점, 바라는 기능을 편하게 남겨 주세요. 먼저 <b>지기 AI</b>가 몇 가지 여쭤보고 대표에게 정확히 전달해요.';
 async function openSupportRoom(){
   const { data, error } = await sb.rpc('open_support_room', { p_support: SUPPORT_ID });
   if(error) return toast('채팅방을 열 수 없어요: '+error.message);
