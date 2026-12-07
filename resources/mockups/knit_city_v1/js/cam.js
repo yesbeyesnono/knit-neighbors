@@ -38,6 +38,7 @@ const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-directi
 #camPages{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#camPages::-webkit-scrollbar{display:none}
 .cpg{flex:none;width:100%;height:100%;scroll-snap-align:start;display:grid;gap:3px}
 .cpg.n1{grid-template:1fr/1fr}.cpg.n2{grid-template:1fr 1fr/1fr}.cpg.n4{grid-template:1fr 1fr/1fr 1fr}.cpg.n6{grid-template:1fr 1fr 1fr/1fr 1fr}
+@media (min-aspect-ratio:1/1){.cpg.n2{grid-template:1fr/1fr 1fr}.cpg.n6{grid-template:1fr 1fr/1fr 1fr 1fr}#camRow .ct{width:96px;height:128px}#camStart{padding:0 20%}}
 #camBig{position:absolute;inset:0;display:none}#camBox.focus #camBig{display:block}#camBox.focus #camPages{display:none}
 #camRow{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:2}#camRow::-webkit-scrollbar{display:none}#camBox.focus #camRow{display:flex}
 #camRow .ct{flex:none;width:62px;height:82px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.4)}#camRow .ct b{font-size:9.5px;left:4px;bottom:4px;padding:1px 6px}#camRow .ct i{font-size:9px}#camRow .ct u{display:none}
