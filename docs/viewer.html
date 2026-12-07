@@ -533,7 +533,10 @@ function renderDoc(D,pid){ var wrapEl=document.querySelector('.wrap'), card=docu
   try{ document.getElementById('btnPkg').style.display='none'; }catch(e){}   /* 회원에게는 작가용 버튼을 보이지 않음 */
   var key='knitup_docprog_'+(pid||D.title||''), done={}; try{ done=JSON.parse(localStorage.getItem(key)||'{}')||{}; }catch(e){ done={}; }
   if(window.__docDone&&window.__docDone.done&&(window.__docDone.pid==null||window.__docDone.pid===pid)) done=window.__docDone.done;   /* 앱이 기기에 저장해 둔 체크(앱 안에서는 뷰어가 직접 저장하지 못함) */
-  var tellDone=function(){ try{ if(window.parent&&window.parent!==window) window.parent.postMessage({type:'kn-docprog',pid:pid||null,done:done},'*'); }catch(e){} };
+  var rowKey='knitup_docrow_'+(pid||D.title||''), curRow=0; try{ curRow=parseInt(localStorage.getItem(rowKey)||'0',10)||0; }catch(e){ curRow=0; }
+  if(window.__docDone&&window.__docDone.row>0&&(window.__docDone.pid==null||window.__docDone.pid===pid)) curRow=window.__docDone.row;
+  var tellDone=function(){ try{ if(window.parent&&window.parent!==window) window.parent.postMessage({type:'kn-docprog',pid:pid||null,done:done,row:curRow||0},'*'); }catch(e){} };
+  var saveRow=function(){ try{ localStorage.setItem(rowKey,String(curRow||0)); }catch(e){} };
   var el=function(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
   var total=0, prog=el('div','dv-prog'); box.appendChild(prog); setTimeout(function(){ try{ ovUpdate(); }catch(e){} },60);
   /* 🎨 색 바꿔 보기: 작가가 적어 둔 색 조합(곰·토끼·개구리)을 누르면 기호도의 실 색이 그 색으로 바뀜 — 그림을 새로 받지 않고 화면에서 색만 바꿈 */
@@ -550,6 +553,7 @@ function renderDoc(D,pid){ var wrapEl=document.querySelector('.wrap'), card=docu
   /* 줄여 그린 기호도(R.fold={a,b,gap}): 생략한 단은 물결선 자리의 띠 하나로 */
   var ovBand=function(R,r0,r1){ var F=R.fold, out=[]; var seg=function(a,b,sh){ if(a>b) return; out.push([R.y0+(R.n-1-b)*R.rh+sh,(b-a+1)*R.rh]); }; if(!F){ seg(r0,r1,0); return out; } seg(Math.max(r0,F.b+1),r1,0); if(r0<=F.b&&r1>=F.a) out.push([R.y0+(R.n-1-F.b)*R.rh,F.gap]); seg(r0,Math.min(r1,F.a-1),F.gap-(F.b-F.a+1)*R.rh); return out; };
   var ovUpdate=function(){ if(ovCharts.length!==1) return; var C=ovCharts[0], R=C.rows; C.ov.innerHTML=''; var next=null; var put=function(cls,bd){ var d=document.createElement('i'); d.className=cls; d.style.left=(R.x0*100)+'%'; d.style.width=((R.x1-R.x0)*100)+'%'; d.style.top=(bd[0]*100)+'%'; d.style.height=(bd[1]*100)+'%'; C.ov.appendChild(d); };
+    if(curRow>0){ ovBand(R,0,Math.min(R.n-1,curRow-1)).forEach(function(bd){ put('d',bd); }); if(curRow<R.n){ var nb=ovBand(R,curRow,curRow); nb.forEach(function(bd){ put('n',bd); }); var l0=nb[nb.length-1], lb1=document.createElement('b'); lb1.textContent='지금'; lb1.style.left=(R.x0*100)+'%'; lb1.style.top=((l0[0]+l0[1]/2)*100)+'%'; C.ov.appendChild(lb1); } return; }
     ovRows.forEach(function(q){ var rg=ovRange(q.no,R); if(!rg) return; if(done[q.id]){ ovBand(R,rg[0],rg[1]).forEach(function(bd){ put('d',bd); }); } else if(!next){ next=rg; } });
     if(next){ var bs=ovBand(R,next[0],next[1]); bs.forEach(function(bd){ put('n',bd); }); var lb0=bs[bs.length-1]; var lb=document.createElement('b'); lb.textContent='지금'; lb.style.left=(R.x0*100)+'%'; lb.style.top=((lb0[0]+lb0[1]/2)*100)+'%'; C.ov.appendChild(lb); } };
   var upd=function(){ var n=0; Object.keys(done).forEach(function(k){ if(done[k]) n++; }); prog.textContent=total?('뜬 곳 '+n+' / '+total):''; prog.style.display=total?'':'none'; };
@@ -595,9 +599,63 @@ function renderDoc(D,pid){ var wrapEl=document.querySelector('.wrap'), card=docu
       var mk=function(txt,ttl,fn){ var x=el('button',null,txt); x.type='button'; x.title=ttl; x.addEventListener('click',fn); return x; };
       tools.appendChild(mk('－ 작게','작게',function(){ zoomAt(0.75); })); tools.appendChild(mk('＋ 크게','크게',function(){ if(!zoomed){ var cw=w.clientWidth; setW(Math.max(cw*1.8,natW?natW*1.1:cw*2.6),0.5,0.5,cw/2,w.clientHeight/2); } else zoomAt(1.33); })); tools.appendChild(mk('화면에 맞춤','한눈에 보기',function(){ setW(0,0,0,0,0); })); tools.appendChild(pinB);
       tools.appendChild(el('span',null,'크게 한 뒤에는 잡고 끌어서 움직이고, 마우스 휠·두 손가락으로 키우고 줄입니다')); box.appendChild(tools); })(); }
-    else if(b.type==='instr'){ var t2=el('table'); (b.rows||[]).forEach(function(r,ri){ var id=bi+'-'+ri, tr=el('tr'); var c=el('td','c'), cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!done[id]; cb.setAttribute('aria-label',(r.no||'')+' 떴음'); c.appendChild(cb); tr.appendChild(c); tr.appendChild(el('td','k',r.no||'')); tr.appendChild(el('td','',r.text||'')); tr.appendChild(el('td','n',r.cnt?(r.cnt+'코'):'')); if(done[id]) tr.className='done'; total++; ovRows.push({id:id,no:r.no||''});
-        cb.addEventListener('change',function(){ done[id]=cb.checked; tr.className=cb.checked?'done':''; try{ localStorage.setItem(key,JSON.stringify(done)); }catch(e){} tellDone(); upd(); ovUpdate(); }); t2.appendChild(tr); }); box.appendChild(t2); }
-  }); upd(); return true; }
+    else if(b.type==='instr'){ var t2=el('table'); (b.rows||[]).forEach(function(r,ri){ var id=bi+'-'+ri, tr=el('tr'); var c=el('td','c'), cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!done[id]; cb.setAttribute('aria-label',(r.no||'')+' 떴음'); c.appendChild(cb); tr.appendChild(c); tr.appendChild(el('td','k',r.no||'')); tr.appendChild(el('td','',r.text||'')); tr.appendChild(el('td','n',r.cnt?(r.cnt+'코'):'')); if(done[id]) tr.className='done'; total++; ovRows.push({id:id,no:r.no||'',tr:tr,cb:cb});
+        cb.addEventListener('change',function(){ done[id]=cb.checked; tr.className=cb.checked?'done':''; try{ localStorage.setItem(key,JSON.stringify(done)); }catch(e){}
+          if(ovCharts.length===1&&curRow>0){ var rg0=ovRange(r.no||'',ovCharts[0].rows); if(rg0){ curRow=cb.checked?Math.max(curRow,rg0[1]+1):Math.min(curRow,rg0[0]); saveRow(); pcStatus(); } }   /* 손으로 체크하면 사진으로 맞춘 단도 따라감 */
+          tellDone(); upd(); ovUpdate(); }); t2.appendChild(tr); }); box.appendChild(t2); }
+  });
+  /* 📷 사진으로 진도 맞추기: 편물 사진 위에 맨 아래 단에서 맨 위 단까지 그으면 몇 단인지 세어(기기 안에서만 계산) 그 단까지 진도에 반영 */
+  var pcGray=function(d,w,h){ var g=new Float32Array(w*h); for(var i=0,j=0;i<g.length;i++,j+=4) g[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2]; return g; };
+  var pcCount=function(g,w,h,p0,p1){ var dx=p1.x-p0.x, dy=p1.y-p0.y, L=Math.sqrt(dx*dx+dy*dy), N=Math.max(8,Math.round(L)), ux=dx/L, uy=dy/L, px=-uy, py=ux, hw=Math.max(10,Math.min(70,Math.round(L*0.16))), pr=new Float32Array(N), i, k;
+    for(i=0;i<N;i++){ var sm=0, c=0, bx=p0.x+ux*i, by=p0.y+uy*i; for(k=-hw;k<=hw;k++){ var x=Math.round(bx+px*k), y=Math.round(by+py*k); if(x<0||y<0||x>=w||y>=h) continue; sm+=g[y*w+x]; c++; } pr[i]=c?sm/c:0; }
+    var win=Math.max(5,Math.round(N/7)), pre=new Float32Array(N+1), acc=0, dt=new Float32Array(N); for(i=0;i<N;i++){ acc+=pr[i]; pre[i+1]=acc; } for(i=0;i<N;i++){ var a0=Math.max(0,i-win), b0=Math.min(N,i+win+1); dt[i]=pr[i]-(pre[b0]-pre[a0])/(b0-a0); }
+    var v0=0; for(i=0;i<N;i++) v0+=dt[i]*dt[i]; v0/=N; if(v0<1e-6) return {n:0,conf:0};
+    var lo=3, hi=Math.floor(N/3); if(hi<=lo+1) return {n:0,conf:0}; var ac=[], l; for(l=lo;l<=hi;l++){ var s2=0, n2=N-l; for(i=0;i<n2;i++) s2+=dt[i]*dt[i+l]; ac.push(s2/n2/v0); }
+    var best=-1; for(i=0;i<ac.length;i++) if(ac[i]>best) best=ac[i]; var pick=-1; for(i=1;i<ac.length-1;i++){ if(ac[i]>=ac[i-1]&&ac[i]>=ac[i+1]&&ac[i]>=best*0.6&&ac[i]>0.12){ pick=i; break; } } if(pick<0) return {n:0,conf:Math.max(0,best)};
+    var den=ac[pick-1]-2*ac[pick]+ac[pick+1], off=den?0.5*(ac[pick-1]-ac[pick+1])/den:0, period=lo+pick+Math.max(-0.5,Math.min(0.5,off));
+    for(var m=2;m<=6;m++){ var c0=Math.round(period*m)-lo; if(c0<1||c0>=ac.length-1) break; var bi=c0; for(k=-2;k<=2;k++){ var q=c0+k; if(q>0&&q<ac.length-1&&ac[q]>ac[bi]) bi=q; } if(ac[bi]<best*0.35) break; var d2=ac[bi-1]-2*ac[bi]+ac[bi+1], o2=d2?0.5*(ac[bi-1]-ac[bi+1])/d2:0; period=(lo+bi+Math.max(-0.5,Math.min(0.5,o2)))/m; }
+    var ph=0, bs=1e18; for(var st=0;st<period;st+=0.5){ var su=0, kk=0; for(var t=st;t<N;t+=period){ su+=dt[Math.min(N-1,Math.round(t))]; kk++; } su/=kk; if(su<bs){ bs=su; ph=st; } }
+    return {n:N/period,conf:ac[pick],period:period,phase:ph,N:N}; };
+  var pcStatEl=null, pcStatus=function(){ if(!pcStatEl||ovCharts.length!==1) return; var N=ovCharts[0].rows.n; pcStatEl.textContent=curRow>0?('지금 '+curRow+'단까지 떴어요 (전체 '+N+'단'+(curRow<N?(' · '+(N-curRow)+'단 남음'):' · 다 떴어요')+')'):''; };
+  var setRow=function(n){ if(ovCharts.length!==1) return; var R=ovCharts[0].rows; curRow=Math.max(0,Math.min(R.n,Math.round(n))); saveRow();
+    ovRows.forEach(function(q){ var rg=ovRange(q.no,R); if(!rg) return; var v=(rg[1]<=curRow-1); if(rg[0]>=curRow||v){ done[q.id]=v; if(q.cb) q.cb.checked=v; if(q.tr) q.tr.className=v?'done':''; } });   /* 그 단까지 끝난 줄은 체크, 아직 시작 안 한 줄은 해제, 뜨는 중인 줄은 그대로 */
+    try{ localStorage.setItem(key,JSON.stringify(done)); }catch(e){} tellDone(); upd(); ovUpdate(); pcStatus(); };
+  var pcOpen=function(){ var R=ovCharts[0].rows, wrap=el('div'); wrap.style.cssText='position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(43,39,35,.5); z-index:60; overflow:auto; padding:12px';
+    var pn=el('div'); pn.style.cssText='max-width:560px; margin:0 auto; background:#fff; border-radius:18px; padding:14px 14px 16px'; wrap.appendChild(pn);
+    var hd=el('div',null,'사진으로 진도 맞추기'); hd.style.cssText='font-weight:800; font-size:18px; color:#3F4F22; margin-bottom:8px'; pn.appendChild(hd);
+    var row=el('div'); row.style.cssText='display:flex; gap:8px; margin-bottom:10px'; pn.appendChild(row);
+    var mkPick=function(txt,cap,main){ var lb=el('label',null,txt), inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; if(cap) inp.setAttribute('capture','environment'); inp.style.display='none'; lb.appendChild(inp); lb.style.cssText='flex:1; text-align:center; border-radius:999px; padding:13px 8px; font-weight:700; font-size:16px; cursor:pointer; '+(main?'background:#3F4F22; color:#fff':'background:#fff; color:#3F4F22; border:1px solid #E4E6D9'); row.appendChild(lb); return inp; };
+    var inCam=mkPick('사진 찍기',true,true), inFile=mkPick('사진 고르기',false,false);
+    var cvs=document.createElement('canvas'); cvs.style.cssText='display:none; width:100%; height:auto; border-radius:12px; touch-action:none'; pn.appendChild(cvs);
+    var gd=el('div',null,'편물을 평평하게 펴고, 정면에서 가까이 찍어 주세요.'); gd.style.cssText='font-size:15px; line-height:1.6; margin:10px 2px; color:#3C4043'; pn.appendChild(gd);
+    var big=el('div'); big.style.cssText='font-size:30px; font-weight:800; color:#3F4F22; display:none'; pn.appendChild(big);
+    var why=el('div'); why.style.cssText='font-size:13.5px; color:#6A6E73; margin-top:4px; line-height:1.55'; pn.appendChild(why);
+    var bar=el('div'); bar.style.cssText='display:none; gap:8px; margin-top:12px; flex-wrap:wrap'; pn.appendChild(bar);
+    var mkB=function(txt,main){ var b=el('button',null,txt); b.type='button'; b.style.cssText='border:0; border-radius:999px; padding:12px 14px; font:inherit; font-weight:700; font-size:15px; cursor:pointer; '+(main?'background:#3F4F22; color:#fff; flex:1 1 100%':'background:#EDF2DD; color:#3F4F22; flex:1'); bar.appendChild(b); return b; };
+    var bMinus=mkB('－'), bPlus=mkB('＋'), bGar=mkB('가터뜨기예요'), bAgain=mkB('다시 긋기'), bApply=mkB('',true);
+    var bClose=el('button',null,'닫기'); bClose.type='button'; bClose.style.cssText='margin-top:10px; width:100%; border:1px solid #E4E6D9; background:#fff; border-radius:999px; padding:11px; font:inherit; font-size:15px; cursor:pointer'; pn.appendChild(bClose);
+    var cx2=cvs.getContext('2d'), img=null, gray=null, W=0, H=0, line=null, res=null, adj=0, gar=false, drag=null;
+    var shown=function(){ return (res&&res.n)?Math.max(1,Math.min(R.n,Math.round(res.n*(gar?2:1))+adj)):0; };
+    var draw=function(){ if(!img) return; cx2.putImageData(img,0,0); var L=drag||line; if(!L) return; var z=Math.max(2,W/360); cx2.lineCap='round'; cx2.strokeStyle='rgba(255,255,255,.9)'; cx2.lineWidth=z*2.6; cx2.beginPath(); cx2.moveTo(L.a.x,L.a.y); cx2.lineTo(L.b.x,L.b.y); cx2.stroke(); cx2.strokeStyle='#3F4F22'; cx2.lineWidth=z*1.2; cx2.stroke();
+      if(L===line&&res&&res.n){ var dx=line.b.x-line.a.x, dy=line.b.y-line.a.y, len=Math.sqrt(dx*dx+dy*dy), ux=dx/len, uy=dy/len, px=-uy, py=ux, hw=Math.max(14,len*0.16), k=0; for(var t=res.phase;t<res.N;t+=res.period){ var x=line.a.x+ux*t, y=line.a.y+uy*t, bg=(k%5===0); cx2.strokeStyle=bg?'rgba(232,163,23,.95)':'rgba(255,255,255,.85)'; cx2.lineWidth=z*(bg?1.1:0.6); cx2.beginPath(); cx2.moveTo(x-px*hw,y-py*hw); cx2.lineTo(x+px*hw,y+py*hw); cx2.stroke(); k++; } } };
+    var show=function(){ if(!res) return; big.style.display='block'; bar.style.display='flex'; if(!res.n){ big.textContent='세지 못했어요'; why.textContent='줄무늬가 또렷하지 않아요. 더 가까이, 밝은 곳에서, 편물을 평평하게 펴고 다시 찍어 보세요.'; bApply.style.display='none'; return; }
+      var n=shown(); big.textContent='약 '+n+'단 / 전체 '+R.n+'단'; why.textContent=(res.conf>=0.45?'또렷하게 보여요.':(res.conf>=0.25?'조금 흐릿해요 — 사진 위의 금이 단마다 맞는지 한번 봐 주세요.':'많이 흐릿해요 — 금이 맞지 않으면 －/＋ 로 고치거나 다시 찍어 주세요.'))+(gar?' 가터뜨기는 이랑 하나를 2단으로 셉니다.':''); bGar.style.background=gar?'#3F4F22':'#EDF2DD'; bGar.style.color=gar?'#fff':'#3F4F22'; bApply.style.display=''; bApply.textContent=n+'단까지 진도에 반영'; };
+    var loadF=function(f){ if(!f) return; var im=new Image(); im.onload=function(){ var k=Math.min(1,1400/Math.max(im.width,im.height)); W=Math.round(im.width*k); H=Math.round(im.height*k); cvs.width=W; cvs.height=H; cx2.drawImage(im,0,0,W,H); img=cx2.getImageData(0,0,W,H); gray=pcGray(img.data,W,H); line=null; res=null; adj=0; cvs.style.display='block'; big.style.display='none'; bar.style.display='none'; why.textContent=''; gd.textContent='뜬 곳의 맨 아래 단에서 맨 위 단까지 손가락으로 죽 그어 주세요.'; draw(); try{ URL.revokeObjectURL(im.src); }catch(e){} }; im.src=URL.createObjectURL(f); };
+    inCam.addEventListener('change',function(e){ loadF(e.target.files[0]); }); inFile.addEventListener('change',function(e){ loadF(e.target.files[0]); });
+    var pos=function(e){ var r=cvs.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; };
+    cvs.addEventListener('pointerdown',function(e){ if(!img) return; try{ cvs.setPointerCapture(e.pointerId); }catch(er){} drag={a:pos(e),b:pos(e)}; draw(); });
+    cvs.addEventListener('pointermove',function(e){ if(!drag) return; drag.b=pos(e); draw(); });
+    cvs.addEventListener('pointerup',function(e){ if(!drag) return; drag.b=pos(e); var d=drag; drag=null; var ddx=d.b.x-d.a.x, ddy=d.b.y-d.a.y; if(Math.sqrt(ddx*ddx+ddy*ddy)<40){ draw(); return; } line=d; adj=0; res=pcCount(gray,W,H,line.a,line.b); show(); draw(); });
+    bMinus.addEventListener('click',function(){ adj--; show(); }); bPlus.addEventListener('click',function(){ adj++; show(); }); bGar.addEventListener('click',function(){ gar=!gar; show(); });
+    bAgain.addEventListener('click',function(){ line=null; res=null; big.style.display='none'; bar.style.display='none'; why.textContent=''; draw(); });
+    var close=function(){ try{ document.body.removeChild(wrap); }catch(e){} };
+    bApply.addEventListener('click',function(){ var n=shown(); if(n>0){ setRow(n); close(); } }); bClose.addEventListener('click',close);
+    wrap.addEventListener('click',function(e){ if(e.target===wrap) close(); });
+    document.body.appendChild(wrap); wrap.__pc={load:loadF, stroke:function(a,b){ line={a:a,b:b}; adj=0; res=pcCount(gray,W,H,a,b); show(); draw(); return res; }, apply:function(){ bApply.click(); }, size:function(){ return [W,H]; }}; return wrap; };
+  if(window.__pcOn&&ovCharts.length===1&&ovCharts[0].rows&&ovCharts[0].rows.n>0){ var pcBar=el('div');   /* 보류(2026-12-01): window.__pcOn 을 켜야 보임 */ pcBar.style.cssText='display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:6px 0 12px';
+    var pcBtn=el('button',null,'📷 사진으로 진도 맞추기'); pcBtn.type='button'; pcBtn.style.cssText='border:0; background:#3F4F22; color:#fff; border-radius:999px; padding:11px 16px; font:inherit; font-weight:700; font-size:15px; cursor:pointer'; pcBtn.addEventListener('click',function(){ window.__pcWrap=pcOpen(); });
+    pcStatEl=el('span'); pcStatEl.style.cssText='font-size:14px; color:#3F4F22; font-weight:700'; pcBar.appendChild(pcBtn); pcBar.appendChild(pcStatEl); box.insertBefore(pcBar,prog.nextSibling); pcStatus(); }
+  upd(); return true; }
 document.getElementById('toolsBtn').addEventListener('click',function(){ var wr=document.querySelector('.wrap'); wr.classList.toggle('has-doc'); this.textContent=wr.classList.contains('has-doc')?'사이즈 바꿔 보기 · 실 소요량 계산 (참고용)':'참고용 계산 접기'; try{ render(null); }catch(e){} });
 function loadPackage(pkg,opt){
   opt=opt||{};
