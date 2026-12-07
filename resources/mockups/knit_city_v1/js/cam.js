@@ -6,7 +6,7 @@
 const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
 const FAKE = new URLSearchParams(location.search).has('fakecam');
 const uid = Math.random().toString(36).slice(2, 10);
-let room = null, tx = null, name = '나', cb = {}, box = null, strip, myT, bCam, bFlip, bMic, fakeId = 0;
+let room = null, tx = null, name = '나', cb = {}, box = null, myT, bCam, bFlip, bMic, fakeId = 0;
 const peers = new Map(), local = { cam: null, mic: null, facing: 'environment' };
 
 function parentTest() { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.test); } catch (e) { return false; } }
@@ -22,35 +22,95 @@ function openTx(id, recv, ready) {
   return { kind: 'tab', send: m => bc.postMessage(m), close: () => bc.close() };
 }
 
-const CSS = `#camBox{position:fixed;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 112px);z-index:30;padding:0 8px;display:none;pointer-events:none;font-family:"Noto Sans KR",sans-serif}
-#camBox.on{display:block}#camBox>*{pointer-events:auto}
-#camStrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}#camStrip::-webkit-scrollbar{display:none}
-.ct{position:relative;flex:none;width:96px;height:128px;border-radius:14px;overflow:hidden;background:#22362A;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:width .2s,height .2s}
-.ct.me{outline:2.5px solid #3E6B48}.ct.big{width:210px;height:280px}
+// 화면(시안 town_cam_screen_v2): 자리에 앉으면 화면 전체가 '함께 뜨기'로 넘어간다. 평소에는 똑같이 나눠 보고(여섯 칸까지, 넘으면 옆으로 넘김), 칸을 누르면 그 사람만 크게.
+const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;background:#22362A;color:#fff;font-family:"Noto Sans KR",sans-serif;opacity:0;transform:translateY(18px);transition:opacity .28s,transform .28s;-webkit-user-select:none;user-select:none}
+#camBox.on{display:flex}#camBox.in{opacity:1;transform:none}#camBox button{cursor:pointer}
+#camTop{display:flex;align-items:center;gap:9px;padding:calc(max(10px,env(safe-area-inset-top)) + 4px) 12px 10px}
+#camTop .bk{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;line-height:1}
+#camTop div{min-width:0;flex:1}#camTop b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#camTop span{font-size:11.5px;opacity:.75}
+#camTop .up{flex:none;border:0;border-radius:16px;background:#fff;color:#22362A;padding:8px 13px;font:700 12.5px "Noto Sans KR"}
+#camMain{position:relative;flex:1;min-height:0;background:#111;overflow:hidden}
+#camStart{position:absolute;inset:0;z-index:3;background:#2b4034;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 28px;text-align:center}#camStart[hidden]{display:none}
+#camStart h3{margin:0;font-size:18px}#camStart p{margin:0;font-size:13px;line-height:1.6;color:#DDE8D6}
+#camWho{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#camWho span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:12px}
+#camGo{width:100%;max-width:320px;border:0;border-radius:16px;background:#fff;color:#22362A;padding:14px 0;font:800 15px "Noto Sans KR";margin-top:6px}
+#camSkip{border:0;background:none;color:#DDE8D6;font:500 12.5px "Noto Sans KR";text-decoration:underline;padding:6px}
+#camPages{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#camPages::-webkit-scrollbar{display:none}
+.cpg{flex:none;width:100%;height:100%;scroll-snap-align:start;display:grid;gap:3px}
+.cpg.n1{grid-template:1fr/1fr}.cpg.n2{grid-template:1fr 1fr/1fr}.cpg.n4{grid-template:1fr 1fr/1fr 1fr}.cpg.n6{grid-template:1fr 1fr 1fr/1fr 1fr}
+#camBig{position:absolute;inset:0;display:none}#camBox.focus #camBig{display:block}#camBox.focus #camPages{display:none}
+#camRow{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:2}#camRow::-webkit-scrollbar{display:none}#camBox.focus #camRow{display:flex}
+#camRow .ct{flex:none;width:62px;height:82px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.4)}#camRow .ct b{font-size:9.5px;left:4px;bottom:4px;padding:1px 6px}#camRow .ct i{font-size:9px}#camRow .ct u{display:none}
+#camBig .ct b{left:auto;right:10px;bottom:auto;top:10px}#camBig .ct u{top:40px;right:10px}
+#camHint{position:absolute;left:10px;top:10px;z-index:2;background:rgba(0,0,0,.5);border-radius:12px;padding:4px 10px;font-size:11.5px;font-weight:700;display:none;pointer-events:none}
+#camDots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:5px;z-index:2;pointer-events:none}#camDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}#camDots i.on{background:#fff}#camBox.focus #camDots{display:none}
+.ct{position:relative;overflow:hidden;background:#2b4034;min-width:0;min-height:0;width:100%;height:100%}
+.ct.me{outline:3px solid #8fd09c;outline-offset:-3px}
 .ct video{width:100%;height:100%;object-fit:cover;display:block;background:#22362A}.ct.off video{visibility:hidden}
-.ct i{position:absolute;inset:0;display:none;place-items:center;color:#DDE8D6;font:600 11px "Noto Sans KR";font-style:normal;text-align:center}.ct.off i{display:grid}
-.ct b{position:absolute;left:5px;bottom:5px;max-width:86px;background:rgba(0,0,0,.5);color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ct u{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:#4CC36B;display:none;text-decoration:none}.ct.mic u{display:block}
-#camCtl{display:flex;gap:6px}#camCtl button{border:0;border-radius:16px;padding:7px 12px;font:700 12.5px "Noto Sans KR";background:rgba(255,255,255,.95);color:#22362A;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-#camCtl button.on{background:#3E6B48;color:#fff}#camNote{margin:6px 2px 0;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}`;
+.ct i{position:absolute;inset:0;display:none;place-items:center;color:#DDE8D6;font:600 12px "Noto Sans KR";font-style:normal;text-align:center;line-height:1.5}.ct.off i{display:grid}
+.ct b{position:absolute;left:8px;bottom:8px;max-width:75%;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct u{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;display:none;text-decoration:none}.ct.mic u{display:block}
+#camSay{position:absolute;left:10px;right:10px;bottom:18px;z-index:2;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}#camBox.focus #camSay{bottom:100px}
+#camSay span{background:rgba(0,0,0,.6);border-radius:12px;padding:4px 10px;font-size:12.5px;max-width:100%;word-break:break-all}
+#camType{display:none;gap:6px;padding:8px 10px 0}#camType.on{display:flex}#camType input{flex:1;min-width:0;border:0;border-radius:14px;padding:10px 12px;font:500 15px "Noto Sans KR";-webkit-user-select:text;user-select:text}#camType button{border:0;border-radius:14px;background:#fff;color:#22362A;padding:0 14px;font:700 13px "Noto Sans KR"}
+#camBar{display:flex;gap:6px;padding:9px 10px calc(max(10px,env(safe-area-inset-bottom)) + 4px)}
+#camBar button{flex:1;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;padding:9px 0 8px;font:700 11px "Noto Sans KR"}#camBar button.on{background:#fff;color:#22362A}#camBar button:disabled{opacity:.35}
+#camBar button em{display:block;font-style:normal;font-size:18px;line-height:1.1;margin-bottom:2px}`;
 
+let focusId = null, pages, big, row, hint, dots, sayBox, startBox, whoBox, subT, titleT, typeBox, typeIn, bChat;
+const out = () => { if (cb.leave) cb.leave(); else Cam.leave(); };
 function ui() {
   if (box) return;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   box = document.createElement('div'); box.id = 'camBox';
-  box.innerHTML = '<div id="camStrip"></div><div id="camCtl"><button id="camOn">카메라 켜기</button><button id="camFlip" hidden>앞뒤 바꾸기</button><button id="camMic">마이크 켜기</button></div><p id="camNote">손과 뜨개만 비춰 주세요 · 같은 자리에 앉은 이웃에게만 보여요</p>';
+  box.innerHTML = '<div id="camTop"><button class="bk" aria-label="마을로">‹</button><div><b id="camTitle"></b><span id="camSub"></span></div><button class="up">일어나기</button></div>'
+    + '<div id="camMain"><div id="camPages"></div><div id="camBig"></div><div id="camRow"></div><div id="camHint"></div><div id="camDots"></div><div id="camSay"></div>'
+    + '<div id="camStart"><h3>함께 뜨는 자리예요</h3><div id="camWho"></div><p>손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.</p><button id="camGo">카메라 켜고 함께 뜨기</button><button id="camSkip">켜지 않고 구경만 하기</button></div></div>'
+    + '<div id="camType"><input id="camIn" maxlength="80" placeholder="같은 자리 이웃에게 말하기" enterkeyhint="send"><button id="camSend">보내기</button></div>'
+    + '<div id="camBar"><button id="camOn"><em>📷</em>카메라</button><button id="camFlip" disabled><em>🔄</em>앞뒤</button><button id="camMic"><em>🎙</em>마이크</button><button id="camChat"><em>💬</em>대화</button></div>';
   document.body.appendChild(box);
-  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'keydown']) box.addEventListener(ev, e => e.stopPropagation());
-  strip = box.querySelector('#camStrip'); bCam = box.querySelector('#camOn'); bFlip = box.querySelector('#camFlip'); bMic = box.querySelector('#camMic');
+  for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'wheel', 'keydown', 'keyup']) box.addEventListener(ev, e => e.stopPropagation());
+  const q = id => box.querySelector(id);
+  pages = q('#camPages'); big = q('#camBig'); row = q('#camRow'); hint = q('#camHint'); dots = q('#camDots'); sayBox = q('#camSay'); startBox = q('#camStart'); whoBox = q('#camWho'); subT = q('#camSub'); titleT = q('#camTitle'); typeBox = q('#camType'); typeIn = q('#camIn');
+  bCam = q('#camOn'); bFlip = q('#camFlip'); bMic = q('#camMic'); bChat = q('#camChat');
   bCam.onclick = () => (local.cam ? camOff() : camOn()); bFlip.onclick = flip; bMic.onclick = () => (local.mic ? micOff() : micOn());
+  q('.bk').onclick = out; q('.up').onclick = out;
+  q('#camGo').onclick = () => { startBox.hidden = true; camOn(); }; q('#camSkip').onclick = () => { startBox.hidden = true; };
+  bChat.onclick = () => { const on = typeBox.classList.toggle('on'); bChat.classList.toggle('on', on); if (on) typeIn.focus(); };
+  const send = () => { const t = typeIn.value.trim().slice(0, 80); if (!t) return; typeIn.value = ''; Cam.chat(t); say(name, t); if (cb.chat) cb.chat(name, t); };
+  q('#camSend').onclick = send; typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  pages.addEventListener('scroll', marks, { passive: true });
 }
-function tile(nm, mine) {
+function tile(nm, mine, id) {
   const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<video playsinline autoplay></video><i>카메라<br>꺼짐</i><u></u><b></b>';
-  el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => { el.classList.toggle('big'); v.play().catch(() => {}); };
-  if (mine) strip.prepend(el); else strip.appendChild(el); return { el, v };
+  el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => pick(id);
+  return { el, v };
 }
-const note = t => { if (cb.note) cb.note(t); };
-const count = () => { if (cb.count) cb.count(peers.size + 1); };
+function pick(id) { if (peers.size < 1) return; focusId = focusId === id ? null : id; layout(); }
+function marks() {
+  const n = pages.children.length, k = Math.max(0, Math.min(n - 1, Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth))));
+  dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => '<i' + (i === k ? ' class="on"' : '') + '></i>').join('') : '';
+  if (focusId) { hint.textContent = '다시 누르면 나눠 보기'; hint.style.display = 'block'; } else if (n > 1) { hint.textContent = (k + 1) + ' / ' + n + ' · 옆으로 밀기'; hint.style.display = 'block'; } else hint.style.display = 'none';
+}
+function layout() {
+  if (!box || !myT || !room) return;
+  if (focusId && focusId !== 'me' && !peers.has(focusId)) focusId = null;
+  if (peers.size < 1) focusId = null;
+  const ps = [...peers.values()].map(P => P.T.el), all = ps.slice(0, 5).concat([myT.el], ps.slice(5)), old = [...pages.children];   // 나는 첫 화면의 마지막 칸
+  box.classList.toggle('focus', !!focusId);
+  if (focusId) { const f = focusId === 'me' ? myT.el : peers.get(focusId).T.el; big.appendChild(f); all.forEach(e => { if (e !== f) row.appendChild(e); }); }
+  else for (let i = 0; i < all.length; i += 6) { const g = all.slice(i, i + 6), pg = document.createElement('div'); pg.className = 'cpg n' + (g.length <= 1 ? 1 : g.length === 2 ? 2 : g.length <= 4 ? 4 : 6); g.forEach(e => pg.appendChild(e)); pages.appendChild(pg); }
+  old.forEach(e => e.remove()); marks();
+  box.querySelectorAll('video').forEach(v => { if (v.srcObject) v.play().catch(() => {}); });   // 자리를 옮기면 멈추는 기기가 있다
+  const n = peers.size + 1; subT.textContent = n > 1 ? n + '명 함께 뜨는 중' : '아직 혼자 앉아 있어요';
+  whoBox.innerHTML = ''; for (const P of peers.values()) { const c = document.createElement('span'); c.textContent = P.T.el.querySelector('b').textContent; whoBox.appendChild(c); } const me = document.createElement('span'); me.textContent = '나'; whoBox.appendChild(me);
+}
+function say(nm, t) {
+  if (!sayBox) return; const c = document.createElement('span'); c.textContent = (nm ? nm + ' · ' : '') + t; sayBox.appendChild(c);
+  while (sayBox.children.length > 3) sayBox.firstChild.remove(); setTimeout(() => c.remove(), 6000);
+}
+const note = t => { if (room && box) say('', t); else if (cb.note) cb.note(t); };
+const count = () => { layout(); if (cb.count) cb.count(peers.size + 1); };
 const sendSt = () => tx && tx.send({ t: 'st', id: uid, cam: !!local.cam, mic: !!local.mic, sid: S.pub && S.pub.ready ? S.pub.sid : null });
 
 function show(P) {
@@ -68,7 +128,7 @@ function feed(P) {
 }
 function mkPeer(id, nm, offerer) {
   if (peers.has(id)) return peers.get(id);
-  const pc = new RTCPeerConnection({ iceServers: ICE }), T = tile(nm || '이웃', false), P = { id, pc, T, vs: null, as: null, ms: new MediaStream(), pend: [], ready: false, cam: false, offerer: !!offerer, tries: 0, dead: false };
+  const pc = new RTCPeerConnection({ iceServers: ICE }), T = tile(nm || '이웃', false, id), P = { id, pc, T, vs: null, as: null, ms: new MediaStream(), pend: [], ready: false, cam: false, offerer: !!offerer, tries: 0, dead: false };
   peers.set(id, P); show(P);
   pc.onicecandidate = e => { if (e.candidate && tx) tx.send({ t: 'ice', id: uid, to: id, c: e.candidate.toJSON() }); };
   pc.ontrack = e => { P.ms = new MediaStream([...P.ms.getTracks().filter(t => t !== e.track), e.track]); T.v.srcObject = P.ms; const go = () => T.v.play().catch(() => {}); go(); e.track.onunmute = go; };
@@ -95,7 +155,7 @@ async function fn(op, body) {
 const gathered = pc => (pc.iceGatheringState === 'complete' ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); }));
 function peerS(id, nm) {
   let P = peers.get(id); if (P) return P;
-  P = { id, T: tile(nm || '이웃', false), ms: new MediaStream(), cam: false, mic: false, sid: null, mids: [], sub: { cam: 0, mic: 0 }, tries: 0, dead: false, got: false };
+  P = { id, T: tile(nm || '이웃', false, id), ms: new MediaStream(), cam: false, mic: false, sid: null, mids: [], sub: { cam: 0, mic: 0 }, tries: 0, dead: false, got: false };
   peers.set(id, P); show(P); count(); return P;
 }
 function pubFeed() { const p = S.pub; if (!p) return; p.vs.replaceTrack(local.cam ? local.cam.getVideoTracks()[0] : null).catch(() => {}); p.as.replaceTrack(local.mic ? local.mic.getAudioTracks()[0] : null).catch(() => {}); }
@@ -160,7 +220,7 @@ function recvS(m) {
     if (m.sid && P.sid !== m.sid) { if (P.sid) unsub(P); P.sid = m.sid; P.sub = { cam: 0, mic: 0 }; P.got = false; P.tries = 0; }   // 처음 알았거나, 이웃이 다시 연결했다
     P.cam = !!m.cam; P.mic = !!m.mic; P.T.el.classList.toggle('mic', P.mic); if (P.dead && m.t === 'st') { P.dead = false; P.tries = 0; } want(P); show(P);
   }
-  else if (m.t === 'chat') { if (cb.chat) cb.chat(String(m.name || '이웃').slice(0, 20), String(m.text || '').slice(0, 80)); }
+  else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); if (cb.chat) cb.chat(cn, ct); }
   else if (m.t === 'bye') drop(m.id);
 }
 function sfuStop() { gen++; for (const k of ['pub', 'sub']) { if (S[k]) { try { S[k].pc.close(); } catch (e) { /* 닫힘 */ } S[k] = null; } } S.mid.clear(); S.q = Promise.resolve(); }
@@ -179,7 +239,7 @@ async function recv(m) {
     else if (m.t === 'answer') { const P = peers.get(m.id); if (P) { await P.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); await flush(P); setTimeout(sendSt, 500); } }
     else if (m.t === 'ice') { const P = peers.get(m.id); if (P) await addIce(P, m.c); }
     else if (m.t === 'st') { const P = peers.get(m.id); if (P) { P.cam = !!m.cam; P.T.el.classList.toggle('mic', !!m.mic); show(P); } }
-    else if (m.t === 'chat') { if (cb.chat) cb.chat(String(m.name || '이웃').slice(0, 20), String(m.text || '').slice(0, 80)); }
+    else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); if (cb.chat) cb.chat(cn, ct); }
     else if (m.t === 'bye') drop(m.id);
   } catch (e) { console.warn('[cam]', m.t, e); }
 }
@@ -194,30 +254,31 @@ async function camOn() {
   try { local.cam = FAKE ? fake() : await navigator.mediaDevices.getUserMedia({ video: { facingMode: local.facing, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 15, max: 20 } }, audio: false }); }
   catch (e) { local.cam = null; note('카메라를 켤 수 없어요. 카메라 권한을 확인해 주세요'); return; }
   myT.v.srcObject = local.cam; myT.el.classList.remove('off'); myT.v.play().catch(() => {}); peers.forEach(feed); pubEnsure(); sendSt();
-  bCam.textContent = '카메라 끄기'; bCam.classList.add('on'); bFlip.hidden = FAKE;
+  bCam.classList.add('on'); bFlip.disabled = FAKE;
 }
-function camOff() { if (!local.cam) return; clearInterval(fakeId); local.cam.getTracks().forEach(t => t.stop()); local.cam = null; myT.v.srcObject = null; myT.el.classList.add('off'); peers.forEach(feed); pubFeed(); sendSt(); bCam.textContent = '카메라 켜기'; bCam.classList.remove('on'); bFlip.hidden = true; }
+function camOff() { if (!local.cam) return; clearInterval(fakeId); local.cam.getTracks().forEach(t => t.stop()); local.cam = null; myT.v.srcObject = null; myT.el.classList.add('off'); peers.forEach(feed); pubFeed(); sendSt(); bCam.classList.remove('on'); bFlip.disabled = true; }
 async function flip() { if (!local.cam || FAKE) return; local.facing = local.facing === 'environment' ? 'user' : 'environment'; local.cam.getTracks().forEach(t => t.stop()); local.cam = null; await camOn(); }
 async function micOn() {
   try { local.mic = FAKE ? fakeMic() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }); }
   catch (e) { local.mic = null; note('마이크를 켤 수 없어요. 마이크 권한을 확인해 주세요'); return; }
-  peers.forEach(feed); pubEnsure(); sendSt(); myT.el.classList.add('mic'); bMic.textContent = '마이크 끄기'; bMic.classList.add('on');
+  peers.forEach(feed); pubEnsure(); sendSt(); myT.el.classList.add('mic'); bMic.classList.add('on');
 }
-function micOff() { if (!local.mic) return; local.mic.getTracks().forEach(t => t.stop()); local.mic = null; peers.forEach(feed); pubFeed(); sendSt(); myT.el.classList.remove('mic'); bMic.textContent = '마이크 켜기'; bMic.classList.remove('on'); }
+function micOff() { if (!local.mic) return; local.mic.getTracks().forEach(t => t.stop()); local.mic = null; peers.forEach(feed); pubFeed(); sendSt(); myT.el.classList.remove('mic'); bMic.classList.remove('on'); }
 
 export const Cam = {
   get room() { return room; }, get uid() { return uid; },
   join(id, nm, callbacks = {}) {
     if (room === id) return; if (room) Cam.leave();
     if (!window.RTCPeerConnection) { if (callbacks.note) callbacks.note('이 기기에서는 카메라로 함께 뜨기를 쓸 수 없어요'); return; }
-    ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; strip.innerHTML = ''; myT = tile(name, true); box.classList.add('on');
+    ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; typeBox.classList.remove('on'); bChat.classList.remove('on'); typeIn.value = '';
+    titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null }); }); };
     mode = 'p2p'; count();
     if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; }).catch(() => {}).then(go); else go();
   },
   leave() {
     if (!room) return; try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
-    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on');
+    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus'); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
   },
   chat(text) { if (room && tx) tx.send({ t: 'chat', id: uid, name, text: String(text).slice(0, 80) }); },
   debug() { return { room, uid, mode, pub: S.pub && { sid: !!S.pub.sid, ready: S.pub.ready, state: S.pub.pc.connectionState }, sub: S.sub && { state: S.sub.pc.connectionState, mids: S.mid.size, last: S.last }, tx: tx && tx.kind, cam: !!local.cam, mic: !!local.mic, peers: [...peers.values()].map(P => ({ id: P.id, state: P.pc ? P.pc.connectionState : 'sfu', ice: P.pc ? P.pc.iceConnectionState : '', sid: !!P.sid, dead: !!P.dead, tracks: P.ms.getTracks().map(t => t.kind + ':' + t.readyState + (t.muted ? ':muted' : '')), w: P.T.v.videoWidth, off: P.T.el.classList.contains('off'), cam: P.cam, tries: P.tries })) }; },
