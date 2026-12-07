@@ -1579,7 +1579,7 @@ body.kb #nav{display:none!important}
   </section>
 
   <div id="studioWrap"><div class="sbar"><button type="button" onclick="studioClose()">‹ 닫기</button><span>knitup Studio</span></div><iframe id="studioFrame" title="knitup Studio"></iframe></div>
-  <section class="view" id="v-town"><iframe id="townFrame" title="뜨개 마을"></iframe></section>
+  <section class="view" id="v-town"><iframe id="townFrame" title="뜨개 마을" allow="camera; microphone; autoplay"></iframe></section>
   <div id="myTop" hidden></div>
 
   <nav id="nav">
@@ -2018,7 +2018,7 @@ async function wideSide(force){ const el=$('#wideSide'); if(!FULL || !el || !MQ3
       + `<div class="wsc"><h4>소식·사용법</h4><button type="button" class="wsr" onclick="openHub('news')"><span>공지·새 소식</span><em>›</em></button><button type="button" class="wsr" onclick="openHub('guide')"><span>사용법 보기</span><em>›</em></button></div>`;
   }catch(e){ el.innerHTML=''; } }
 if(FULL){ const wc=document.getElementById('wideCss'); if(wc) wc.media='all'; [MQW,MQ2,MQ3].forEach(m=>m.addEventListener('change',()=>{ navApply(); if(view){ show(view); if(view==='comm') wideSide(true); } })); navApply(); }
-function townOpen(){ const f=$('#townFrame'); if(!f || f.dataset.on) return; f.dataset.on='1'; window.KN_TOWN_ME={ name:(myProfile&&myProfile.nickname)||'나', level:Math.max((myProfile&&myProfile.level_knit)||0, (myProfile&&myProfile.level_crochet)||0), dong:(myProfile&&myProfile.dong_name)||'', homeReg:(c=>c==='50'?'jeju':(c==='42'||c==='51')?'gangneung':'seoul')(String((myProfile&&myProfile.dong_code)||'').slice(0,2)) }; f.src='town/index.html?app=1'; }
+function townOpen(){ const f=$('#townFrame'); if(!f || f.dataset.on) return; f.dataset.on='1'; window.KN_TOWN_ME={ name:(myProfile&&myProfile.nickname)||'나', level:Math.max((myProfile&&myProfile.level_knit)||0, (myProfile&&myProfile.level_crochet)||0), dong:(myProfile&&myProfile.dong_name)||'', test:!!(myProfile&&myProfile.is_test), homeReg:(c=>c==='50'?'jeju':(c==='42'||c==='51')?'gangneung':'seoul')(String((myProfile&&myProfile.dong_code)||'').slice(0,2)) }; window.KN_TOWN_SB=sb; f.src='town/index.html?app=1'; }   // KN_TOWN_SB: 함께 뜨기 카메라의 연결 신호(Realtime)
 
 // ============ 온보딩 ============
 seg('#f_exp', EXP); seg('#f_avail', AVAIL, true);
