@@ -448,6 +448,9 @@ Net.start({ scene, seats: W.seats, region: () => S.region, area: () => S.area, l
   const n = people.find(p => p.id === q.get('at'));
   if (n) { $('load').style.display = 'none'; const g = n.av.group.position, yaw = +(q.get('yaw') || 0.4), d = +(q.get('dist') || 5); n.fixed = n.fixed || 'hold'; n.av.mode = n.av.mode === 'knit' ? 'knit' : 'idle'; n.av.group.rotation.y = yaw;
     player.group.position.set(g.x + Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, 0, g.z - Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6); player.face = yaw; cam.ty = cam.yaw = yaw; cam.td = cam.dist = d; cam.tp = cam.pitch = +(q.get('pitch') || 0.18); if (q.get('night')) $('bNight').click(); } }
+// 온라인 함뜨(앱의 뜨친 대화방 › 약속 카드 › 입장하기): 마을을 걷지 않고 바로 그 약속의 방으로. 두 사람만 아는 번호의 방이라 다른 이웃은 들어오지 못한다
+window.KN_DATE = { join(id, peer) { standUp(); const up = f => { try { if (window.parent !== window && window.parent[f]) return window.parent[f]; } catch (e) { /* 시안 */ } return () => {}; };
+  Cam.join('date:' + id, ME.name, { date: true, title: '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: () => up('kdBlock')() }); } };
 window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT };
 
 if (ME.real) { document.getElementById('meName').textContent = ME.name; document.getElementById('meSub').textContent = ME.level ? `뜨개 ${ME.level}단계` : '뜨개 이웃'; }

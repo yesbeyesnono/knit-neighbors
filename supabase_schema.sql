@@ -2389,3 +2389,7 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 --   짝(ai_result.into)이 이미 합쳐졌거나 어느 인증에도 안 붙은 후보면 자동 확인 대상에 넣는다
 
 -- (번호 없음, 2026-12-07) 문구만: friend_milestone_check 의 텔레그램 글에서 뜨친 '쌍' → '팀'(대표) — pg_get_functiondef 를 replace 해 다시 만듦, 구조 변화 없음
+
+-- 190. 온라인 함뜨 약속 (2026-12-07 대표 확정 시안 friend_knit_v6 · friend_knit_notice_v1 · friend_knit_report_v1, 마이그레이션 knit_dates — 원본 supabase/knit_dates.sql)
+--   표 knit_dates(함수로만, 직접 접근 없음) · knit_date_set(방, 시간, 미리 알림, 약속 id) — 만드는 순간 약속, 대화방에 카드 메시지(card.type 'kdate') · knit_date_cancel · knit_date_beat(입장 + 1분 신호) · knit_date_leave · knit_dates_room(방)
+--   크론 knit-date-tick(1분): 미리 알림·정각 알림(notifications kind remind, link {type:view, view:chats, room}) · 끝난 약속 닫기. 앱 화면은 Lab 판에만

@@ -1190,6 +1190,50 @@ body.kb #nav{display:none!important}
 .view.cov:not(.solid)>.top h1{opacity:0}
 #app:has(.view.on.cov:not(.solid))::before{background:transparent}
 .nl,.nvhead,#wideSide,#chatPh{display:none}
+/* 온라인 함뜨(Lab — 시안 friend_knit_v6 · notice_v1 A · report_v1) */
+#kdBtn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}#kdBtn[hidden]{display:none}#kdBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#kdBar{display:flex;align-items:center;gap:9px;background:var(--color-primary-light);color:var(--color-primary-dark);padding:8px 4px 8px 14px;font-size:.78rem;line-height:1.45;cursor:pointer;position:sticky;top:var(--kdtop,52px);z-index:4}#kdBar[hidden]{display:none}
+#kdBar svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--color-primary);stroke-width:1.7;stroke-linecap:round}#kdBar div{flex:1;min-width:0}#kdBar b{display:block;font-size:.85rem}
+#kdBar button{flex:none;border:0;background:none;width:38px;height:38px;color:var(--color-text-muted);font-size:1rem;cursor:pointer}
+#msgs .bub.kdc{background:var(--color-surface);color:var(--color-primary-dark);padding:0;width:236px;max-width:86%;white-space:normal;overflow:hidden;border:0;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}#msgs .bub.kdc time{padding:0 10px 6px;margin:0}
+.kdcard{text-align:center;padding:12px 12px 10px}.kdcard .kh{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.72rem;font-weight:800;color:var(--color-primary)}.kdcard .kh svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.kdcard .kw{display:block;font-size:1rem;margin:6px 0 2px}.kdcard .ks{font-size:.76rem;color:var(--color-text-muted);line-height:1.5}
+.kdcard .ok2{font-size:.74rem;font-weight:700;color:var(--color-primary);margin-top:8px}
+.kdcard .go{display:block;width:100%;margin-top:9px;border:0;border-radius:12px;background:var(--color-primary);color:#fff;padding:11px 0;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}.kdcard .go.off{background:var(--color-bg);color:var(--color-text-muted);font-weight:700;font-size:.78rem;cursor:default}
+.kdcard .lnk{display:flex;justify-content:center;gap:18px;margin-top:9px;font-size:.74rem;color:var(--color-text-muted)}.kdcard .lnk span{text-decoration:underline;cursor:pointer;padding:3px 2px}
+.kdcard.end .kw{color:var(--color-text-muted);font-weight:600}.kdcard.end .kh{color:var(--color-text-muted)}
+.kdnudge{align-self:center;display:flex;align-items:center;gap:8px;background:var(--color-surface);border-radius:14px;padding:8px 8px 8px 12px;font-size:.74rem;line-height:1.45;color:var(--color-text-muted);max-width:92%;box-shadow:0 1px 4px rgba(0,0,0,.06)}.kdnudge u{text-decoration:none;font-size:1rem}.kdnudge div{flex:1}.kdnudge b{display:block;color:var(--color-primary-dark);font-size:.8rem}
+.kdnudge button{flex:none;border:0;border-radius:12px;background:var(--color-primary);color:#fff;font:inherit;font-size:.76rem;font-weight:800;padding:8px 11px;cursor:pointer}
+.kdfc{align-self:center;width:236px;background:var(--color-surface);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:center;color:var(--color-primary-dark)}.kdfc .pic{height:70px;background:var(--color-primary-dark);display:grid;place-items:center;font-size:2.1rem}
+.kdfc b{display:block;font-size:.86rem;margin:10px 12px 2px}.kdfc p{font-size:.76rem;color:var(--color-text-muted);line-height:1.5;margin:0 12px}.kdfc button{display:block;width:calc(100% - 20px);margin:10px;border:0;border-radius:12px;background:var(--color-primary);color:#fff;padding:10px 0;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.kdsys{align-self:center;font-size:.72rem;color:var(--color-text-muted);background:rgba(255,255,255,.88);border-radius:10px;padding:3px 10px}
+body.kdon #nav,body.kdon #myTop{display:none!important}
+#kdCover{position:fixed;inset:0;z-index:4400;background:var(--color-primary-dark);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:.92rem;font-weight:700}#kdCover[hidden]{display:none}#kdCover div{font-size:2.6rem}
+#kdWrap{position:fixed;inset:0;z-index:4500;display:none;color:var(--color-primary-dark)}#kdWrap.on{display:block}#kdWrap button{font:inherit;cursor:pointer}
+#kdWrap .kdpg{position:absolute;inset:0;background:var(--color-surface);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto}
+#kdWrap .kdpg>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto;flex:none}
+#kdWrap .kx{width:36px!important;height:36px;margin:0 auto 8px -6px!important;border:0;background:none;padding:0;display:grid;place-items:center;align-self:flex-start}#kdWrap .kx svg{width:22px;height:22px;stroke:var(--color-primary-dark);fill:none;stroke-width:2;stroke-linecap:round}
+#kdWrap h3{font-size:1.25rem;margin:0;line-height:1.35}#kdWrap .sub{font-size:.8rem;color:var(--color-text-muted);margin:3px auto 10px}
+#kdWrap .row{display:flex;align-items:center;gap:9px;padding:15px 0;border-bottom:1px solid var(--color-bg);font-size:.9rem;cursor:pointer}#kdWrap .row>svg{width:19px;height:19px;flex:none;fill:none;stroke:var(--color-primary-dark);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#kdWrap .row b{flex:1}#kdWrap .row span{display:flex;align-items:center;gap:4px}#kdWrap .row span.mu{color:var(--color-text-muted)}#kdWrap .row span svg{width:14px;height:14px;stroke:var(--color-text-muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#kdWrap .row.nb{border-bottom:0;padding-bottom:8px;cursor:default}
+#kdWrap .tg{flex:none;width:46px;height:27px;border-radius:14px;border:0;background:#cfd3c8;position:relative;padding:0}#kdWrap .tg:after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}#kdWrap .tg.on{background:var(--color-primary)}#kdWrap .tg.on:after{left:22px}
+#kdWrap .pre{display:flex;gap:5px;padding:2px 0 14px;border-bottom:1px solid var(--color-bg)}#kdWrap .pre[hidden]{display:none}#kdWrap .pre button{flex:1;border:0;background:var(--color-bg);color:var(--color-primary-dark);border-radius:14px;padding:8px 0;font-size:.72rem;font-weight:700;white-space:nowrap}#kdWrap .pre button.on{background:var(--color-primary-dark);color:#fff}
+#kdWrap .big{display:block;border:0;border-radius:14px;background:var(--color-primary);color:#fff;text-align:center;padding:14px 0;font-size:.95rem;font-weight:800}#kdWrap .big:disabled{opacity:.45}#kdWrap .kdpg>.big{margin-top:auto}#kdWrap .big.red{background:#c0392b}
+#kdWrap .dim{position:absolute;inset:0;background:rgba(0,0,0,.42)}#kdSh[hidden]{display:none}
+#kdWrap .bs{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--color-surface);border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#kdWrap .bs h5{font-size:.95rem;margin:0 0 8px}#kdWrap .bs p{font-size:.78rem;color:var(--color-text-muted);margin:0 0 8px;line-height:1.5}#kdWrap .bs .big{width:100%;margin-top:14px}
+#kdWrap .mo{display:flex;align-items:center;font-size:.95rem;font-weight:800;margin-bottom:8px}#kdWrap .mo i{margin-left:auto;font-style:normal;display:flex;gap:4px}#kdWrap .mo button{width:36px;height:36px;border:0;border-radius:50%;background:var(--color-bg);color:var(--color-primary-dark);font-size:1.1rem}#kdWrap .mo button:disabled{opacity:.3}
+#kdWrap .cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;text-align:center;font-size:.85rem}#kdWrap .cal em{font-style:normal;font-size:.68rem;color:var(--color-text-muted);padding-bottom:4px}
+#kdWrap .cal span{height:38px;line-height:38px;width:38px;border-radius:50%;margin:0 auto;cursor:pointer}#kdWrap .cal span.p{color:#c9cdc4;cursor:default}#kdWrap .cal span.t{background:var(--color-bg);font-weight:800}#kdWrap .cal span.on{background:var(--color-primary);color:#fff;font-weight:800}
+#kdWrap .wh{position:relative;display:flex;justify-content:center;gap:6px;height:200px}#kdWrap .whbar{position:absolute;left:8%;right:8%;top:80px;height:40px;border-radius:12px;background:var(--color-bg)}
+#kdWrap .whc{position:relative;width:26%;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;-webkit-overflow-scrolling:touch}#kdWrap .whc::-webkit-scrollbar{display:none}
+#kdWrap .whc b,#kdWrap .whc i{display:block;height:40px;line-height:40px;scroll-snap-align:center;font-size:1.05rem;font-weight:700;font-style:normal;cursor:pointer}
+#kdWrap .tg2{font-size:.7rem;font-weight:800;color:var(--color-primary);background:var(--color-primary-light);border-radius:9px;padding:2px 9px;display:inline-block;width:auto!important;margin:0 auto 6px 0!important;align-self:flex-start}
+#kdWrap .hero{height:96px;border-radius:14px;background:var(--color-primary-dark);display:grid;place-items:center;font-size:2.5rem;margin-top:12px;margin-bottom:8px}
+#kdWrap .st{display:flex;gap:10px;padding:8px 0;font-size:.86rem;line-height:1.5}#kdWrap .st i{font-style:normal;flex:none;width:23px;height:23px;border-radius:50%;background:var(--color-primary);color:#fff;display:grid;place-items:center;font-size:.76rem;font-weight:800}#kdWrap .st b{display:block}#kdWrap .st span{color:var(--color-text-muted);font-size:.78rem}
+#kdWrap .op{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--color-bg);font-size:.9rem;cursor:pointer}#kdWrap .op i{width:19px;height:19px;border-radius:50%;border:2px solid #cfd3c8;flex:none;box-sizing:border-box}#kdWrap .op.on i{border:6px solid var(--color-primary)}
+#kdWrap .ck{display:flex;align-items:center;gap:8px;font-size:.82rem;margin:13px 2px 0}#kdWrap .ck input{width:18px;height:18px;accent-color:var(--color-primary)}
 </style>
 <!-- 넓은 화면(아이패드·폴드) — Lab 판에서만 켜짐(스크립트가 media 를 all 로). 공개 앱은 그대로 -->
 <style id="wideCss" media="not all">
@@ -1354,8 +1398,9 @@ body.kb #nav{display:none!important}
 
   <!-- 채팅방 -->
   <section class="view" id="v-room">
-    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
+    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="kdBtn" onclick="kdOpen()" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>약속잡기</button><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
     <div class="roomstrip" id="roomStrip" onclick="openMeetInfo()" hidden></div>
+    <div id="kdBar" onclick="kdGuide()" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5.500 8.500c4 1.200 9 1.200 13 0M4.500 13c5 2 10 2 15 0M9 4.600c-1 5-1 10 1 14.800M15 4.600c1 5 1 10-1 14.800"/></svg><div><b>온라인 함뜨가 생겼어요</b>만나기 전에 온라인으로 먼저 떠 보세요</div><button type="button" aria-label="닫기" onclick="kdBarX(event)">✕</button></div>
     <div class="msgs" id="msgs"></div>
     <div class="compose kk"><button type="button" class="kkplus" title="사진 보내기" onclick="$('#chatFile').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input id="chatFile" type="file" accept="image/*" hidden onchange="sendChatPhoto(this.files[0]);this.value=''"><div class="kkbox"><textarea id="msgIn" rows="1" placeholder="메시지 입력" maxlength="1000" oninput="kkGrow()" onkeydown="kkKey(event)"></textarea><button type="button" class="kksend" title="보내기" onclick="sendMsg()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
   </section>
@@ -3491,7 +3536,7 @@ async function openLink(l){
     if(l.type==='pattern') return typeof openPattern==='function' ? openPattern(l.id) : go('comm');
     if(l.type==='class'||l.type==='class_manage'){ const { data:p } = await sb.from('shop_posts').select('id,shop_id,author_id').eq('id', l.id).single(); if(!p) return go('comm'); if(p.shop_id) await openShop(p.shop_id); else { myTab='classes'; if(p.author_id===me.id) goMy('thread','classes'); else { await openProfile(p.author_id); const b=document.querySelector('#profTabs [data-t="classes"]'); if(b) b.click(); } } if(l.type==='class_manage') setTimeout(()=>openClassApplicants(l.id), 400); return; }
     if(l.type==='profile'){ if(l.id===me.id){ return goMy(l.tab?'thread':'dash', l.tab); } await openProfile(l.id); if(l.tab){ const b=document.querySelector('#profTabs [data-t=+l.tab+]'); if(b) b.click(); } return; }
-    if(l.type==='view'){ const v=l.view; if(v==='skills') return openSkills(); if(v==='supporters') return openSupporters(); if(v==='stash') return openStash(); if(v==='orders') return openMyOrders(); if(v==='settlement') return openSettlement(); if(v==='store') return openStore(); if(v==='cert') return openCert(); if(v==='author') return openAuthorApply(); if(v==='wave'){ await go('my'); return toggleWave(); } if(v==='hub') return openHub('guide'); if(v==='meets') return questMeet(); if(v==='support') return openSupportRoom(); if(v==='author_page') return (myProfile&&myProfile.is_author)?openAuthorPageEdit():openSupportRoom(); if(v==='shop_edit') return myShop?openShopEdit():openSupportRoom(); if(v==='shopclaim') return openShopClaim(); if(v==='events') return go('comm'); if(v==='certguide') return openCertGuide(); if(v==='ddeuchin'){ await loadEvents(); return ddOn()?openDdeuchin():go('comm'); } if(v==='comm' && ['rank','all','meet','work','dong','friends'].includes(l.tab)){ commFilter=l.tab; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===l.tab)); return go('comm'); }   /* 커뮤니티의 탭까지 바로(1.0.13~ — 옛 앱은 커뮤니티까지만) */ if(['map','comm','chats','my'].includes(v)) return go(v); }
+    if(l.type==='view'){ const v=l.view; if(/^[0-9a-f-]{36}$/.test(String(l.room||''))) return openRoom(l.room);   /* 온라인 함뜨 알림: 그 대화방으로(옛 앱은 채팅 목록까지) */ if(v==='skills') return openSkills(); if(v==='supporters') return openSupporters(); if(v==='stash') return openStash(); if(v==='orders') return openMyOrders(); if(v==='settlement') return openSettlement(); if(v==='store') return openStore(); if(v==='cert') return openCert(); if(v==='author') return openAuthorApply(); if(v==='wave'){ await go('my'); return toggleWave(); } if(v==='hub') return openHub('guide'); if(v==='meets') return questMeet(); if(v==='support') return openSupportRoom(); if(v==='author_page') return (myProfile&&myProfile.is_author)?openAuthorPageEdit():openSupportRoom(); if(v==='shop_edit') return myShop?openShopEdit():openSupportRoom(); if(v==='shopclaim') return openShopClaim(); if(v==='events') return go('comm'); if(v==='certguide') return openCertGuide(); if(v==='ddeuchin'){ await loadEvents(); return ddOn()?openDdeuchin():go('comm'); } if(v==='comm' && ['rank','all','meet','work','dong','friends'].includes(l.tab)){ commFilter=l.tab; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===l.tab)); return go('comm'); }   /* 커뮤니티의 탭까지 바로(1.0.13~ — 옛 앱은 커뮤니티까지만) */ if(['map','comm','chats','my'].includes(v)) return go(v); }
   }catch(e){}
   return openSupportRoom();
 }
@@ -3872,7 +3917,7 @@ if(PushN){
   });
   PushN.addListener('registrationError', e => console.warn('push reg error', e));
   PushN.addListener('pushNotificationReceived', n => { const d=n?.data||{}; if(d.kind==='chat'){ if(view==='room' && roomId===d.room) return; chatDot(); if(n?.body) toast((n.title?n.title+': ':'')+n.body); return; } refreshBadge(); if(n?.body) toast(n.body); });   // 앱을 보고 있을 때 온 알림
-  PushN.addListener('pushNotificationActionPerformed', a => { const d=a?.notification?.data||{}; setTimeout(()=>{ if(!(me && myProfile?.onboarded_at)) return; if(d.kind==='chat' && /^[0-9a-f-]{36}$/.test(d.room||'')){ if(d.support==='1') openSupportRoom(); else openRoom(d.room); } else openActivity(); }, 300); });   // 알림을 눌러 앱이 열렸을 때
+  PushN.addListener('pushNotificationActionPerformed', a => { const d=a?.notification?.data||{}; setTimeout(()=>{ if(!(me && myProfile?.onboarded_at)) return; if(d.kind==='chat' && /^[0-9a-f-]{36}$/.test(d.room||'')){ if(d.support==='1') openSupportRoom(); else openRoom(d.room); } else if(FULL && /^[0-9a-f-]{36}$/.test(d.nid||'')) sb.from('notifications').select('link').eq('id', d.nid).maybeSingle().then(({data})=>{ const l=data?.link; if(l && l.type==='view' && l.room) openLink(l); else openActivity(); }, ()=>openActivity()); else openActivity(); }, 300); });   // 알림을 눌러 앱이 열렸을 때
 }
 async function pushUnregister(){ if(!PushN || !pushToken) return; try{ await sb.rpc('unregister_device_token', { p_token:pushToken }); }catch(e){} }
 async function pushStatusText(){ if(!PushN) return ''; try{ const p = await PushN.checkPermissions(); return p.receive==='granted' ? '켜짐' : p.receive==='denied' ? `꺼짐 · ${PUSH_OS} 설정에서 켤 수 있어요` : '아직 안 정함'; }catch(e){ return ''; } }
@@ -3957,12 +4002,12 @@ async function openRoom(id){
   if(!r) return toast('방을 열 수 없어요');
   roomInfo=r; const others=r.room_members.map(m=>m.profiles).filter(p=>p&&p.id!==me.id);
   $('#roomTitle').textContent = r.kind==='direct'?(others[0]?.nickname||'채팅'):(r.title||others.map(p=>p.nickname).join(', '));
-  roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true;
+  roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true; $('#kdBtn').hidden=true; $('#kdBar').hidden=true; kdInfo=null; clearInterval(kdTimer);
   if(r.kind==='group') sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(roomMeetup.starts_at))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||r.room_members.length}명`; });
   show('room');
   let mq = sb.from('messages').select('*').eq('room_id',id); const leftAt = myRoomState[id]?.left_at; if(leftAt) mq = mq.gt('created_at', leftAt);   // 나갔던 방은 그 뒤의 대화만
   const { data:msgs } = await mq.order('created_at').limit(200);
-  $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach(appendMsg); scrollMsgs();
+  $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach(appendMsg); scrollMsgs(); if(FULL && r.kind==='direct' && !isSupportRoom(r)) kdLoad(id);
   await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id);
   if(roomChan) sb.removeChannel(roomChan);
   roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ appendMsg(p.new); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).subscribe();
@@ -3979,10 +4024,111 @@ function appendMsg(m){
   const mine=m.sender_id===me.id; const el=document.createElement('div'); el.className='bub'+(mine?' me':''); if(m.id!=null) el.dataset.mid=m.id;
   let body = m.body?esc(m.body):''; if(m.place) body += `<div>${ico('location')} ${esc(m.place.name)}${m.place.address?`<div class="muted">${esc(m.place.address)}</div>`:''}</div>`; if(m.photo_url){ body+=`<img class="chatph" alt="" onclick="openPhoto(this.src)">`; if(!m.body) el.classList.add('ph'); }
   if(m.card?.type==='supporters') body += `<div class="card-btns"><button onclick="joinSupporters()">시작하기</button><button class="o" onclick="openSupporterIntro()">자세히 보기</button></div>`; else if(m.card?.type==='supporters_full') body += `<div class="card-btns"><button onclick="joinWaitlist()">2기 알림 신청</button></div>`; else if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')) body += `<div class="card-btns"><button data-u="${esc(m.card.url)}" onclick="guideCard(this)">${esc(m.card.label||'안내 보기')}</button></div>`;
+  if(FULL && m.card?.type==='kdate' && /^[0-9a-f-]{36}$/.test(m.card.id||'')){ el.dataset.kd=m.card.id; body=`<span class="kdtx">${body}</span><div class="kdslot"></div>`; clearTimeout(kdT); kdT=setTimeout(()=>kdLoad(roomId), 150); }   // 온라인 함뜨 약속 카드(공개 앱에서는 글만 보임)
   el.innerHTML = `${!mine&&roomInfo?.kind==='group'?`<span class="who">${esc(nameOf(m.sender_id))}</span>`:''}${!mine&&m.sender_id===SUPPORT_ID?`<span class="who">${m.by_ai?'지기 AI':'뜨개동네 지기'}</span>`:''}${body}<time>${hhmm(m.created_at)}</time>`;
   if(m.photo_url){ const img=el.querySelector('img.chatph'); resolveChatPhoto(img, m.photo_url).then(()=>{ img.onload=scrollMsgs; }); }
   $('#msgs').appendChild(el);
 }
+// ============ 온라인 함뜨 (Lab 만 — 시안 friend_knit_v6 · friend_knit_notice_v1 A안 · friend_knit_report_v1, schema 190) ============
+// 뜨친과의 1:1 대화방 위 [약속잡기] → 약속 화면(날짜·시간·미리 알림) → 대화방의 약속 카드 → 시간이 되면 [입장하기] → 함뜨 방(마을의 카메라 화면, 두 사람만).
+// 약속은 만드는 순간 정해진다(상대가 누를 것 없음). 영상·소리는 저장하지 않는다. 함뜨 방 안에서는 마이 버튼·아래 메뉴를 감춘다(body.kdon — 무심결에 눌러 방 밖으로 나가지 않게)
+let kdInfo=null, kdF=null, kdLive=null, kdT=null, kdTimer=null, kdRep=null;
+const KD_IC={ cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>', clk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>', home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-6.500 8 6.500V20H4z"/><path d="M10 20v-5h4v5"/></svg>', bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500h4"/></svg>',
+  yarn:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5.500 8.500c4 1.200 9 1.200 13 0M4.500 13c5 2 10 2 15 0M9 4.600c-1 5-1 10 1 14.800M15 4.600c1 5 1 10-1 14.800"/></svg>', dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>', x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+const KD_DAY=['일','월','화','수','목','금','토'];
+const KD_REP=[['inappropriate','보기 불편한 영상·행동'],['harassment','욕설·괴롭힘'],['spam','광고·돈 요구·다른 곳으로 유도'],['other','그 밖의 이유']];
+const kdNow=()=>Date.now()-((kdInfo&&kdInfo.skew)||0);
+const kdPre=m=>m===60?'1시간':m===120?'2시간':m+'분';
+function kdHm(h, mi){ return `${h<12?'오전':'오후'} ${h%12||12}:${String(mi).padStart(2,'0')}`; }
+function kdWhen(iso, short){ const d=new Date(iso), t=kdHm(d.getHours(), d.getMinutes()); return short?`${KD_DAY[d.getDay()]}요일 ${t}`:`${d.getMonth()+1}월 ${d.getDate()}일(${KD_DAY[d.getDay()]}) ${t}`; }
+async function kdLoad(room){ if(!FULL || !room) return; try{ const { data, error }=await sb.rpc('knit_dates_room', { p_room:room }); if(error || !data || roomId!==room) return; data.skew=Date.now()-new Date(data.now).getTime(); data.room=room; kdInfo=data; kdPaint(); }catch(e){} }
+function kdCard(d, peer){ const at=new Date(d.at).getTime(), now=kdNow(), who=d.by===me.id?'약속을 잡았어요':`${esc(peer)} 님이 약속을 잡았어요`; let sub='', mid='', lnk='';
+  if(d.status==='cancelled') sub='취소된 약속이에요';
+  else if(d.status==='done') sub=d.mins>0?`끝났어요 · ${d.mins}분 함께 떴어요`:'지난 약속이에요';
+  else if(d.open){ sub=d.peer_in?`${esc(peer)} 님이 기다리고 있어요`:who; mid=`<button class="go" onclick="kdEnter('${d.id}')">${d.me_was?'다시 들어가기':'입장하기'}</button>`; }
+  else if(at>now){ sub=who; mid=`<div class="ok2">✓ 약속했어요${d.pre?` · ${kdPre(d.pre)} 전에 알려 드려요`:''}</div><button class="go off" disabled>${kdWhen(d.at, true)} 에 열려요</button>`; }
+  else sub='지난 약속이에요';
+  const live=d.status==='set' && (d.open || at>now);
+  if(live && !d.me_was) lnk=`<div class="lnk"><span onclick="kdOpen('${d.id}')">시간 바꾸기</span><span onclick="kdCancel('${d.id}')">약속 취소</span></div>`;
+  return `<div class="kdcard${live?'':' end'}"><div class="kh">${KD_IC.yarn}온라인 함뜨</div><b class="kw">${kdWhen(d.at)}</b><div class="ks">${sub}</div>${mid}${lnk}</div>`; }
+async function kdPaint(){ const k=kdInfo; if(!k || k.room!==roomId) return; const box=$('#msgs'), peer=$('#roomTitle').textContent, none=!k.dates.length;
+  $('#kdBtn').hidden=!k.can; let off=false; try{ off=localStorage.getItem('kn_kdbar')==='1'; }catch(e){}
+  const bar=$('#kdBar'); bar.hidden=!(k.can && none && !off); if(!bar.hidden){ const tp=document.querySelector('#v-room .top'); if(tp) bar.style.setProperty('--kdtop', tp.offsetHeight+'px'); }
+  const fc=box.querySelector('.kdfc');   // 뜨친이 된 직후(대화가 아직 몇 줄 없을 때) 방의 첫 카드
+  if(k.can && none && box.querySelectorAll('.bub').length<=5){ if(!fc){ const e=document.createElement('div'); e.className='kdfc'; e.innerHTML='<div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><p>시간을 정하면 두 분 모두에게 알려 드려요</p><button type="button" onclick="kdOpen()">약속잡기</button>'; box.prepend(e); } } else if(fc) fc.remove();
+  const push=PushN ? await pushState() : 'granted'; if(kdInfo!==k || k.room!==roomId) return;
+  box.querySelectorAll('.kdnudge').forEach(e=>e.remove());
+  const last={}; box.querySelectorAll('.bub[data-kd]').forEach(e=>{ last[e.dataset.kd]=e; });   // 같은 약속의 글이 여러 줄이면 맨 아래 것만 카드로
+  box.querySelectorAll('.bub[data-kd]').forEach(e=>{ const d=k.dates.find(x=>x.id===e.dataset.kd), top=last[e.dataset.kd]===e && !!d, slot=e.querySelector('.kdslot'), tx=e.querySelector('.kdtx'); if(!slot) return;
+    e.classList.toggle('kdc', top); tx.hidden=top; slot.innerHTML=top?kdCard(d, peer):'';
+    if(top && d.status==='set' && new Date(d.at).getTime()>kdNow() && push!=='granted'){ const n=document.createElement('div'); n.className='kdnudge'; n.innerHTML='<u>🔔</u><div><b>알림을 켜 두세요</b>약속 시간에 놓치지 않게 알려 드려요</div><button type="button" onclick="kdPushOn()">알림 켜기</button>'; e.after(n); } });
+  clearInterval(kdTimer); if(k.dates.some(d=>d.status==='set')) kdTimer=setInterval(()=>{ if(roomId!==k.room) return clearInterval(kdTimer); if(view==='room') kdLoad(k.room); }, 20000);   // 상대가 들어왔는지·열릴 시간이 됐는지
+}
+async function kdPushOn(){ const st=await pushState(); if(st==='denied') pushHow(); else await pushAsk(); setTimeout(kdPaint, 700); }
+function kdBarX(ev){ ev.stopPropagation(); try{ localStorage.setItem('kn_kdbar','1'); }catch(e){} $('#kdBar').hidden=true; }
+function kdWrap(){ let w=$('#kdWrap'); if(!w){ w=document.createElement('div'); w.id='kdWrap'; document.body.appendChild(w); } return w; }
+function kdClose(){ const w=$('#kdWrap'); if(w){ w.className=''; w.innerHTML=''; } kdF=null; kdRep=null; }
+// 사용법(안내 줄을 누르면). 공개할 때는 공지·새 소식 글로 옮긴다
+function kdGuide(){ if(!FULL) return; const w=kdWrap(), st=(n,a,b)=>`<div class="st"><i>${n}</i><div><b>${a}</b><span>${b}</span></div></div>`; w.className='on';
+  w.innerHTML=`<div class="kdpg"><button type="button" class="kx" onclick="kdClose()" aria-label="닫기">${KD_IC.x}</button><span class="tg2">새 기능</span><h3>뜨친과 온라인으로 함께 떠요<br>— 온라인 함뜨</h3><div class="hero">🧶</div>
+    ${st(1,'채팅방 위 [약속잡기]','뜨친과의 대화방에서 날짜와 시간을 정해요')}${st(2,'약속 시간에 알림','두 분 모두에게 알려 드려요. 알림을 켜 두세요')}${st(3,'채팅방 카드의 [입장하기]','함뜨 방에 두 분만 앉아요')}${st(4,'카메라는 직접 켤 때만','손과 뜨개만 비춰 주세요. 켜지 않아도 괜찮아요')}${st(5,'불편한 일이 있으면 [신고하기]','방 위 오른쪽 … 에 있어요. 영상은 저장되지 않아요')}
+    <div style="height:14px"></div><button type="button" class="big" onclick="kdOpen()">뜨친과 약속 잡으러 가기</button></div>`; }
+// 약속 화면. id 를 주거나 이미 잡아 둔 약속이 있으면 '시간 바꾸기'
+function kdOpen(id){ if(!FULL || !kdInfo || !kdInfo.can || !roomId) return; const cur=kdInfo.dates.find(d=>d.status==='set' && (!id || d.id===id)) || null; let t;
+  if(cur) t=new Date(cur.at); else { t=new Date(Date.now()+30*60000); t.setMinutes(Math.ceil(t.getMinutes()/10)*10, 0, 0); }
+  kdF={ id:cur?cur.id:null, y:t.getFullYear(), m:t.getMonth(), d:t.getDate(), h:t.getHours(), mi:t.getMinutes()-t.getMinutes()%5, pre:(cur&&cur.pre)||15, preOn:cur?cur.pre!=null:true, room:roomId, peer:$('#roomTitle').textContent }; kdForm(); }
+function kdForm(){ const f=kdF; if(!f) return; const w=kdWrap(), dt=new Date(f.y, f.m, f.d); w.className='on';
+  w.innerHTML=`<div class="kdpg"><button type="button" class="kx" onclick="kdClose()" aria-label="닫기">${KD_IC.x}</button><h3>온라인 함뜨 약속</h3><div class="sub">${esc(f.peer)} 님과 둘이서</div>
+    <div class="row" onclick="kdPick('d')">${KD_IC.cal}<b>날짜</b><span>${f.m+1}월 ${f.d}일 ${KD_DAY[dt.getDay()]}요일${KD_IC.dn}</span></div>
+    <div class="row" onclick="kdPick('t')">${KD_IC.clk}<b>시간</b><span>${kdHm(f.h, f.mi)}${KD_IC.dn}</span></div>
+    <div class="row" style="cursor:default">${KD_IC.home}<b>어디서</b><span class="mu">온라인 · 함뜨 방</span></div>
+    <div class="row nb">${KD_IC.bell}<b>약속 전 미리 알림</b><button type="button" class="tg${f.preOn?' on':''}" aria-label="미리 알림" onclick="kdF.preOn=!kdF.preOn;kdForm()"></button></div>
+    <div class="pre"${f.preOn?'':' hidden'}>${[5,15,30,60,120].map(m=>`<button type="button" class="${f.pre===m?'on':''}" onclick="kdF.pre=${m};kdForm()">${kdPre(m)} 전</button>`).join('')}</div>
+    <div style="height:18px"></div><button type="button" class="big" id="kdGo" onclick="kdSave()">${f.id?'시간 바꾸기':'약속 만들기'}</button></div><div id="kdSh" hidden></div>`; }
+// 날짜는 달력, 시간은 돌림판(5분 단위)
+function kdPick(k, y, m){ const f=kdF, sh=$('#kdSh'); if(!f || !sh) return; sh.hidden=false;
+  if(k==='d'){ if(y==null){ y=f.y; m=f.m; } const today=new Date(); today.setHours(0,0,0,0); const first=new Date(y, m, 1).getDay(), n=new Date(y, m+1, 0).getDate(); let c=KD_DAY.map(x=>`<em>${x}</em>`).join('')+'<span class="p"></span>'.repeat(first);
+    for(let d=1; d<=n; d++){ const t=new Date(y, m, d), past=t<today, on=y===f.y && m===f.m && d===f.d; c+=`<span class="${past?'p':on?'on':+t===+today?'t':''}"${past?'':` onclick="kdF.y=${y};kdF.m=${m};kdF.d=${d};kdPick('d')"`}>${d}</span>`; }
+    sh.innerHTML=`<div class="dim" onclick="kdForm()"></div><div class="bs"><h5>날짜</h5><div class="mo">${y}년 ${m+1}월<i><button type="button" aria-label="이전 달" ${new Date(y, m, 1)>today?'':'disabled'} onclick="kdPick('d',${m?y:y-1},${(m+11)%12})">‹</button><button type="button" aria-label="다음 달" onclick="kdPick('d',${m===11?y+1:y},${(m+1)%12})">›</button></i></div><div class="cal">${c}</div><button type="button" class="big" onclick="kdForm()">확인</button></div>`; return; }
+  const col=(id, arr)=>`<div class="whc" id="${id}"><i></i><i></i>${arr.map((x,i)=>`<b data-i="${i}">${x}</b>`).join('')}<i></i><i></i></div>`;
+  sh.innerHTML=`<div class="dim" onclick="kdForm()"></div><div class="bs"><h5>시간</h5><div class="wh"><div class="whbar"></div>${col('kdW0', ['오전','오후'])}${col('kdW1', [1,2,3,4,5,6,7,8,9,10,11,12])}${col('kdW2', ['00','05','10','15','20','25','30','35','40','45','50','55'])}</div><button type="button" class="big" onclick="kdTimeOk()">확인</button></div>`;
+  const set=(id, i)=>{ const e=$('#'+id); e.scrollTop=i*40; e.onclick=ev=>{ const b=ev.target.closest('b'); if(b) e.scrollTo({ top:b.dataset.i*40, behavior:'smooth' }); }; };
+  set('kdW0', f.h<12?0:1); set('kdW1', (f.h%12||12)-1); set('kdW2', Math.floor(f.mi/5)); }
+function kdTimeOk(){ const ix=(id, n)=>Math.max(0, Math.min(n-1, Math.round($('#'+id).scrollTop/40))); const pm=ix('kdW0', 2), h=ix('kdW1', 12)+1; kdF.mi=ix('kdW2', 12)*5; kdF.h=(h%12)+(pm?12:0); kdForm(); }
+async function kdSave(){ const f=kdF; if(!f) return; const at=new Date(f.y, f.m, f.d, f.h, f.mi); if(at.getTime()<Date.now()) return toast('지난 시간이에요. 다시 골라 주세요'); const b=$('#kdGo'); b.disabled=true;
+  const { error }=await sb.rpc('knit_date_set', { p_room:f.room, p_at:at.toISOString(), p_pre:f.preOn?f.pre:null, p_id:f.id });
+  if(error){ b.disabled=false; const m=error.message||''; return toast(/bad_time/.test(m)?'지난 시간이에요. 다시 골라 주세요':/exists/.test(m)?'이미 잡아 둔 약속이 있어요':/not_friend/.test(m)?'뜨친과만 약속을 잡을 수 있어요':'약속을 만들지 못했어요'); }
+  kdClose(); toast(f.id?'약속 시간을 바꿨어요':'약속했어요'); setTimeout(()=>{ if(roomId===f.room){ kdLoad(f.room); scrollMsgs(); } }, 500); }
+async function kdCancel(id){ if(!(await askOk('약속을 취소할까요?', '약속 취소', '닫기'))) return; const { error }=await sb.rpc('knit_date_cancel', { p_id:id }); if(error) toast('취소하지 못했어요'); setTimeout(()=>kdLoad(roomId), 400); }
+// 입장: 서버가 들어가도 된다고 하면 마을의 카메라 화면을 이 약속의 방으로 연다. 안에 있는 동안 1분마다 신호
+async function kdEnter(id){ if(kdLive || !roomId) return; const room=roomId, peer=kdInfo&&kdInfo.peer, peerName=$('#roomTitle').textContent; let r; try{ r=await sb.rpc('knit_date_beat', { p_id:id }); }catch(e){ r={ error:e }; }
+  if(r.error || !r.data || !r.data.ok){ toast(r.data&&r.data.why==='early'?'약속 시간 5분 전부터 들어갈 수 있어요':'지금은 들어갈 수 없어요'); return kdLoad(room); }
+  kdLive={ id, room, peer, peerName, t:setInterval(kdBeat, 60000) }; document.body.classList.add('kdon');
+  let c=$('#kdCover'); if(!c){ c=document.createElement('div'); c.id='kdCover'; document.body.appendChild(c); } c.innerHTML='<div>🧶</div>함뜨 방을 여는 중…'; c.hidden=false;
+  townOpen(); show('town'); kdJoin(0); }
+function kdJoin(n){ if(!kdLive) return; let w=null; try{ w=$('#townFrame').contentWindow; }catch(e){}
+  if(w && w.KN_DATE){ try{ w.KN_DATE.join(kdLive.id, kdLive.peerName); }catch(e){ return kdOut('함뜨 방을 열지 못했어요'); } return setTimeout(()=>{ const c=$('#kdCover'); if(c) c.hidden=true; }, 400); }
+  if(n<200) setTimeout(()=>kdJoin(n+1), 200); else kdOut('함뜨 방을 열지 못했어요'); }
+async function kdBeat(){ const L=kdLive; if(!L) return; let r; try{ r=await sb.rpc('knit_date_beat', { p_id:L.id }); }catch(e){ return; } if(kdLive!==L) return; if(r.error ? r.error.code==='42501' : !(r.data&&r.data.ok)) kdOut('함뜨 방이 닫혔어요'); }
+// 방에서 나올 때(일어나기·닫힘·신고·차단). to 가 'chats' 면 채팅 목록으로, 아니면 그 대화방으로 돌아온다 — 카드의 버튼은 [다시 들어가기]로 남는다
+function kdOut(msg, to){ const L=kdLive; if(!L) return; kdLive=null; clearInterval(L.t); try{ const cw=$('#townFrame').contentWindow; if(cw.__cam) cw.__cam.leave(); }catch(e){} sb.rpc('knit_date_leave', { p_id:L.id }).then(()=>{}, ()=>{});
+  document.body.classList.remove('kdon'); const c=$('#kdCover'); if(c) c.hidden=true; kdClose(); if(msg) toast(msg);
+  if(to==='chats'){ if(roomChan){ sb.removeChannel(roomChan); roomChan=null; } roomId=null; clearInterval(kdTimer); return go('chats'); }
+  openRoom(L.room).then(()=>{ if(roomId!==L.room) return; const s=document.createElement('div'); s.className='kdsys'; s.textContent='방에서 나왔어요'; $('#msgs').appendChild(s); scrollMsgs(); }); }
+window.kdLeft=()=>kdOut();
+// 함뜨 방의 … › 신고하기 / 차단하고 나가기 (마을 화면이 부른다). 영상은 저장하지 않으므로 이유 · 방 안에서 주고받은 글만 남긴다
+window.kdReport=lines=>{ const L=kdLive; if(!L) return; const w=kdWrap(); w.className='on'; kdRep={ lines:(Array.isArray(lines)?lines:[]).map(x=>String(x).slice(0, 110)).slice(-12), reason:null };
+  w.innerHTML=`<div class="dim" onclick="kdClose()"></div><div class="bs"><h5>${esc(L.peerName)} 님을 신고할까요?</h5><p>신고하면 바로 방에서 나와요. 상대에게는 누가 신고했는지 알리지 않아요.</p>${KD_REP.map((r,i)=>`<div class="op" data-i="${i}" onclick="kdRepPick(${i})"><i></i>${r[1]}</div>`).join('')}<label class="ck"><input type="checkbox" id="kdRepBlock" checked>이 회원을 차단하기</label><button type="button" class="big red" id="kdRepGo" disabled onclick="kdRepSend()">신고하고 나가기</button></div>`; };
+function kdRepPick(i){ if(!kdRep) return; kdRep.reason=i; document.querySelectorAll('#kdWrap .op').forEach(e=>e.classList.toggle('on', +e.dataset.i===i)); $('#kdRepGo').disabled=false; }
+async function kdRepSend(){ const L=kdLive, R=kdRep; if(!L || !R || R.reason==null) return; const b=$('#kdRepGo'), blk=$('#kdRepBlock').checked, r=KD_REP[R.reason]; b.disabled=true;
+  const detail=('[온라인 함뜨] '+r[1]+(R.lines.length?'\n방 안에서 주고받은 글:\n'+R.lines.join('\n'):'')).slice(0, 500);
+  const { error }=await sb.from('reports').insert({ reporter_id:me.id, reported_id:L.peer, reason:r[0], detail });
+  if(error && error.code!=='23505'){ b.disabled=false; return toast('신고를 보내지 못했어요. 다시 눌러 주세요'); }
+  if(blk) await kdBlockDo(L.peer);
+  kdOut(null, 'chats'); askNote('신고가 접수되었어요', '운영 정책에 따라 확인한 뒤 조치할게요.'); }
+async function kdBlockDo(id){ try{ const { data:rel }=await sb.from('friendships').select('requester_id,addressee_id').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`);
+    if(rel && rel.length) await sb.from('friendships').update({ status:'blocked' }).eq('requester_id', rel[0].requester_id).eq('addressee_id', rel[0].addressee_id); loadPins(); return true; }catch(e){ return false; } }
+window.kdBlock=async()=>{ const L=kdLive; if(!L) return; if(!(await askOk('차단하면 지도와 채팅에서 서로 보이지 않아요. 차단할까요?', '차단'))) return; await kdBlockDo(L.peer); if(kdLive===L) kdOut('차단했어요', 'chats'); };
 function scrollMsgs(){ const v=$('#v-room'); v.scrollTop=v.scrollHeight; }
 // 채팅 입력칸(2026-11-15): 여러 줄(4줄까지 늘어남). 휴대폰은 엔터 = 줄바꿈·보내기는 버튼, PC 는 엔터 = 보내기·Shift+엔터 = 줄바꿈
 function kkGrow(){ const el=$('#msgIn'); if(!el) return; const h0=el.offsetHeight; el.style.height='38px'; if(el.value) el.style.height=Math.min(104, Math.max(38, el.scrollHeight))+'px'; if(el.offsetHeight!==h0 && view==='room') scrollMsgs(); }
@@ -4022,7 +4168,7 @@ async function resolveChatPhoto(img, ref){
   const { data } = await sb.storage.from('chat-photos').createSignedUrl(ref, 3600);
   if(data?.signedUrl) img.src=data.signedUrl;
 }
-function leaveRoom(){ if(roomChan){ sb.removeChannel(roomChan); roomChan=null; } roomId=null; const b=roomBack||'chats'; roomBack=null; if(b==='profile' && profId) return openProfile(profId, true); if(b==='post' && curPost) return openPost(curPost.id); go(['comm','my','map','chats'].includes(b)?b:'chats'); }
+function leaveRoom(){ clearInterval(kdTimer); if(roomChan){ sb.removeChannel(roomChan); roomChan=null; } roomId=null; const b=roomBack||'chats'; roomBack=null; if(b==='profile' && profId) return openProfile(profId, true); if(b==='post' && curPost) return openPost(curPost.id); go(['comm','my','map','chats'].includes(b)?b:'chats'); }
 
 // 단체방
 async function openGroupForm(){

@@ -33,6 +33,11 @@ const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-directi
 #camTop .cb{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;padding:0}#camTop .cb.on{background:#fff;color:#3E6B48}#camTop .cb.on .sl{display:none}
 #camMenu{position:absolute;right:56px;top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:6;display:none;width:164px;background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);padding:5px}#camMenu.on{display:block}
 #camMenu:before{content:"";position:absolute;right:18px;top:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+#camBox.date{z-index:9990}
+#camMore{font:800 18px "Noto Sans KR";letter-spacing:1px;line-height:1;padding-bottom:8px!important}#camMore[hidden]{display:none!important}
+#camMenu2{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:6;display:none;width:176px;background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);padding:5px}#camMenu2.on{display:block}
+#camMenu2:before{content:"";position:absolute;right:14px;top:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+#camMenu2 button{position:relative;display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:#22362A;padding:11px 10px;font:700 13.5px "Noto Sans KR";border-radius:10px;text-align:left}#camMenu2 button+button{border-top:1px solid #eef0ea}#camMenu2 .cic{width:19px;height:19px}#camMenu2 .red{color:#c0392b}
 #camMenu button{position:relative;display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:#22362A;padding:11px 10px;font:700 13.5px "Noto Sans KR";border-radius:10px;text-align:left}#camMenu button+button{border-top:1px solid #eef0ea}#camMenu button:disabled{opacity:.35}#camMenu .cic{width:19px;height:19px;color:#3E6B48}
 #camChat{position:absolute;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)));z-index:2;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(20,32,25,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#e6ece3;display:flex;align-items:center;gap:8px;padding:0 15px;font:500 13.5px "Noto Sans KR";text-align:left}#camChat .cic{width:18px;height:18px;opacity:.85}#camBox.typing #camChat{display:none}
 #camMain{position:relative;flex:1;min-height:0;background:#111;overflow:hidden}
@@ -80,7 +85,8 @@ function ui() {
   if (box) return;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   box = document.createElement('div'); box.id = 'camBox';
-  box.innerHTML = '<div id="camTop"><button class="out" aria-label="일어나기"><svg class="cic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</button><div><b id="camTitle"></b><span id="camSub"></span></div><button id="camOn" class="cb" aria-label="카메라"><svg class="cic" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/><path class="sl" d="M4 4l16 16"/></svg></button><button id="camMic" class="cb" aria-label="마이크"><svg class="cic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>'
+  box.innerHTML = '<div id="camTop"><button class="out" aria-label="일어나기"><svg class="cic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</button><div><b id="camTitle"></b><span id="camSub"></span></div><button id="camOn" class="cb" aria-label="카메라"><svg class="cic" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/><path class="sl" d="M4 4l16 16"/></svg></button><button id="camMic" class="cb" aria-label="마이크"><svg class="cic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button><button id="camMore" class="cb" aria-label="더 보기" hidden>…</button></div>'
+    + '<div id="camMenu2"><button id="camRep" class="red"><svg class="cic" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg>신고하기</button><button id="camBlk"><svg class="cic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/></svg>차단하고 나가기</button></div>'
     + '<div id="camMenu"><button id="camFlip"><svg class="cic" viewBox="0 0 24 24"><path d="M5 9a7.500 7.500 0 0 1 13-2.500L20 8.500M19 15a7.500 7.500 0 0 1-13 2.500L4 15.500"/><path d="M20 4.500v4h-4M4 19.500v-4h4"/></svg>앞뒤 바꾸기</button><button id="camOffB"><svg class="cic" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/><path d="M4 4l16 16"/></svg>카메라 끄기</button></div>'
     + '<div id="camMain"><div id="camPages"></div><div id="camBig"></div><div id="camRow"></div><div id="camHint"></div><div id="camDots"></div><div id="camSay"></div><button id="camChat"><svg class="cic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>이웃에게 말하기</button>'
     + '<div id="camStart"><h3>함께 뜨는 자리예요</h3><div id="camWho"></div><p>손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.</p><button id="camGo">카메라 켜고 함께 뜨기</button><button id="camSkip">켜지 않고 구경만 하기</button></div></div>'
@@ -94,12 +100,15 @@ function ui() {
   const menu = q('#camMenu');
   bCam.onclick = e => { e.stopPropagation(); if (!local.cam) { menu.classList.remove('on'); camOn(); } else menu.classList.toggle('on'); };   // 꺼져 있으면 바로 켜고, 켜져 있으면 작은 창(앞뒤 바꾸기·끄기)
   bFlip.onclick = () => { menu.classList.remove('on'); flip(); }; q('#camOffB').onclick = () => { menu.classList.remove('on'); camOff(); };
-  bMic.onclick = () => (local.mic ? micOff() : micOn()); box.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.remove('on'); });
+  const menu2 = q('#camMenu2'), bMore = q('#camMore');
+  bMore.onclick = e => { e.stopPropagation(); menu.classList.remove('on'); menu2.classList.toggle('on'); };
+  q('#camRep').onclick = () => { menu2.classList.remove('on'); if (cb.report) cb.report(talk.slice()); }; q('#camBlk').onclick = () => { menu2.classList.remove('on'); if (cb.block) cb.block(); };
+  bMic.onclick = () => (local.mic ? micOff() : micOn()); box.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.remove('on'); if (!menu2.contains(e.target)) menu2.classList.remove('on'); });
   q('.out').onclick = out;
   q('#camGo').onclick = () => { startBox.hidden = true; camOn(); }; q('#camSkip').onclick = () => { startBox.hidden = true; };
   const typing = on => { typeBox.classList.toggle('on', on); box.classList.toggle('typing', on); if (on) typeIn.focus(); };   // 글 쓰는 동안에는 버튼 줄을 감추고, 입력 칸을 벗어나면 되돌린다
   bChat.onclick = () => typing(true); typeIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== typeIn) typing(false); }, 200));
-  const send = () => { const t = typeIn.value.trim().slice(0, 80); if (!t) return; typeIn.value = ''; Cam.chat(t); say(name, t); if (cb.chat) cb.chat(name, t); typeIn.focus(); };
+  const send = () => { const t = typeIn.value.trim().slice(0, 80); if (!t) return; typeIn.value = ''; Cam.chat(t); say(name, t); keep(name, t); if (cb.chat) cb.chat(name, t); typeIn.focus(); };
   q('#camSend').onclick = () => { typeIn.focus(); send(); }; typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
   pages.addEventListener('scroll', marks, { passive: true });
 }
@@ -108,6 +117,8 @@ function tile(nm, mine, id) {
   el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => pick(id);
   return { el, v };
 }
+const talk = [];   // 방 안에서 주고받은 글(신고할 때만 함께 보낸다 — 어디에도 저장하지 않음)
+const keep = (nm, t) => { talk.push(nm + ': ' + t); if (talk.length > 30) talk.shift(); };
 const nids = new Map();   // 카메라 쪽 번호 → 마을 쪽 번호(캐릭터를 찾으려고)
 function pics() {
   if (!cb.pic || !myT) return;
@@ -130,7 +141,7 @@ function layout() {
   else for (let i = 0; i < all.length; i += 6) { const g = all.slice(i, i + 6), pg = document.createElement('div'); pg.className = 'cpg n' + (g.length <= 1 ? 1 : g.length === 2 ? 2 : g.length <= 4 ? 4 : 6); g.forEach(e => pg.appendChild(e)); pages.appendChild(pg); }
   old.forEach(e => e.remove()); marks();
   box.querySelectorAll('video').forEach(v => { if (v.srcObject) v.play().catch(() => {}); });   // 자리를 옮기면 멈추는 기기가 있다
-  const n = peers.size + 1; subT.textContent = n > 1 ? n + '명 함께 뜨는 중' : '아직 혼자 앉아 있어요';
+  const n = peers.size + 1; subT.textContent = cb.date ? (n > 1 ? '함께 뜨는 중' : '뜨친을 기다리고 있어요') : n > 1 ? n + '명 함께 뜨는 중' : '아직 혼자 앉아 있어요';
   pics();
   whoBox.innerHTML = ''; for (const P of peers.values()) { const c = document.createElement('span'); c.textContent = P.T.el.querySelector('b').textContent; whoBox.appendChild(c); } const me = document.createElement('span'); me.textContent = '나'; whoBox.appendChild(me);
 }
@@ -249,7 +260,7 @@ function recvS(m) {
     if (m.sid && P.sid !== m.sid) { if (P.sid) unsub(P); P.sid = m.sid; P.sub = { cam: 0, mic: 0 }; P.got = false; P.tries = 0; }   // 처음 알았거나, 이웃이 다시 연결했다
     P.cam = !!m.cam; P.mic = !!m.mic; P.T.el.classList.toggle('mic', P.mic); if (P.dead && m.t === 'st') { P.dead = false; P.tries = 0; } want(P); show(P);
   }
-  else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); if (cb.chat) cb.chat(cn, ct); }
+  else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); keep(cn, ct); if (cb.chat) cb.chat(cn, ct); }
   else if (m.t === 'bye') drop(m.id);
 }
 function sfuStop() { gen++; for (const k of ['pub', 'sub']) { if (S[k]) { try { S[k].pc.close(); } catch (e) { /* 닫힘 */ } S[k] = null; } } S.mid.clear(); S.q = Promise.resolve(); }
@@ -269,7 +280,7 @@ async function recv(m) {
     else if (m.t === 'answer') { const P = peers.get(m.id); if (P) { await P.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); await flush(P); setTimeout(sendSt, 500); } }
     else if (m.t === 'ice') { const P = peers.get(m.id); if (P) await addIce(P, m.c); }
     else if (m.t === 'st') { const P = peers.get(m.id); if (P) { P.cam = !!m.cam; P.T.el.classList.toggle('mic', !!m.mic); show(P); } }
-    else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); if (cb.chat) cb.chat(cn, ct); }
+    else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); keep(cn, ct); if (cb.chat) cb.chat(cn, ct); }
     else if (m.t === 'bye') drop(m.id);
   } catch (e) { console.warn('[cam]', m.t, e); }
 }
@@ -301,13 +312,17 @@ export const Cam = {
     if (room === id) return; if (room) Cam.leave();
     if (!window.RTCPeerConnection) { if (callbacks.note) callbacks.note('이 기기에서는 카메라로 함께 뜨기를 쓸 수 없어요'); return; }
     ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; typeBox.classList.remove('on'); box.classList.remove('typing'); typeIn.value = '';
+    { const dt = !!cb.date, q = s => box.querySelector(s); talk.length = 0; box.classList.toggle('date', dt); q('#camMore').hidden = !dt; q('#camMenu2').classList.remove('on');   // 온라인 함뜨 방(뜨친 둘만): 글귀와 … 단추가 다르다
+      q('#camStart h3').textContent = dt ? '뜨친과 함께 뜨는 자리예요' : '함께 뜨는 자리예요'; q('#camStart p').innerHTML = dt ? '손과 뜨개만 비춰 주세요.<br>이 자리에는 두 분만 있어요.' : '손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.';
+      q('#camSkip').textContent = dt ? '켜지 않고 함께 앉기' : '켜지 않고 구경만 하기'; bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
     titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null }); }); };
     mode = 'p2p'; count();
-    if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; if (mode === 'sfu') return fn('ice').then(x => { if (x && Array.isArray(x.iceServers) && x.iceServers.length) ICE = x.iceServers; }); }).catch(() => {}).then(go);   // 통신사 망처럼 바로 이어지지 않는 곳은 중계 길(TURN)로 돌아간다 else go();
+    if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; if (mode === 'sfu') return fn('ice').then(x => { if (x && Array.isArray(x.iceServers) && x.iceServers.length) ICE = x.iceServers; }); }).catch(() => {}).then(go);   // 통신사 망처럼 바로 이어지지 않는 곳은 중계 길(TURN)로 돌아간다
+    else go();
   },
   leave() {
-    if (!room) return; const mn = box && box.querySelector('#camMenu'); if (mn) mn.classList.remove('on'); try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
+    if (!room) return; const mn = box && box.querySelector('#camMenu'); if (mn) mn.classList.remove('on'); const m2 = box && box.querySelector('#camMenu2'); if (m2) m2.classList.remove('on'); try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
     camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); nids.clear(); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing'); hostCam(false); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
   },
   chat(text) { if (room && tx) tx.send({ t: 'chat', id: uid, name, text: String(text).slice(0, 80) }); },
