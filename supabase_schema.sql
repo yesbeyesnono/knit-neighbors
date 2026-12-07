@@ -2384,3 +2384,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 188. Lab 도안의 편집용 원본 (2026-12-07 대표 지시 — Studio 세션 요청, 마이그레이션 lab_docs — 원본 supabase/lab_docs.sql)
 --   표 lab_docs(에디터 문서 JSON 문자열 — 함수로만, 직접 접근 없음) · lab_doc_put(열쇠, id, 제목, 저장한 때, 기호도 수, 문서) · lab_doc_list(열쇠) · lab_doc_get(열쇠, id): Studio 가 로그인 없이 부름(열쇠가 맞을 때만)
 --   lab_pattern_drop 이 같은 id 의 원본도 지움. 크기 한도 없음 · 200개까지
+
+-- 189. 도안 후보 자동 확인: AI '같아 보여요'의 짝이 오타 초안이면 막지 않는다 (2026-12-07, 마이그레이션 source_auto_ok_2 — 원본 supabase/source_auto_ok.sql)
+--   짝(ai_result.into)이 이미 합쳐졌거나 어느 인증에도 안 붙은 후보면 자동 확인 대상에 넣는다

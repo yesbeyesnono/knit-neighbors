@@ -10,7 +10,12 @@ begin
   update public.work_sources s
      set status = 'ok', decided_at = now(), ai_result = coalesce(s.ai_result, '{}'::jsonb) || jsonb_build_object('auto_ok', true)
    where s.status = 'candidate' and s.merged_into is null
-     and s.ai_at is not null and coalesce(s.ai_result->>'same', 'false') <> 'true'
+     and s.ai_at is not null
+     -- AI '같아 보여요'가 걸려 있어도, 그 짝이 이미 다른 곳에 합쳐졌거나 어느 인증에도 안 붙은 오타 초안이면 막지 않는다 (schema 189)
+     and ( coalesce(s.ai_result->>'same', 'false') <> 'true'
+        or not exists (select 1 from public.work_sources t
+                        where t.id::text = s.ai_result->>'into' and t.merged_into is null
+                          and (t.status = 'ok' or exists (select 1 from public.works w where w.source_id = t.id))) )
      and s.maker_guess is null
      and exists (select 1 from public.works w where w.source_id = s.id and w.review_status = 'approved')
      and ( (s.maker <> '' and length(s.tnorm) >= 2)
