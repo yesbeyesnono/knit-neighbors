@@ -2380,3 +2380,7 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 187. 콘솔 › 동네 분포를 한눈에 (2026-12-06 대표 확정 시안 dong_overview_v4, 마이그레이션 dong_overview · dong_overview_2 — 원본 supabase/dong_overview.sql)
 --   admin_dong_overview(): 동네별 회원·이번 주 가입·요즘 오는 이웃(7일)·손 든 이웃 + 전체 합계 + 모임이 열릴 만한 곳. 탈퇴·테스트 계정 제외, 이름이 같은 다른 도시의 동네는 가름. 옛 admin_dong_map 은 상세 지도 탭이 그대로 씀
+
+-- 188. Lab 도안의 편집용 원본 (2026-12-07 대표 지시 — Studio 세션 요청, 마이그레이션 lab_docs — 원본 supabase/lab_docs.sql)
+--   표 lab_docs(에디터 문서 JSON 문자열 — 함수로만, 직접 접근 없음) · lab_doc_put(열쇠, id, 제목, 저장한 때, 기호도 수, 문서) · lab_doc_list(열쇠) · lab_doc_get(열쇠, id): Studio 가 로그인 없이 부름(열쇠가 맞을 때만)
+--   lab_pattern_drop 이 같은 id 의 원본도 지움. 크기 한도 없음 · 200개까지

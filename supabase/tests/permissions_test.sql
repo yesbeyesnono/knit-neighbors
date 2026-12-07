@@ -351,6 +351,10 @@ begin
   out := pg_temp.must_fail(out, '_lab_key_ok(anon)', 'select public._lab_key_ok(repeat(''a'', 50))');
   out := pg_temp.must_fail(out, 'lab_pattern_put(anon, 틀린 열쇠)', 'select public.lab_pattern_put(repeat(''a'', 50), ''x'', ''x'', null, ''{}''::jsonb)');
   out := pg_temp.must_fail(out, 'lab_pattern_drop(anon, 틀린 열쇠)', 'select public.lab_pattern_drop(repeat(''a'', 50), ''x'')');
+  out := pg_temp.must_fail(out, 'lab_docs(anon)', 'select count(*) from public.lab_docs');   -- schema 188
+  out := pg_temp.must_fail(out, 'lab_doc_put(anon, 틀린 열쇠)', 'select public.lab_doc_put(repeat(''a'', 50), ''x'', ''x'', now(), 1, ''{}'')');
+  out := pg_temp.must_fail(out, 'lab_doc_list(anon, 틀린 열쇠)', 'select public.lab_doc_list(repeat(''a'', 50))');
+  out := pg_temp.must_fail(out, 'lab_doc_get(anon, 틀린 열쇠)', 'select public.lab_doc_get(repeat(''a'', 50), ''x'')');
   out := pg_temp.must_fail(out, 'friend_request_remind_100(anon)', 'select public.friend_request_remind_100()');   -- schema 172
   out := pg_temp.must_fail(out, 'supporter_apply_add(anon)', 'select public.supporter_apply_add(null, ''x'')');   -- schema 179
   out := pg_temp.must_fail(out, 'admin_supporter_applies(anon)', 'select public.admin_supporter_applies()');
