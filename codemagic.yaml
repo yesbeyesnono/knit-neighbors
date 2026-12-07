@@ -97,6 +97,7 @@ workflows:
           npm ci
           npx cap sync ios
           sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = kr.co.firmtech.knitneighbors;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/g" ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = 1;/TARGETED_DEVICE_FAMILY = "1,2";/g' ios/App/App.xcodeproj/project.pbxproj   # Lab 만 아이패드 포함(공개 앱은 아이폰 전용 그대로)
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 뜨개동네 Lab" ios/App/App/Info.plist
           sed -i '' "s#<string>knitneighbors</string>#<string>knitneighborslab</string>#" ios/App/App/Info.plist
       - *sign
