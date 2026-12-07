@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함께 뜨기 화면 버튼 배치 시안 v2</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F}
+*{box-sizing:border-box;margin:0}body{width:420px;margin:0;background:var(--bg);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 14px 30px}
+h1{font-size:19px;margin-bottom:4px}.lead{font-size:13px;color:var(--mut);line-height:1.55;margin-bottom:16px}
+h2{font-size:15px;margin:22px 0 4px;display:flex;align-items:center;gap:7px}h2 em{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+h2 em.rec{background:#E9B93C;color:#3a2c00}.cap{font-size:12.5px;color:var(--mut);line-height:1.5;margin-bottom:9px}
+.ph{width:300px;height:600px;margin:0 auto;border-radius:30px;background:#111;padding:7px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.sc{position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:var(--pd);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 9px;color:#fff;background:var(--pd)}
+.top .bk{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:15px}
+.top b{font-size:13.5px}.top span{font-size:11px;opacity:.75;display:block;margin-top:1px}
+.top .up{margin-left:auto;background:#fff;color:var(--pd);border-radius:14px;padding:6px 11px;font-size:11.5px;font-weight:700}
+.grid{flex:1;display:grid;gap:3px;background:#111;min-height:0}.g2{grid-template-rows:1fr 1fr}.g4{grid-template:1fr 1fr/1fr 1fr}
+.v{position:relative;overflow:hidden;display:grid;place-items:center}
+.v.a{background:linear-gradient(160deg,#c9b79c,#8d775d)}.v.b{background:linear-gradient(160deg,#b9c6b0,#6f8a70)}.v.c{background:linear-gradient(160deg,#d8c1c1,#9a7676)}.v.d{background:linear-gradient(160deg,#bcc5d6,#70809c)}
+.v.offv{background:#2b4034}.v.offv p{color:var(--pl);font-size:12px;text-align:center;line-height:1.5}
+.v svg{width:58%;max-width:150px;opacity:.95}
+.nm{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.me{outline:3px solid #8fd09c;outline-offset:-3px}.mic{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;font-size:11px;display:grid;place-items:center}
+.say{position:absolute;left:10px;right:10px;bottom:112px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.say i{font-style:normal;align-self:flex-start;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:4px 10px;font-size:11.5px}
+.bar{display:flex;gap:6px;padding:9px 10px 14px;background:var(--pd)}
+.bar div{flex:1;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;text-align:center;padding:8px 0 7px;font-size:10.5px;font-weight:700}
+.bar div u{display:block;text-decoration:none;font-size:17px;margin-bottom:2px}.bar div.on{background:#fff;color:var(--pd)}
+.start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 26px;text-align:center;background:#2b4034;color:#fff}
+.start h3{font-size:16px}.start p{font-size:12px;line-height:1.6;color:var(--pl)}
+.start .big{width:100%;background:#fff;color:var(--pd);border-radius:16px;padding:13px 0;font-size:14.5px;font-weight:800;margin-top:6px}
+.start .sm{font-size:12px;color:var(--pl);text-decoration:underline}
+.who{display:flex;gap:6px;margin-top:2px}.who span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:11.5px}
+.pip{position:absolute;right:10px;top:62px;width:84px;height:112px;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.pip .v{width:100%;height:100%}.pip .nm{font-size:10px;left:5px;bottom:5px}
+.th{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:6px}.th .v{width:54px;height:72px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.35)}.th svg{width:70%}
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 10px;font-size:12px;color:var(--mut)}
+.flow b{background:#fff;border-radius:12px;padding:6px 10px;color:var(--pd);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.box{background:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.65;margin-top:20px}
+
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.c{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;flex:none}
+.c.on{background:#fff;color:var(--p)}
+.top2{display:flex;align-items:center;gap:8px;padding:12px 12px 9px;color:#fff;background:var(--pd)}
+.top2 .out{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.14);border-radius:17px;padding:8px 12px 8px 9px;font-size:11.5px;font-weight:700;flex:none}
+.top2 .tt{flex:1;min-width:0}.top2 .tt b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top2 .tt span{font-size:10.5px;opacity:.75}
+.grid{position:relative}
+.chat{position:absolute;left:10px;right:10px;bottom:12px;height:42px;border-radius:21px;background:rgba(20,32,25,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);color:#e6ece3;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:12.5px}
+.chat .ic{width:17px;height:17px;opacity:.85}
+.say{bottom:62px;left:10px}.say i b{font-weight:800;margin-right:5px;color:#cfe6cf}.say i.mine b{color:#ffe7a3}
+.menu{position:absolute;right:54px;top:54px;z-index:5;background:#fff;color:var(--pd);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);padding:5px;width:150px}
+.menu div{display:flex;align-items:center;gap:9px;padding:10px 10px;font-size:12.5px;font-weight:700;border-radius:10px}.menu div+div{border-top:1px solid #eef0ea}.menu .ic{width:18px;height:18px;color:var(--p)}
+.menu:before{content:"";position:absolute;right:20px;top:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+.type{display:flex;gap:6px;padding:8px 10px;background:var(--pd)}.type span{flex:1;background:#fff;color:var(--pd);border-radius:20px;padding:10px 14px;font-size:12.5px}.type span:after{content:"";display:inline-block;width:1.5px;height:13px;background:var(--p);vertical-align:-2px;margin-left:1px}.type em{font-style:normal;background:#fff;color:var(--pd);border-radius:20px;padding:10px 14px;font-size:12px;font-weight:700}
+.kb{height:150px;background:#cfd3d8;display:grid;place-items:center;color:#6b7078;font-size:12px}
+.avt{background:linear-gradient(#3d5947,#2b4034)}.avt .fig{font-size:11.5px;color:var(--pl);text-align:center;line-height:1.5}.avt .fig u{display:block;text-decoration:none;font-size:54px;line-height:1.1}
+.g2 .v.me .nm{bottom:62px}.g2 .v.me .off2{bottom:62px}.top2 .out{padding:8px 10px 8px 7px;font-size:11px}.top2 .tt b{font-size:12.5px}
+.off2{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.45);color:#fff;border-radius:10px;padding:2px 8px;font-size:10.5px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><g id="k">
+<circle cx="60" cy="70" r="34" fill="#F3F1EA"/><path d="M34 60c16-10 36-10 52 0M30 74c20-9 40-9 60 0M38 90c14-6 30-6 44 0" stroke="#cdbfa6" stroke-width="3" fill="none"/>
+<path d="M18 26l66 62" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M104 22L40 92" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="16" cy="24" r="6" fill="#fff"/><circle cx="106" cy="20" r="6" fill="#fff"/></g></defs></svg>
+
+<h1>함께 뜨기 — 버튼 배치 v2</h1>
+<p class="lead">말씀하신 대로: <b>카메라·마이크는 화면 위</b>로, 아래는 <b>반투명 채팅 칸 한 줄</b>만 영상 위에 얹어요. 아래 버튼 줄이 없어져 영상이 화면 끝까지 갑니다.</p>
+
+<h2><em>①</em> 평소 화면</h2>
+<p class="cap">위 오른쪽에 카메라·마이크(켜짐 = 흰 바탕 녹색, 꺼짐 = 빗금). [일어나기]는 왼쪽으로. 아래 반투명 칸을 누르면 글을 쓸 수 있어요.</p>
+<div class="ph"><div class="sc"><div class="top2"><div class="out"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</div><div class="tt"><b>카페 창가</b><span>2명 함께 뜨는 중</span></div><div class="c on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></div><div class="c"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path d="M4 4l16 16"/></svg></div></div><div class="grid g2"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span><span class="mic">🎙</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div><div class="say"><i><b>윤재롱</b>이 무늬 몇 단째예요?</i></div><div class="chat"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>이웃에게 말하기</div></div>
+</div></div>
+
+<h2><em>②</em> 카메라를 눌렀을 때</h2>
+<p class="cap">꺼져 있으면 누르는 즉시 켜져요. 켜져 있을 때 누르면 작은 창이 열려 <b>앞뒤 바꾸기</b>와 <b>끄기</b>를 고릅니다. 마이크는 누를 때마다 바로 켜고 꺼요.</p>
+<div class="ph"><div class="sc"><div class="top2"><div class="out"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</div><div class="tt"><b>카페 창가</b><span>2명 함께 뜨는 중</span></div><div class="c on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></div><div class="c"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path d="M4 4l16 16"/></svg></div></div><div class="grid g2"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span><span class="mic">🎙</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div><div class="chat"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>이웃에게 말하기</div></div>
+  <div class="menu"><div><svg class="ic" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-2.5L20 8.5M19 15a7.5 7.5 0 0 1-13 2.5L4 15.5"/><path d="M20 4.5v4h-4M4 19.5v-4h4"/></svg>앞뒤 바꾸기</div><div><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/><path d="M4 4l16 16"/></svg>카메라 끄기</div></div>
+</div></div>
+
+<h2><em>③</em> 글을 쓸 때</h2>
+<p class="cap">반투명 칸을 누르면 자판이 올라오고 입력 칸이 또렷해져요. 보내거나 영상 쪽을 누르면 다시 반투명 한 줄로 돌아갑니다.</p>
+<div class="ph"><div class="sc"><div class="top2"><div class="out"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</div><div class="tt"><b>카페 창가</b><span>2명 함께 뜨는 중</span></div><div class="c on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></div><div class="c"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path d="M4 4l16 16"/></svg></div></div><div class="grid g2"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span><span class="mic">🎙</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div><div class="say" style="bottom:12px"><i><b>윤재롱</b>이 무늬 몇 단째예요?</i><i class="mine"><b>나</b>스물두 단이요</i></div></div>
+  <div class="type"><span>코 줄임은 다음 단부터예요</span><em>보내기</em></div><div class="kb">자판</div>
+</div></div>
+
+<h2><em>④</em> 카메라를 끈 사람 — 캐릭터 전신</h2>
+<p class="cap">방금 만들어 둔 것: 카메라를 끈 칸에는 그 사람의 캐릭터가 앉아 뜨는 모습(멈춘 그림)이 나와요. 위의 카메라 아이콘에는 빗금.</p>
+<div class="ph"><div class="sc"><div class="top2"><div class="out"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>일어나기</div><div class="tt"><b>카페 창가</b><span>2명 함께 뜨는 중</span></div><div class="c"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/><path d="M4 4l16 16"/></svg></div><div class="c on"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></div></div><div class="grid g2"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span><span class="mic">🎙</span></div><div class="v avt me"><div class="fig"><u>🧶</u>내 캐릭터가<br>앉아 뜨는 모습</div><span class="nm">나</span><span class="off2">카메라 꺼짐</span><span class="mic">🎙</span></div><div class="chat"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>이웃에게 말하기</div></div>
+</div></div>
+
+<div class="box"><b>달라지는 점</b><br>· 아래 버튼 줄(카메라·앞뒤·마이크·대화) 없어짐 → 영상이 더 커짐<br>· '대화' 버튼 대신 반투명 채팅 칸 · '앞뒤' 버튼은 카메라를 누르면 나오는 창 안으로<br>· [일어나기]는 위 왼쪽(‹ 와 합침)<br>· 한 사람을 크게 볼 때 아래 작은 칸 줄은 채팅 칸 바로 위에 놓여요</div>
+</body></html>
