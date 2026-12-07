@@ -48,6 +48,9 @@ const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-directi
 .ct{position:relative;overflow:hidden;background:#2b4034;min-width:0;min-height:0;width:100%;height:100%}
 .ct.me{outline:3px solid #8fd09c;outline-offset:-3px}
 .ct video{width:100%;height:100%;object-fit:cover;display:block;background:#22362A}.ct.off video{visibility:hidden}
+.ct{background:linear-gradient(#3d5947,#2b4034)}
+.ct img.av{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:none;pointer-events:none}.ct.off.pic img.av{display:block}
+.ct.off.pic i{inset:auto 8px 8px auto;display:block;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 8px;font-size:10.5px;line-height:1.5;color:#fff}.ct.pic i br{display:none}#camRow .ct.pic i{display:none}
 .ct i{position:absolute;inset:0;display:none;place-items:center;color:#DDE8D6;font:600 12px "Noto Sans KR";font-style:normal;text-align:center;line-height:1.5}.ct.off i{display:grid}
 .ct b{position:absolute;left:8px;bottom:8px;max-width:75%;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct u{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;display:none;text-decoration:none}.ct.mic u{display:block}
@@ -84,9 +87,15 @@ function ui() {
   pages.addEventListener('scroll', marks, { passive: true });
 }
 function tile(nm, mine, id) {
-  const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<video playsinline autoplay></video><i>카메라<br>꺼짐</i><u></u><b></b>';
+  const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<img class="av" alt=""><video playsinline autoplay></video><i>카메라<br>꺼짐</i><u></u><b></b>';
   el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => pick(id);
   return { el, v };
+}
+const nids = new Map();   // 카메라 쪽 번호 → 마을 쪽 번호(캐릭터를 찾으려고)
+function pics() {
+  if (!cb.pic || !myT) return;
+  const one = (T, key) => { if (!T.el.classList.contains('off')) return; let u = null; try { u = key ? cb.pic(key) : null; } catch (e) { u = null; } const im = T.el.querySelector('img.av'); if (u && im.getAttribute('src') !== u) im.src = u; T.el.classList.toggle('pic', !!u); };
+  one(myT, 'me'); for (const P of peers.values()) one(P.T, nids.get(P.id));
 }
 function pick(id) { if (peers.size < 1) return; focusId = focusId === id ? null : id; layout(); }
 function marks() {
@@ -105,6 +114,7 @@ function layout() {
   old.forEach(e => e.remove()); marks();
   box.querySelectorAll('video').forEach(v => { if (v.srcObject) v.play().catch(() => {}); });   // 자리를 옮기면 멈추는 기기가 있다
   const n = peers.size + 1; subT.textContent = n > 1 ? n + '명 함께 뜨는 중' : '아직 혼자 앉아 있어요';
+  pics();
   whoBox.innerHTML = ''; for (const P of peers.values()) { const c = document.createElement('span'); c.textContent = P.T.el.querySelector('b').textContent; whoBox.appendChild(c); } const me = document.createElement('span'); me.textContent = '나'; whoBox.appendChild(me);
 }
 function say(nm, t) {
@@ -118,7 +128,7 @@ const sendSt = () => tx && tx.send({ t: 'st', id: uid, cam: !!local.cam, mic: !!
 function show(P) {
   const s = P.pc ? P.pc.connectionState : P.dead ? 'failed' : (!P.sid || !P.cam) ? 'idle' : (S.sub && P.got && P.sub.cam === 2 ? S.sub.pc.connectionState : 'connecting'), ok = s === 'connected';
   P.T.el.querySelector('i').innerHTML = (ok || s === 'idle') ? '카메라<br>꺼짐' : (s === 'failed' || P.dead) ? '연결이<br>안 돼요' : '연결 중…';
-  P.T.el.classList.toggle('off', !(ok && P.cam)); if (ok && P.cam) P.T.v.play().catch(() => {});
+  P.T.el.classList.toggle('off', !(ok && P.cam)); if (ok && P.cam) P.T.v.play().catch(() => {}); else pics();
 }
 function retry(P) {   // 연결이 끊기면 건 쪽이 길을 다시 찾는다(두 번까지)
   if (!P.offerer || P.tries >= 2 || !tx) { P.dead = true; show(P); return; }
@@ -216,7 +226,7 @@ function unsub(P) {
 }
 function recvS(m) {
   const mine = S.pub && S.pub.ready ? S.pub.sid : null;
-  if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, sid: mine, cam: !!local.cam, mic: !!local.mic }); peerS(m.id, m.name); }
+  if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, sid: mine, cam: !!local.cam, mic: !!local.mic, nid: cb.nid || null }); peerS(m.id, m.name); }
   else if (m.t === 'here' || m.t === 'pub' || m.t === 'st') {
     const P = m.t === 'st' ? peers.get(m.id) : peerS(m.id, m.name); if (!P) return;
     if (m.sid && P.sid !== m.sid) { if (P.sid) unsub(P); P.sid = m.sid; P.sub = { cam: 0, mic: 0 }; P.got = false; P.tries = 0; }   // 처음 알았거나, 이웃이 다시 연결했다
@@ -229,9 +239,10 @@ function sfuStop() { gen++; for (const k of ['pub', 'sub']) { if (S[k]) { try { 
 
 async function recv(m) {
   if (!room || !m || m.id === uid || (m.to && m.to !== uid)) return;
+  if (typeof m.nid === 'string' && /^[a-z0-9]{4,12}$/.test(m.nid) && nids.get(m.id) !== m.nid) { nids.set(m.id, m.nid); setTimeout(pics, 0); }
   if (mode === 'sfu') { try { recvS(m); } catch (e) { console.warn('[cam]', m.t, e); } return; }
   try {
-    if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name }); if (uid < m.id) mkPeer(m.id, m.name, true); setTimeout(sendSt, 800); }
+    if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, nid: cb.nid || null }); if (uid < m.id) mkPeer(m.id, m.name, true); setTimeout(sendSt, 800); }
     else if (m.t === 'here') { if (uid < m.id) mkPeer(m.id, m.name, true); }
     else if (m.t === 'offer') {
       const P = mkPeer(m.id, m.name, false); await P.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
@@ -258,7 +269,7 @@ async function camOn() {
   myT.v.srcObject = local.cam; myT.el.classList.remove('off'); myT.v.play().catch(() => {}); peers.forEach(feed); pubEnsure(); sendSt();
   bCam.classList.add('on'); bFlip.disabled = FAKE;
 }
-function camOff() { if (!local.cam) return; clearInterval(fakeId); local.cam.getTracks().forEach(t => t.stop()); local.cam = null; myT.v.srcObject = null; myT.el.classList.add('off'); peers.forEach(feed); pubFeed(); sendSt(); bCam.classList.remove('on'); bFlip.disabled = true; }
+function camOff() { if (!local.cam) return; clearInterval(fakeId); local.cam.getTracks().forEach(t => t.stop()); local.cam = null; myT.v.srcObject = null; myT.el.classList.add('off'); pics(); peers.forEach(feed); pubFeed(); sendSt(); bCam.classList.remove('on'); bFlip.disabled = true; }
 async function flip() { if (!local.cam || FAKE) return; local.facing = local.facing === 'environment' ? 'user' : 'environment'; local.cam.getTracks().forEach(t => t.stop()); local.cam = null; await camOn(); }
 async function micOn() {
   try { local.mic = FAKE ? fakeMic() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }); }
@@ -274,16 +285,17 @@ export const Cam = {
     if (!window.RTCPeerConnection) { if (callbacks.note) callbacks.note('이 기기에서는 카메라로 함께 뜨기를 쓸 수 없어요'); return; }
     ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; typeBox.classList.remove('on'); box.classList.remove('typing'); typeIn.value = '';
     titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
-    const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null }); }); };
+    const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null }); }); };
     mode = 'p2p'; count();
     if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; }).catch(() => {}).then(go); else go();
   },
   leave() {
     if (!room) return; try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
-    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing'); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
+    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); nids.clear(); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing'); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
   },
   chat(text) { if (room && tx) tx.send({ t: 'chat', id: uid, name, text: String(text).slice(0, 80) }); },
   debug() { return { room, uid, mode, pub: S.pub && { sid: !!S.pub.sid, ready: S.pub.ready, state: S.pub.pc.connectionState }, sub: S.sub && { state: S.sub.pc.connectionState, mids: S.mid.size, last: S.last }, tx: tx && tx.kind, cam: !!local.cam, mic: !!local.mic, peers: [...peers.values()].map(P => ({ id: P.id, state: P.pc ? P.pc.connectionState : 'sfu', ice: P.pc ? P.pc.iceConnectionState : '', sid: !!P.sid, dead: !!P.dead, tracks: P.ms.getTracks().map(t => t.kind + ':' + t.readyState + (t.muted ? ':muted' : '')), w: P.T.v.videoWidth, off: P.T.el.classList.contains('off'), cam: P.cam, tries: P.tries })) }; },
 };
 addEventListener('pagehide', () => Cam.leave());
+setInterval(() => { if (room) pics(); }, 3000);
 window.__cam = Cam;

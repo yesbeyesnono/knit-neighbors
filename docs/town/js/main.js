@@ -197,9 +197,28 @@ function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.pos
 function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); document.body.classList.toggle('atcafe', a === 'cafe'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); }
 function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.46; cam.td = 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
 function travel(id) { standUp(); fade(() => { setArea('city'); const p = id === 'plaza' ? { x: 0, z: 11, face: Math.PI } : W.places.find(p => p.id === id); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place(id === 'plaza' ? RG().plaza : p.name, p.sub); }); }
+// 함께 뜨기 화면에서 카메라를 끈 칸에 넣을 캐릭터 전신(멈춘 그림). 작은 화면을 따로 두고 한 번 그려 그림으로 돌려준다(같은 옷이면 다시 그리지 않음)
+const Snap = { r: null, sc: null, cm: null, memo: new Map() };
+function snapAvatar(src, sig) {
+  if (Snap.memo.has(sig)) return Snap.memo.get(sig);
+  try {
+    if (!Snap.r) {
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(360, 480, false); r.outputColorSpace = renderer.outputColorSpace; r.toneMapping = renderer.toneMapping; r.toneMappingExposure = renderer.toneMappingExposure;
+      const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#F4F8FF', '#D9DFC4', 1.3)); const d = new THREE.DirectionalLight('#FFF0D2', 2.2); d.position.set(2.5, 4, 3.5); sc.add(d);
+      const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.44, 24), new THREE.MeshStandardMaterial({ color: '#C9A37A', roughness: 0.9 })); stool.position.y = 0.22; sc.add(stool);
+      const cm = new THREE.PerspectiveCamera(28, 3 / 4, 0.1, 40); Snap.r = r; Snap.sc = sc; Snap.cm = cm;
+    }
+    const av = new Avatar({ ...(src.look || {}), name: '', tag: '' }); av.setOutfit(src.outfit || {}); av.mode = 'knit'; for (let i = 0; i < 40; i++) av.update(0.05);
+    av.group.position.set(0, 0.08, 0); av.group.rotation.y = 0.4; Snap.sc.add(av.group);
+    Snap.cm.position.set(0, 1.15, 4.6); Snap.cm.lookAt(0, 0.8, 0); Snap.r.render(Snap.sc, Snap.cm);
+    const url = Snap.r.domElement.toDataURL('image/png'); Snap.sc.remove(av.group);
+    if (Snap.memo.size > 60) Snap.memo.clear(); Snap.memo.set(sig, url); return url;
+  } catch (e) { console.warn('[snap]', e); return null; }
+}
+const camPic = id => { if (id === 'me') return snapAvatar(player, 'me|' + JSON.stringify(S.worn) + JSON.stringify(S.tryOn)); const P = Net.peers.get(id); return P ? snapAvatar(P.av, id + '|' + P.w) : null; };
 function sit(s) { S.seat = s; s.taken = 'me'; player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (s.area === 'city') { toast('벤치에 앉아 한 단 떠요'); return; }
-  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, title: s.area === 'studio' ? '숲길 작가의 모임' : '함께 뜨는 자리' });   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
+  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : '함께 뜨는 자리' });   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
   walk('knit'); const st = s.area === 'studio', ppl = st ? studioPpl : cafePpl.filter(n => cafeSeats[n.seat].table === s.table);
   $('sessT').textContent = st ? '숲길 작가의 모임' : ppl.length ? '함께 뜨는 자리' : '혼자 뜨는 자리'; $('bAsk').style.display = st ? '' : 'none';
   $('sessP').innerHTML = ppl.map(n => `<span class="${n.tag === 'author' ? 'host' : ''}"><i></i>${n.name}</span>`).join('') + '<span><i></i>나</span>'; $('sess').classList.add('on'); $('sess').classList.toggle('voice', S.voice);
