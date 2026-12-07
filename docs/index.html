@@ -50,6 +50,7 @@ nav button{flex:1;background:none;border:0;color:var(--ink3);display:flex;align-
 nav button svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--olive)}
 nav button[hidden]{display:none}
+#studioWrap{position:fixed;inset:0;z-index:9000;background:#fff;display:none;flex-direction:column}#studioWrap.on{display:flex}#studioWrap .sbar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:var(--color-primary-dark);color:#fff;font-weight:700;font-size:.92rem}#studioWrap .sbar button{border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:inherit;padding:6px 14px}#studioFrame{flex:1;width:100%;border:0;display:block}
 #v-town{padding:0}#townFrame{flex:1;width:100%;height:100%;border:0;display:block;background:#DDEBF2}
 #myTop{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 13px);z-index:6}#myTop[hidden]{display:none}
 #myTop button{position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}
@@ -1577,6 +1578,7 @@ body.kb #nav{display:none!important}
     <div class="body" id="myBody"></div>
   </section>
 
+  <div id="studioWrap"><div class="sbar"><button type="button" onclick="studioClose()">‹ 닫기</button><span>knitup Studio</span></div><iframe id="studioFrame" title="knitup Studio"></iframe></div>
   <section class="view" id="v-town"><iframe id="townFrame" title="뜨개 마을"></iframe></section>
   <div id="myTop" hidden></div>
 
@@ -2737,8 +2739,10 @@ function drawLabPats(){ const el=$('#labPats'); if(!el) return; const L=labPats|
   el.innerHTML=`<div class="labgrp"><b>도안 미리 보기</b><span class="tg">관리자만 보여요</span><div class="muted" style="font-size:.78rem;margin-top:2px">Studio 에서 만든 시험용 도안 ${L.length}개</div><button type="button" class="more" style="margin:8px 0 2px" onclick="studioGo()">Studio 열기</button>
     <div class="patlist">${(labPatAll?L:L.slice(0,3)).map(p=>`<div class="pat" data-id="${esc(p.id)}" onclick="openLabPattern(this.dataset.id)">${cov(p)}<div style="min-width:0;flex:1"><div class="tt">${esc(p.title)}</div><div class="mt">${esc(sub(p))}</div></div></div>`).join('')}</div>
     ${!labPatAll && L.length>3 ? `<button type="button" class="more" onclick="labPatAll=true;drawLabPats()">${L.length}개 모두 보기</button>` : ''}</div>`; }
-// Lab 관리자용: Studio 를 앱 안 브라우저(전체 화면)로 바로 연다 — 아이패드에서 펜 차트를 써 보려고(2026-12-07)
-function studioGo(){ if(isNative) CAP.Plugins.Browser.open({ url:STUDIO_URL, presentationStyle:'fullscreen' }); else window.open(STUDIO_URL,'_blank','noopener'); }
+// Lab 관리자용: Studio 를 앱 안에서 바로 연다 — 아이패드에서 펜 차트를 써 보려고(2026-12-07)
+// Studio 는 앱 꾸러미에 든 파일(docs/studio — tools/sync-studio.py 로 복사)을 앱 화면 위에 전체 화면으로 연다. 닫아도 지우지 않고 가려만 둔다(그리던 것이 남게)
+function studioGo(){ if(!FULL) return; const w=$('#studioWrap'), f=$('#studioFrame'); if(!f.dataset.on){ f.dataset.on='1'; f.src='studio/knitup-studio.html'; } closeSheet(); w.classList.add('on'); }
+function studioClose(){ $('#studioWrap').classList.remove('on'); }
 async function openLabPattern(id){ toast('도안을 여는 중…');
   const { data:c, error }=await sb.from('lab_patterns').select('pkg,title').eq('id', id).maybeSingle();
   if(error || !c) return toast('도안을 불러오지 못했어요');
