@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함께 뜨기 화면 시안 v2</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F}
+*{box-sizing:border-box;margin:0}body{width:420px;margin:0;background:var(--bg);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 14px 30px}
+h1{font-size:19px;margin-bottom:4px}.lead{font-size:13px;color:var(--mut);line-height:1.55;margin-bottom:16px}
+h2{font-size:15px;margin:22px 0 4px;display:flex;align-items:center;gap:7px}h2 em{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+h2 em.rec{background:#E9B93C;color:#3a2c00}.cap{font-size:12.5px;color:var(--mut);line-height:1.5;margin-bottom:9px}
+.ph{width:300px;height:600px;margin:0 auto;border-radius:30px;background:#111;padding:7px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.sc{position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:var(--pd);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 9px;color:#fff;background:var(--pd)}
+.top .bk{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:15px}
+.top b{font-size:13.5px}.top span{font-size:11px;opacity:.75;display:block;margin-top:1px}
+.top .up{margin-left:auto;background:#fff;color:var(--pd);border-radius:14px;padding:6px 11px;font-size:11.5px;font-weight:700}
+.grid{flex:1;display:grid;gap:3px;background:#111;min-height:0}.g2{grid-template-rows:1fr 1fr}.g4{grid-template:1fr 1fr/1fr 1fr}
+.v{position:relative;overflow:hidden;display:grid;place-items:center}
+.v.a{background:linear-gradient(160deg,#c9b79c,#8d775d)}.v.b{background:linear-gradient(160deg,#b9c6b0,#6f8a70)}.v.c{background:linear-gradient(160deg,#d8c1c1,#9a7676)}.v.d{background:linear-gradient(160deg,#bcc5d6,#70809c)}
+.v.offv{background:#2b4034}.v.offv p{color:var(--pl);font-size:12px;text-align:center;line-height:1.5}
+.v svg{width:58%;max-width:150px;opacity:.95}
+.nm{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.me{outline:3px solid #8fd09c;outline-offset:-3px}.mic{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;font-size:11px;display:grid;place-items:center}
+.say{position:absolute;left:10px;right:10px;bottom:112px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.say i{font-style:normal;align-self:flex-start;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:4px 10px;font-size:11.5px}
+.bar{display:flex;gap:6px;padding:9px 10px 14px;background:var(--pd)}
+.bar div{flex:1;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;text-align:center;padding:8px 0 7px;font-size:10.5px;font-weight:700}
+.bar div u{display:block;text-decoration:none;font-size:17px;margin-bottom:2px}.bar div.on{background:#fff;color:var(--pd)}
+.start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 26px;text-align:center;background:#2b4034;color:#fff}
+.start h3{font-size:16px}.start p{font-size:12px;line-height:1.6;color:var(--pl)}
+.start .big{width:100%;background:#fff;color:var(--pd);border-radius:16px;padding:13px 0;font-size:14.5px;font-weight:800;margin-top:6px}
+.start .sm{font-size:12px;color:var(--pl);text-decoration:underline}
+.who{display:flex;gap:6px;margin-top:2px}.who span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:11.5px}
+.pip{position:absolute;right:10px;top:62px;width:84px;height:112px;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.pip .v{width:100%;height:100%}.pip .nm{font-size:10px;left:5px;bottom:5px}
+.th{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:6px}.th .v{width:54px;height:72px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.35)}.th svg{width:70%}
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 10px;font-size:12px;color:var(--mut)}
+.flow b{background:#fff;border-radius:12px;padding:6px 10px;color:var(--pd);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.box{background:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.65;margin-top:20px}
+.g6{grid-template:1fr 1fr 1fr/1fr 1fr}.g6 svg{width:50%}
+.dots{position:absolute;left:0;right:0;bottom:74px;display:flex;justify-content:center;gap:5px}.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}.dots i.on{background:#fff}
+.row{position:absolute;left:8px;right:8px;bottom:80px;display:flex;gap:6px;overflow:hidden}.row .v{flex:none;width:58px;height:76px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.4)}.row svg{width:70%}.row .nm{font-size:9.5px;left:4px;bottom:4px;padding:1px 6px}
+.hint{position:absolute;left:10px;top:62px;background:rgba(0,0,0,.5);color:#fff;border-radius:12px;padding:4px 10px;font-size:11px;font-weight:700}
+.tap{position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.3);box-shadow:0 0 0 6px rgba(255,255,255,.18)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><g id="k">
+<circle cx="60" cy="70" r="34" fill="#F3F1EA"/><path d="M34 60c16-10 36-10 52 0M30 74c20-9 40-9 60 0M38 90c14-6 30-6 44 0" stroke="#cdbfa6" stroke-width="3" fill="none"/>
+<path d="M18 26l66 62" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M104 22L40 92" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="16" cy="24" r="6" fill="#fff"/><circle cx="106" cy="20" r="6" fill="#fff"/></g></defs></svg>
+
+<h1>함께 뜨기 화면 — v2</h1>
+<p class="lead">평소에는 <b>똑같이 나눠 보고</b>, 보고 싶은 사람을 <b>누르면 크게</b>. 사람이 많아도 한 화면은 <b>여섯 칸까지</b>만 나눕니다.</p>
+
+<h2><em>①</em> 둘 · 넷일 때</h2>
+<p class="cap">v1 의 A안 그대로 — 둘이면 위아래 반반, 셋·넷이면 네 칸.</p>
+<div class="ph"><div class="sc"><div class="top"><div class="bk">‹</div><div><b>카페 창가 자리</b><span>2명 · 12분째 함께 뜨는 중</span></div><div class="up">일어나기</div></div>
+  <div class="grid g2"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span><span class="mic">🎙</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div></div><div class="bar"><div class="on"><u>📷</u>카메라</div><div><u>🔄</u>앞뒤</div><div><u>🎙</u>마이크</div><div><u>💬</u>대화</div></div>
+</div></div>
+
+<h2><em>②</em> 열 명일 때 — 여섯 칸씩, 옆으로 넘겨 보기</h2>
+<p class="cap">열 칸으로 쪼개지 않아요. 한 화면에 여섯 명, 옆으로 밀면 나머지 네 명. 모임을 연 작가와 나는 항상 첫 화면에 있어요.</p>
+<div class="ph"><div class="sc"><div class="top"><div class="bk">‹</div><div><b>숲길 작가의 모임</b><span>10명 함께 뜨는 중</span></div><div class="up">일어나기</div></div>
+  <div class="grid g6"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">숲길 작가</span><span class="mic">🎙</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span></div><div class="v d"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">보리</span></div><div class="v offv"><p>카메라<br>꺼짐</p><span class="nm">솜이</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">단추</span></div><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div></div>
+  <div class="hint">1 / 2 · 옆으로 밀기 ›</div>
+  <div class="dots"><i class="on"></i><i></i></div><div class="bar"><div class="on"><u>📷</u>카메라</div><div><u>🔄</u>앞뒤</div><div><u>🎙</u>마이크</div><div><u>💬</u>대화</div></div>
+</div></div>
+
+<h2><em class="rec">③</em> 보고 싶은 사람을 누르면 — 크게</h2>
+<p class="cap">칸을 누르면 그 사람이 화면 가득. 나머지는 아래 한 줄로 작게(옆으로 밀어 모두 봄). 작은 칸을 누르면 크게 볼 사람이 바뀌고, <b>큰 화면을 다시 누르면 나눠 보기로</b> 돌아가요.</p>
+<div class="ph"><div class="sc"><div class="top"><div class="bk">‹</div><div><b>숲길 작가의 모임</b><span>10명 함께 뜨는 중</span></div><div class="up">일어나기</div></div>
+  <div class="grid"><div class="v a"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">숲길 작가</span><span class="mic">🎙</span></div></div>
+  <div class="hint">다시 누르면 나눠 보기</div>
+  <div class="row"><div class="v b me"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">나</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">윤재롱</span></div><div class="v d"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">보리</span></div><div class="v c"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">단추</span></div><div class="v d"><svg viewBox="0 0 120 120"><use href="#k"/></svg><span class="nm">모모</span></div></div><div class="bar"><div class="on"><u>📷</u>카메라</div><div><u>🔄</u>앞뒤</div><div><u>🎙</u>마이크</div><div><u>💬</u>대화</div></div>
+</div></div>
+
+<div class="box"><b>정리</b><br>· 2명 반반 → 3~4명 네 칸 → 5~6명 여섯 칸 → 7명부터는 여섯 칸씩 넘겨 보기<br>· 누르면 크게, 다시 누르면 나눠 보기<br>· 화면에 보이는 사람의 영상만 받아서 휴대폰이 덜 뜨거워져요(영상 서버 방식)<br>· 앉은 직후 화면(큰 버튼 [카메라 켜고 함께 뜨기])과 아래 버튼 줄은 v1 과 같아요</div>
+</body></html>
