@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 함뜨 — 바로 시작 · 예약하기 시안 v1</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#22362A;padding:18px 14px 26px}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0 0 6px;line-height:1.55}
+h2{font-size:13.5px;margin:26px 0 4px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 10px;line-height:1.55}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.55}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--color-primary-light);color:var(--color-primary-dark);margin-left:4px}
+.ph{border-radius:18px;overflow:hidden;background:var(--color-bg);position:relative}
+.top{background:#22362A;color:#fff;display:flex;align-items:center;gap:12px;padding:13px 14px;font-size:16px;font-weight:700}
+.top .bk{font-size:20px;font-weight:400}.top .t{flex:1}
+.top .r{font-size:13px;font-weight:700;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px}
+.msgs{padding:14px 12px 16px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.empty{align-self:center;width:250px;background:#fff;border-radius:16px;overflow:hidden;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.empty .pic{background:#22362A;font-size:30px;padding:14px 0}
+.empty b{display:block;font-size:14px;margin:11px 0 2px}.empty span{font-size:12px;color:var(--color-text-muted)}
+.empty button,.go{display:block;border:0;border-radius:12px;background:var(--color-primary);color:#fff;font:inherit;font-size:14px;font-weight:800;padding:11px 0}
+.empty button{width:calc(100% - 24px);margin:10px 12px 12px}
+/* 아래 창 */
+.dim{background:rgba(34,54,42,.5);padding-top:70px}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:10px 16px 20px}
+.sheet .bar{width:38px;height:4px;border-radius:9px;background:#d9d6cc;margin:0 auto 12px}
+.sheet h3{margin:0;font-size:16px}.sheet .sub{font-size:12.5px;color:var(--color-text-muted);margin:2px 0 12px}
+.opt{display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px;margin-top:8px}
+.opt .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px}
+.opt b{display:block;font-size:15px}.opt span{font-size:12px;line-height:1.45}
+.opt .ar{margin-left:auto;font-size:18px}
+.opt.a{background:var(--color-primary);color:#fff}.opt.a .ic{background:rgba(255,255,255,.18)}.opt.a span{color:#DDE8D6}
+.opt.b{background:var(--color-primary-light);color:var(--color-primary-dark)}.opt.b .ic{background:#fff}.opt.b span{color:var(--color-text-muted)}
+.opt.off{background:var(--color-bg);color:#8a9085}.opt.off .ic{background:#fff;opacity:.6}.opt.off span{color:#8a9085}
+.free{font-size:11.5px;color:var(--color-text-muted);text-align:center;margin-top:12px}
+/* 카드 */
+.kd{align-self:flex-start;width:236px;background:#fff;border-radius:16px;text-align:center;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.kd.me{align-self:flex-end}
+.kd .kh{font-size:11.5px;font-weight:800;color:var(--color-primary)}
+.kd .kw{display:block;font-size:15.5px;margin:6px 0 2px}
+.kd .ks{font-size:12.5px;color:var(--color-text-muted)}
+.kd .go{width:100%;margin-top:10px}
+.push{background:#fff;border-radius:16px;padding:11px 13px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.push .ic{width:34px;height:34px;border-radius:10px;background:var(--color-primary);color:#fff;display:grid;place-items:center;font-size:16px}
+.push b{display:block;font-size:13px}.push span{font-size:12.5px;color:var(--color-text-muted)}
+.who{font-size:11px;color:var(--color-text-muted);margin:10px 2px 4px}
+</style></head><body>
+<h1>온라인 함뜨 — 바로 시작 · 예약하기</h1>
+<p class="lead">뜨친과의 1:1 대화방. 닉네임은 예시입니다.</p>
+
+<h2><i>1</i>대화방 위 버튼 <span class="tag">약속잡기 → 온라인 함뜨</span></h2>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">포근한코</span><span class="r">🧶 온라인 함뜨</span></div>
+  <div class="msgs">
+    <div class="empty"><div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><span>지금 바로, 또는 시간을 정해서</span><button>온라인 함뜨</button></div>
+  </div>
+</div>
+<p class="note">· 대화가 없을 때 보이는 카드의 버튼도 같은 이름으로</p>
+
+<h2><i>2</i>누르면 <span class="tag">둘 중 하나</span></h2>
+<div class="ph dim">
+  <div class="sheet"><div class="bar"></div>
+    <h3>온라인 함뜨</h3><div class="sub">포근한코 님과 둘이서</div>
+    <div class="opt a"><div class="ic">▶</div><div><b>바로 시작</b><span>지금 방에 들어가 기다려요<br>포근한코 님에게 알림이 가요</span></div><div class="ar">›</div></div>
+    <div class="opt b"><div class="ic">🗓</div><div><b>예약하기</b><span>날짜와 시간을 정해요<br>시간이 되면 두 분 모두에게 알려 드려요</span></div><div class="ar">›</div></div>
+    <div class="free">같은 뜨친과는 하루 30분까지 함께 뜰 수 있어요</div>
+  </div>
+</div>
+<p class="note">· [예약하기] → 지금의 약속 화면 그대로(달력 · 시간 돌림판 · 미리 알림)<br>· 잡아 둔 약속이 있을 때는 그 약속 카드가 대화방에 그대로 보여요</p>
+
+<h2><i>3</i>[바로 시작]을 누르면</h2>
+<p class="why">나는 곧장 함뜨 방(카메라 켜고 시작하기 · 캐릭터로 시작하기)으로. 상대에게는 알림과 대화방 카드.</p>
+<div class="who">상대의 휴대폰 알림</div>
+<div class="push"><div class="ic">🧶</div><div><b>knitup</b><span>포근한코 님이 함뜨 방에서 기다리고 있어요</span></div></div>
+<div class="who">상대의 대화방</div>
+<div class="ph"><div class="msgs" style="min-height:0">
+  <div class="kd"><div class="kh">🧶 온라인 함뜨</div><b class="kw">지금 함뜨 방에 있어요</b><div class="ks">포근한코 님이 기다리고 있어요</div><button class="go">입장하기</button></div>
+</div></div>
+<p class="note">· 상대가 안 들어오면 1시간 뒤 카드가 "이번에는 시간이 맞지 않았어요"로 바뀌어요(지금 규칙 그대로)<br>· 바로 시작도 하루 30분에 함께 세요</p>
+
+<h2><i>4</i>오늘 30분을 다 쓴 날</h2>
+<div class="ph dim" style="padding-top:26px">
+  <div class="sheet"><div class="bar"></div>
+    <h3>온라인 함뜨</h3><div class="sub">포근한코 님과 둘이서</div>
+    <div class="opt off"><div class="ic">▶</div><div><b>바로 시작</b><span>오늘은 30분을 다 떴어요 · 내일 다시 할 수 있어요</span></div></div>
+    <div class="opt b"><div class="ic">🗓</div><div><b>예약하기</b><span>내일 날짜로 잡아 두세요</span></div><div class="ar">›</div></div>
+  </div>
+</div>
+</body></html>
