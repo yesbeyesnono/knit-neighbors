@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함께 뜨기 화면 — 사람 수별 시안 v4</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#22362A;padding:18px 14px 26px}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0 0 6px;line-height:1.55}
+.rule{background:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.65;margin:10px 0 0}
+.rule b{color:var(--color-primary)}
+h2{font-size:13.5px;margin:26px 0 4px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;min-width:22px;height:22px;border-radius:11px;padding:0 6px;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 10px;line-height:1.55}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.55}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--color-primary-light);color:var(--color-primary-dark);margin-left:4px}
+.room{background:#1c2a21;border-radius:18px;overflow:hidden;color:#fff;position:relative}
+.rt{display:flex;align-items:center;gap:8px;padding:11px 12px;background:#243629}
+.rt .bk{background:rgba(255,255,255,.14);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700}
+.rt .t{flex:1;min-width:0}.rt .t b{display:block;font-size:14px}.rt .t span{font-size:11.5px;color:#DDE8D6}
+.rt .ic{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:13px}
+.rt .ic.on{background:#fff;color:#22362A}
+.cell{background:#3a5545;display:grid;place-items:center;font-size:42px;position:relative}
+.cell em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;background:rgba(0,0,0,.4);border-radius:8px;padding:2px 8px}
+.cell em.host{background:#F6E7A6;color:#4a3d06;font-weight:800}
+.strip{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:flex-end}
+.strip.sc{justify-content:flex-start;right:0}
+.sm{flex:none;width:70px;height:92px;border-radius:12px;background:#4d6b58;border:2px solid rgba(255,255,255,.65);display:grid;place-items:center;font-size:22px;position:relative;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.sm em{position:absolute;left:4px;top:4px;font-style:normal;font-size:9.5px;background:rgba(0,0,0,.45);border-radius:7px;padding:1px 6px}
+.sm.me{border-color:#F6E7A6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.grid .cell{height:150px;font-size:32px}
+.talk{background:#1c2a21;padding:10px}
+.ln{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px;font-size:13px;line-height:1.4}
+.ln .a{flex:none;width:22px;height:22px;border-radius:50%;background:#DDE8D6;display:grid;place-items:center;font-size:12px}
+.ln .a.m{background:#F6E7A6}.ln .a.c{background:#D7E0EE}
+.ln b{font-weight:700;color:#C9D8C5;margin-right:6px}.ln.me b{color:#F6E7A6}
+.ln.f1{opacity:.5}
+.bar{display:flex;align-items:center;gap:8px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);padding:0 14px;font-size:13.5px;color:#cfd8cc;margin-top:3px}
+</style></head><body>
+<h1>함께 뜨기 화면 — 사람 수가 늘어나면</h1>
+<p class="lead">A안을 둘에서 여럿까지 같은 모양으로. 닉네임은 예시입니다.</p>
+<div class="rule">· <b>큰 칸 하나 + 작은 창 줄 + 아래 글 칸</b> — 몇 명이든 같은 모양<br>· 작은 창을 누르면 그 사람이 큰 칸으로<br>· 여럿일 때는 위에 <b>[고르게 보기]</b> 버튼 하나(▦)</div>
+
+<h2><i>2명</i>온라인 함뜨</h2>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함뜨 방</b><span>포근한코 님과 · 18분 남았어요</span></div><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="cell" style="height:250px">🧶<em>포근한코</em>
+    <div class="strip"><div class="sm me">🧵<em>나</em></div></div></div>
+  <div class="talk">
+    <div class="ln"><span class="a">🧶</span><span><b>포근한코</b>지금 몇 단째예요?</span></div>
+    <div class="ln me"><span class="a m">🧵</span><span><b>나</b>이제 고무단 끝났어요</span></div>
+    <div class="bar">💬 <span>뜨친에게 말하기</span></div>
+  </div>
+</div>
+
+<h2><i>3~4명</i>한 사람 크게, 나머지는 작은 창 줄</h2>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함께 뜨기</b><span>4명이 함께 떠요</span></div><span class="ic">▦</span><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="cell" style="height:290px">🧶<em>포근한코</em>
+    <div class="strip"><div class="sm">🧦<em>실타래</em></div><div class="sm">🧣<em>코바늘</em></div><div class="sm me">🧵<em>나</em></div></div></div>
+  <div class="talk">
+    <div class="ln f1"><span class="a c">🧦</span><span><b>실타래</b>저는 양말 떠요</span></div>
+    <div class="ln"><span class="a">🧶</span><span><b>포근한코</b>지금 몇 단째예요?</span></div>
+    <div class="ln me"><span class="a m">🧵</span><span><b>나</b>이제 고무단 끝났어요</span></div>
+    <div class="bar">💬 <span>이웃에게 말하기</span></div>
+  </div>
+</div>
+<p class="note">· 내 창은 늘 줄의 오른쪽 끝(노란 테두리)<br>· 처음에는 먼저 온 사람이 큰 칸, 그 뒤로는 내가 누른 사람</p>
+
+<h2><i>5명~</i>작가와 함께 뜨기 <span class="tag">작은 창 줄을 옆으로 밀기</span></h2>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함께 뜨기</b><span>8명이 함께 떠요</span></div><span class="ic">▦</span><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="cell" style="height:290px">👩‍🎨<em class="host">작가 · 뜨개하는 봄</em>
+    <div class="strip sc"><div class="sm me">🧵<em>나</em></div><div class="sm">🧶<em>포근한코</em></div><div class="sm">🧦<em>실타래</em></div><div class="sm">🧣<em>코바늘</em></div><div class="sm">🧤<em>한코두코</em></div></div></div>
+  <div class="talk">
+    <div class="ln"><span class="a">👩‍🎨</span><span><b>뜨개하는 봄</b>이제 코를 늘려 볼게요</span></div>
+    <div class="ln me"><span class="a m">🧵</span><span><b>나</b>천천히 한 번만 더 보여 주세요</span></div>
+    <div class="bar">💬 <span>이웃에게 말하기</span></div>
+  </div>
+</div>
+<p class="note">· 초청 작가가 있는 자리는 작가가 처음부터 큰 칸<br>· 작은 창 줄은 옆으로 밀어서 — 여럿일 때는 내 창이 맨 앞</p>
+
+<h2><i>▦</i>[고르게 보기]를 누르면</h2>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함께 뜨기</b><span>4명이 함께 떠요</span></div><span class="ic on">▦</span><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="grid">
+    <div class="cell">🧶<em>포근한코</em></div><div class="cell">🧦<em>실타래</em></div>
+    <div class="cell">🧣<em>코바늘</em></div><div class="cell">🧵<em>나</em></div>
+  </div>
+  <div class="talk">
+    <div class="ln"><span class="a">🧶</span><span><b>포근한코</b>지금 몇 단째예요?</span></div>
+    <div class="ln me"><span class="a m">🧵</span><span><b>나</b>이제 고무단 끝났어요</span></div>
+    <div class="bar">💬 <span>이웃에게 말하기</span></div>
+  </div>
+</div>
+<p class="note">· 지금의 여섯 칸 나눠 보기 그대로(일곱 명부터는 옆으로 넘김) — 글 칸만 아래에 더함<br>· 칸을 누르면 다시 '한 사람 크게'로 돌아가요<br>· 둘일 때는 이 버튼이 없어요</p>
+</body></html>
