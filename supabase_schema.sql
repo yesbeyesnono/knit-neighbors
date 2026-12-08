@@ -2393,3 +2393,10 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 190. 온라인 함뜨 약속 (2026-12-07 대표 확정 시안 friend_knit_v6 · friend_knit_notice_v1 · friend_knit_report_v1, 마이그레이션 knit_dates — 원본 supabase/knit_dates.sql)
 --   표 knit_dates(함수로만, 직접 접근 없음) · knit_date_set(방, 시간, 미리 알림, 약속 id) — 만드는 순간 약속, 대화방에 카드 메시지(card.type 'kdate') · knit_date_cancel · knit_date_beat(입장 + 1분 신호) · knit_date_leave · knit_dates_room(방)
 --   크론 knit-date-tick(1분): 미리 알림·정각 알림(notifications kind remind, link {type:view, view:chats, room}) · 끝난 약속 닫기. 앱 화면은 Lab 판에만
+
+-- 191. 심사·테스트 계정의 벽 (2026-12-08 대표 — 12-07 스토어 심사 때 demo1 이 실제 회원에게 뜨친 신청·신고를 보냄, 마이그레이션 test_wall — 원본 supabase/test_wall.sql)
+--   test_wall(한 사람, 상대) = 한 사람이 테스트 계정이고 상대가 실제 회원(관리자 제외)일 때 참. 트리거로만 쓴다(추가만, 기존 함수는 그대로)
+--   뜨친 신청 → 넣은 뒤 바로 blocked 로(상대에게 신청·알림 없음, 앱의 차단 버튼도 그대로 동작) · 신고 → 저장하지 않고 신고한 쪽에서만 숨김(신고 3건 자동 정지에 안 들어감)
+--   알림(notifications) → 테스트 계정이 일으킨 것은 실제 회원에게 안 감 · 클래스 신청·모임 참여 신청 → 저장 안 함
+--   실제 가게·작가 문의방, 실제 회원이 연 모임방, 실제 가게 소식 댓글 → '심사·테스트 계정…' 안내로 막음. 팔로우·좋아요는 그대로(알림만 안 감)
+--   테스트 계정끼리 · 테스트 계정의 예시 가게·작가 · 실제 회원 → 테스트 계정 방향은 그대로

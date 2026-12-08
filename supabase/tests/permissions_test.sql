@@ -393,6 +393,7 @@ begin
   out := pg_temp.must_fail(out, '_knit_log_recalc(anon)', 'select public._knit_log_recalc(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_log_source_set(anon)', 'select public.knit_log_source_set(gen_random_uuid(), null)');   -- schema 186
   out := pg_temp.must_fail(out, 'knit_log_srcs(anon)', 'select public.knit_log_srcs()');
+  out := pg_temp.must_fail(out, 'test_wall(anon)', 'select public.test_wall(gen_random_uuid(), gen_random_uuid())');   -- schema 191
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
