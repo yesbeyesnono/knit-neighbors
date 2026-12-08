@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채팅방 모양 시안 v1</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#22362A;padding:18px 14px 26px}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0 0 6px;line-height:1.55}
+.rule{background:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.65;margin:10px 0 0}
+.rule b{color:var(--color-primary)}
+h2{font-size:13.5px;margin:26px 0 4px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 10px;line-height:1.55}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.55}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--color-primary-light);color:var(--color-primary-dark);margin-left:4px}
+/* 휴대폰 틀 */
+.ph{border-radius:18px;overflow:hidden;background:#fff}
+.top{background:#22362A;color:#fff;display:flex;align-items:center;gap:12px;padding:13px 14px;font-size:16px;font-weight:700}
+.top .bk{font-size:20px;font-weight:400}.top .t{flex:1}.top .r{font-size:12.5px;font-weight:600}
+.top .n{font-size:12.5px;font-weight:500;opacity:.75;margin-left:5px}
+.msgs{padding:14px 10px 16px;display:flex;flex-direction:column;gap:5px;min-height:300px}
+.msgs.xm{background:linear-gradient(#1c2b3e,#273c52)}
+.msgs.day{background:var(--color-bg)}
+.in{display:flex;gap:8px;align-items:center;padding:9px 10px;border-top:1px solid #e6e3da;background:#fff}
+.in .pl{width:34px;height:34px;border-radius:50%;background:#ECE9E0;display:grid;place-items:center;font-size:19px}
+.in .tx{flex:1;background:#ECE9E0;border-radius:99px;padding:9px 14px;font-size:13.5px;color:#8a9085}
+.in .sd{width:34px;height:34px;border-radius:50%;background:var(--color-primary);color:#fff;display:grid;place-items:center;font-size:16px}
+/* 지금 */
+.ob{max-width:76%;background:#fff;border-radius:20px;padding:8px 13px;font-size:14.5px;align-self:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.ob .who{display:block;font-size:11px;color:#7b8477;margin-bottom:1px}
+.ob.me{align-self:flex-end;background:var(--color-primary);color:#fff}
+/* 바꾼 모양 */
+.row{display:flex;gap:7px;align-items:flex-start}
+.row.me{justify-content:flex-end}
+.av{flex:none;width:36px;height:36px;border-radius:14px;display:grid;place-items:center;font-size:18px;background:#DDE8D6}
+.av.a2{background:#F1DCC9}.av.c{background:#D7E0EE}.av.no{visibility:hidden;height:1px}
+.col{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:78%}
+.nm{font-size:11.5px;font-weight:600;margin:0 0 0 3px}
+.xm .nm{color:#DCE5EC}.day .nm{color:var(--color-text-muted)}
+.ln{display:flex;align-items:flex-end;gap:5px}
+.row.me .ln{flex-direction:row-reverse}
+.b{background:#fff;border-radius:18px;padding:8px 13px;font-size:14.5px;line-height:1.4;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.row.me .b{background:var(--color-primary);color:#fff}
+.tm{flex:none;font-size:10px;white-space:nowrap;padding-bottom:2px}
+.xm .tm{color:#B9C7D3}.day .tm{color:#8a9085}
+.dayline{align-self:center;font-size:10.5px;border-radius:99px;padding:3px 11px;margin:2px 0 6px}
+.xm .dayline{background:rgba(255,255,255,.14);color:#DCE5EC}.day .dayline{background:rgba(34,54,42,.08);color:var(--color-text-muted)}
+.gap{height:5px}
+</style></head><body>
+<h1>채팅방 모양 — 얼굴 · 이름 · 시간</h1>
+<p class="lead">닉네임과 얼굴은 예시입니다. 색과 성탄 배경은 그대로 두고 배치만 바꿉니다.</p>
+<div class="rule">· 상대 말풍선 왼쪽에 <b>프로필 사진</b>(누르면 프로필)<br>· <b>닉네임은 말풍선 위</b>로(지금은 말풍선 안)<br>· 말풍선 옆에 <b>보낸 시간</b>(지금은 없음)<br>· 한 사람이 이어서 보내면 얼굴·이름은 첫 줄에만, 시간은 마지막 줄에만</div>
+
+<h2><i>1</i>지금</h2>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">단체방</span></div>
+  <div class="msgs xm">
+    <div class="ob"><span class="who">포근한코</span>오늘 다들 뭐 뜨세요?</div>
+    <div class="ob"><span class="who">실타래</span>저는 목도리요</div>
+    <div class="ob me">저는 양말 뒤꿈치에서 멈췄어요</div>
+    <div class="ob"><span class="who">포근한코</span>뒤꿈치가 제일 어렵죠</div>
+  </div>
+</div>
+
+<h2><i>2</i>바꾼 모양 — 단체방 <span class="tag">얼굴 · 이름 · 시간</span></h2>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">단체방<span class="n">4</span></span></div>
+  <div class="msgs xm">
+    <div class="dayline">12월 8일 화요일</div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">포근한코</div>
+      <div class="ln"><div class="b">오늘 다들 뭐 뜨세요?</div></div>
+      <div class="ln"><div class="b">저는 조끼 시작했어요</div><span class="tm">오후 3:36</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av a2">🧵</div><div class="col"><div class="nm">실타래</div>
+      <div class="ln"><div class="b">저는 목도리요</div><span class="tm">오후 3:37</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row me"><div class="col"><div class="ln"><div class="b">저는 양말 뒤꿈치에서 멈췄어요</div><span class="tm">오후 3:38</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">포근한코</div>
+      <div class="ln"><div class="b">뒤꿈치가 제일 어렵죠. 저도 세 번 풀었어요</div><span class="tm">오후 3:40</span></div></div></div>
+  </div>
+  <div class="in"><span class="pl">+</span><span class="tx">메시지 입력</span><span class="sd">↑</span></div>
+</div>
+<p class="note">· 프로필 사진이 없는 분은 털실 그림<br>· 날짜가 바뀌면 가운데에 날짜 한 줄<br>· 단체방 이름 옆에 사람 수</p>
+
+<h2><i>3</i>바꾼 모양 — 뜨친과 둘이 <span class="tag">얼굴 · 시간</span></h2>
+<p class="why">둘뿐이라 이름은 맨 위 제목에만 있고, 말풍선 위에는 쓰지 않아요.</p>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">포근한코</span><span class="r">🗓 약속잡기</span></div>
+  <div class="msgs day">
+    <div class="dayline">12월 8일 화요일</div>
+    <div class="row"><div class="av">🧶</div><div class="col">
+      <div class="ln"><div class="b">내일 저녁에 같이 뜰까요?</div><span class="tm">오후 3:31</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row me"><div class="col">
+      <div class="ln"><div class="b">좋아요!</div></div>
+      <div class="ln"><div class="b">8시쯤 어때요?</div><span class="tm">오후 3:32</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av">🧶</div><div class="col">
+      <div class="ln"><div class="b">네, 약속 잡아 둘게요</div><span class="tm">오후 3:33</span></div></div></div>
+  </div>
+  <div class="in"><span class="pl">+</span><span class="tx">메시지 입력</span><span class="sd">↑</span></div>
+</div>
+<p class="note">· 위는 성탄 배경이 끝난 뒤(1월~)의 평소 배경에서 본 모습<br>· 온라인 함뜨 약속 카드·사진·지기 안내 카드는 지금 모양 그대로<br>· 넣지 않은 것: 이모티콘 버튼(자판의 이모티콘으로 충분) · 읽음 숫자 · 메시지 지우기 — 원하시면 따로 시안</p>
+</body></html>
