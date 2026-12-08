@@ -108,16 +108,17 @@ function ui() {
   q('.out').onclick = out;
   q('#camGo').onclick = () => { startBox.hidden = true; camOn(); }; q('#camSkip').onclick = () => { startBox.hidden = true; };
   const typing = on => { typeBox.classList.toggle('on', on); box.classList.toggle('typing', on); if (on) typeIn.focus(); };   // 글 쓰는 동안에는 버튼 줄을 감추고, 입력 칸을 벗어나면 되돌린다
-  bChat.onclick = () => typing(true); typeIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== typeIn) typing(false); }, 200));
+  bChat.onclick = () => typing(true); typeIn.addEventListener('blur', () => { typedAt = Date.now(); }); typeIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== typeIn) typing(false); }, 200));
   const send = () => { const t = typeIn.value.trim().slice(0, 80); if (!t) return; typeIn.value = ''; Cam.chat(t); say(name, t); keep(name, t); if (cb.chat) cb.chat(name, t); typeIn.focus(); };
   q('#camSend').onclick = () => { typeIn.focus(); send(); }; typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
   pages.addEventListener('scroll', marks, { passive: true });
 }
 function tile(nm, mine, id) {
   const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<img class="av" alt=""><video playsinline autoplay></video><i>카메라 <br>꺼짐</i><u></u><b></b>';
-  el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => pick(id);
+  el.querySelector('b').textContent = nm; const v = el.querySelector('video'); v.muted = !!mine; el.onclick = () => { if (box.classList.contains('typing') || document.activeElement === typeIn || Date.now() - typedAt < 500) { typeIn.blur(); return; } pick(id); };   /* 글을 쓰다가 화면을 누르면 자판만 내린다(칸을 키우지 않는다) */
   return { el, v };
 }
+let typedAt = 0;
 const talk = [];   // 방 안에서 주고받은 글(신고할 때만 함께 보낸다 — 어디에도 저장하지 않음)
 const keep = (nm, t) => { talk.push(nm + ': ' + t); if (talk.length > 30) talk.shift(); };
 const nids = new Map();   // 카메라 쪽 번호 → 마을 쪽 번호(캐릭터를 찾으려고)
