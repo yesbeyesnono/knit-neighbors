@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=420">
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--line:#e3e0d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#1d2a20;width:420px;padding:16px 12px 24px}
+.cap{font-size:13px;font-weight:700;color:var(--pd);margin:18px 4px 8px}.cap:first-child{margin-top:0}.cap small{font-weight:400;color:var(--mut)}
+.panel{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{font-size:17px;margin:0 0 6px}.chip{display:inline-block;background:var(--pl);color:var(--pd);border-radius:999px;font-size:11px;padding:2px 8px;font-weight:700;vertical-align:middle}
+.chip.t{background:#f3e3b8;color:#6b5210}
+.sum{font-weight:700;font-size:15px;margin-bottom:10px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.box h3{font-size:13px;margin:0 0 8px;color:var(--pd)}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:6px 8px;font-size:13.5px}.kv b{color:var(--mut);font-weight:400}
+.q{border-left:3px solid var(--p);background:#f7f8f3;padding:8px 10px;border-radius:0 8px 8px 0;font-size:13.5px;white-space:pre-wrap}
+.none{color:var(--mut);font-size:13px;background:#f7f6f1;border-radius:8px;padding:8px 10px}
+.mut{color:var(--mut);font-size:12.5px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px}button.p{background:var(--p);color:#fff;border-color:var(--p);font-weight:700}
+.ai{font-size:13.5px;margin:10px 0}.new{outline:2px solid #d9534f;outline-offset:3px;border-radius:12px}
+.w{font-size:11.5px;color:var(--mut);margin-top:6px}.m{display:inline-block;background:#eef2ea;border-radius:10px;padding:6px 10px;font-size:13.5px;margin-top:2px}.m.hit{outline:2px solid #d9534f}
+</style></head><body>
+<div class="cap">① 프로필에서 한 신고 <small>— 지금 보신 건(대화가 붙지 않는 신고)</small></div>
+<div class="panel">
+  <h2>신고 <span class="chip">오늘</span> <span class="chip">처리 대기</span></h2>
+  <div class="sum">회원 신고 — 봄이 · 괴롭힘·불쾌한 언행</div>
+  <div class="box new"><h3>신고 내용</h3>
+    <div class="kv"><b>신고한 사람</b><span>demo1 <span class="chip t">테스트 계정</span></span>
+    <b>언제·어디서</b><span>12.7 13:39 · 프로필 화면</span>
+    <b>이유</b><span>괴롭힘·불쾌한 언행</span>
+    <b>적은 내용</b><span class="mut">적지 않았어요</span></div>
+    <div class="none" style="margin-top:10px">붙어 있는 대화가 없어요 — 프로필에서 한 신고는 이유만 들어와요.</div>
+    <div class="row"><button>두 사람의 대화 열기</button></div>
+    <div class="mut" style="margin-top:6px">대화를 열면 사유를 적고, 열람 기록이 남아요. 두 사람의 대화방이 없으면 이 버튼은 나오지 않아요.</div>
+  </div>
+  <div class="box"><b>봄이</b> <u style="color:var(--p)">회원 보기</u><div class="mut">가입 28일 · 완성작품 인증 0개 · Lv.0 · 최근 7일 글 0개<br>과거 신고 1건 · 경고 0건 · 검토 이력 1건</div></div>
+  <div class="ai new"><b>AI 제안</b> · 이유만 있고 확인할 대화가 없어요 → 대화를 열어 보거나 닫기</div>
+  <div class="row"><button>확인함</button></div>
+</div>
+
+<div class="cap">② 온라인 함뜨 방에서 한 신고 <small>— 방 안에서 주고받은 글이 붙는 신고</small></div>
+<div class="panel">
+  <h2>신고 <span class="chip">오늘</span> <span class="chip">처리 대기</span></h2>
+  <div class="sum">회원 신고 — ○○ · 욕설·괴롭힘</div>
+  <div class="box new"><h3>신고 내용</h3>
+    <div class="kv"><b>신고한 사람</b><span>△△</span>
+    <b>언제·어디서</b><span>12.8 21:10 · 함뜨 방</span>
+    <b>이유</b><span>욕설·괴롭힘</span>
+    <b>적은 내용</b><span>계속 반말로 기분 나쁜 말을 했어요</span></div>
+    <h3 style="margin-top:12px">방 안에서 주고받은 글 <span class="mut" style="font-weight:400">(영상·소리는 저장하지 않아요)</span></h3>
+    <div class="w">△△ · 21:02</div><div class="m">이 부분 코 줍는 법 아세요?</div>
+    <div class="w">○○ · 21:03</div><div class="m hit">(신고된 쪽이 쓴 글)</div>
+    <div class="w">○○ · 21:05</div><div class="m hit">(신고된 쪽이 쓴 글)</div>
+  </div>
+  <div class="ai new"><b>AI 제안</b> · 방 안의 글 3줄을 확인했어요 → 확인 후 경고</div>
+  <div class="row"><button>확인함</button></div>
+</div>
+<div class="mut" style="margin:12px 4px 0">빨간 테두리 = 새로 넣거나 바꾸는 곳. 아래 '지기 AI와 대화' 칸은 그대로예요.</div>
+</body></html>
