@@ -4121,6 +4121,10 @@ function kdLeftUi(){ const L=kdLive, d=L&&L.last; if(!d || d.left==null) return;
   try{ const cw=$('#townFrame').contentWindow; if(cw.__cam && cw.__cam.left) cw.__cam.left(Math.max(1, Math.ceil(d.left/60)), flash); }catch(e){} }
 function kdLimit(L){ kdOut(null); askNote('오늘 30분을 함께 떴어요', `${L.peerName} 님과는 내일 다시 30분 함께 뜰 수 있어요`, '내일 약속 잡기', ()=>kdOpen(null, true)); }
 // 방에서 나올 때(일어나기·닫힘·신고·차단). to 가 'chats' 면 채팅 목록으로, 아니면 그 대화방으로 돌아온다 — 카드의 버튼은 [다시 들어가기]로 남는다
+// 함뜨 방 안에서 쓴 글: 그 뜨친과의 대화방에 남긴다(schema 198 — 나중에라도 신고할 수 있게). 저장된 글만 방에 보인다
+async function kdSay(t){ const L=kdLive; if(!L) return false; try{ await loadBanned(); if(hasBanned(t)){ toast('커뮤니티 가이드라인에 맞지 않는 표현이 있어요'); return false; } }catch(e){}
+  const r=await sb.rpc('knit_date_say', { p_id:L.id, p_text:t }); if(r.error){ const m=r.error.message||''; toast(/가이드라인|제한/.test(m)?m:'글을 보내지 못했어요'); return false; }
+  if(!(r.data&&r.data.ok)){ toast('글을 보내지 못했어요'); return false; } return true; }
 function kdOut(msg, to){ const L=kdLive; if(!L) return; kdLive=null; clearInterval(L.t); clearTimeout(L.end); try{ const cw=$('#townFrame').contentWindow; if(cw.__cam) cw.__cam.leave(); }catch(e){} sb.rpc('knit_date_leave', { p_id:L.id }).then(()=>{}, ()=>{});
   document.body.classList.remove('kdon'); const c=$('#kdCover'); if(c) c.hidden=true; kdClose(); if(msg) toast(msg);
   if(to==='stay') return;   // 다른 화면으로 넘어가는 중 — 가던 곳으로 그대로
