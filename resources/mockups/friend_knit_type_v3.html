@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함뜨 방 — 글 입력 시안 v3 (화면을 가리지 않게)</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#22362A;padding:18px 14px 26px}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0 0 6px;line-height:1.55}
+h2{font-size:13.5px;margin:26px 0 4px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;min-width:22px;height:22px;border-radius:11px;padding:0 6px;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 10px;line-height:1.55}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.55}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--color-primary-light);color:var(--color-primary-dark);margin-left:4px}
+.tag.rec{background:#F6E7A6;color:#4a3d06}
+.room{background:#1c2a21;border-radius:18px;overflow:hidden;color:#fff;position:relative}
+.rt{display:flex;align-items:center;gap:9px;padding:11px 12px;background:#243629}
+.rt .bk{background:rgba(255,255,255,.14);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700}
+.rt .t{flex:1;min-width:0}.rt .t b{display:block;font-size:14px}.rt .t span{font-size:11.5px;color:#DDE8D6}
+.rt .ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:14px}
+.cell{background:#3a5545;display:grid;place-items:center;font-size:42px;position:relative}
+.cell em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;background:rgba(0,0,0,.4);border-radius:8px;padding:2px 8px}
+.pip{position:absolute;right:10px;bottom:10px;width:86px;height:114px;border-radius:14px;background:#4d6b58;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;font-size:26px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.pip em{left:5px;top:5px;font-size:10px}
+/* 글 칸(화면 밖 아래) */
+.talk{background:#1c2a21;padding:10px 10px 10px}
+.ln{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px;font-size:13px;line-height:1.4}
+.ln .a{flex:none;width:22px;height:22px;border-radius:50%;background:#DDE8D6;display:grid;place-items:center;font-size:12px}
+.ln .a.m{background:#F6E7A6}
+.ln b{font-weight:700;color:#C9D8C5;margin-right:6px}.ln.me b{color:#F6E7A6}
+.ln.f1{opacity:.5}
+.bar{display:flex;align-items:center;gap:8px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);padding:0 14px;font-size:13.5px;color:#cfd8cc;margin-top:3px}
+.type{display:flex;gap:7px;align-items:center;margin-top:3px}
+.type .inp{flex:1;background:#fff;color:#22362A;border-radius:99px;padding:9px 14px;font-size:13.5px}
+.type .inp i{font-style:normal;border-right:2px solid var(--color-primary);padding-right:1px}
+.type .sd{flex:none;width:38px;height:38px;border-radius:50%;background:var(--color-primary);display:grid;place-items:center;font-size:17px;font-weight:800}
+.kb{background:#cfd3d8;height:140px;display:grid;place-items:center;color:#6b727a;font-size:12.5px}
+</style></head><body>
+<h1>함뜨 방 — 글 입력 v3</h1>
+<p class="lead">글이 화면을 가리지 않게. 닉네임은 예시입니다.</p>
+
+<h2><i>A</i>상대는 크게 · 나는 작게 · 글은 아래 칸 <span class="tag rec">권함</span></h2>
+<p class="why">둘뿐인 방에서 내 모습이 화면의 절반일 필요는 없어요. 상대를 크게 보고, 내 모습은 구석의 작은 창으로, 아래는 글 전용 칸.</p>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함뜨 방</b><span>포근한코 님과 · 18분 남았어요</span></div><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="cell" style="height:330px">🧶<em>포근한코</em><div class="pip cell">🧵<em>나</em></div></div>
+  <div class="talk">
+    <div class="ln me f1"><span class="a m">🧵</span><span><b>나</b>반가워요. 오늘은 조끼 떠요</span></div>
+    <div class="ln"><span class="a">🧶</span><span><b>포근한코</b>지금 몇 단째예요?</span></div>
+    <div class="ln me"><span class="a m">🧵</span><span><b>나</b>이제 고무단 끝났어요</span></div>
+    <div class="bar">💬 <span>뜨친에게 말하기</span></div>
+  </div>
+</div>
+<p class="note">· 상대 화면이 지금(절반)보다 커져요 — 손과 뜨개가 더 잘 보임<br>· 작은 창을 누르면 나와 상대가 서로 바뀌어요(내 화면이 잘 잡혔는지 볼 때)<br>· 글 칸은 늘 세 줄, 밀어 올리면 지난 글</p>
+
+<h2><i>A</i>글 쓰는 중</h2>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함뜨 방</b><span>포근한코 님과 · 18분 남았어요</span></div><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="cell" style="height:190px">🧶<em>포근한코</em><div class="pip cell" style="width:62px;height:82px;font-size:20px">🧵<em>나</em></div></div>
+  <div class="talk">
+    <div class="ln"><span class="a">🧶</span><span><b>포근한코</b>지금 몇 단째예요?</span></div>
+    <div class="ln me"><span class="a m">🧵</span><span><b>나</b>이제 고무단 끝났어요</span></div>
+    <div class="type"><span class="inp">무늬 들어가요<i></i></span><span class="sd">↑</span></div>
+  </div>
+  <div class="kb">자판</div>
+</div>
+<p class="note">· 자판이 올라오면 상대 화면이 줄어들 뿐, 가려지는 것은 없어요 · 보내면 자판이 내려가요</p>
+
+<h2><i>B</i>지금처럼 위아래 반반 · 글은 아래 칸</h2>
+<p class="why">배치는 그대로 두고 두 화면을 조금씩 줄여 아래에 글 칸을 둬요.</p>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함뜨 방</b><span>포근한코 님과 · 18분 남았어요</span></div><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="cell" style="height:163px;border-bottom:3px solid #1c2a21">🧶<em>포근한코</em></div>
+  <div class="cell" style="height:164px">🧵<em>나</em></div>
+  <div class="talk">
+    <div class="ln me f1"><span class="a m">🧵</span><span><b>나</b>반가워요. 오늘은 조끼 떠요</span></div>
+    <div class="ln"><span class="a">🧶</span><span><b>포근한코</b>지금 몇 단째예요?</span></div>
+    <div class="ln me"><span class="a m">🧵</span><span><b>나</b>이제 고무단 끝났어요</span></div>
+    <div class="bar">💬 <span>뜨친에게 말하기</span></div>
+  </div>
+</div>
+<p class="note">· 가려지는 것은 없지만 두 화면이 모두 작아져요(상대 화면이 A 의 절반)<br>· 성탄절 타운의 '함께 뜨기'(여럿이 여섯 칸)는 A 를 쓸 수 없어 이 방식으로</p>
+</body></html>
