@@ -2408,3 +2408,6 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 193. 온라인 함뜨 방의 연결 신호는 약속한 두 사람만 (2026-12-08, 마이그레이션 knit_dates_cam — 원본 supabase/knit_dates_cam.sql)
 --   함뜨 방의 신호 채널(town-cam:date:<약속 id>)을 잠긴 채널로: realtime.messages 정책 kd_cam_read·kd_cam_send + _kd_cam_ok(채널 이름)
 --   약속 당사자 · 살아 있는 약속 · 5분 전부터 · 아직 뜨친일 때만. 마을 자리 채널과 그 밖의 채널은 열린 채널 그대로
+
+-- 194. 온라인 함뜨 — 먼저 들어와 기다릴 때 상대에게 알림 한 번 (2026-12-08 대표 확정 시안 friend_knit_miss_v1, 마이그레이션 knit_dates_wait — 원본 supabase/knit_dates_wait.sql)
+--   knit_date_beat: 처음 들어온 순간 상대가 방 안에 없으면 상대에게 '○○ 님이 함뜨 방에서 기다리고 있어요'(약속마다 한 사람에 한 번, 누르면 그 대화방)
