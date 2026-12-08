@@ -320,6 +320,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <a href="#content" data-v="content">글·인증</a>
     <a href="#meetups" data-v="meetups">모임</a>
     <a href="#wants" data-v="wants">찾는 뜨친</a>
+    <a href="#kdates" data-v="kdates">온라인 함뜨</a>
     <div class="grp">알리기</div>
     <a href="#broadcast" data-v="broadcast">공지·알림 보내기</a>
     <a href="#automsg" data-v="automsg">자동 메시지</a>
@@ -404,7 +405,7 @@ function route(){ const [v,arg]=(location.hash||'#today').slice(1).split(':'); d
 // 위쪽 가로 메뉴: 묶음 → 탭 → (있으면) 작은 알약. 숫자 배지는 서랍 메뉴(aside)의 #nMod·#nRep·#nSup 값을 그대로 읽는다
 const NAV=[
   {l:'오늘', items:[['today','오늘 (지기 AI)'],['schedule','일정'],['reports','신고함'],['support','지기 문의함'],['certs','인증 확인']]},
-  {l:'회원·커뮤니티', items:[['users','회원'],['progress','진도'],['content','글·인증'],['meetups','모임'],['wants','찾는 뜨친']]},
+  {l:'회원·커뮤니티', items:[['users','회원'],['progress','진도'],['content','글·인증'],['meetups','모임'],['wants','찾는 뜨친'],['kdates','온라인 함뜨']]},
   {l:'알리기', items:[['broadcast','공지·알림 보내기'],['automsg','자동 메시지'],['events','이벤트']]},
   {l:'가게·작가·도안', items:[['shops','파트너 가게'],['authors','작가 신청'],['invites','초대·안내'],['patterns','도안'],['labpat','Lab 도안'],['store','상점 (Lab)']]},
   {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황']]},
@@ -1618,6 +1619,21 @@ const AUTO_MSGS=[
 function autoSched(c){ const m=String(c||'').split(' '); if(m.length!==5) return c||'';
   if(/^\*\/\d+$/.test(m[0]) && m[1]==='*') return m[0].slice(2)+'분마다'; if(/^\d+$/.test(m[0]) && m[1]==='*') return '매시 '+m[0]+'분';
   if(/^\d+$/.test(m[0]) && /^\d+$/.test(m[1])){ const h=(+m[1]+9)%24; const t=String(h).padStart(2,'0')+':'+String(m[0]).padStart(2,'0'); return (m[4]==='*'&&m[2]==='*'?'매일 ':m[4]!=='*'?'매주 ':'매월 ')+t; } return c; }
+// 온라인 함뜨 현황 (2026-12-08 대표 확정 시안 friend_knit_after_v1, schema 195): 보기만. 방 안의 대화·영상은 어디에도 없다
+let kdDays=30;
+VIEWS.kdates = async()=>{
+  const { data:d, error }=await sb.rpc('admin_knit_dates', { p_days:kdDays });
+  if(error || !d){ $('#main').innerHTML='<h1>온라인 함뜨</h1><p class="muted">불러오지 못했어요'+(error?' · '+esc(error.message):'')+'</p>'; return; }
+  const h=Math.floor(d.secs/3600), m=Math.round(d.secs%3600/60), tm=(h?h+'시간 ':'')+m+'분';
+  const ST={ set:['예정','g'], met:['',''], miss:['못 만남','y'], cancel:['취소',''] };
+  const at=t=>{ const x=new Date(t), z=n=>String(n).padStart(2,'0'); return z(x.getMonth()+1)+'-'+z(x.getDate())+' '+z(x.getHours())+':'+z(x.getMinutes()); };
+  const card=(v,l,s)=>`<div class="card"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  $('#main').innerHTML=`<h1>온라인 함뜨 <small>Lab 만 · 테스트 계정·탈퇴 회원 제외</small></h1>
+  <div style="margin:-4px 0 12px">${[[7,'7일'],[30,'30일'],[null,'전체']].map(x=>`<button type="button" class="${kdDays===x[0]?'p':''}" onclick="kdDays=${x[0]};VIEWS.kdates()">${x[1]}</button>`).join(' ')}</div>
+  <div class="cards">${card(d.total,'잡은 약속','예정 '+d.soon)}${card(d.met,'실제로 만난 약속')}${card(d.miss,'못 만남','취소 '+d.cancel)}${card(tm,'함께 뜬 시간')}${card(d.pairs+'팀','약속한 뜨친')}${card(d.pairs2+'팀','두 번 이상 만난 뜨친')}</div>
+  <div class="mbrows">${(d.rows||[]).map(r=>`<div class="mbr"${r.st==='miss'?` style="cursor:pointer" onclick="toast('${r.a_in||r.b_in?`들어온 분: ${[r.a_in?esc(r.a):'', r.b_in?esc(r.b):''].filter(Boolean).join(' · ').replace(/'/g,'')}`:'두 분 모두 들어오지 않았어요'}')"`:''}><span>${at(r.at)}</span><b>${esc(r.a||'')} · ${esc(r.b||'')}</b><span class="chip ${r.st==='met'?'g':ST[r.st][1]}">${r.st==='met'?r.mins+'분':ST[r.st][0]}</span></div>`).join('')||'<div class="mbr"><span></span><b class="muted" style="font-weight:500">아직 약속이 없어요</b><span></span></div>'}</div>
+  <p class="muted" style="font-size:12.5px;line-height:1.6">보기만 하는 화면이에요. 방 안의 대화·영상은 저장하지 않아 보이지 않아요. '못 만남' 줄을 누르면 누가 들어왔었는지 보여요. 신고는 신고함에서.</p>`;
+};
 // 회원이 찾는 뜨친 (2026-11-18 대표 확정 시안 friend_want_v2): '어떤 뜨친을 찾으시나요?'에 고른 것과 직접 쓴 글. 직접 쓴 글에서 우리가 모르는 조건을 모아 본다
 VIEWS.wants = async()=>{
   const { data:d, error }=await sb.rpc('admin_friend_wants');

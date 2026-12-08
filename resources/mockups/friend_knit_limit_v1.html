@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 함뜨 — 하루 30분 시안 v1</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#22362A;padding:18px 14px 26px}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0 0 6px;line-height:1.55}
+.rule{background:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.65;margin:10px 0 0}
+.rule b{color:var(--color-primary)}
+h2{font-size:13.5px;margin:26px 0 4px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 10px;line-height:1.55}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.55}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--color-primary-light);color:var(--color-primary-dark);margin-left:4px}
+/* 약속 화면 */
+.pg{background:#fff;border-radius:18px;padding:16px}
+.pg h3{margin:0;font-size:16px}.pg .sub{font-size:12.5px;color:var(--color-text-muted);margin:2px 0 10px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eeece4;font-size:13.5px}.row b{flex:1}.row span{color:var(--color-text-muted)}
+.free{margin-top:12px;background:var(--color-primary-light);border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--color-primary-dark)}
+.free b{display:block}
+.big{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--color-primary);color:#fff;padding:13px 0;font:inherit;font-size:14.5px;font-weight:800}
+/* 방 */
+.room{background:#2b4034;border-radius:18px;overflow:hidden;color:#fff}
+.rt{display:flex;align-items:center;gap:9px;padding:11px 12px;background:#243629}
+.rt .bk{background:rgba(255,255,255,.14);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700}
+.rt .t{flex:1;min-width:0}.rt .t b{display:block;font-size:14px}.rt .t span{font-size:11.5px;color:#DDE8D6}
+.rt .ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:14px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;position:relative}
+.cell{height:150px;border-radius:12px;background:#3a5545;display:grid;place-items:center;font-size:34px;position:relative}
+.cell em{position:absolute;left:8px;bottom:7px;font-style:normal;font-size:11px;background:rgba(0,0,0,.35);border-radius:8px;padding:2px 7px}
+.say{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#F6E7A6;color:#4a3d06;border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* 가운데 창 */
+.dimw{background:rgba(34,54,42,.55);border-radius:18px;padding:34px 26px}
+.ask{background:#fff;border-radius:18px;padding:20px 18px 14px;text-align:center}
+.ask .em{font-size:30px}.ask b{display:block;font-size:15.5px;margin:6px 0 6px}.ask p{margin:0;font-size:13px;line-height:1.6;color:var(--color-text-muted)}
+.ask .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.ask button{border:0;border-radius:12px;padding:12px 0;font:inherit;font-size:14px;font-weight:800;background:var(--color-bg);color:#22362A}.ask button.p{background:var(--color-primary);color:#fff}
+/* 대화방 카드 */
+.chat{background:var(--color-bg);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.who{font-size:11px;color:var(--color-text-muted);margin:0 2px -2px}
+.bub{align-self:center;width:260px;background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.kdcard{text-align:center;padding:12px}
+.kdcard .kh{font-size:11.5px;font-weight:800;color:var(--color-text-muted)}
+.kdcard .kw{display:block;font-size:15.5px;margin:6px 0 2px;color:var(--color-text-muted);font-weight:600}
+.kdcard .ks{font-size:12.5px;line-height:1.5;font-weight:700}.kdcard .ks2{font-size:12px;color:var(--color-text-muted);line-height:1.5;margin-top:1px}
+.kdcard .go{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--color-primary);color:#fff;padding:11px 0;font:inherit;font-size:14px;font-weight:800}
+.kdcard .go.off{background:var(--color-bg);color:var(--color-text-muted);font-weight:700;font-size:12.5px}
+.kdcard .lnk{margin-top:9px;font-size:12px;color:var(--color-text-muted);text-decoration:underline}
+</style></head><body>
+<h1>온라인 함뜨 — 하루 30분</h1>
+<p class="lead">지금은 무료 버전. 닉네임은 예시입니다.</p>
+<div class="rule">· <b>같은 뜨친과는 하루 30분</b> — 나갔다 들어와도 이어서 세요<br>· 다른 뜨친과는 따로 30분 · 내일이 되면 다시 30분<br>· 30분은 <b>두 분이 함께 있는 시간</b>만 세요(혼자 기다리는 시간은 빼요)<br>· 하루는 한국 시간 밤 12시에 바뀌어요</div>
+
+<h2><i>1</i>약속을 잡을 때 <span class="tag">안내 한 줄</span></h2>
+<div class="pg">
+  <h3>온라인 함뜨 약속</h3><div class="sub">포근한코 님과 둘이서</div>
+  <div class="row"><b>날짜</b><span>12월 9일 수요일 ⌄</span></div>
+  <div class="row"><b>시간</b><span>오후 8:20 ⌄</span></div>
+  <div class="free"><b>하루 30분 함께 떠요</b>같은 뜨친과는 하루에 30분까지 함께 뜰 수 있어요</div>
+  <button class="big">약속 만들기</button>
+</div>
+
+<h2><i>2</i>함뜨 방 안 <span class="tag">남은 시간</span></h2>
+<p class="why">맨 위 제목 아래에 남은 시간을 늘 보여 주고, 5분 남으면 한 번 알려요.</p>
+<div class="room">
+  <div class="rt"><span class="bk">‹ 일어나기</span><div class="t"><b>함뜨 방</b><span>포근한코 님과 · 5분 남았어요</span></div><span class="ic">📷</span><span class="ic">🎤</span><span class="ic">⋯</span></div>
+  <div class="cells"><div class="cell">🧶<em>포근한코</em></div><div class="cell">🧵<em>나</em></div><div class="say">5분 남았어요 · 인사 나눠요</div></div>
+</div>
+<p class="note">· 평소에는 "포근한코 님과 · 18분 남았어요"처럼 작은 글로만<br>· 5분 전 한 번, 1분 전 한 번 노란 알림(소리 없음)</p>
+
+<h2><i>3</i>30분이 되면 <span class="tag">방이 닫힘</span></h2>
+<div class="dimw"><div class="ask"><div class="em">🧶</div><b>오늘 30분을 함께 떴어요</b><p>포근한코 님과는 내일 다시<br>30분 함께 뜰 수 있어요</p><div class="bt"><button>닫기</button><button class="p">내일 약속 잡기</button></div></div></div>
+<p class="note">· 두 분 모두에게 같은 창 · 닫으면 그 대화방으로 돌아가요<br>· 돈 이야기는 화면에 쓰지 않아요(유료가 생기면 그때 이 창에 버튼을 더해요)</p>
+
+<h2><i>4</i>대화방 카드 <span class="tag">카드 바뀜</span></h2>
+<div class="chat">
+  <div class="who">30분을 다 쓴 날</div>
+  <div class="bub"><div class="kdcard"><div class="kh">🧶 온라인 함뜨</div><b class="kw">12월 9일(수) 오후 8:20</b><div class="ks">30분 함께 떴어요</div><div class="ks2">오늘은 여기까지 · 내일 또 같이 떠요</div><button class="go">내일 약속 잡기</button><div class="lnk">오늘 뜬 것 뜨개 일기에 적기</div></div></div>
+  <div class="who">12분 뜨고 나갔다가 다시 올 때</div>
+  <div class="bub"><div class="kdcard"><div class="kh" style="color:var(--color-primary)">🧶 온라인 함뜨</div><b class="kw" style="color:#22362A;font-weight:800">12월 9일(수) 오후 8:20</b><div class="ks2">오늘 18분 남았어요</div><button class="go">다시 들어가기</button></div></div>
+  <div class="who">오늘 30분을 다 썼는데 같은 날 또 약속을 잡으면</div>
+  <div class="bub"><div class="kdcard"><div class="kh">🧶 온라인 함뜨</div><b class="kw">12월 9일(수) 오후 10:00</b><div class="ks2">포근한코 님과는 오늘 30분을 다 떴어요</div><button class="go off">내일부터 다시 들어갈 수 있어요</button></div></div>
+</div>
+<p class="note">· 같은 날 약속을 또 잡는 것 자체는 막지 않아요 — 약속 화면에서 "오늘은 다 떴어요. 내일 날짜로 잡아 주세요"라고 알려 주고 내일 날짜를 미리 골라 둬요<br>· 남은 시간은 서버가 세요(앱을 껐다 켜도 같아요)</p>
+</body></html>

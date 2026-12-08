@@ -262,6 +262,7 @@ begin
   out := pg_temp.must_fail(out, 'neighbor_wait_notify(member)', 'select public.neighbor_wait_notify()');
   out := pg_temp.must_fail(out, 'knit_dates(member)', 'select count(*) from public.knit_dates');   -- schema 190
   out := pg_temp.must_fail(out, 'knit_date_tick(member)', 'select public.knit_date_tick()');
+  out := pg_temp.must_fail(out, 'admin_knit_dates(member)', 'select public.admin_knit_dates(30)');   -- schema 195
   out := pg_temp.must_fail(out, '_kd_peer(member)', 'select public._kd_peer(gen_random_uuid(), auth.uid())');
   out := pg_temp.must_fail(out, 'knit_dates_room(남의 방)', 'select public.knit_dates_room(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_set(남의 방)', 'select public.knit_date_set(gen_random_uuid(), now() + interval ''1 hour'')');
@@ -385,6 +386,8 @@ begin
   out := pg_temp.must_fail(out, 'knit_date_beat(anon)', 'select public.knit_date_beat(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_leave(anon)', 'select public.knit_date_leave(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
+  out := pg_temp.must_fail(out, 'knit_dates_mine(anon)', 'select public.knit_dates_mine()');   -- schema 195
+  out := pg_temp.must_fail(out, 'admin_knit_dates(anon)', 'select public.admin_knit_dates(30)');
   out := pg_temp.must_fail(out, '_kd_cam_ok(anon)', 'select public._kd_cam_ok(''town-cam:date:x'')');   -- schema 193
   out := pg_temp.must_fail(out, 'knit_logs(anon)', 'select count(*) from public.knit_logs');   -- schema 183
   out := pg_temp.must_fail(out, 'knit_log_start(anon)', 'select public.knit_log_start(''x'')');

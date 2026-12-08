@@ -44,8 +44,7 @@ const CSS = `#camBox{position:fixed;inset:0;z-index:35;display:none;flex-directi
 #camStart{position:absolute;inset:0;z-index:3;background:#2b4034;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 28px;text-align:center}#camStart[hidden]{display:none}
 #camStart h3{margin:0;font-size:18px}#camStart p{margin:0;font-size:13px;line-height:1.6;color:#DDE8D6}
 #camWho{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#camWho span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:12px}
-#camGo{width:100%;max-width:320px;border:0;border-radius:16px;background:#fff;color:#22362A;padding:14px 0;font:800 15px "Noto Sans KR";margin-top:6px}
-#camSkip{border:0;background:none;color:#DDE8D6;font:500 12.5px "Noto Sans KR";text-decoration:underline;padding:6px}
+#camGo,#camSkip{width:100%;max-width:320px;border:0;border-radius:16px;background:#fff;color:#22362A;padding:14px 0;font:800 15px "Noto Sans KR"}#camGo{margin-top:6px}
 #camPages{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#camPages::-webkit-scrollbar{display:none}
 .cpg{flex:none;width:100%;height:100%;scroll-snap-align:start;display:grid;gap:3px}
 .cpg.n1{grid-template:1fr/1fr}.cpg.n2{grid-template:1fr 1fr/1fr}.cpg.n4{grid-template:1fr 1fr/1fr 1fr}.cpg.n6{grid-template:1fr 1fr 1fr/1fr 1fr}
@@ -313,8 +312,8 @@ export const Cam = {
     if (!window.RTCPeerConnection) { if (callbacks.note) callbacks.note('이 기기에서는 카메라로 함께 뜨기를 쓸 수 없어요'); return; }
     ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; typeBox.classList.remove('on'); box.classList.remove('typing'); typeIn.value = '';
     { const dt = !!cb.date, q = s => box.querySelector(s); talk.length = 0; box.classList.toggle('date', dt); q('#camMore').hidden = !dt; q('#camMenu2').classList.remove('on');   // 온라인 함뜨 방(뜨친 둘만): 글귀와 … 단추가 다르다
-      q('#camStart h3').textContent = dt ? '뜨친과 함께 뜨는 자리예요' : '함께 뜨는 자리예요'; q('#camStart p').innerHTML = dt ? '손과 뜨개만 비춰 주세요.<br>이 자리에는 두 분만 있어요.' : '손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.';
-      q('#camSkip').textContent = dt ? '켜지 않고 함께 앉기' : '켜지 않고 구경만 하기'; bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
+      q('#camStart h3').textContent = dt ? '뜨친과 함께 뜨는 자리예요' : '함께 뜨는 자리예요'; q('#camStart p').innerHTML = dt ? '카메라를 켜면 손과 뜨개만 비춰 주세요.<br>켜지 않으면 내 캐릭터가 보여요.' : '손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.';
+      q('#camGo').textContent = dt ? '카메라 켜고 시작하기' : '카메라 켜고 함께 뜨기'; q('#camSkip').textContent = dt ? '캐릭터로 시작하기' : '켜지 않고 구경만 하기'; /* 두 버튼은 같은 크기·같은 모양(2026-12-08 대표) */ bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
     titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null }); }); };
     mode = 'p2p'; count();

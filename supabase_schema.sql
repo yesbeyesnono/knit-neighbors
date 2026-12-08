@@ -2411,3 +2411,7 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 
 -- 194. 온라인 함뜨 — 먼저 들어와 기다릴 때 상대에게 알림 한 번 (2026-12-08 대표 확정 시안 friend_knit_miss_v1, 마이그레이션 knit_dates_wait — 원본 supabase/knit_dates_wait.sql)
 --   knit_date_beat: 처음 들어온 순간 상대가 방 안에 없으면 상대에게 '○○ 님이 함뜨 방에서 기다리고 있어요'(약속마다 한 사람에 한 번, 누르면 그 대화방)
+
+-- 195. 온라인 함뜨 — 채팅 목록의 약속 표시 · 콘솔 함뜨 현황 (2026-12-08 대표 확정 시안 friend_knit_after_v1 A안, 마이그레이션 knit_dates_list — 원본 supabase/knit_dates_list.sql)
+--   knit_dates_mine() — 내가 잡아 둔 살아 있는 약속(방·시간·열렸는지): 채팅 목록 대화방 줄의 '함뜨'·'함뜨 지금' 표시
+--   admin_knit_dates(일수) — 관리자만: 잡은 약속·만난 약속·못 만남·취소·함께 뜬 시간·팀 수 + 최근 100건(테스트 계정·탈퇴 회원 제외, 보기만)
