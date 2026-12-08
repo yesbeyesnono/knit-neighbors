@@ -2419,3 +2419,7 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 196. 지기 문의함 — 대화 칸에서 답하면 그 방의 '답변 대기' 문의도 답변한 것으로 (2026-12-08 대표, 마이그레이션 talk_send_answers — 원본 supabase/talk_send_answers.sql)
 --   admin_talk_send 가 답을 보낸 뒤 그 방의 waiting_admin 문의를 answered 로(followup_at 은 비움 — '해결되셨나요?' 자동 메시지 없음, open 은 그대로)
 --   이미 대화 칸에서 답해 둔 문의 2건도 같은 상태로 옮김
+
+-- 197. 온라인 함뜨 — 무료 버전: 같은 뜨친과는 하루 30분 (2026-12-08 대표 확정 시안 friend_knit_limit_v1, 마이그레이션 knit_dates_limit — 원본 supabase/knit_dates_limit.sql)
+--   _kd_cap()(지금 1800초) · _kd_day(한국 날짜) · _kd_used(두 사람, 날짜) — 그날 함께 있던 시간의 합
+--   knit_date_beat: 30분이 차면 그 약속을 닫고 ok=false·why=limit(누구의 신호든), 응답에 left(남은 초) · knit_dates_room: 약속마다 left·today, 방 전체 left_today · knit_dates_mine: 다 쓴 약속은 열린 것으로 보이지 않게

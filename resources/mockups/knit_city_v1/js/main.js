@@ -449,5 +449,5 @@ Net.start({ scene, seats: W.seats, region: () => S.region, area: () => S.area, l
     player.group.position.set(g.x + Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, 0, g.z - Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6); player.face = yaw; cam.ty = cam.yaw = yaw; cam.td = cam.dist = d; cam.tp = cam.pitch = +(q.get('pitch') || 0.18); if (q.get('night')) $('bNight').click(); } }
 // 온라인 함뜨(앱의 뜨친 대화방 › 약속 카드 › 입장하기): 마을을 걷지 않고 바로 그 약속의 방으로. 두 사람만 아는 번호의 방이라 다른 이웃은 들어오지 못한다
 window.KN_DATE = { join(id, peer) { standUp(); const up = f => { try { if (window.parent !== window && window.parent[f]) return window.parent[f]; } catch (e) { /* 시안 */ } return () => {}; };
-  Cam.join('date:' + id, ME.name, { date: true, title: '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: () => up('kdBlock')() }); } };
+  Cam.join('date:' + id, ME.name, { date: true, peer: String(peer || '').slice(0, 20), title: '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: () => up('kdBlock')() }); } };
 window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT };
