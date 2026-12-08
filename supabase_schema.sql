@@ -2415,3 +2415,7 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 195. 온라인 함뜨 — 채팅 목록의 약속 표시 · 콘솔 함뜨 현황 (2026-12-08 대표 확정 시안 friend_knit_after_v1 A안, 마이그레이션 knit_dates_list — 원본 supabase/knit_dates_list.sql)
 --   knit_dates_mine() — 내가 잡아 둔 살아 있는 약속(방·시간·열렸는지): 채팅 목록 대화방 줄의 '함뜨'·'함뜨 지금' 표시
 --   admin_knit_dates(일수) — 관리자만: 잡은 약속·만난 약속·못 만남·취소·함께 뜬 시간·팀 수 + 최근 100건(테스트 계정·탈퇴 회원 제외, 보기만)
+
+-- 196. 지기 문의함 — 대화 칸에서 답하면 그 방의 '답변 대기' 문의도 답변한 것으로 (2026-12-08 대표, 마이그레이션 talk_send_answers — 원본 supabase/talk_send_answers.sql)
+--   admin_talk_send 가 답을 보낸 뒤 그 방의 waiting_admin 문의를 answered 로(followup_at 은 비움 — '해결되셨나요?' 자동 메시지 없음, open 은 그대로)
+--   이미 대화 칸에서 답해 둔 문의 2건도 같은 상태로 옮김
