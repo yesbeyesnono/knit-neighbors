@@ -15,7 +15,7 @@ function parentSb() { try { return (window.parent !== window && window.parent.KN
 function openTx(id, recv, ready) {
   const sb = parentSb();
   if (sb) {
-    const ch = sb.channel('town-cam:' + (parentTest() ? 'test:' : '') + id, { config: { broadcast: { self: false } } });
+    const ch = sb.channel('town-cam:' + (parentTest() ? 'test:' : '') + id, { config: { private: /^date:/.test(id), broadcast: { self: false } } });   // 온라인 함뜨 방은 잠긴 채널 — 약속한 두 사람만(schema 193)
     ch.on('broadcast', { event: 'm' }, e => recv(e.payload)).subscribe(st => { if (st === 'SUBSCRIBED') ready(); });
     return { kind: 'server', send: m => ch.send({ type: 'broadcast', event: 'm', payload: m }), close: () => sb.removeChannel(ch) };
   }

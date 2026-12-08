@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 함뜨 — 놓침 대비 시안 v1</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#22362A;padding:18px 14px 26px}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0 0 18px;line-height:1.55}
+h2{font-size:13.5px;margin:22px 0 4px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 10px;line-height:1.55}
+.push{background:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:11px;align-items:flex-start;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.push .ic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--color-primary);display:grid;place-items:center;font-size:20px}
+.push b{display:block;font-size:13px}.push span{display:block;font-size:13px;line-height:1.45;margin-top:1px}
+.push em{font-style:normal;font-size:11px;color:#8a8f86;margin-left:auto;flex:none}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.55}
+.chat{background:var(--color-bg);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.who{font-size:11px;color:var(--color-text-muted);margin:0 2px -2px}
+.bub{align-self:center;width:260px;background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.kdcard{text-align:center;padding:12px 12px 12px}
+.kdcard .kh{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--color-text-muted)}
+.kdcard .kw{display:block;font-size:15.5px;margin:6px 0 2px;color:var(--color-text-muted);font-weight:600}
+.kdcard .ks{font-size:12.5px;color:#22362A;line-height:1.5;font-weight:700}
+.kdcard .ks2{font-size:12px;color:var(--color-text-muted);line-height:1.5;margin-top:1px}
+.kdcard .go{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--color-primary);color:#fff;padding:11px 0;font:inherit;font-size:14px;font-weight:800}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--color-primary-light);color:var(--color-primary-dark);margin-left:4px}
+.old{opacity:.62}
+.sep{font-size:11px;color:var(--color-text-muted);text-align:center;margin:4px 0 0}
+</style></head><body>
+<h1>온라인 함뜨 — 놓침 대비</h1>
+<p class="lead">약속은 잡았는데 한 분이 늦거나 잊었을 때. 닉네임은 예시입니다.</p>
+
+<h2><i>1</i>상대가 먼저 들어와 기다릴 때 <span class="tag">새 알림</span></h2>
+<p class="why">지금은 대화방을 열어 둔 분만 카드에서 압니다. 먼저 들어온 분이 혼자 기다리지 않게, 아직 안 온 분에게 한 번 알려요.</p>
+<div class="push"><div class="ic">🧶</div><div><b>knitup</b><span>포근한코 님이 함뜨 방에서 기다리고 있어요</span></div><em>지금</em></div>
+<p class="note">· 약속마다 한 사람에 한 번만 · 누르면 그 대화방이 열리고 카드에 [입장하기]<br>· 두 분이 거의 같이 들어오면 보내지 않아요</p>
+
+<h2><i>2</i>약속 시간이 지나도록 못 만났을 때 <span class="tag">카드 바뀜</span></h2>
+<p class="why">지금은 두 분 모두 '지난 약속이에요' 한 줄뿐입니다. 누구 탓인지는 적지 않고, 다시 잡는 버튼만 드려요.</p>
+<div class="chat">
+  <div class="who">지금</div>
+  <div class="bub old"><div class="kdcard"><div class="kh">🧶 온라인 함뜨</div><b class="kw">12월 9일(수) 오후 8:20</b><div class="ks2">지난 약속이에요</div></div></div>
+  <div class="sep">▼ 이렇게</div>
+  <div class="who">두 분 모두에게 같은 카드</div>
+  <div class="bub"><div class="kdcard"><div class="kh">🧶 온라인 함뜨</div><b class="kw">12월 9일(수) 오후 8:20</b><div class="ks">이번에는 시간이 맞지 않았어요</div><div class="ks2">편한 시간으로 다시 잡아 보세요</div><button class="go">다시 약속잡기</button></div></div>
+</div>
+<p class="note">· '누가 안 왔는지'는 카드에 쓰지 않아요(서로 민망하지 않게)<br>· 함께 뜬 약속은 지금처럼 "끝났어요 · ○분 함께 떴어요"<br>· [다시 약속잡기]는 그 방의 가장 최근 카드 하나에만</p>
+</body></html>

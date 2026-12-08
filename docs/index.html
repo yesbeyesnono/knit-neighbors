@@ -2037,7 +2037,7 @@ function coverTick(v){ const top=v.querySelector(':scope>.top'), c=v.querySelect
 function coverMode(v){ const has=!!v.querySelector('.pgcover:not(.ed)'); v.classList.toggle('cov', has); if(!has){ v.classList.remove('solid'); return; } coverTick(v); requestAnimationFrame(()=>coverTick(v)); }
 ['v-profile','v-shop'].forEach(id=>{ const v=document.getElementById(id), b=v&&v.querySelector(':scope>.body'); if(!b) return;
   new MutationObserver(()=>coverMode(v)).observe(b, { childList:true }); v.addEventListener('scroll', ()=>coverTick(v), { passive:true }); });
-function show(v){ view=v; document.body.dataset.v=v; if(v==='room' && FULL && MQ2.matches && !$('#chatsBody').innerHTML) renderChats(); { const cv=document.getElementById('v-'+v); if(cv && cv.classList.contains('cov')) requestAnimationFrame(()=>coverTick(cv)); } document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v)); const navOn=['map','comm','friends','chats','my','activity','shop','town'].includes(v); $('#nav').style.display=navOn?'flex':'none'; const hi=NAV_OF[v]||v; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===hi)); if(FULL){ const mt=$('#myTop'); mt.hidden=!['map','comm','chats','my','town'].includes(v); mt.classList.toggle('lt', v==='town'); const mb=mt.firstElementChild; if(mb) mb.classList.toggle('on', v==='my'); } }
+function show(v){ if(v!=='town' && document.body.classList.contains('kdon')) kdOut(null, 'stay');   /* 함뜨 방 안에서 알림·뒤로 가기로 화면이 바뀌면 방에서 나온 것으로 */ view=v; document.body.dataset.v=v; if(v==='room' && FULL && MQ2.matches && !$('#chatsBody').innerHTML) renderChats(); { const cv=document.getElementById('v-'+v); if(cv && cv.classList.contains('cov')) requestAnimationFrame(()=>coverTick(cv)); } document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v)); const navOn=['map','comm','friends','chats','my','activity','shop','town'].includes(v); $('#nav').style.display=navOn?'flex':'none'; const hi=NAV_OF[v]||v; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===hi)); if(FULL){ const mt=$('#myTop'); mt.hidden=!['map','comm','chats','my','town'].includes(v); mt.classList.toggle('lt', v==='town'); const mb=mt.firstElementChild; if(mb) mb.classList.toggle('on', v==='my'); } }
 function go(v){ closeSheet(); show(v); if(v==='town') townOpen(); if(['map','comm','chats','my'].includes(v)) fqSoon(); if(v==='map') initMap(); if(v==='comm'){ openComm(); wideSide(); } if(v==='friends') renderFriends(); if(v==='chats'){ renderChats(); chatDot(); } if(v==='my') renderMy(); }
 // 약관·개인정보처리방침 등 문서 5개는 홈페이지 주소(app.knitup.co.kr)로 연다 — 보이는 주소 통일(2026-11-10). 원본은 이 저장소 docs/, 홈페이지가 매일 가져감
 const DOC_BASE='https://app.knitup.co.kr/', DOC_RE=/^(privacy|terms|guidelines|support|delete-account)\.html(#.*)?$/;
@@ -4046,7 +4046,7 @@ function kdCard(d, peer){ const at=new Date(d.at).getTime(), now=kdNow(), who=d.
   if(d.status==='cancelled') sub='취소된 약속이에요';
   else if(d.status==='done') sub=d.mins>0?`끝났어요 · ${d.mins}분 함께 떴어요`:'지난 약속이에요';
   else if(d.open){ sub=d.peer_in?`${esc(peer)} 님이 기다리고 있어요`:who; mid=`<button class="go" onclick="kdEnter('${d.id}')">${d.me_was?'다시 들어가기':'입장하기'}</button>`; }
-  else if(at>now){ sub=who; mid=`<div class="ok2">✓ 약속했어요${d.pre?` · ${kdPre(d.pre)} 전에 알려 드려요`:''}</div><button class="go off" disabled>${kdWhen(d.at, true)} 에 열려요</button>`; }
+  else if(at>now){ sub=who; mid=`<div class="ok2">✓ 약속했어요${d.pre && at-d.pre*60000>now?` · ${kdPre(d.pre)} 전에 알려 드려요`:''}</div><button class="go off" disabled>${kdWhen(d.at, true)} 에 열려요</button>`; }
   else sub='지난 약속이에요';
   const live=d.status==='set' && (d.open || at>now);
   if(live && !d.me_was) lnk=`<div class="lnk"><span onclick="kdOpen('${d.id}')">시간 바꾸기</span><span onclick="kdCancel('${d.id}')">약속 취소</span></div>`;
@@ -4062,7 +4062,7 @@ async function kdPaint(){ const k=kdInfo; if(!k || k.room!==roomId) return; cons
   box.querySelectorAll('.bub[data-kd]').forEach(e=>{ const d=k.dates.find(x=>x.id===e.dataset.kd), top=last[e.dataset.kd]===e && !!d, slot=e.querySelector('.kdslot'), tx=e.querySelector('.kdtx'); if(!slot) return;
     e.classList.toggle('kdc', top); tx.hidden=top; slot.innerHTML=top?kdCard(d, peer):'';
     if(top && d.status==='set' && new Date(d.at).getTime()>kdNow() && push!=='granted'){ const n=document.createElement('div'); n.className='kdnudge'; n.innerHTML='<u>🔔</u><div><b>알림을 켜 두세요</b>약속 시간에 놓치지 않게 알려 드려요</div><button type="button" onclick="kdPushOn()">알림 켜기</button>'; e.after(n); } });
-  clearInterval(kdTimer); if(k.dates.some(d=>d.status==='set')) kdTimer=setInterval(()=>{ if(roomId!==k.room) return clearInterval(kdTimer); if(view==='room') kdLoad(k.room); }, 20000);   // 상대가 들어왔는지·열릴 시간이 됐는지
+  clearInterval(kdTimer); if(k.dates.some(d=>d.status==='set')) kdTimer=setInterval(()=>{ if(roomId!==k.room) return clearInterval(kdTimer); if(view==='room' && k.dates.some(d=>d.status==='set' && new Date(d.at).getTime()-kdNow()<6*60000)) kdLoad(k.room); }, 20000);   // 상대가 들어왔는지·열릴 시간이 됐는지 — 열릴 시간이 가까울 때만 서버에 묻는다
 }
 async function kdPushOn(){ const st=await pushState(); if(st==='denied') pushHow(); else await pushAsk(); setTimeout(kdPaint, 700); }
 function kdBarX(ev){ ev.stopPropagation(); try{ localStorage.setItem('kn_kdbar','1'); }catch(e){} $('#kdBar').hidden=true; }
@@ -4113,6 +4113,7 @@ async function kdBeat(){ const L=kdLive; if(!L) return; let r; try{ r=await sb.r
 // 방에서 나올 때(일어나기·닫힘·신고·차단). to 가 'chats' 면 채팅 목록으로, 아니면 그 대화방으로 돌아온다 — 카드의 버튼은 [다시 들어가기]로 남는다
 function kdOut(msg, to){ const L=kdLive; if(!L) return; kdLive=null; clearInterval(L.t); try{ const cw=$('#townFrame').contentWindow; if(cw.__cam) cw.__cam.leave(); }catch(e){} sb.rpc('knit_date_leave', { p_id:L.id }).then(()=>{}, ()=>{});
   document.body.classList.remove('kdon'); const c=$('#kdCover'); if(c) c.hidden=true; kdClose(); if(msg) toast(msg);
+  if(to==='stay') return;   // 다른 화면으로 넘어가는 중 — 가던 곳으로 그대로
   if(to==='chats'){ if(roomChan){ sb.removeChannel(roomChan); roomChan=null; } roomId=null; clearInterval(kdTimer); return go('chats'); }
   openRoom(L.room).then(()=>{ if(roomId!==L.room) return; const s=document.createElement('div'); s.className='kdsys'; s.textContent='방에서 나왔어요'; $('#msgs').appendChild(s); scrollMsgs(); }); }
 window.kdLeft=()=>kdOut();

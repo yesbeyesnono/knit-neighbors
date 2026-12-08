@@ -2404,3 +2404,7 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 -- 192. 콘솔 신고 자세히의 '신고 내용' 칸 (2026-12-08 대표 확정 시안 console_report_detail_v1, 마이그레이션 admin_report_detail — 원본 supabase/admin_report_detail.sql)
 --   admin_report_detail(신고 id) — 관리자만: 신고한 사람(닉네임·테스트 계정 여부)·언제·이유·적은 내용·붙은 메시지(신고된 한 건)·두 사람의 1:1 대화방 id
 --   대화 전체를 여는 것은 전과 같이 admin_chat_room_open(사유 5자 이상, 열람 기록). 지기(jigi)의 신고 건 요약은 이유를 한글로, AI 제안은 붙은 글이 있을 때만 '확인 후 경고'
+
+-- 193. 온라인 함뜨 방의 연결 신호는 약속한 두 사람만 (2026-12-08, 마이그레이션 knit_dates_cam — 원본 supabase/knit_dates_cam.sql)
+--   함뜨 방의 신호 채널(town-cam:date:<약속 id>)을 잠긴 채널로: realtime.messages 정책 kd_cam_read·kd_cam_send + _kd_cam_ok(채널 이름)
+--   약속 당사자 · 살아 있는 약속 · 5분 전부터 · 아직 뜨친일 때만. 마을 자리 채널과 그 밖의 채널은 열린 채널 그대로

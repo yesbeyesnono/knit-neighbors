@@ -385,6 +385,7 @@ begin
   out := pg_temp.must_fail(out, 'knit_date_beat(anon)', 'select public.knit_date_beat(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_leave(anon)', 'select public.knit_date_leave(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
+  out := pg_temp.must_fail(out, '_kd_cam_ok(anon)', 'select public._kd_cam_ok(''town-cam:date:x'')');   -- schema 193
   out := pg_temp.must_fail(out, 'knit_logs(anon)', 'select count(*) from public.knit_logs');   -- schema 183
   out := pg_temp.must_fail(out, 'knit_log_start(anon)', 'select public.knit_log_start(''x'')');
   out := pg_temp.must_fail(out, 'knit_log_add(anon)', 'select public.knit_log_add(gen_random_uuid(), gen_random_uuid())');
