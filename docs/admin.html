@@ -1730,9 +1730,32 @@ async function modAct(id, act){
     toast('처리했어요 · 기록에서 되돌릴 수 있어요'); closePanel(); if(location.hash.startsWith('#today')||!location.hash) VIEWS.today(); refreshBadges&&refreshBadges();
   }catch(e){ toast('실패: '+e.message); }
 }
+const REP_KO={spam:'스팸·광고',harassment:'괴롭힘·불쾌한 언행',inappropriate:'부적절한 내용',fake:'사칭·허위 프로필',other:'기타'};
+function repSum(t){ return String(t||'').replace(/ \((spam|harassment|inappropriate|fake|other)\)$/, (m,c)=>' · '+REP_KO[c]); }
+// 신고 자세히의 '신고 내용' 칸 (시안 console_report_detail_v1). d = admin_report_detail 결과(없으면 건에 남은 것만으로 그림)
+function repBox(it, d){
+  const ev=it.evidence||{}, has=d&&d.found, detail=String((has?d.detail:ev.detail)||''), kd=detail.startsWith('[온라인 함뜨]');
+  let why=has?(REP_KO[d.reason]||d.reason):'', note=detail, lines=[];
+  if(kd){ const a=detail.split('\n'); why=a[0].replace('[온라인 함뜨]','').trim()||why; const k=a.findIndex(x=>x.startsWith('방 안에서 주고받은 글')); lines=k>=0?a.slice(k+1).filter(x=>x.trim()):[]; note=''; }
+  const msg=has&&d.msg?d.msg.body:(ev.text||''), where=kd?'함뜨 방':(has&&d.msg?'채팅':'프로필 화면');
+  const hm=t=>{ const x=new Date(t); return `${x.getMonth()+1}.${x.getDate()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`; };
+  const ai=msg?['신고된 메시지 한 건을 확인했어요','확인 후 경고']:lines.length?[`방 안의 글 ${lines.length}줄을 확인했어요`,'확인 후 경고']:['이유만 있고 확인할 대화가 없어요','대화를 열어 보거나 닫기'];
+  return { ai, html:`<div class="card" style="margin:8px 0"><b>신고 내용</b>
+    <div style="display:grid;grid-template-columns:86px 1fr;gap:6px 8px;margin-top:8px">
+      <span class="muted">신고한 사람</span><span>${has?`${esc(d.reporter||'(탈퇴)')}${d.reporter_test?' <span class="chip">테스트 계정</span>':''} <a href="#" data-u="${esc(d.reporter_id)}" onclick="openUserPanel(this.dataset.u);return false">회원 보기</a>`:'<span class="muted">신고 기록이 지워져 알 수 없어요</span>'}</span>
+      <span class="muted">언제·어디서</span><span>${hm(has?d.at:it.created_at)} · ${where}</span>
+      ${why?`<span class="muted">이유</span><span>${esc(why)}</span>`:''}
+      <span class="muted">적은 내용</span><span style="white-space:pre-wrap">${note?esc(note):'<span class="muted">적지 않았어요</span>'}</span>
+    </div>
+    ${msg?`<div style="margin-top:10px"><b style="font-size:13px">신고된 메시지</b><div style="border-left:3px solid var(--line);padding-left:8px;margin-top:4px;white-space:pre-wrap">${esc(msg)}</div></div>`:''}
+    ${lines.length?`<div style="margin-top:10px"><b style="font-size:13px">방 안에서 주고받은 글</b> <span class="muted">(영상·소리는 저장하지 않아요)</span><div class="csctx">${lines.map(x=>`<div class="m">${esc(x)}</div>`).join('')}</div></div>`:''}
+    ${!msg&&!lines.length?`<div class="muted" style="background:#f7f6f1;border-radius:8px;padding:8px 10px;margin-top:10px">붙어 있는 대화가 없어요 — ${kd?'방 안에서 주고받은 글이 없었어요.':'프로필에서 한 신고는 이유만 들어와요.'}</div>`:''}
+    ${has&&d.room?`<div class="row" style="margin-top:10px"><button data-r="${esc(d.room)}" onclick="csOpenRoom(this.dataset.r)">두 사람의 대화 열기</button></div><div class="muted">대화를 열면 사유를 적고, 열람 기록이 남아요.</div>`:''}
+  </div>` };
+}
 function modCard(it,i){
   return `<div class="card" style="margin-bottom:10px;${it.severity==='urgent'?'border-color:#c9303f':''}"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:1.05rem">${i+1}</b><span class="chip ${it.severity==='urgent'?'r':it.severity==='today'?'g':''}">${MSEV[it.severity]}</span><span class="chip">${MK[it.kind]||it.kind}</span>${it.auto_action?`<span class="chip">${esc(it.auto_action)}</span>`:''}<span class="muted" style="margin-left:auto">${fmt(it.created_at)}</span></div>
-    <div style="margin:6px 0"><b>${esc(it.summary)}</b></div>${it.evidence?.text?`<div class="muted" style="border-left:3px solid var(--line);padding-left:8px;margin:6px 0;white-space:pre-wrap">"${esc(it.evidence.text.slice(0,240))}"</div>`:''}
+    <div style="margin:6px 0"><b>${esc(repSum(it.summary))}</b></div>${it.evidence?.text?`<div class="muted" style="border-left:3px solid var(--line);padding-left:8px;margin:6px 0;white-space:pre-wrap">"${esc(it.evidence.text.slice(0,240))}"</div>`:''}
     ${it.ai_suggestion?.reason?`<div style="font-size:13px;margin:6px 0"><b>AI 제안</b> · ${esc(it.ai_suggestion.reason)}${it.ai_suggestion.action?` → ${esc(it.ai_suggestion.action)}`:''}</div>`:''}<div class="row" style="flex-wrap:wrap">${modButtons(it)}</div></div>`;
 }
 VIEWS.today = async(arg)=>{ setTimeout(schTodayStrip, 900);
@@ -1820,14 +1843,15 @@ async function openModItem(id){
   try{ if(it.target_type==='post') thread=await jtool('get_post_thread',{post_id:it.target_id}); }catch(e){}
   try{ if(it.author_id) user=await jtool('get_user_summary',{user_id:it.author_id}); }catch(e){}
   acts=(await sb.from('mod_actions').select('*').eq('item_id',id).order('id')).data||[];
+  let rb=null; if(it.kind==='report'){ let d=null; try{ if(it.evidence?.report_id) d=(await sb.rpc('admin_report_detail',{p_report:it.evidence.report_id})).data; }catch(e){} rb=repBox(it,d); }
   const ch='item:'+id;
   openPanel(`<h2 style="margin-top:0">${MK[it.kind]||it.kind} <span class="chip ${it.severity==='urgent'?'r':''}">${MSEV[it.severity]}</span> <span class="chip">${({open:'처리 대기',auto_done:'자동 처리됨',done:'처리함',dismissed:'문제 없음'})[it.status]}</span></h2>
-    <div><b>${esc(it.summary)}</b></div>${it.auto_action?`<div class="muted">${esc(it.auto_action)}</div>`:''}
-    ${it.evidence?.text?`<div style="border-left:3px solid var(--line);padding-left:8px;margin:8px 0;white-space:pre-wrap">"${esc(it.evidence.text)}"</div>`:''}
-    <div class="muted">${esc(Object.entries(it.evidence||{}).filter(([k,v])=>!['text','nickname'].includes(k)&&v!=null&&v!=='').map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join(' · '))}</div>
+    <div><b>${esc(repSum(it.summary))}</b></div>${it.auto_action?`<div class="muted">${esc(it.auto_action)}</div>`:''}
+    ${rb?rb.html:`${it.evidence?.text?`<div style="border-left:3px solid var(--line);padding-left:8px;margin:8px 0;white-space:pre-wrap">"${esc(it.evidence.text)}"</div>`:''}
+    <div class="muted">${esc(Object.entries(it.evidence||{}).filter(([k,v])=>!['text','nickname'].includes(k)&&v!=null&&v!=='').map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join(' · '))}</div>`}
     ${thread.length?`<details style="margin:8px 0"><summary>원글과 앞뒤 대화 보기 (${thread.length})</summary>${thread.map(p=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);${p.is_target?'background:#fff6f6':''}"><b>${esc(p.author||'')}</b> <span class="muted">${fmt(p.created_at)}${p.hidden?' · 숨김':''}</span><div style="white-space:pre-wrap">${esc(p.body||'')}</div></div>`).join('')}</details>`:''}
     ${user&&!user.error?`<div class="card" style="margin:8px 0"><b>${esc(user.nickname||'')}</b> <a href="#" onclick="openUserPanel('${it.author_id}');return false">회원 보기</a><div class="muted">가입 ${user.joined_days}일 · 완성작품 인증 ${user.cert_count}개 · Lv.${user.act_level} · 최근 7일 글 ${user.posts_7d}개<br>과거 신고 ${user.reports_received}건 · 경고 ${user.warnings}건 · 검토 이력 ${user.past_items}건${user.post_restricted_until?' · 글쓰기 제한 중':''}</div></div>`:''}
-    ${it.ai_suggestion?.reason?`<div style="margin:8px 0"><b>AI 제안</b> · ${esc(it.ai_suggestion.reason)}${it.ai_suggestion.action?` → ${esc(it.ai_suggestion.action)}`:''}</div>`:''}
+    ${rb?`<div style="margin:8px 0"><b>AI 제안</b> · ${esc(rb.ai[0])} → ${esc(rb.ai[1])}</div>`:it.ai_suggestion?.reason?`<div style="margin:8px 0"><b>AI 제안</b> · ${esc(it.ai_suggestion.reason)}${it.ai_suggestion.action?` → ${esc(it.ai_suggestion.action)}`:''}</div>`:''}
     <div class="row" style="flex-wrap:wrap">${it.status==='open'||it.status==='auto_done'?modButtons(it).replace(/<button onclick="openModItem[^<]*<\/button>/,''):''}${it.target_type==='post'?` <button onclick="modAct(${id},'keep')">숨김 유지로 닫기</button> <button onclick="modAct(${id},'restrict')">7일 제한</button> <button onclick="modAct(${id},'notify')">신고자에게 결과 알림</button>`:''}</div>
     ${acts.length?`<h2>기록</h2>${acts.map(a=>`<div class="muted">${fmt(a.created_at)} · ${a.actor==='ai'?'AI':'대표'} · ${esc(a.action)}${a.reverted_at?' (되돌림)':` <a href="#" onclick="modRevert(${a.id});return false">되돌리기</a>`}</div>`).join('')}`:''}
     <h2>지기 AI와 대화</h2><div id="jChat-${ch}" style="max-height:260px;overflow:auto"></div>

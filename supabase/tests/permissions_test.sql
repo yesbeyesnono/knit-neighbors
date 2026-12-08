@@ -176,6 +176,7 @@ begin
   out := pg_temp.must_fail(out, 'admin_chat_flag_ctx', 'select public.admin_chat_flag_ctx(1)');
   out := pg_temp.must_fail(out, 'admin_chat_flag_resolve', 'select public.admin_chat_flag_resolve(1, ''ok'')');
   out := pg_temp.must_fail(out, 'admin_chat_room_open', 'select public.admin_chat_room_open(gen_random_uuid(), ''테스트 사유입니다'')');
+  out := pg_temp.must_fail(out, 'admin_report_detail', 'select public.admin_report_detail(1)');   -- schema 192
   out := pg_temp.must_fail(out, 'admin_chat_scan_set', 'select public.admin_chat_scan_set(false)');
   out := pg_temp.must_fail(out, 'chat_flag_ai_payload(서버 전용)', 'select public.chat_flag_ai_payload(1)');
   out := pg_temp.must_fail(out, 'chat_flag_ai_apply(서버 전용)', 'select public.chat_flag_ai_apply(1, null)');
@@ -393,6 +394,7 @@ begin
   out := pg_temp.must_fail(out, '_knit_log_recalc(anon)', 'select public._knit_log_recalc(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_log_source_set(anon)', 'select public.knit_log_source_set(gen_random_uuid(), null)');   -- schema 186
   out := pg_temp.must_fail(out, 'knit_log_srcs(anon)', 'select public.knit_log_srcs()');
+  out := pg_temp.must_fail(out, 'admin_report_detail(anon)', 'select public.admin_report_detail(1)');   -- schema 192
   out := pg_temp.must_fail(out, 'test_wall(anon)', 'select public.test_wall(gen_random_uuid(), gen_random_uuid())');   -- schema 191
   reset role;
   raise exception 'RESULT(rolled back): %', out;

@@ -2400,3 +2400,7 @@ where exists (select 1 from public.posts where id = 'da81f326-e4e8-407c-8c89-50d
 --   알림(notifications) → 테스트 계정이 일으킨 것은 실제 회원에게 안 감 · 클래스 신청·모임 참여 신청 → 저장 안 함
 --   실제 가게·작가 문의방, 실제 회원이 연 모임방, 실제 가게 소식 댓글 → '심사·테스트 계정…' 안내로 막음. 팔로우·좋아요는 그대로(알림만 안 감)
 --   테스트 계정끼리 · 테스트 계정의 예시 가게·작가 · 실제 회원 → 테스트 계정 방향은 그대로
+
+-- 192. 콘솔 신고 자세히의 '신고 내용' 칸 (2026-12-08 대표 확정 시안 console_report_detail_v1, 마이그레이션 admin_report_detail — 원본 supabase/admin_report_detail.sql)
+--   admin_report_detail(신고 id) — 관리자만: 신고한 사람(닉네임·테스트 계정 여부)·언제·이유·적은 내용·붙은 메시지(신고된 한 건)·두 사람의 1:1 대화방 id
+--   대화 전체를 여는 것은 전과 같이 admin_chat_room_open(사유 5자 이상, 열람 기록). 지기(jigi)의 신고 건 요약은 이유를 한글로, AI 제안은 붙은 글이 있을 때만 '확인 후 경고'

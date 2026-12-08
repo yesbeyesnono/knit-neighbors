@@ -182,7 +182,10 @@ async function scan() {
   for (const r of ureps ?? []) {
     let text = ""; if (r.message_id) { const { data: m } = await db.from("messages").select("body").eq("id", r.message_id).maybeSingle(); text = m?.body ?? ""; }
     const { data: pr } = await db.from("profiles").select("nickname").eq("id", r.reported_id).maybeSingle();
-    const it = await createItem({ kind: "report", target_type: "user", target_id: String(r.reported_id), author_id: r.reported_id, severity: "today", summary: `회원 신고 — ${pr?.nickname ?? ""} (${r.reason})`, evidence: { text: text.slice(0, 500), nickname: pr?.nickname, detail: (r.detail ?? "").slice(0, 200), report_id: r.id }, ai_suggestion: { reason: "신고된 대화 한 건만 확인했어요", action: "확인 후 경고" } });
+    const repKo: Record<string, string> = { spam: "스팸·광고", harassment: "괴롭힘·불쾌한 언행", inappropriate: "부적절한 내용", fake: "사칭·허위 프로필", other: "기타" };
+    const det = String(r.detail ?? ""); const kdAt = det.indexOf("방 안에서 주고받은 글:"); const kdLines = kdAt >= 0 ? det.slice(kdAt).split("\n").slice(1).filter((x) => x.trim()).length : 0;
+    const sug = text ? { reason: "신고된 메시지 한 건을 확인했어요", action: "확인 후 경고" } : kdLines ? { reason: `방 안의 글 ${kdLines}줄을 확인했어요`, action: "확인 후 경고" } : { reason: "이유만 있고 확인할 대화가 없어요", action: "대화를 열어 보거나 닫기" };
+    const it = await createItem({ kind: "report", target_type: "user", target_id: String(r.reported_id), author_id: r.reported_id, severity: "today", summary: `회원 신고 — ${pr?.nickname ?? ""} · ${repKo[r.reason] ?? r.reason}`, evidence: { text: text.slice(0, 500), nickname: pr?.nickname, detail: det.slice(0, 500), report_id: r.id }, ai_suggestion: sug });
     if (it) made++;
   }
   // 4) 새 모임
