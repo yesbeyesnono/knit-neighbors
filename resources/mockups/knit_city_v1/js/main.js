@@ -396,9 +396,9 @@ $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !==
 // ---------- 매 프레임
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(); let T = 0, night = 0;
 const angLerp = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
-function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머리 위에 뜬다(여러 개면 번갈아)
+function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머리 위에 뜬다(여러 개면 번갈아) — 거리에서만(2026-12-10 대표: 건물 안에서는 산만함)
   if (n.staff) return; const its = Object.values(n.av.outfit).filter(Boolean); if (!its.length) return;
-  const g = n.av.group, near = n.area === S.area && !S.auto && !n.av.bubble && g.position.distanceTo(player.group.position) < 6.5;
+  const g = n.av.group, near = S.area === 'city' && n.area === S.area && !S.auto && !n.av.bubble && g.position.distanceTo(player.group.position) < 6.5;
   n.cT = (n.cT || 0) + dt; if (n.cT > 3 && its.length > 1) { n.cT = 0; n.cI = ((n.cI || 0) + 1) % its.length; n.cA = Math.min(n.cA || 0, 0.5); }
   const it = its[(n.cI || 0) % its.length]; n.cards = n.cards || {};
   if (!n.cards[it.id] && near) { const sp = n.cards[it.id] = makeCard(it); sp.position.y = 2.04; sp.userData.cardItem = it.id; g.add(sp); }
