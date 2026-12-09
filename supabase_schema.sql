@@ -3140,9 +3140,9 @@ begin
   if v.accepted_at is null then
     update cafe_invites set accepted_at = now() where profile_id = v.profile_id;
     rid := public._support_room(v.profile_id);
-    insert into messages(room_id, sender_id, body, by_ai, card) values (rid, sup,
-      '함께해 주셔서 고맙습니다! 작가님의 뜨개 카페를 어떤 느낌으로 꾸밀지 알려 주세요. 3분이면 되는 질문지예요. 골라 주신 대로 저희가 만들어, 이 채팅으로 먼저 보여 드릴게요.',
-      false, jsonb_build_object('type', 'guide', 'url', 'https://app.knitup.co.kr/cafe-survey-' || v.token || '.html', 'label', '내 카페 꾸미기 질문지'));
+    -- 2026-12-10 대표: 우선 제안서만 — 질문지는 다듬은 뒤에. 수락하면 고맙다는 글만 넣는다
+    insert into messages(room_id, sender_id, body, by_ai) values (rid, sup,
+      '함께해 주셔서 고맙습니다! 카페를 어떻게 꾸밀지는 곧 이 채팅으로 여쭤볼게요. 궁금한 점은 언제든 여기에 남겨 주세요.', false);
     first := true;
   end if;
   return jsonb_build_object('ok', true, 'first', first);
