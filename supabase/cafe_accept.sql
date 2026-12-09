@@ -28,9 +28,9 @@ begin
   if v.accepted_at is null then
     update cafe_invites set accepted_at = now() where profile_id = v.profile_id;
     rid := public._support_room(v.profile_id);
-    -- 2026-12-10 대표: 우선 제안서만 — 질문지는 다듬은 뒤에. 수락하면 고맙다는 글만 넣는다
+    -- 2026-12-10 대표: 질문지 없이 — 수락하면 두 가지(작가를 잘 보여 주는 주소 · 가능한 날과 시간)만 채팅으로 묻는다
     insert into messages(room_id, sender_id, body, by_ai) values (rid, sup,
-      '함께해 주셔서 고맙습니다! 카페를 어떻게 꾸밀지는 곧 이 채팅으로 여쭤볼게요. 궁금한 점은 언제든 여기에 남겨 주세요.', false);
+      '함께해 주셔서 고맙습니다! 두 가지만 알려 주세요. ① 작가님을 가장 잘 보여 주는 주소 하나(스토어·블로그·인스타그램 등) ② 함께 뜰 수 있는 날과 시간(12월 21일~25일 사이). 주소를 보고 저희가 카페를 먼저 꾸며서 이 채팅으로 보여 드릴게요.', false);
     first := true;
   end if;
   return jsonb_build_object('ok', true, 'first', first);
