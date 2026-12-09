@@ -271,6 +271,7 @@ begin
   out := pg_temp.must_fail(out, 'town_testers(member)', 'select count(*) from public.town_testers');   -- schema 202
   out := pg_temp.must_fail(out, 'town_here(member)', 'select count(*) from public.town_here');   -- schema 203
   out := pg_temp.must_fail(out, 'cafe_surveys(member)', 'select count(*) from public.cafe_surveys');   -- schema 204
+  out := pg_temp.must_fail(out, 'cafe_invites(member)', 'select count(*) from public.cafe_invites');   -- schema 205
   out := pg_temp.must_fail(out, '_town_caps(member)', 'select public._town_caps()');
   out := pg_temp.must_fail(out, 'knit_says(member)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(member)', 'select public.knit_date_tick()');
@@ -409,6 +410,7 @@ begin
   out := pg_temp.must_fail(out, 'town_gate(anon)', 'select public.town_gate()');
   out := pg_temp.must_fail(out, 'town_here(anon)', 'select count(*) from public.town_here');   -- schema 203
   out := pg_temp.must_fail(out, 'cafe_surveys(anon)', 'select count(*) from public.cafe_surveys');   -- schema 204
+  out := pg_temp.must_fail(out, 'cafe_invites(anon)', 'select count(*) from public.cafe_invites');   -- schema 205
   out := pg_temp.must_fail(out, 'town_enter(anon)', 'select public.town_enter(''santa'')');
   out := pg_temp.must_fail(out, 'town_rooms(anon)', 'select public.town_rooms(''santa'')');
   out := pg_temp.must_fail(out, 'town_move(anon)', 'select public.town_move(''santa'', 1)');

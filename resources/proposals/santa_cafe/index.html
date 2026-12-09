@@ -46,6 +46,7 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
 .cta{background:var(--pd);color:#fff;margin-top:30px;padding:32px 24px 38px;text-align:center}
 .cta h2{color:#fff}.cta p{color:#fff;font-size:1rem;margin:8px 0 18px}
 .btn{display:block;background:var(--butter);color:#3A2A08;font-weight:800;border-radius:16px;padding:17px;text-decoration:none;font-size:1.1rem}
+.btn2{display:block;margin-top:16px;color:#fff;font-size:.96rem;text-decoration:underline;text-underline-offset:3px}
 .cta small{display:block;margin-top:14px;color:#DCE6D8;font-size:.86rem}
 .big{height:230px}
 .live{position:absolute;left:10px;top:10px;background:#D8453A;border-radius:99px;padding:4px 11px 4px 9px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:6px}
@@ -127,12 +128,39 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
   <div class="cta" data-p="3">
     <h2>함께해 주시겠어요?</h2>
     <p>가능한 날짜와 시간만 먼저 알려 주세요.<br>나머지는 대화로 하나씩 맞춰 가요.</p>
-    <a class="btn" href="knitneighbors://auth/back" style="display:block;text-decoration:none">닫고 채팅으로 답하기</a>
-    <small>누르면 이 화면이 닫히고 지기 채팅으로 돌아가요</small>
+    <div id="ctaOld">
+      <a class="btn" href="knitneighbors://auth/back" style="display:block;text-decoration:none">닫고 채팅으로 답하기</a>
+      <small>누르면 이 화면이 닫히고 지기 채팅으로 돌아가요</small>
+    </div>
+    <div id="ctaAsk" style="display:none">
+      <button class="btn" id="okBtn" style="width:100%;border:0;font-family:inherit;cursor:pointer">네, 함께할게요</button>
+      <small>누르면 지기 채팅으로 카페 꾸미기 질문지를 보내 드려요</small>
+      <p id="okErr" style="display:none;color:#F6D58A;font-size:.92rem;margin:12px 0 0">보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>
+      <a class="btn2" href="knitneighbors://auth/back">궁금한 점이 있어요 · 닫고 채팅으로 묻기</a>
+    </div>
+    <div id="ctaDone" style="display:none">
+      <p style="font-size:1.08rem;font-weight:700;margin:0 0 6px">고맙습니다! 함께하게 되어 기뻐요.</p>
+      <p style="margin:0 0 18px">지기 채팅에 <b>카페 꾸미기 질문지</b>를 보내 드렸어요.</p>
+      <a class="btn" href="knitneighbors://auth/back" style="display:block;text-decoration:none">닫고 질문지 보러 가기</a>
+    </div>
   </div>
 </div>
 <script>
 (function(){ var m=location.search.match(/c=1/); if(m){ document.querySelectorAll('.wrap > *').forEach(function(e){ if(!e.hasAttribute('data-c')) e.style.display='none'; }); } })();
+(function(){
+  var t=(location.search.match(/[?&]t=([a-z0-9]+)/)||[])[1]; if(!t) return;
+  var $=function(i){ return document.getElementById(i); }, KEY='sb_publishable_lOC6sE1BIpj5JZPnpwPCpg_DxvVvT2y', busy=false;
+  var done=function(){ $('ctaAsk').style.display='none'; $('ctaDone').style.display='block'; document.querySelector('.cta h2').style.display='none'; document.querySelector('.cta > p').style.display='none'; };
+  $('ctaOld').style.display='none'; $('ctaAsk').style.display='block';
+  try{ if(localStorage.getItem('kn_cafe_ok_'+t)) done(); }catch(e){}
+  $('okBtn').onclick=function(){
+    if(busy) return; busy=true; var b=$('okBtn'); b.disabled=true; b.textContent='보내는 중…'; $('okErr').style.display='none';
+    fetch('https://api.knitup.co.kr/rest/v1/rpc/cafe_accept',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify({p_token:t})})
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+      .then(function(){ try{ localStorage.setItem('kn_cafe_ok_'+t,'1'); }catch(e){} done(); })
+      .catch(function(){ busy=false; b.disabled=false; b.textContent='네, 함께할게요'; $('okErr').style.display='block'; });
+  };
+})();
 </script>
 </body>
 </html>

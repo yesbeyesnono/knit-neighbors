@@ -63,6 +63,7 @@ textarea{min-height:120px;resize:vertical}
 <script>
 (function(){
   var API='https://api.knitup.co.kr/rest/v1/rpc/cafe_survey_put', KEY='sb_publishable_lOC6sE1BIpj5JZPnpwPCpg_DxvVvT2y';
+  var T=(location.search.match(/[?&]t=([a-z0-9]+)/)||[])[1]||'';
   var A={}, i=0, busy=false;
   try{ A=JSON.parse(localStorage.getItem('kn_cafe_survey')||'{}')||{}; }catch(e){ A={}; }
   var keep=function(){ try{ localStorage.setItem('kn_cafe_survey', JSON.stringify(A)); }catch(e){} };
@@ -85,6 +86,7 @@ textarea{min-height:120px;resize:vertical}
     {k:'more',t:'더 바라는 점이 있으면 적어 주세요',s:'꾸미고 싶은 모습, 걱정되는 점, 무엇이든 좋아요. 비워 두셔도 돼요.',type:'area',max:500},
     {k:'send'}
   ];
+  if(T) S=S.filter(function(x){ return x.k!=='nick'; });
   var N=S.length-2;
   function val(k){ return A[k]; }
   function render(){
@@ -133,12 +135,12 @@ textarea{min-height:120px;resize:vertical}
   }
   function sum(){
     var m=(MOOD.filter(function(x){ return x[0]===A.mood; })[0]||[])[3]||'', names=function(k){ return (A[k]||[]).map(function(o){ return o&&o.name; }).filter(Boolean).join(', '); };
-    var rows=[['닉네임',A.nick],['카페 이름',A.name],['분위기',A.mood==='etc'?A.mood_text:m],['색',(A.color||[]).join(', ')],['두고 싶은 것',(A.props||[]).join(', ')],['옷',names('wear')],['소품',names('goods')],['가능한 날',(A.days||[]).join(', ')],['시간대',(A.times||[]).join(', ')],['인사말',A.hello],['더 바라는 점',A.more]];
-    return rows.map(function(r){ return '<p><b>'+r[0]+'</b><br>'+(r[1]?esc(r[1]):'<span style="color:#9AA394">(비워 둠)</span>')+'</p>'; }).join('');
+    var rows=[['닉네임',T?null:A.nick],['카페 이름',A.name],['분위기',A.mood==='etc'?A.mood_text:m],['색',(A.color||[]).join(', ')],['두고 싶은 것',(A.props||[]).join(', ')],['옷',names('wear')],['소품',names('goods')],['가능한 날',(A.days||[]).join(', ')],['시간대',(A.times||[]).join(', ')],['인사말',A.hello],['더 바라는 점',A.more]];
+    return rows.filter(function(r){ return r[1]!==null; }).map(function(r){ return '<p><b>'+r[0]+'</b><br>'+(r[1]?esc(r[1]):'<span style="color:#9AA394">(비워 둠)</span>')+'</p>'; }).join('');
   }
   function send(){
     if(busy) return; busy=true; var b=document.getElementById('send'), e=document.getElementById('err'); b.disabled=true; b.textContent='보내는 중…'; e.style.display='none';
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify({p_nick:A.nick||'',p_answers:A})})
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify({p_nick:T?'-':(A.nick||''),p_answers:T?Object.assign({},A,{_t:T}):A})})
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
       .then(function(){ try{ localStorage.removeItem('kn_cafe_survey'); }catch(x){} done(); })
       .catch(function(){ busy=false; b.disabled=false; b.textContent='다시 보내기'; e.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; e.style.display='block'; });
