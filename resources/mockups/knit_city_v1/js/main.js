@@ -490,12 +490,12 @@ function authorCafe(A) {
   A.works.slice(0, 3).forEach((u, i) => { mk(new THREE.BoxGeometry(0.06, 1.75, 1.45), white, g, 7.24, 2.5, -3 + i * 2.2); mk(new THREE.PlaneGeometry(1.25, 1.55), photoMat(u, 1.25, 1.55), g, 7.2, 2.5, -3 + i * 2.2, -Math.PI / 2); });
   { const s3 = sign(A.today, '오늘 함께 뜨는 것', '#3E6B48', 3.4); s3.position.set(-7.22, 2.6, -1); s3.rotation.y = Math.PI / 2; g.add(s3); }
   A.works.slice(3, 5).forEach((u, i) => { const z = i ? 2.2 : -3.9; mk(new THREE.BoxGeometry(0.06, 1.75, 1.45), white, g, -7.24, 2.5, z); mk(new THREE.PlaneGeometry(1.25, 1.55), photoMat(u, 1.25, 1.55), g, -7.2, 2.5, z, Math.PI / 2); });
-  // 누를 수 있는 작품의 표식 = 꼬리표(시안 cafe_tag_v1): 벽의 옷 3 + 탁자의 소품 3. 가만히 있다가 가끔 한 번 흔들린다
+  // 누를 수 있는 작품의 표식 = 꼬리표(시안 cafe_tag_v1): 벽의 옷 3 + 탁자의 소품 3. 움직이지 않는다
   const tagTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#F6D58A'; x.beginPath(); x.moveTo(40, 6); x.lineTo(236, 6); x.quadraticCurveTo(250, 6, 250, 20); x.lineTo(250, 140); x.quadraticCurveTo(250, 154, 236, 154); x.lineTo(40, 154); x.lineTo(6, 80); x.closePath(); x.fill(); x.lineWidth = 5; x.strokeStyle = '#B98A2E'; x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(46, 80, 13, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#3A2A08'; x.font = '800 62px "Noto Sans KR","Malgun Gothic",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('보기', 152, 84); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const tagMat = new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, side: THREE.DoubleSide }), strMat = new THREE.MeshBasicMaterial({ color: '#8A6B45' });
   const tag = (x, y, z, ry, k) => { const pv = new THREE.Group(); pv.position.set(x, y, z); pv.rotation.y = ry || 0; g.add(pv); const sw = new THREE.Group(); pv.add(sw);
     mk(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 4), strMat, sw, 0, -0.08, 0); const t = mk(new THREE.PlaneGeometry(0.46, 0.29), tagMat, sw, 0.17, -0.24, 0.02); t.rotation.z = -0.42;
-    W.update.push(tm => { const u = (tm * 0.55 + k * 0.37) % 1; sw.rotation.z = u < 0.22 ? Math.sin(u / 0.22 * Math.PI * 3) * 0.3 * (1 - u / 0.22) : 0; }); };
+    sw.rotation.z = 0.06 * (k % 2 ? 1 : -1); };   // 흔들지 않는다(2026-12-10 대표: 계속 딸랑거리면 거슬림)
   [0, 1, 2].forEach(i => tag(7.14, 2.5 - 0.8, -3 + i * 2.2 - 0.55, -Math.PI / 2, i));
   const soft = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), tz = -0.6, ty = 0.93;
   [-0.72, 0, 0.72].forEach((an, i) => { const x = Math.sin(an) * 1.42, z = tz + Math.cos(an) * 1.42, o = new THREE.Group(); o.position.set(x, ty, z); o.rotation.y = an; g.add(o);
