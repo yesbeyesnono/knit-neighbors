@@ -1723,6 +1723,7 @@ const EDITION = (()=>{ let e = window.KN_EDITION==='full' ? 'full' : 'meet';
 const FULL = EDITION==='full';
 const KD_PUBLIC = true, KD_WEB = false, WIDE_PUBLIC = true;   // 온라인 함뜨: 공개 앱의 앱(1.0.16~)에서 켬 · 웹 앱은 KD_WEB 을 켤 때(정식 공개하는 날) / 패드·폴드 넓은 화면(앱에서만, PC 웹 제외)
 const KD = FULL || (KD_PUBLIC && (isNative || KD_WEB)), WIDE = FULL || (WIDE_PUBLIC && isNative);
+const TOWN_PUBLIC = true, TOWN = FULL || (TOWN_PUBLIC && isNative);   // 뜨개 마을 입구(시안 town_nav_v4): 공개 앱의 앱에도 붙여 둠(2026-12-09 대표) — 문은 서버가 연다(schema 202 town_gate: 여는 날 전에는 내부 테스터만)
 const STUDIO_URL='https://yesbeyesnono.github.io/knitup/knitup-studio.html';   // knitup Studio — 작가용 도안 제작 도구(같은 운영자 사이트)
 function openStudio(){
   openSheet(`<b style="font-size:1.05rem">knitup Studio 로 이동해요</b>
@@ -2045,8 +2046,14 @@ function coverTick(v){ const top=v.querySelector(':scope>.top'), c=v.querySelect
 function coverMode(v){ const has=!!v.querySelector('.pgcover:not(.ed)'); v.classList.toggle('cov', has); if(!has){ v.classList.remove('solid'); return; } coverTick(v); requestAnimationFrame(()=>coverTick(v)); }
 ['v-profile','v-shop'].forEach(id=>{ const v=document.getElementById(id), b=v&&v.querySelector(':scope>.body'); if(!b) return;
   new MutationObserver(()=>coverMode(v)).observe(b, { childList:true }); v.addEventListener('scroll', ()=>coverTick(v), { passive:true }); });
-function show(v){ if(v==='map') mapFit(); if(v!=='town' && document.body.classList.contains('kdon')) kdOut(null, 'stay');   /* 함뜨 방 안에서 알림·뒤로 가기로 화면이 바뀌면 방에서 나온 것으로 */ view=v; document.body.dataset.v=v; if(v==='room' && FULL && MQ2.matches && !$('#chatsBody').innerHTML) renderChats(); { const cv=document.getElementById('v-'+v); if(cv && cv.classList.contains('cov')) requestAnimationFrame(()=>coverTick(cv)); } document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v)); const navOn=['map','comm','friends','chats','my','activity','shop','town'].includes(v); $('#nav').style.display=navOn?'flex':'none'; const hi=NAV_OF[v]||v; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===hi)); if(FULL){ const mt=$('#myTop'); mt.hidden=!['map','comm','chats','my','town'].includes(v); mt.classList.toggle('lt', v==='town'); const mb=mt.firstElementChild; if(mb) mb.classList.toggle('on', v==='my'); } }
-function go(v){ closeSheet(); show(v); if(v==='town') townOpen(); if(['map','comm','chats','my'].includes(v)) fqSoon(); if(v==='map') initMap(); if(v==='comm'){ openComm(); wideSide(); } if(v==='friends') renderFriends(); if(v==='chats'){ renderChats(); chatDot(); } if(v==='my') renderMy(); }
+function show(v){ if(v==='map') mapFit(); if(v!=='town' && document.body.classList.contains('kdon')) kdOut(null, 'stay');   /* 함뜨 방 안에서 알림·뒤로 가기로 화면이 바뀌면 방에서 나온 것으로 */ view=v; document.body.dataset.v=v; if(v==='room' && FULL && MQ2.matches && !$('#chatsBody').innerHTML) renderChats(); { const cv=document.getElementById('v-'+v); if(cv && cv.classList.contains('cov')) requestAnimationFrame(()=>coverTick(cv)); } document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v)); const navOn=['map','comm','friends','chats','my','activity','shop','town'].includes(v); $('#nav').style.display=navOn?'flex':'none'; const hi=NAV_OF[v]||v; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===hi)); if(TOWN){ const mt=$('#myTop'); mt.hidden=!['map','comm','chats','my','town'].includes(v); mt.classList.toggle('lt', v==='town'); const mb=mt.firstElementChild; if(mb) mb.classList.toggle('on', v==='my'); } }
+// 뜨개 마을 문(schema 202): 공개 앱에서는 여는 날 전까지 내부 테스터만 들어간다. Lab 은 늘 열림
+let townGate=null, townGateAt=0;
+function townOk(){ const g=townGate; return FULL || !!(g && (g.tester || g.open || (g.at && Date.now()>=new Date(g.at).getTime()))); }
+async function townKnock(){ closeSheet(); if(!townGate || Date.now()-townGateAt>10*60*1000){ try{ const { data, error } = await sb.rpc('town_gate'); if(!error && data){ townGate=data; townGateAt=Date.now(); } }catch(e){} }
+  if(townOk()) return go('town'); const d=townGate&&townGate.at?new Date(townGate.at):null;
+  askNote(d?`뜨개 마을은 ${d.getMonth()+1}월 ${d.getDate()}일에 열려요`:'뜨개 마을은 곧 열려요', '성탄절을 맞아 산타 마을에서 함께 떠요.\n조금만 기다려 주세요.'); }
+function go(v){ if(v==='town' && !townOk()) return townKnock(); closeSheet(); show(v); if(v==='town') townOpen(); if(['map','comm','chats','my'].includes(v)) fqSoon(); if(v==='map') initMap(); if(v==='comm'){ openComm(); wideSide(); } if(v==='friends') renderFriends(); if(v==='chats'){ renderChats(); chatDot(); } if(v==='my') renderMy(); }
 // 약관·개인정보처리방침 등 문서 5개는 홈페이지 주소(app.knitup.co.kr)로 연다 — 보이는 주소 통일(2026-11-10). 원본은 이 저장소 docs/, 홈페이지가 매일 가져감
 const DOC_BASE='https://app.knitup.co.kr/', DOC_RE=/^(privacy|terms|guidelines|support|delete-account)\.html(#.*)?$/;
 document.addEventListener('click', e => { const a=e.target.closest('a[target="_blank"]'); if(!a) return; const h=a.getAttribute('href')||''; const doc=DOC_RE.test(h);
@@ -2054,11 +2061,11 @@ document.addEventListener('click', e => { const a=e.target.closest('a[target="_b
   else if(doc){ e.preventDefault(); window.open(DOC_BASE+h, '_blank', 'noopener'); } });
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(!b || !b.dataset.v) return; if(b.dataset.v==='comm') commTag=null; if(b.dataset.v==='plus'){ if(!myProfile?.onboarded_at) return toast('프로필을 먼저 완성해 주세요'); openPlusSheet(); return; } go(b.dataset.v); };
 // Lab: 마이 버튼을 위 오른쪽 끝으로 옮기고, 하단 그 자리에 뜨개 마을(시안 town_nav_v4). 공개 앱은 그대로
-if(FULL){ document.body.classList.add('lab'); const mb=$('#nav button[data-v="my"]'); $('#myTop').appendChild(mb); mb.addEventListener('click', ()=>{ if(mb.parentNode.id==='myTop') go('my'); }); $('#nav button[data-v="town"]').hidden=false; }
+if(TOWN){ document.body.classList.add('lab'); const mb=$('#nav button[data-v="my"]'); $('#myTop').appendChild(mb); mb.addEventListener('click', ()=>{ if(mb.parentNode.id==='myTop') go('my'); }); $('#nav button[data-v="town"]').hidden=false; }
 // ── 넓은 화면(아이패드·폴드) — Lab 판에서만: 왼쪽 메뉴(펼침/접힘) · 가운데 칸 · 채팅 2칸 · 커뮤니티 오른쪽 요약 (2026-11-15 틀을 2026-12-07 되살림) ──
 const MQW=matchMedia('(min-width:600px) and (min-height:500px)'), MQ2=matchMedia('(min-width:760px) and (min-height:500px)'), MQ3=matchMedia('(min-width:1000px) and (min-height:500px)');
 function navApply(){ if(!WIDE) return; let p=null; try{ p=localStorage.getItem('kn_nav'); }catch(e){} const c = p!=null ? p==='1' : !MQ3.matches; document.documentElement.classList.toggle('nvc', c); const t=document.querySelector('.nvtg'); if(t) t.textContent=c?'›':'‹';
-  const mb=document.querySelector('#app button[data-v="my"]'), to=(MQW.matches||!FULL)?$('#nav'):$('#myTop');   /* 위 오른쪽 마이 자리는 Lab 에만 있다 — 공개 앱은 늘 아래 줄 */ if(mb && mb.parentNode!==to) to.appendChild(mb); }
+  const mb=document.querySelector('#app button[data-v="my"]'), to=(MQW.matches||!TOWN)?$('#nav'):$('#myTop');   /* 위 오른쪽 마이 자리는 Lab 에만 있다 — 공개 앱은 늘 아래 줄 */ if(mb && mb.parentNode!==to) to.appendChild(mb); }
 function navToggle(){ const c=!document.documentElement.classList.contains('nvc'); try{ localStorage.setItem('kn_nav', c?'1':'0'); }catch(e){} navApply(); }
 // 화면을 돌리거나 폴드를 펼친 뒤 지도가 한쪽에만 그려지지 않게 크기를 다시 잰다
 let mapFitT=0; function mapFit(){ clearTimeout(mapFitT); mapFitT=setTimeout(()=>{ try{ if(LMap.map) LMap.map.invalidateSize(); }catch(e){} }, 320); }
