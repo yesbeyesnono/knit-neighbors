@@ -496,7 +496,7 @@ function authorCafe(A) {
   const tag = (x, y, z, ry, k) => { const pv = new THREE.Group(); pv.position.set(x, y, z); pv.rotation.y = ry || 0; g.add(pv); const sw = new THREE.Group(); pv.add(sw);
     mk(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 4), strMat, sw, 0, -0.08, 0); const t = mk(new THREE.PlaneGeometry(0.46, 0.29), tagMat, sw, 0.17, -0.24, 0.02); t.rotation.z = -0.42;
     sw.rotation.z = 0.06 * (k % 2 ? 1 : -1); };   // 흔들지 않는다(2026-12-10 대표: 계속 딸랑거리면 거슬림)
-  [0, 1, 2].forEach(i => tag(7.14, 2.5 - 0.8, -3 + i * 2.2 - 0.55, -Math.PI / 2, i));
+  [0, 1, 2].forEach(i => tag(7.1, 2.5 - 0.55, -3 + i * 2.2 - 0.62, -Math.PI / 2, i));
   const soft = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), tz = -0.6, ty = 0.93;
   [-0.72, 0, 0.72].forEach((an, i) => { const x = Math.sin(an) * 1.42, z = tz + Math.cos(an) * 1.42, o = new THREE.Group(); o.position.set(x, ty, z); o.rotation.y = an; g.add(o);
     if (i === 0) { mk(new THREE.BoxGeometry(0.5, 0.4, 0.2), soft('#C98F7B'), o, 0, 0.2, 0); const h = mk(new THREE.TorusGeometry(0.16, 0.025, 8, 20, Math.PI), soft('#8A5A3A'), o, 0, 0.4, 0); mk(new THREE.BoxGeometry(0.5, 0.07, 0.21), soft('#F3EBDD'), o, 0, 0.3, 0); }
