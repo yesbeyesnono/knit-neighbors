@@ -47,6 +47,14 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
 .cta h2{color:#fff}.cta p{color:#fff;font-size:1rem;margin:8px 0 18px}
 .btn{display:block;background:var(--butter);color:#3A2A08;font-weight:800;border-radius:16px;padding:17px;text-decoration:none;font-size:1.1rem}
 .cta small{display:block;margin-top:14px;color:#DCE6D8;font-size:.86rem}
+.big{height:230px}
+.live{position:absolute;left:10px;top:10px;background:#D8453A;border-radius:99px;padding:4px 11px 4px 9px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.live u{width:8px;height:8px;border-radius:50%;background:#fff;display:block}
+.mic{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.5);border-radius:99px;padding:4px 11px;font-size:.8rem;font-weight:400}
+.hand{text-align:center;line-height:1.5}.hand small{display:block;font-weight:400;font-size:.82rem;opacity:.9;margin-top:4px}
+.av{display:grid;gap:8px;margin:12px 0 0}
+.av div{background:#fff;border:1px solid #E4E0D4;border-radius:14px;padding:12px 14px;font-size:.96rem;color:var(--mut)}
+.av b{display:block;color:var(--pd);font-size:1.02rem}
 </style>
 </head>
 <body>
@@ -63,24 +71,26 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
 
   <section>
     <h2>온라인 함뜨 카페가 뭔가요</h2>
-    <p class="sub">각자 집에서, 같은 탁자에 앉은 것처럼. 뜨는 손을 서로 보며 이야기 나누는 자리예요.</p>
+    <p class="sub">영상 통화처럼 <b>실시간 영상과 목소리</b>로 만나는 자리예요. 각자 집에서, 같은 탁자에 앉은 것처럼 뜨는 손을 서로 보며 이야기해요.</p>
     <img class="pic cafe" src="cafe.png" alt="마을 안 뜨개 카페" style="border-radius:18px">
     <div class="cap" style="padding-left:2px">마을 안 카페 — 탁자에 앉으면 함께 뜨기 화면으로 넘어가요</div>
     <div class="scr">
-      <div class="big">뜨고 있는 작가님의 손<i>작가님</i></div>
-      <div class="row"><div>회원</div><div>회원</div><div class="cz">캐릭터</div><div>회원</div></div>
-      <div class="say"><p><b>솜사탕</b> 그 코는 어떻게 줍나요?</p><p><b>작가님</b> 바늘을 뒤에서 넣어서 이렇게요</p></div>
+      <div class="big"><span class="live"><u></u>실시간 영상</span><span class="mic">🎤 소리 켜짐</span><div class="hand">▶<br>뜨고 있는 작가님의 손<small>카메라로 지금 비추는 모습이 그대로 보여요</small></div><i>작가님</i></div>
+      <div class="row"><div>회원 영상</div><div>회원 영상</div><div class="cz">캐릭터</div><div>회원 영상</div></div>
+      <div class="say"><p><b>솜사탕</b> 그 코는 어떻게 줍나요?</p><p><b>작가님</b> (말로) 바늘을 뒤에서 넣어서 이렇게요</p></div>
     </div>
-    <div class="cap" style="padding-left:2px">함께 뜨기 화면(그림으로 옮긴 모습) — 작가님이 큰 칸, 회원들은 아래 작은 칸</div>
+    <div class="cap" style="padding-left:2px">함께 뜨기 화면(그림으로 옮긴 모습)</div>
+    <div class="av"><div><b>🎥 실시간 영상</b>뜨는 손이 끊김 없이 그대로 보여요</div><div><b>🎤 목소리</b>말로 설명하고 서로 이야기해요</div><div><b>💬 글</b>말하기 어려울 땐 글로도 물어요</div></div>
   </section>
 
   <section>
     <h2>작가님께 좋은 점</h2>
     <div class="card top"><div class="n">1</div><div><b>팔로워가 늘어요</b><span>knitup 회원은 모두 뜨개하는 분들이에요. 함께 뜬 분들이 그 자리에서 작가님을 팔로우하고, 그 뒤로 작가님의 소식과 작품을 받아 보게 돼요.</span></div></div>
-    <div class="card"><div class="n">2</div><div><b>작가님 이름의 카페에 작품이 걸려요</b><span>간판에 작가님 이름, 벽 액자에 작품 사진을 걸어 드려요. 마을을 지나는 분들이 모두 보게 돼요.</span></div></div>
-    <div class="card"><div class="n">3</div><div><b>시작 공지와 알림으로 소개해 드려요</b><span>"오늘 저녁 8시, ○○ 작가님과 함께 떠요"를 앱 공지와 알림으로 회원들께 알려요.</span></div></div>
-    <div class="card"><div class="n">4</div><div><b>집에서, 휴대폰 하나로 돼요</b><span>이동도 준비물도 없어요. 얼굴은 안 보여도 되고, 뜨는 손만 비춰도 충분해요.</span></div></div>
-    <div class="card"><div class="n">5</div><div><b>영상과 소리는 저장되지 않아요</b><span>녹화가 없어 편하게 이야기하실 수 있어요. 불편한 일이 생기면 그 자리에서 신고·내보내기가 돼요.</span></div></div>
+    <div class="card"><div class="n">2</div><div><b>소개하고 싶은 도안·키트를 직접 소개해요</b><span>뜨면서 보여 주고, 목소리로 설명해 주세요. 직접 뜨는 모습만큼 좋은 소개가 없어요.</span></div></div>
+    <div class="card"><div class="n">3</div><div><b>작가님 이름의 카페에 작품이 걸려요</b><span>간판에 작가님 이름, 벽 액자에 작품 사진을 걸어 드려요. 마을을 지나는 분들이 모두 보게 돼요.</span></div></div>
+    <div class="card"><div class="n">4</div><div><b>시작 공지와 알림으로 소개해 드려요</b><span>"오늘 저녁 8시, ○○ 작가님과 함께 떠요"를 앱 공지와 알림으로 회원들께 알려요.</span></div></div>
+    <div class="card"><div class="n">5</div><div><b>집에서, 휴대폰 하나로 돼요</b><span>이동도 준비물도 없어요. 얼굴은 안 보여도 되고, 뜨는 손만 비춰도 충분해요.</span></div></div>
+    <div class="card"><div class="n">6</div><div><b>영상과 소리는 저장되지 않아요</b><span>녹화가 없어 편하게 이야기하실 수 있어요. 불편한 일이 생기면 그 자리에서 신고·내보내기가 돼요.</span></div></div>
   </section>
 
   <section>
@@ -98,7 +108,7 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
     <dl class="fact">
       <dt>기간</dt><dd>2026년 12월 21일(월) ~ 25일(금)</dd>
       <dt>장소</dt><dd>knitup 앱 › 뜨개 마을 › 산타 마을</dd>
-      <dt>방식</dt><dd>카페 탁자에 앉아 카메라로 온라인 함뜨</dd>
+      <dt>방식</dt><dd>실시간 영상 · 목소리 · 글로 온라인 함뜨</dd>
       <dt>준비</dt><dd>휴대폰(또는 태블릿) · 뜨던 작품</dd>
       <dt>저장</dt><dd>영상 · 소리 저장 없음</dd>
     </dl>
