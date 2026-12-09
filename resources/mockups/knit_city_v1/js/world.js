@@ -6,7 +6,7 @@ const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 export function buildWorld(scene, DATA) {
-  const W = { colliders: [], boxes: [], zones: [], seats: [], picks: [], interiors: {}, lamps: [], update: [], places: [], houses: [], streets: [], ringTrees: [], allTrees: [] };
+  const W = { colliders: [], boxes: [], zones: [], seats: [], picks: [], interiors: {}, lamps: [], update: [], places: [], houses: [], streets: [], ringTrees: [], allTrees: [], fades: [] };   // fades: 나와 카메라 사이에 끼면 비쳐 보이게 할 것(나무·가로등·큰 트리)
   const add = (geom, mat, parent, x = 0, y = 0, z = 0, cast = true) => { const m = new THREE.Mesh(geom, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m; };
   W.windowMat = std('#DCEFF6', { roughness: 0.25, emissive: '#FFD27A', emissiveIntensity: 0 });
   W.bulbMat = std('#FFF6DA', { emissive: '#FFD98A', emissiveIntensity: 0.15 });
@@ -100,7 +100,7 @@ export function buildWorld(scene, DATA) {
     add(new THREE.CylinderGeometry(0.16, 0.22, 1.6, 10), std('#9C7A52'), g, 0, 0.8, 0);
     const m = yarnBallMat(treeCols[ci % treeCols.length]);
     add(new THREE.SphereGeometry(1.15, 20, 16), m, g, 0, 2.3, 0); add(new THREE.SphereGeometry(0.8, 18, 14), m, g, 0.75, 1.9, 0.2); add(new THREE.SphereGeometry(0.7, 18, 14), m, g, -0.7, 2.0, -0.2);
-    W.allTrees.push(g); W.colliders.push({ x, z, r: 0.5 * s }); return g;
+    W.allTrees.push(g); W.fades.push({ g, x, z, r: 1.5 * s, h: 3.6 * s }); W.colliders.push({ x, z, r: 0.5 * s }); return g;
   }
   const doorAngles = DATA.buildings.map(b => Math.atan2(b.x, b.z));
   for (let i = 0; i < 30; i++) {
@@ -119,7 +119,7 @@ export function buildWorld(scene, DATA) {
     add(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 12), std('#3D4A40'), g, 0, 0.06, 0);
     add(new THREE.SphereGeometry(0.34, 16, 12), W.bulbMat, g, 0, 3.8, 0, false);
     add(new THREE.ConeGeometry(0.42, 0.26, 12), std('#3D4A40'), g, 0, 4.16, 0);
-    W.colliders.push({ x, z, r: 0.3 });
+    W.colliders.push({ x, z, r: 0.3 }); W.fades.push({ g, x, z, r: 0.55, h: 4.4 });
     if (i % 2 === 0) { const pl = new THREE.PointLight('#FFD08A', 0, 22, 1.6); pl.position.set(x, 3.7, z); scene.add(pl); W.lamps.push(pl); }
   }
   // 깃발 줄
@@ -390,11 +390,11 @@ export function buildWorld(scene, DATA) {
     W.snowRoof = std('#F4F8FC', { roughness: 1 });
     const NORD = ['#A8392B', '#C9862F', '#F1EBDD', '#8C2F2A', '#3F5B73', '#D9A441', '#B5472F', '#5E7A5A'];
     W.houses.forEach((h, i) => { h.matX = std(NORD[i % NORD.length], { roughness: 0.95 }); });
-    const firAt = (x, z, s = 1) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); g.add(t); add(new THREE.CylinderGeometry(0.16, 0.22, 1.0, 8), trunk, t, 0, 0.5, 0);
+    const firAt = (x, z, s = 1) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); g.add(t); W.fades.push({ g: t, x, z, r: 1.5 * s, h: 5.4 * s }); add(new THREE.CylinderGeometry(0.16, 0.22, 1.0, 8), trunk, t, 0, 0.5, 0);
       for (let i = 0; i < 4; i++) { const r = 1.35 - i * 0.3, y = 1.3 + i * 0.85; add(new THREE.ConeGeometry(r, 1.5, 12), fir, t, 0, y, 0); const c = add(new THREE.ConeGeometry(r * 0.72, 0.62, 12), snow, t, 0, y + 0.48, 0, false); } };
     for (const t of W.allTrees) firAt(t.position.x, t.position.z, t.scale.x * 1.05);
     // 큰 트리(광장 가운데)
-    const T0 = new THREE.Group(); g.add(T0);
+    const T0 = new THREE.Group(); g.add(T0); W.fades.push({ g: T0, x: 0, z: 0, r: 4.3, h: 14 });
     add(new THREE.CylinderGeometry(4.4, 4.7, 0.5, 48), snow, T0, 0, 0.25, 0); add(new THREE.CylinderGeometry(0.6, 0.8, 2.2, 14), trunk, T0, 0, 1.4, 0);
     const bulbs = [], BC = ['#FF5A4A', '#FFD25A', '#6FD08A', '#6FB8FF', '#FFFFFF'].map(c => std(c, { emissive: c, emissiveIntensity: 2.2, roughness: 0.4 }));
     for (let i = 0; i < 6; i++) { const r = 4.2 - i * 0.62, y = 3.0 + i * 1.75; add(new THREE.ConeGeometry(r, 3.0, 28), fir, T0, 0, y, 0); add(new THREE.ConeGeometry(r * 0.55, 1.0, 28), snow, T0, 0, y + 1.02, 0, false);

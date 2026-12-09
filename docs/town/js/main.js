@@ -350,6 +350,20 @@ $('act').onclick = doAct;
 
 // ---------- 하트 · 반짝이
 const fx = [], heartTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); g.fillStyle = '#F0607A'; g.font = '54px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', 32, 36); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+// 시야를 가리는 것 비치게: 카메라와 나 사이에 낀 나무·가로등·큰 트리는 흐리게 했다가, 지나가면 되돌린다
+const _shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function fadeStep(dt, inn) {
+  const c = camera.position, dx = v3.x - c.x, dz = v3.z - c.z, dy = v3.y - c.y, L2 = dx * dx + dz * dz || 1;
+  for (const f of W.fades) {
+    let hit = false;
+    if (!inn && _shown(f.g)) { const t = ((f.x - c.x) * dx + (f.z - c.z) * dz) / L2; if (t > 0.03 && t < 0.96 && c.y + dy * t < f.h) { const px = c.x + dx * t - f.x, pz = c.z + dz * t - f.z; hit = px * px + pz * pz < f.r * f.r; } }
+    const to = hit ? 0.16 : 1; if (f.o === undefined) f.o = 1; if (f.o === to) continue;
+    f.o += (to - f.o) * Math.min(1, dt * 9); if (Math.abs(f.o - to) < 0.02) f.o = to;
+    if (!f.ms) { f.ms = []; f.g.traverse(m => { if (m.isMesh && m.material && m.material.clone) { const k = m.material.clone(); k.transparent = true; f.ms.push([m, m.material, k, m.castShadow]); } }); }
+    if (f.o >= 1) { for (const [m, orig, k, sh] of f.ms) { m.material = orig; m.castShadow = sh; k.dispose(); } f.ms = null; continue; }
+    for (const [m, orig, k] of f.ms) { m.material = k; k.opacity = f.o; k.depthWrite = f.o > 0.6; m.castShadow = false; if (orig.emissiveIntensity !== undefined) k.emissiveIntensity = orig.emissiveIntensity; }
+  }
+}
 function heart(x, y, z, big = 1) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); s.position.set(x, y, z); s.scale.setScalar(0.4 * big); scene.add(s); fx.push({ s, t: 0, vx: (Math.random() - 0.5) * 0.6, vy: 1.3 + Math.random() * 0.8 }); }
 function burst(p, n) { for (let i = 0; i < n; i++) setTimeout(() => heart(p.x + (Math.random() - 0.5) * 1.6, p.y + 1.2 + Math.random() * 0.8, p.z + (Math.random() - 0.5) * 1.6), i * 60); }
 function spinShow() { S.spin = 1.1; }
@@ -421,6 +435,7 @@ function frame() {
   if (S.intro > 0) S.intro -= dt; const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); camera.position.set(v3.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, v3.y + Math.sin(cam.pitch) * cam.dist, v3.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist); camera.lookAt(v3);
+  fadeStep(dt, inn);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   if (snowP.visible) { snowP.visible = !inn; const a = snowP.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += 34; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.6 + i) * dt * 0.25); } a.needsUpdate = true; snowP.position.set(camera.position.x, 0, camera.position.z); } else if (S.xmas && !inn) snowP.visible = true;
   // 낮밤
