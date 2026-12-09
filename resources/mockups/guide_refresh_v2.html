@@ -1,0 +1,230 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=420">
+<title>사용법 고치기 시안 v2</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--sf:#fff;--mu:#55604F;--line:#E2DFD3}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:var(--bg);color:var(--pd);font-family:"Pretendard","Malgun Gothic",sans-serif;font-size:15.5px;line-height:1.7;padding:22px 18px 40px;word-break:keep-all}
+h1{font-size:23px;margin:0 0 6px;line-height:1.35}
+.lead{font-size:14.5px;color:var(--mu);margin:0 0 18px}
+.sec{margin:44px -18px 18px;padding:16px 18px;background:var(--pd);color:#fff}
+.sec small{display:block;font-size:12.5px;opacity:.75;letter-spacing:.02em}
+.sec b{font-size:19px}
+.sec span{display:block;font-size:13.5px;opacity:.85;margin-top:2px}
+.sum{background:var(--sf);border-radius:16px;padding:6px 16px;margin-bottom:8px}
+.sum div{display:flex;gap:12px;align-items:center;padding:12px 0;font-size:15px}
+.sum div+div{border-top:1px solid var(--line)}
+.sum i{font-style:normal;font-size:22px;flex:none;width:30px;text-align:center}
+.sum b{display:block}.sum span{font-size:13px;color:var(--mu);display:block;line-height:1.45}
+.lab{display:flex;align-items:center;gap:8px;margin:26px 0 10px;font-size:14px;font-weight:700}
+.tag{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 11px}
+.tag.new{background:var(--p);color:#fff}.tag.fix{background:#FFE08A;color:#5C4600}
+.card{background:var(--sf);border-radius:20px;overflow:hidden;box-shadow:0 2px 10px rgba(34,54,42,.08)}
+.card svg{display:block;width:100%;height:auto}
+.card .tx{padding:18px 20px 22px}
+.card .n{font-size:12.5px;color:var(--mu);font-weight:600}
+.card h3{font-size:20px;line-height:1.4;margin:4px 0 12px}
+.card p{margin:0 0 10px;font-size:15.5px;color:#2F3D34}
+.card p:last-of-type{margin-bottom:0}
+.card p b{color:var(--p)}
+.card .btn{margin-top:18px;display:block;text-align:center;background:var(--p);color:#fff;border-radius:14px;padding:13px;font-weight:700;font-size:15.5px}
+.chg{margin:10px 4px 0;padding:11px 14px;border-left:4px solid #E7B93A;background:#FFF8E1;border-radius:0 12px 12px 0;font-size:13.5px;line-height:1.6;color:#4A3D12}
+.chg b{display:block;font-size:12.5px;color:#7A5E00;margin-bottom:2px}
+.chg s{color:#9A8F6C}
+.ord{background:var(--sf);border-radius:16px;padding:8px 16px}
+.ord div{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:15px}
+.ord div+div{border-top:1px solid var(--line)}
+.ord u{text-decoration:none;width:26px;height:26px;border-radius:50%;background:var(--pl);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.ord em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mu)}
+.ord .hi{font-weight:700}.ord .hi u{background:var(--p);color:#fff}
+</style></head><body>
+
+<h1>사용법 고치기<br>시안 v2</h1>
+<p class="lead">마이 › 사용법. 서버에서 바로 바뀌어 앱 업데이트가 필요 없어요. 아래 카드는 회원이 보게 될 모양 그대로예요.</p>
+
+<div class="sum">
+<div><i>📔</i><p style="margin:0"><b>새 묶음 '뜨개 일기' 4장</b><span>뜨는 중인 작품을 어디에 적는지 알려 줘요</span></p></div>
+<div><i>➕</i><p style="margin:0"><b>새 카드 2장</b><span>인증은 확인 뒤 게시 · 하루 한 명 추천 뜨친</span></p></div>
+<div><i>✏️</i><p style="margin:0"><b>고치는 카드 6장</b><span>지금 앱과 다른 옛 문구</span></p></div>
+<div><i>👌</i><p style="margin:0"><b>그대로 두는 카드 15장</b><span>모임 · 작가 · 그 밖에 지금과 맞는 것</span></p></div>
+</div>
+
+<!-- ============ 1 ============ -->
+<div class="sec"><small>첫째</small><b>새 묶음 — 뜨개 일기</b><span>카드 4장 · 묶음 설명 "뜨는 중인 작품 · 기록 · 인증으로 잇기"</span></div>
+
+<div class="lab"><span class="tag new">새로</span>뜨개 일기 1 / 4</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<g transform="rotate(-5 105 75)"><rect x="52" y="14" width="108" height="124" rx="10" fill="#3E6B48"/><rect x="62" y="14" width="98" height="124" rx="8" fill="#fff"/>
+<rect x="76" y="32" width="58" height="9" rx="4.5" fill="#22362A"/><rect x="76" y="54" width="70" height="5" rx="2.5" fill="#B9C2B4"/><rect x="76" y="68" width="70" height="5" rx="2.5" fill="#B9C2B4"/><rect x="76" y="82" width="46" height="5" rx="2.5" fill="#B9C2B4"/>
+<circle cx="57" cy="40" r="4" fill="#DDE8D6"/><circle cx="57" cy="76" r="4" fill="#DDE8D6"/><circle cx="57" cy="112" r="4" fill="#DDE8D6"/></g>
+<circle cx="186" cy="100" r="30" fill="#E58A6B"/><path d="M162 92 q24 -16 48 0 M160 104 q26 -14 52 0 M166 116 q20 -10 40 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<path d="M162 118 q-26 20 -52 6 q-14 -8 -4 -20" fill="none" stroke="#E58A6B" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="200" cy="30" r="17" fill="#3E6B48"/><path d="M200 21 v18 M191 30 h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+<div class="tx"><span class="n">1 / 4</span>
+<h3>뜨는 중인 작품,<br>일기로 남겨요</h3>
+<p>아직 다 뜨지 않은 작품은 <b>뜨개 일기</b>에 적어요.</p>
+<p>＋ 버튼에서 [뜨개 일기]를 누르고 <b>작품 이름만</b> 적으면 바로 시작돼요.</p>
+<span class="btn">뜨개 일기 시작하기</span></div></div>
+
+<div class="lab"><span class="tag new">새로</span>뜨개 일기 2 / 4</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<g><rect x="6" y="30" width="72" height="92" rx="9" fill="#fff"/><rect x="13" y="37" width="58" height="50" rx="6" fill="#F3E3C8"/><rect x="26" y="66" width="32" height="14" rx="4" fill="#6E9BC9"/><rect x="13" y="96" width="40" height="5" rx="2.5" fill="#B9C2B4"/><rect x="13" y="107" width="26" height="5" rx="2.5" fill="#B9C2B4"/></g>
+<g><rect x="88" y="22" width="72" height="92" rx="9" fill="#fff"/><rect x="95" y="29" width="58" height="50" rx="6" fill="#F3E3C8"/><rect x="106" y="48" width="36" height="24" rx="5" fill="#6E9BC9"/><rect x="95" y="88" width="40" height="5" rx="2.5" fill="#B9C2B4"/><rect x="95" y="99" width="26" height="5" rx="2.5" fill="#B9C2B4"/></g>
+<g><rect x="170" y="14" width="72" height="92" rx="9" fill="#fff"/><rect x="177" y="21" width="58" height="50" rx="6" fill="#F3E3C8"/><path d="M186 66 Q186 30 206 30 Q226 30 226 66Z" fill="#6E9BC9"/><rect x="177" y="80" width="40" height="5" rx="2.5" fill="#B9C2B4"/><rect x="177" y="91" width="26" height="5" rx="2.5" fill="#B9C2B4"/></g>
+<path d="M42 138 H206" stroke="#3E6B48" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+<circle cx="42" cy="138" r="7" fill="#3E6B48"/><circle cx="124" cy="138" r="7" fill="#3E6B48"/><circle cx="206" cy="138" r="7" fill="#3E6B48"/>
+<rect x="150" y="-4" width="74" height="22" rx="11" fill="#22362A"/><circle cx="163" cy="7" r="4" fill="#E58A6B"/><rect x="172" y="4" width="42" height="6" rx="3" fill="#fff"/></svg>
+<div class="tx"><span class="n">2 / 4</span>
+<h3>뜬 날마다<br>사진 한 장, 글 한 줄</h3>
+<p>오늘 뜬 만큼 사진과 글을 올리면 <b>작품 이름표</b>가 붙어서, 한 작품의 기록으로 차곡차곡 모여요.</p>
+<p>이웃도 과정을 함께 보고 응원할 수 있어요.</p>
+<p>어떤 도안으로 뜨는지는 일기 화면의 [＋ 도안 적기]에서 나중에 적어도 돼요.</p></div></div>
+
+<div class="lab"><span class="tag new">새로</span>뜨개 일기 3 / 4</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<path d="M10 34 h120 a14 14 0 0 1 14 14 v44 a14 14 0 0 1 -14 14 h-78 l-22 20 v-20 h-20 a14 14 0 0 1 -14 -14 v-44 a14 14 0 0 1 14 -14z" fill="#fff"/>
+<rect x="16" y="52" width="66" height="22" rx="11" fill="#3E6B48"/><text x="27" y="68.500" font-size="15" font-weight="700" fill="#fff" font-family="Arial">@</text><rect x="44" y="60" width="30" height="6" rx="3" fill="#fff"/>
+<rect x="90" y="60" width="36" height="6" rx="3" fill="#B9C2B4"/><rect x="16" y="84" width="96" height="6" rx="3" fill="#B9C2B4"/>
+<circle cx="200" cy="62" r="34" fill="#F3E3C8"/><circle cx="200" cy="52" r="13" fill="#E9B08E"/><path d="M176 86 q24 -26 48 0 a34 34 0 0 1 -48 0z" fill="#3E6B48"/>
+<circle cx="228" cy="32" r="14" fill="#E7B93A"/><path d="M228 23 l2.800 6 6.500 .7 -4.900 4.400 1.400 6.400 -5.800 -3.300 -5.800 3.300 1.400 -6.400 -4.900 -4.400 6.500 -.7z" fill="#fff"/>
+<path d="M150 70 h14" stroke="#3E6B48" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/></svg>
+<div class="tx"><span class="n">3 / 4</span>
+<h3>막히면<br>작가에게 물어봐요</h3>
+<p>글을 쓸 때 <b>[@ 작가에게 물어보기]</b>를 누르고 작가를 고르면, 그 작가에게 알림이 가요.</p>
+<p>글 하나에 작가 한 분께 물어볼 수 있어요.</p></div></div>
+
+<div class="lab"><span class="tag new">새로</span>뜨개 일기 4 / 4</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<rect x="0" y="34" width="84" height="94" rx="10" fill="#fff"/><rect x="8" y="42" width="68" height="56" rx="7" fill="#F3E3C8"/><rect x="24" y="74" width="36" height="16" rx="4" fill="#6E9BC9"/><path d="M30 74 l-6 -22 M54 74 l6 -22" stroke="#22362A" stroke-width="2.500" stroke-linecap="round"/><rect x="8" y="108" width="44" height="6" rx="3" fill="#B9C2B4"/>
+<path d="M96 81 h34 m-10 -9 l10 9 -10 9" fill="none" stroke="#3E6B48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="142" y="22" width="100" height="116" rx="12" fill="#fff"/><rect x="150" y="30" width="84" height="72" rx="8" fill="#F3E3C8"/>
+<path d="M168 92 Q168 46 192 46 Q216 46 216 92Z" fill="#6E9BC9"/><rect x="164" y="88" width="56" height="10" rx="5" fill="#fff"/><path d="M176 74 q5 -7 10 0 q5 -7 10 0 q5 -7 10 0" fill="none" stroke="#fff" stroke-width="2.500"/>
+<rect x="150" y="112" width="50" height="7" rx="3.500" fill="#22362A"/><rect x="150" y="124" width="32" height="5" rx="2.500" fill="#B9C2B4"/>
+<circle cx="240" cy="26" r="19" fill="#3E6B48"/><path d="M231 26 l6 6 12 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="tx"><span class="n">4 / 4</span>
+<h3>다 뜨면<br>인증으로 이어져요</h3>
+<p>완성작품 인증을 할 때 <b>'뜨는 중이던 작품'</b>에서 고르면, 그동안 적은 일기와 완성작품이 하나로 이어져요.</p>
+<span class="btn">완성작품 인증하러 가기</span></div></div>
+
+<!-- ============ 2 ============ -->
+<div class="sec"><small>둘째</small><b>완성작품 인증</b><span>5장 → 6장 · 2장 고치고 1장 추가</span></div>
+
+<div class="lab"><span class="tag fix">고침</span>인증 1 / 6</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/><rect x="58" y="16" width="114" height="118" rx="12" fill="#fff" transform="rotate(-4 115 75)"/>
+<g transform="rotate(-4 115 75)"><rect x="66" y="24" width="98" height="78" rx="8" fill="#F3E3C8"/>
+<path d="M88 84 Q88 46 115 46 Q142 46 142 84Z" fill="#6E9BC9"/><rect x="84" y="80" width="62" height="12" rx="6" fill="#fff"/><circle cx="115" cy="42" r="8" fill="#fff"/>
+<path d="M96 70 q6 -8 12 0 q6 -8 12 0 q6 -8 12 0" fill="none" stroke="#fff" stroke-width="2.5"/>
+<rect x="74" y="110" width="52" height="7" rx="3.5" fill="#22362A"/><rect x="74" y="122" width="34" height="5" rx="2.5" fill="#B9C2B4"/></g>
+<circle cx="176" cy="34" r="20" fill="#3E6B48"/><path d="M167 34 l6 6 12 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="tx"><span class="n">1 / 6</span>
+<h3>다 뜬 작품,<br>사진으로 인증해요</h3>
+<p>완성한 작품을 올려요. <b>작품 전체 사진 한 장</b>, <b>기법이 보이는 가까운 사진 한 장</b>이면 돼요.</p>
+<p>사진은 직접 찍은 것으로 올려 주세요.</p>
+<p>뜨는 중인 작품은 뜨개 일기에 적어 두었다가, 다 뜨면 인증으로 이으면 돼요.</p>
+<span class="btn">완성작품 인증하러 가기</span></div></div>
+<div class="chg"><b>달라진 점</b>"뜨는 중인 것 말고"로 끝나던 문장을 뜨개 일기 안내로 바꿈 · 직접 찍은 사진 한 줄 추가 · 그림은 지금 것 그대로</div>
+
+<div class="lab"><span class="tag new">새로</span>인증 2 / 6</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<rect x="4" y="30" width="92" height="104" rx="11" fill="#fff"/><rect x="12" y="38" width="76" height="58" rx="7" fill="#F3E3C8"/><path d="M30 88 Q30 52 50 52 Q70 52 70 88Z" fill="#6E9BC9" opacity=".55"/>
+<rect x="12" y="106" width="62" height="20" rx="10" fill="#FFE08A"/><circle cx="25" cy="116" r="6" fill="none" stroke="#5C4600" stroke-width="2"/><path d="M25 112.500 v4 l3 2" fill="none" stroke="#5C4600" stroke-width="2" stroke-linecap="round"/><rect x="36" y="113" width="30" height="6" rx="3" fill="#5C4600"/>
+<path d="M108 82 h26 m-9 -8 l9 8 -9 8" fill="none" stroke="#3E6B48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="146" y="30" width="92" height="104" rx="11" fill="#fff"/><rect x="154" y="38" width="76" height="58" rx="7" fill="#F3E3C8"/><path d="M172 88 Q172 52 192 52 Q212 52 212 88Z" fill="#6E9BC9"/>
+<rect x="154" y="106" width="52" height="7" rx="3.500" fill="#22362A"/><rect x="154" y="119" width="34" height="5" rx="2.500" fill="#B9C2B4"/>
+<circle cx="236" cy="32" r="18" fill="#3E6B48"/><path d="M228 32 l6 6 11 -11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="tx"><span class="n">2 / 6</span>
+<h3>확인을 거쳐<br>게시돼요</h3>
+<p>인증을 올리면 <b>'확인 중'</b>으로 보이고, 운영진이 확인한 뒤 게시돼요.</p>
+<p>사진을 바꿔 달라는 보완 요청이 올 수도 있어요.</p>
+<p>인증은 하루에 한 개 올릴 수 있어요.</p></div></div>
+
+<div class="lab"><span class="tag fix">고침</span>인증 5 / 6 (레벨)</div>
+<div class="card">
+<img src="../../docs/guides/cert-4.svg" style="display:block;width:100%;height:auto" alt="">
+<div class="tx"><span class="n">5 / 6</span>
+<h3>인증한 날만큼<br>레벨이 올라요</h3>
+<p>인증을 올린 날 수가 닉네임 옆 <b>Lv.</b>이 돼요(하루에 한 번).</p>
+<p>꾸준히 뜨는 이웃이라는 표시예요.</p></div></div>
+<div class="chg"><b>달라진 점</b><s>"레벨이 오르면 초대 모임·샘플 체험단 같은 이벤트에 신청할 수 있어요"</s> 와 [커뮤니티에서 이벤트 보기] 버튼을 뺌 — 지금 열린 이벤트가 없어요</div>
+
+<!-- ============ 3 ============ -->
+<div class="sec"><small>셋째</small><b>뜨친 찾기</b><span>3장 → 4장 · 1장 고치고 1장 추가</span></div>
+
+<div class="lab"><span class="tag fix">고침</span>뜨친 찾기 2 / 4</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<path d="M-45 60 q80 -30 160 0 t160 0 M-45 116 q80 -30 160 0 t160 0 M60 -14 q-20 90 10 178 M170 -14 q20 90 -10 178" fill="none" stroke="#fff" stroke-width="5"/>
+<g><path d="M60 96 c-16 -18 -22 -28 -22 -38 a22 22 0 0 1 44 0 c0 10 -6 20 -22 38z" fill="#fff"/><circle cx="60" cy="58" r="14" fill="#B9C2B4"/></g>
+<g><path d="M198 122 c-16 -18 -22 -28 -22 -38 a22 22 0 0 1 44 0 c0 10 -6 20 -22 38z" fill="#fff"/><circle cx="198" cy="84" r="14" fill="#B9C2B4"/></g>
+<g><path d="M128 104 c-22 -25 -30 -38 -30 -52 a30 30 0 0 1 60 0 c0 14 -8 27 -30 52z" fill="#3E6B48"/><circle cx="128" cy="52" r="20" fill="#F3E3C8"/>
+<circle cx="154" cy="22" r="16" fill="#FFD95C"/><text x="154" y="28.500" text-anchor="middle" font-size="18">✋</text></g></svg>
+<div class="tx"><span class="n">2 / 4</span>
+<h3>지도에서 이웃을 찾아<br>신청해요</h3>
+<p>지도에서 <b>✋ 표시가 있는 핀</b>이 손 든 이웃이에요.</p>
+<p>핀을 눌러 프로필과 작품을 보고 <b>뜨친 신청</b>을 보내요.</p>
+<p>내 위치는 정확한 주소가 아니라 동네 근처로만 보여요.</p>
+<span class="btn">지도 보기</span></div></div>
+<div class="chg"><b>달라진 점</b><s>"지도에서 '친구 찾는 이웃'을 누르면 손 든 이웃만 보여요"</s> — 지금 지도에 그 버튼이 없어요 · '친구 신청' → '뜨친 신청'</div>
+
+<div class="lab"><span class="tag new">새로</span>뜨친 찾기 3 / 4</div>
+<div class="card">
+<svg viewBox="-45 -14 320 178"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<rect x="34" y="14" width="162" height="122" rx="14" fill="#fff"/>
+<rect x="46" y="24" width="78" height="20" rx="10" fill="#FFE08A"/><rect x="56" y="31" width="58" height="6" rx="3" fill="#5C4600"/>
+<circle cx="74" cy="78" r="22" fill="#F3E3C8"/><circle cx="74" cy="72" r="9" fill="#E9B08E"/><path d="M58 92 q16 -18 32 0 a22 22 0 0 1 -32 0z" fill="#3E6B48"/>
+<rect x="108" y="62" width="64" height="8" rx="4" fill="#22362A"/><rect x="108" y="78" width="44" height="6" rx="3" fill="#B9C2B4"/>
+<g fill="#3E6B48"><circle cx="52" cy="114" r="4"/><circle cx="52" cy="126" r="4" opacity=".0"/></g>
+<rect x="46" y="108" width="62" height="16" rx="8" fill="#DDE8D6"/><rect x="114" y="108" width="70" height="16" rx="8" fill="#DDE8D6"/>
+<rect x="54" y="113" width="46" height="6" rx="3" fill="#3E6B48"/><rect x="122" y="113" width="54" height="6" rx="3" fill="#3E6B48"/>
+<circle cx="204" cy="24" r="20" fill="#E58A6B"/><path d="M204 34 c-12 -9 -13 -17 -7 -20 c4 -2 6 1 7 3 c1 -2 3 -5 7 -3 c6 3 5 11 -7 20z" fill="#fff"/></svg>
+<div class="tx"><span class="n">3 / 4</span>
+<h3>하루 한 명,<br>추천 뜨친을 만나요</h3>
+<p>친구 탭 맨 위에 나와 잘 맞을 이웃을 <b>하루 한 명씩</b> 추천해 드려요.</p>
+<p><b>'어떤 뜨친을 찾으시나요'</b>를 골라 두면 더 잘 맞는 이웃을 찾아 드려요.</p>
+<p>추천은 설정에서 끌 수 있어요.</p>
+<span class="btn">친구 탭 보기</span></div></div>
+
+<!-- ============ 4 ============ -->
+<div class="sec"><small>넷째</small><b>가게 · 내 실함</b><span>문구만 한두 줄 고침 · 그림은 지금 것 그대로</span></div>
+
+<div class="lab"><span class="tag fix">고침</span>가게 1 / 3</div>
+<div class="card"><img src="../../docs/guides/shop-1.svg" style="display:block;width:100%;height:auto" alt=""><div class="tx">
+<h3>우리 가게를<br>지도에 올려요</h3>
+<p>마이 › 설정 › 우리 가게 등록 신청에서 상호, 주소, 사업자등록증을 올려요.</p>
+<p>확인되면 <b>가게 화면이 열리고</b>, 지도에 가게 핀이 생겨요.</p>
+<span class="btn">가게 등록 신청</span></div></div>
+<div class="chg"><b>달라진 점</b>확인되면 가게 화면이 먼저 열린다는 말을 넣음</div>
+
+<div class="lab"><span class="tag fix">고침</span>가게 2 / 3</div>
+<div class="card"><img src="../../docs/guides/shop-2.svg" style="display:block;width:100%;height:auto" alt=""><div class="tx">
+<h3>소식을 올리면<br>이웃에게 알림이 가요</h3>
+<p>새 실 입고, 할인, 휴무 같은 소식을 올려요.</p>
+<p>가게를 팔로우한 이웃에게 알림이 가고, 이웃이 <b>좋아요와 댓글</b>을 남길 수 있어요.</p></div></div>
+<div class="chg"><b>달라진 점</b>소식에 좋아요·댓글이 달린다는 말을 넣음</div>
+
+<div class="lab"><span class="tag fix">고침</span>내 실함 2 / 3</div>
+<div class="card"><img src="../../docs/guides/stash-2.svg" style="display:block;width:100%;height:auto" alt=""><div class="tx">
+<h3>인증할 때<br>한 번에 꺼내 써요</h3>
+<p>완성작품 인증에서 <b>[내 실함]</b>을 누르면 실 이름과 색이 바로 들어가요.</p>
+<p>얼마나 썼는지 적으면 남은 양이 그만큼 줄어요.</p>
+<p>실함에 없는 실은 <b>[검색]</b>으로 찾아 넣어요.</p></div></div>
+<div class="chg"><b>달라진 점</b><s>"쓴 만큼 남은 볼 수가 저절로 줄어요"</s> → 사용량을 직접 적는다는 것과 [검색]을 넣음</div>
+
+<!-- ============ 5 ============ -->
+<div class="sec"><small>다섯째</small><b>묶음 순서</b><span>회원이 많이 쓰는 것을 앞으로</span></div>
+<div class="ord">
+<div><u>1</u>완성작품 인증<em>6장</em></div>
+<div class="hi"><u>2</u>뜨개 일기<em>4장 · 새로</em></div>
+<div><u>3</u>뜨친 찾기<em>4장</em></div>
+<div><u>4</u>모임<em>4장 · 그대로</em></div>
+<div><u>5</u>내 실함<em>3장</em></div>
+<div><u>6</u>작가<em>3장 · 그대로</em></div>
+<div><u>7</u>가게<em>3장</em></div>
+</div>
+<p class="lead" style="margin-top:16px">온라인 함뜨 카드는 12월 16일 공개하는 날 뜨친 찾기 묶음에 넣어요(문구는 그때 시안으로).</p>
+</body></html>
