@@ -217,7 +217,7 @@ function snapAvatar(src, sig) {
 const camPic = id => { if (id === 'me') return snapAvatar(player, 'me|' + JSON.stringify(S.worn) + JSON.stringify(S.tryOn)); const P = Net.peers.get(id); return P ? snapAvatar(P.av, id + '|' + P.w) : null; };
 function sit(s) { S.seat = s; s.taken = 'me'; player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (s.area === 'city') { toast('벤치에 앉아 한 단 떠요'); return; }
-  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : '함께 뜨는 자리' });   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
+  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : '함께 뜨는 자리', cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
   walk('knit'); const st = s.area === 'studio', ppl = st ? studioPpl : cafePpl.filter(n => cafeSeats[n.seat].table === s.table);
   $('sessT').textContent = st ? '숲길 작가의 모임' : ppl.length ? '함께 뜨는 자리' : '혼자 뜨는 자리'; $('bAsk').style.display = st ? '' : 'none';
   $('sessP').innerHTML = ppl.map(n => `<span class="${n.tag === 'author' ? 'host' : ''}"><i></i>${n.name}</span>`).join('') + '<span><i></i>나</span>'; $('sess').classList.add('on'); $('sess').classList.toggle('voice', S.voice);
@@ -231,7 +231,7 @@ setInterval(() => { if (!S.voice) return; const sp = [...$('sessP').children]; s
 // ---------- 지역 · 방: 지역마다 마을이 있고, 방에 인원 한도는 없다(붐비면 방이 늘어난다)
 function RG() { return REGIONS.find(r => r.id === S.region); }
 const SKYD = Object.fromEntries(REGIONS.map(r => [r.id, skyTex(r.sky)]));
-function regUi() { const R = RG(); $('regT').textContent = `${R.short} · ${R.online}명`; }
+function regUi() { const R = RG(); $('regT').textContent = `${R.short}${S.shard > 1 ? ' ' + S.shard : ''} · ${S.hereN || R.online}명`; }
 function reshuffle(names) {
   const by = k => ITEMS.filter(i => i.kind === k && !ME.mine.includes(i.id)), pick = a => a[Math.floor(Math.random() * a.length)];
   people.filter(p => p.home).forEach((n, i) => { const o = { top: pick(by('top')) }; if (Math.random() < 0.5) o.hat = pick(by('hat')); if (Math.random() < 0.5) o.scarf = pick(by('scarf')); if (Math.random() < 0.4) o.bag = pick(by('bag'));
@@ -255,7 +255,7 @@ function applyRegion(id) {
   SKY.day = SKYD[id]; if (!S.night) sky.material.map = SKY.day;
   reshuffle(R.names || NAMES0); regUi();
 }
-const REG_AT = { seoul: [35, 22], gangneung: [71, 21], jeju: [33, 91], '부산 마을': [79, 66], '전주 마을': [37, 58], '대구 마을': [66, 50] };
+const REG_AT = { santa: [56, 7], seoul: [35, 22], gangneung: [71, 21], jeju: [33, 91], '부산 마을': [79, 66], '전주 마을': [37, 58], '대구 마을': [66, 50] };
 // 방(서버)은 화면에 보이지 않는다 — 사람이 많으면 서버가 알아서 나눠 넣는다. 화면에는 지금 열린 곳·진행 중인 모임만
 const BUSY = 160, satCol = p => p >= 0.9 ? '#D9644E' : p >= 0.4 ? '#E2A93B' : '#4FA36B', satWord = p => p >= 0.9 ? '북적여요' : p >= 0.4 ? '활발해요' : '한적해요';
 const regSat = r => Math.min(1, r.online / BUSY);
@@ -277,13 +277,18 @@ function openRegion(pick) {
     + (P.id === HOME_REG ? `<div class="mapi" data-a="goHome"><i style="background:#6A4A6A;display:grid;place-items:center;font-style:normal;font-size:20px">🏠</i><div style="flex:1"><b class="j">내 집이 있는 마을</b><small>${ME.dong ? ME.dong + ' · ' : ''}우리 집 골목</small></div><em style="background:#3E6B48">내 집으로</em></div>` : '')
     + '<p class="note" style="margin:2px 2px 6px;font-weight:800;color:#22362A">지금 진행 중</p>'
     + P.live.map(l => `<div class="mapi" style="cursor:default"><i style="background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-size:20px">${KI[l[0]][0]}</i><div style="flex:1;min-width:0"><b class="j">${l[1]}</b><small>${KI[l[0]][1]} · ${l[2]}</small></div><em style="background:#3E6B48">${l[3]}명</em></div>`).join('')
+    + (here ? '<div id="roomList"></div>' : '')
     + `<div class="buy">${here ? '<button class="btn" style="flex:1" data-a="close">지금 여기에 있어요</button>' : `<button class="btn p" style="flex:1" data-a="region" data-v="${P.id}">${P.short}로 가기</button>`}</div>`
     + '<p class="note">사람이 많아도 <b>따로 고를 것 없이</b> 들어가면 돼요. 뜨친·같은 동네 이웃과는 늘 같은 곳에서 만나요. 지역 마을에는 그 지역의 실제 공방·카페가 들어와요.</p>');
 }
 ACT.regPick = id => openRegion(id);
+{ const f = openRegion; openRegion = function (p) { f(p); roomList(); }; }
 ACT.goHome = () => { closeSheet(); standUp(); fade(() => { setArea('city'); if (S.region !== HOME_REG) applyRegion(HOME_REG); const p = W.places.find(p => p.id === 'home'); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place('내 집', RG().name); }); };
 ACT.regions = () => { S.regPick = null; openRegion(); };
-ACT.room = v => { const n = +v, r = RG().rooms[n - 1]; closeSheet(); if (n === S.room) return; fade(() => { S.room = n; reshuffle(); regUi(); toast(`${n}번 방으로 옮겼어요`); }); };
+ACT.room = v => { const n = +v; closeSheet(); if (n === (S.shard || 1)) return; standUp(); Net.move(n).then(r => { if (r && r.ok) toast(`${RG().short} ${n}(으)로 옮겼어요`); else toast(r && r.full ? '그 마을은 지금 가득 찼어요' : '지금은 옮길 수 없어요'); }); };   // 마을 번호 옮기기(schema 203)
+function roomList() { const R = RG(); Net.rooms().then(l => { const e = $('roomList'); if (!e || !Array.isArray(l) || l.length < 2) return;
+  e.innerHTML = '<p class="note" style="margin:10px 2px 6px;font-weight:800;color:#22362A">' + R.short + ' 안의 마을</p>' + l.map(x => { const here = x.shard === (S.shard || 1);
+    return `<div class="mapi" ${here || x.full ? 'style="cursor:default"' : `data-a="room" data-v="${x.shard | 0}"`}><i style="background:${R.col};display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff">${x.shard | 0}</i><div style="flex:1;min-width:0"><b class="j">${R.short} ${x.shard | 0}</b><small>이웃 ${x.n | 0}명${x.friends ? ' · 뜨친 ' + (x.friends | 0) + '명' : ''}</small></div><em style="background:${here ? '#22362A' : x.full ? '#9AA394' : '#3E6B48'}">${here ? '지금 여기' : x.full ? '가득 찼어요' : '옮기기'}</em></div>`; }).join(''); }); }
 ACT.region = id => { closeSheet(); if (id === S.region) return; standUp(); fade(() => { setArea('city'); applyRegion(id); player.group.position.set(0, 0, 11); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.34; cam.td = D0(); const R = RG(); place(R.name, `${R.plaza} · ${R.sub}`); }); };
 $('reg').onclick = () => ACT.regions(); regUi();
 
@@ -452,7 +457,7 @@ frame();
 setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '마을 들어가기'; b.onclick = () => { $('load').classList.add('off'); cam.dist = 46; cam.pitch = 1.0; cam.yaw = cam.ty + 1.5; S.intro = 3.4; setTimeout(() => place(RG().plaza, '이웃을 눌러 입은 작품을 구경해 보세요'), 1800); setTimeout(() => toast(innerWidth < 900 ? '조이스틱으로 걷고, 화면을 끌어 둘러보세요' : 'WASD·조이스틱으로 걷고, 화면을 끌어 둘러보세요'), 5200); }; }, 900);
 if (location.hash === '#go') { $('load').classList.add('off'); }
 // 실제 이웃이 서로 보이기: 같은 마을에 있는 사람끼리 위치·자세·말풍선을 주고받는다(js/net.js)
-Net.start({ scene, seats: W.seats, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t),
+Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n; regUi(); }, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t),
   outfit: w => { const ids = {}; for (const k of ['top', 'hat', 'scarf', 'bag']) if (typeof w[k] === 'string' && I[w[k]]) ids[k] = w[k]; return outfitOf(ids); },
   me: () => { const p = player.group.position; return { n: new URLSearchParams(location.search).get('name') || ME.name, a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: { ...S.worn } }; } });
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작

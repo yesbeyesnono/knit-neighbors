@@ -216,6 +216,10 @@ export function buildWorld(scene, DATA) {
       const a = Math.PI + i / 7 * Math.PI * 2, x = Math.sin(a) * 2.95, z = tz + Math.cos(a) * 2.95; stool(g, x, z, i === 0 ? '#3E6B48' : '#C9A473');
       W.seats.push({ area: 'studio', x: 300 + x, z, y: 0.08, rot: Math.atan2(-x, tz - z), kind: 'table', idx: i, host: i === 0, taken: null });
     }
+    for (let i = 0; i < 13; i++) {   // 바깥 둘레 자리(뒤쪽 선반 앞은 비움) — 작가 자리는 모두 20명
+      const a = (-130 + i * 260 / 12) * Math.PI / 180, x = Math.sin(a) * 4.3, z = tz + Math.cos(a) * 4.3; stool(g, x, z, '#DDC7A4');
+      W.seats.push({ area: 'studio', x: 300 + x, z, y: 0.08, rot: Math.atan2(-x, tz - z), kind: 'table', idx: 7 + i, host: false, taken: null });
+    }
     W.colliders.push({ x: 300, z: tz, r: 2.2, area: 'studio' });
     const s1 = shelf(g, -4.6, 0, -5.1, 4.2, 4), s2 = shelf(g, 4.6, 0, -5.1, 4.2, 4);
     const yc = ['#C98F7B', '#F6D58A', '#8FBF8A', '#B9A7C9', '#9FD4E3', '#F2A7B5', '#F3F1EA', '#3E6B48'];

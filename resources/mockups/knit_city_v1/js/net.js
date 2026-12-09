@@ -20,13 +20,19 @@ function openTx(room, recv) {
   return { kind: 'tab', send: m => bc.postMessage(m), close: () => bc.close() };
 }
 
-let o = null, tx = null, room = null, sendT = 0, beatT = 0, last = '';
+let o = null, tx = null, room = null, sendT = 0, beatT = 0, last = '', shard = 1, hi = false, srvT = 0, nearT = 0, entering = 0;
+const caps = { gap: 0.4, near: 30, cafe: 20 };   // 서버 값(app_config.town_caps)으로 덮어쓴다 — gap 위치 보내는 간격(초) · near 한 화면에 그리는 이웃 수 · cafe 작가 자리 한도
+// 마을 나누기(schema 203): 사람이 많으면 서버가 '산타 마을 2, 3…'으로 나눠 넣는다. 1번은 옛 채널 이름 그대로
+async function rpc(fn, args) { const sb = par('KN_TOWN_SB'); if (!sb) return null; try { const { data, error } = await sb.rpc(fn, args || {}); return error ? null : data; } catch (e) { return null; } }
+function tune(info) { if (!info) return; if (+info.gap) caps.gap = Math.max(0.2, Math.min(2, +info.gap)); if (+info.near) caps.near = Math.max(5, Math.min(80, +info.near)); if (+info.cafe) caps.cafe = Math.max(2, Math.min(50, +info.cafe)); }
+function open(r, info) { tune(info); shard = (info && (info.shard | 0)) || 1; tx = openTx(r + (shard > 1 ? ':' + shard : ''), recv); beatT = 0.8; sendT = 0; hi = true; srvT = 45; if (o.room) o.room({ shard, n: (info && info.n) || 0 }); }
+function shut() { if (tx) { tx.send({ t: 'bye', id: uid }); tx.close(); tx = null; } clear(); last = ''; }
 const peers = new Map();
 function drop(P) { if (P.seat) { if (P.seat.taken === P) P.seat.taken = null; P.seat = null; } o.scene.remove(P.av.group); peers.delete(P.id); if (o.count) o.count(peers.size); }
 function clear() { for (const P of [...peers.values()]) drop(P); }
 function peer(m) {
   let P = peers.get(m.id); if (P) return P;
-  if (peers.size >= 40) return null;
+  if (peers.size >= 90) return null;
   const h = parseInt(m.id, 36) || 0, name = clean(m.n, 12) || '이웃';
   const av = new Avatar({ skin: '#FBE3D0', hair: HAIR[h % HAIR.length], hairStyle: STYLE[(h >> 3) % STYLE.length], pants: PANTS[(h >> 6) % PANTS.length], shoes: '#F7F3EA', name, tag: 'real' });
   P = { id: m.id, name, av, a: '', w: '', seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
@@ -52,22 +58,27 @@ function send(force, hi) {
 
 export const Net = {
   uid, peers,
-  start(opt) { o = opt; addEventListener('pagehide', () => { if (tx) tx.send({ t: 'bye', id: uid }); }); },
+  start(opt) { o = opt; addEventListener('pagehide', () => { if (tx) tx.send({ t: 'bye', id: uid }); rpc('town_leave'); }); },
   tick(dt) {
     if (!o) return;
-    const r = o.region(); if (r !== room) { if (tx) { tx.send({ t: 'bye', id: uid }); tx.close(); } clear(); room = r; last = ''; tx = openTx(r, recv); beatT = 0.8; sendT = 0; this._hi = true; }
-    sendT -= dt; beatT -= dt;
-    if (beatT <= 0) { beatT = 2; sendT = 0.2; send(true, this._hi); this._hi = false; } else if (sendT <= 0) { sendT = 0.2; send(false); }
-    const now = performance.now(), area = o.area(), k = 1 - Math.exp(-dt * 10);
+    const r = o.region(); if (r !== room) { shut(); room = r; const k = ++entering; rpc('town_enter', { p_region: r }).then(info => { if (k === entering && room === r && !tx) open(r, info); }); }
+    sendT -= dt; beatT -= dt; srvT -= dt; nearT -= dt;
+    if (tx) { if (beatT <= 0) { beatT = 2; sendT = caps.gap; send(true, hi); hi = false; } else if (sendT <= 0) { sendT = caps.gap; send(false); } }
+    if (tx && srvT <= 0) { srvT = 45; rpc('town_beat').then(n => { if (typeof n === 'number' && n > 0 && o.room) o.room({ shard, n }); }); }   // 아직 있어요(서버가 마을 사람 수를 셈)
+    const now = performance.now(), area = o.area(), k = 1 - Math.exp(-dt * 6);
+    if (nearT <= 0) { nearT = 0.5; const s = o.me(), l = [...peers.values()].filter(P => P.a === area).map(P => [(P.tx - s.x) ** 2 + (P.tz - s.z) ** 2, P]).sort((a, b) => a[0] - b[0]); l.forEach((e, i) => { e[1].far = i >= caps.near && !e[1].seat; }); }   // 가까운 이웃만 그린다(휴대폰이 버거워하지 않게)
     for (const P of [...peers.values()]) {
       if (now - P.seen > 7000) { drop(P); continue; }
-      const g = P.av.group; g.visible = P.a === area; if (!g.visible) continue;
+      const g = P.av.group; g.visible = P.a === area && !P.far; if (!g.visible) continue;
       g.position.x += (P.tx - g.position.x) * k; g.position.y += (P.ty - g.position.y) * k; g.position.z += (P.tz - g.position.z) * k; g.rotation.y = ang(g.rotation.y, P.tr, k); P.av.speed = 3.5; P.av.update(dt);
     }
   },
   chat(text) { if (tx) tx.send({ t: 'c', id: uid, n: o.me().n, text: String(text).slice(0, 120) }); },
   emote(e) { if (tx) tx.send({ t: 'e', id: uid, n: o.me().n, e }); },
   here(area) { return [...peers.values()].filter(P => P.a === area); },
-  debug() { return { uid, room, tx: tx && tx.kind, peers: [...peers.values()].map(P => ({ id: P.id, name: P.name, a: P.a, x: P.tx, z: P.tz, m: P.av.mode, seat: P.seat ? o.seats.indexOf(P.seat) : null, vis: P.av.group.visible })) }; },
+  caps, get shard() { return shard; },
+  rooms() { return rpc('town_rooms', { p_region: room }); },   // 마을 목록(번호 · 사람 수 · 내 뜨친 수)
+  move(n) { const r = room; return rpc('town_move', { p_region: r, p_shard: n }).then(info => { if (info && info.ok && room === r) { ++entering; shut(); open(r, info); } return info; }); },
+  debug() { return { uid, room, shard, caps, tx: tx && tx.kind, peers: [...peers.values()].map(P => ({ id: P.id, name: P.name, a: P.a, x: P.tx, z: P.tz, m: P.av.mode, seat: P.seat ? o.seats.indexOf(P.seat) : null, vis: P.av.group.visible })) }; },
 };
 window.__net = Net;

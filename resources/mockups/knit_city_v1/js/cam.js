@@ -120,7 +120,7 @@ function ui() {
     if (cb.save) { busy = true; let ok = false; try { ok = await cb.save(t); } catch (e) { ok = false; } busy = false; if (!ok) return; }   // 함뜨 방: 대화방에 저장된 글만 보낸다
     typeIn.value = ''; Cam.chat(t); say('나', t, true); keep(name, t); if (cb.chat) cb.chat(name, t); typeIn.blur(); typing(false); };
   q('#camSend').onclick = () => send(); typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-  pages.addEventListener('scroll', marks, { passive: true });
+  pages.addEventListener('scroll', marks, { passive: true }); pages.addEventListener('scroll', look, { passive: true }); row.addEventListener('scroll', look, { passive: true });
 }
 function tile(nm, mine, id) {
   const el = document.createElement('div'); el.className = 'ct off' + (mine ? ' me' : ''); el.innerHTML = '<img class="av" alt=""><video playsinline autoplay></video><i>카메라 <br>꺼짐</i><u></u><b></b>';
@@ -150,7 +150,7 @@ function layout() {
   if (peers.size < 2) grid = false;
   bGrid.hidden = peers.size < 2; bGrid.classList.toggle('on', grid);
   // 시안 friend_knit_type_v4: 한 사람 크게 + 나머지는 작은 창 줄(둘이면 상대가 크게). [고르게 보기]를 켜면 여섯 칸 나눠 보기
-  focusNow = (peers.size < 1 || grid) ? null : (focusId || peers.keys().next().value);
+  focusNow = (peers.size < 1 || grid) ? null : (focusId || ([...peers.values()].find(P => P.host) || {}).id || peers.keys().next().value);   // 작가가 있으면 작가가 처음부터 큰 칸
   const ps = [...peers.values()].map(P => P.T.el), all = ps.slice(0, 5).concat([myT.el], ps.slice(5)), old = [...pages.children];   // 나는 첫 화면의 마지막 칸
   box.classList.toggle('focus', !!focusNow);
   if (focusNow) { const f = focusNow === 'me' ? myT.el : peers.get(focusNow).T.el, rest = ps.filter(e => e !== f); if (f !== myT.el) { if (rest.length <= 3) rest.push(myT.el); else rest.unshift(myT.el); }   // 내 창: 몇 안 되면 오른쪽 끝, 많으면 맨 앞
@@ -159,7 +159,7 @@ function layout() {
   old.forEach(e => e.remove()); marks();
   box.querySelectorAll('video').forEach(v => { if (v.srcObject) v.play().catch(() => {}); });   // 자리를 옮기면 멈추는 기기가 있다
   subSet();
-  pics();
+  pics(); look();
   whoBox.innerHTML = ''; for (const P of peers.values()) { const c = document.createElement('span'); c.textContent = P.T.el.querySelector('b').textContent; whoBox.appendChild(c); } const me = document.createElement('span'); me.textContent = '나'; whoBox.appendChild(me);
 }
 function say(nm, t, mine) {   // 글은 사라지지 않고 아래 글 칸에 쌓인다(밀어 올리면 지난 글)
@@ -244,8 +244,20 @@ async function reneg(r) {   // 서버가 새 offer 를 주면 답해 준다
   await fn('answer', { sid: sub.sid, key: sub.key, sdp: { type: 'answer', sdp: sub.pc.localDescription.sdp } });
 }
 // 이웃이 켠 것만 받는다(꺼 둔 줄을 달라고 하면 서버가 5초쯤 기다리다 거절한다). P.sub: 0 안 받음 · 1 받는 중 · 2 받음
+// 보이는 칸만 영상 받기(사람이 여섯을 넘을 때): 화면 밖 작은 창의 영상은 받지 않는다. 소리는 그대로 받는다
+let lookT = 0;
+function look() { clearTimeout(lookT); lookT = setTimeout(() => {
+  if (mode !== 'sfu' || !box || !room) return; const all = peers.size <= 6, br = box.getBoundingClientRect(); let again = false;
+  for (const P of peers.values()) { const r = P.T.el.getBoundingClientRect(), see = all || (r.width > 0 && r.right > br.left + 4 && r.left < br.right - 4 && r.bottom > br.top && r.top < br.bottom);
+    if (see === (P.see !== false)) continue;
+    if (see) { P.see = true; want(P); } else if (P.sub.cam === 1) again = true; else { P.see = false; unsubCam(P); } }
+  if (again) look(); }, 300); }
+function unsubCam(P) {
+  const m = P.midOf && P.midOf.cam; if (!m) return; delete P.midOf.cam; P.mids = P.mids.filter(x => x !== m); S.mid.delete(m); P.sub.cam = 0; P.got = false; show(P); const g = gen;
+  S.q = S.q.then(async () => { if (g !== gen || !S.sub) return; await reneg(await fn('close', { sid: S.sub.sid, key: S.sub.key, mids: [m] })); }).catch(e => console.warn('[cam] close cam', e));
+}
 function want(P) {
-  if (!P.sid) return; const names = ['cam', 'mic'].filter(n => P[n] && !P.sub[n]); if (!names.length) return;
+  if (!P.sid) return; const names = ['cam', 'mic'].filter(n => P[n] && !P.sub[n] && (n !== 'cam' || P.see !== false)); if (!names.length) return;
   const sid = P.sid, g = gen; names.forEach(n => { P.sub[n] = 1; }); P.dead = false; show(P);
   S.q = S.q.then(async () => {
     if (g !== gen || peers.get(P.id) !== P || P.sid !== sid) return;
@@ -260,7 +272,7 @@ function want(P) {
     const bad = [];
     for (const n of names) {
       const t = (r.tracks || []).find(x => x && x.trackName === n);
-      if (t && t.mid != null && t.mid !== '' && !t.errorCode) { S.mid.set(String(t.mid), P); P.mids.push(String(t.mid)); P.sub[n] = 2; } else { P.sub[n] = 0; bad.push(n); }
+      if (t && t.mid != null && t.mid !== '' && !t.errorCode) { S.mid.set(String(t.mid), P); P.mids.push(String(t.mid)); (P.midOf = P.midOf || {})[n] = String(t.mid); P.sub[n] = 2; } else { P.sub[n] = 0; bad.push(n); }
     }
     await reneg(r);
     if (!bad.length) { P.tries = 0; show(P); return; }
@@ -269,12 +281,12 @@ function want(P) {
   }).catch(e => { console.warn('[cam] sub', e); names.forEach(n => { if (P.sub[n] === 1) P.sub[n] = 0; }); if (P.sid === sid) { P.dead = true; show(P); } });
 }
 function unsub(P) {
-  const mids = P.mids.splice(0); if (!mids.length) return; mids.forEach(m => S.mid.delete(m)); const g = gen;
+  const mids = P.mids.splice(0); P.midOf = {}; if (!mids.length) return; mids.forEach(m => S.mid.delete(m)); const g = gen;
   S.q = S.q.then(async () => { if (g !== gen || !S.sub) return; await reneg(await fn('close', { sid: S.sub.sid, key: S.sub.key, mids })); }).catch(e => console.warn('[cam] close', e));
 }
 function recvS(m) {
   const mine = S.pub && S.pub.ready ? S.pub.sid : null;
-  if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, sid: mine, cam: !!local.cam, mic: !!local.mic, nid: cb.nid || null }); peerS(m.id, m.name); }
+  if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, sid: mine, cam: !!local.cam, mic: !!local.mic, nid: cb.nid || null, host: cb.host ? 1 : 0 }); peerS(m.id, m.name); }
   else if (m.t === 'here' || m.t === 'pub' || m.t === 'st') {
     const P = m.t === 'st' ? peers.get(m.id) : peerS(m.id, m.name); if (!P) return;
     if (m.sid && P.sid !== m.sid) { if (P.sid) unsub(P); P.sid = m.sid; P.sub = { cam: 0, mic: 0 }; P.got = false; P.tries = 0; }   // 처음 알았거나, 이웃이 다시 연결했다
@@ -288,9 +300,10 @@ function sfuStop() { gen++; for (const k of ['pub', 'sub']) { if (S[k]) { try { 
 async function recv(m) {
   if (!room || !m || m.id === uid || (m.to && m.to !== uid)) return;
   if (typeof m.nid === 'string' && /^[a-z0-9]{4,12}$/.test(m.nid) && nids.get(m.id) !== m.nid) { nids.set(m.id, m.nid); setTimeout(pics, 0); }
+  if (m.host && (m.t === 'hello' || m.t === 'here' || m.t === 'pub')) setTimeout(() => { const P = peers.get(m.id); if (P && !P.host) { P.host = true; layout(); } }, 0);   // 작가(그 자리의 주인)
   if (mode === 'sfu') { try { recvS(m); } catch (e) { console.warn('[cam]', m.t, e); } return; }
   try {
-    if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, nid: cb.nid || null }); if (uid < m.id) mkPeer(m.id, m.name, true); setTimeout(sendSt, 800); }
+    if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, nid: cb.nid || null, host: cb.host ? 1 : 0 }); if (uid < m.id) mkPeer(m.id, m.name, true); setTimeout(sendSt, 800); }
     else if (m.t === 'here') { if (uid < m.id) mkPeer(m.id, m.name, true); }
     else if (m.t === 'offer') {
       const P = mkPeer(m.id, m.name, false); await P.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
@@ -338,7 +351,8 @@ export const Cam = {
       if (dt && cb.warn) { const wn = document.createElement('b'); wn.style.cssText = 'display:block;margin-top:8px;color:#F6E7A6'; wn.textContent = cb.warn; q('#camStart p').appendChild(wn); } q('#camBlk').style.display = cb.block ? '' : 'none';
       q('#camGo').textContent = dt ? '카메라 켜고 시작하기' : '카메라 켜고 함께 뜨기'; q('#camSkip').textContent = dt ? '캐릭터로 시작하기' : '켜지 않고 구경만 하기'; /* 두 버튼은 같은 크기·같은 모양(2026-12-08 대표) */ bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
     titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
-    const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null }); }); };
+    const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null, host: cb.host ? 1 : 0 }); });
+      if (cb.cap) setTimeout(() => { if (room === id && peers.size >= cb.cap) { if (cb.note) cb.note('자리가 가득 찼어요. 잠시 뒤 다시 와 주세요'); (cb.leave || Cam.leave)(); } }, 2500); };   // 자리 한도(작가 자리 20명 — 서버 값)
     mode = 'p2p'; count();
     if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; if (mode === 'sfu') return fn('ice').then(x => { if (x && Array.isArray(x.iceServers) && x.iceServers.length) ICE = x.iceServers; }); }).catch(() => {}).then(go);   // 통신사 망처럼 바로 이어지지 않는 곳은 중계 길(TURN)로 돌아간다
     else go();
