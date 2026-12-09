@@ -1,0 +1,85 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=420">
+<title>사용법 접기 · 새 카드 표시 시안 v1</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--sf:#fff;--mu:#55604F;--line:#E2DFD3;--red:#C8453A}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;color:var(--pd);font-family:"Pretendard","Malgun Gothic",sans-serif;font-size:15px;line-height:1.6;padding:22px 18px 40px;word-break:keep-all}
+h1{font-size:22px;margin:0 0 6px}.lead{font-size:14px;color:var(--mu);margin:0 0 8px}
+.sec{margin:34px 0 10px;font-size:17px;font-weight:700}.sec small{display:block;font-size:13px;font-weight:500;color:var(--mu);margin-top:2px}
+.phone{background:var(--bg);border-radius:22px;padding:14px 0 16px;box-shadow:0 2px 10px rgba(34,54,42,.1)}
+.wave{display:flex;align-items:center;gap:11px;border-radius:16px;padding:12px 14px;margin:0 16px 10px;background:var(--sf);border:1.5px dashed var(--line)}
+.wave .h{width:40px;height:40px;border-radius:12px;background:#ECE9DE;display:grid;place-items:center;font-size:21px}
+.wave b{display:block;font-size:14.5px}.wave span{font-size:12px;color:var(--mu)}
+.wave .sw{margin-left:auto;width:46px;height:28px;border-radius:999px;background:#CFCBBE;position:relative}.wave .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.news{display:flex;align-items:center;gap:11px;border-radius:16px;padding:12px 14px;margin:0 16px 10px;background:var(--pl);border:1.5px solid #B9CFB5}
+.news .h{width:40px;height:40px;border-radius:12px;background:var(--p);display:grid;place-items:center;font-size:20px}
+.news b{display:block;font-size:14.5px}.news span{font-size:12px;color:var(--mu)}
+.hub{background:var(--sf);border-radius:16px;padding:12px 14px;margin:0 16px 10px}
+.hub .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14.5px;margin-bottom:10px}.hub .hd a{color:var(--p);font-weight:500;font-size:12.5px}
+.gds{display:flex;gap:9px;overflow:hidden;padding-top:9px;margin-top:-9px}
+.gd{flex:none;width:92px}.gd .art{height:70px;border-radius:12px;display:grid;place-items:center;font-size:28px;background:var(--pl);position:relative}
+.gd b{display:block;font-size:12.5px;margin-top:6px}.gd em{font-style:normal;font-size:11px;color:var(--mu)}.gd em.ok{color:var(--p)}
+.gd .nw{position:absolute;top:-7px;right:4px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px}
+.gd em.new{color:var(--red);font-weight:700}
+.fold{display:flex;align-items:center;gap:10px;background:var(--sf);border-radius:16px;padding:13px 14px;margin:0 16px 10px;font-size:14.5px}
+.fold i{font-style:normal;font-size:19px}.fold b{font-weight:700}.fold span{color:var(--mu);font-size:12.5px}
+.fold u{margin-left:auto;text-decoration:none;color:var(--p);font-size:13px}
+.fold .dot{background:var(--red);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+.fold.hot{border:1.5px solid #E7B4AE}
+.quest{background:var(--sf);border-radius:16px;padding:12px 14px;margin:0 16px}
+.quest .hd{font-weight:700;font-size:14.5px}.quest .bar{height:6px;border-radius:3px;background:#ECE9DE;margin:8px 0 4px}.quest .bar i{display:block;width:50%;height:100%;border-radius:3px;background:var(--p)}
+.cap{font-size:13.5px;color:#34423A;margin:10px 4px 0}.cap b{color:var(--p)}
+ul{margin:8px 0 0;padding-left:20px;font-size:14px}li{margin-bottom:5px}
+</style></head><body>
+<h1>사용법 접기 · 새 카드 표시</h1>
+<p class="lead">마이 화면 · 시안 v1 · 앱을 고쳐야 해서 1.0.16 에 들어가요</p>
+
+<div class="sec">① 안 본 묶음이 있을 때<small>지금과 같아요 — 펼쳐서 보여 줘요</small></div>
+<div class="phone">
+<div class="wave"><div class="h">✋</div><div><b>뜨개 친구를 찾고 있나요?</b><span>손을 들면 지도에서 이웃이 먼저 알아봐요</span></div><div class="sw"></div></div>
+<div class="hub"><div class="hd"><span>사용법</span><a>전체 보기 ›</a></div>
+<div class="gds">
+<div class="gd"><div class="art">🧶</div><b>완성작품 인증</b><em class="ok">✓ 해 봤어요</em></div>
+<div class="gd"><div class="art">📔</div><b>뜨개 일기</b><em>4장</em></div>
+<div class="gd"><div class="art">✋</div><b>뜨친 찾기</b><em>4장</em></div>
+<div class="gd"><div class="art">📍</div><b>모임</b><em>4장</em></div>
+</div></div>
+<div class="quest"><div class="hd">해 볼 것 · 3 / 6</div><div class="bar"><i></i></div></div>
+</div>
+
+<div class="sec">② 다 읽으면<small>한 줄로 접혀요</small></div>
+<div class="phone">
+<div class="wave"><div class="h">✋</div><div><b>뜨개 친구를 찾고 있나요?</b><span>손을 들면 지도에서 이웃이 먼저 알아봐요</span></div><div class="sw"></div></div>
+<div class="fold"><i>📘</i><b>사용법</b><span>다 봤어요</span><u>다시 보기 ›</u></div>
+<div class="quest"><div class="hd">해 볼 것 · 3 / 6</div><div class="bar"><i></i></div></div>
+</div>
+<p class="cap">누르면 지금의 <b>소식 · 사용법 › 사용법</b> 목록이 열려요. 카드 줄이 사라져서 화면이 한 뼘쯤 줄어요.</p>
+
+<div class="sec">③ 새 카드가 들어오면<small>접힌 줄에 빨간 표시가 생겨요</small></div>
+<div class="phone">
+<div class="wave"><div class="h">✋</div><div><b>뜨개 친구를 찾고 있나요?</b><span>손을 들면 지도에서 이웃이 먼저 알아봐요</span></div><div class="sw"></div></div>
+<div class="fold hot"><i>📘</i><b>사용법</b><span class="dot">새 카드</span><span>뜨개 일기 · 완성작품 인증</span><u>보기 ›</u></div>
+<div class="quest"><div class="hd">해 볼 것 · 3 / 6</div><div class="bar"><i></i></div></div>
+</div>
+<p class="cap">아래 메뉴의 <b>마이</b> 버튼에도 빨간 점이 켜져요(새 공지 때와 같은 점).</p>
+
+<div class="sec">④ 눌러서 열면<small>새로 생기거나 바뀐 묶음만 표시</small></div>
+<div class="phone">
+<div class="hub" style="margin-bottom:0"><div class="hd"><span>사용법</span><a>접기</a></div>
+<div class="gds">
+<div class="gd"><div class="art">🧶<span class="nw">새 카드</span></div><b>완성작품 인증</b><em class="new">1장 추가</em></div>
+<div class="gd"><div class="art">📔<span class="nw">새로</span></div><b>뜨개 일기</b><em class="new">4장</em></div>
+<div class="gd"><div class="art">✋<span class="nw">새 카드</span></div><b>뜨친 찾기</b><em class="new">1장 추가</em></div>
+<div class="gd"><div class="art">📍</div><b>모임</b><em class="ok">✓ 다 봤어요</em></div>
+</div></div>
+</div>
+<p class="cap">새 묶음을 끝까지 넘겨 보면 표시가 꺼지고, 모두 보면 다시 ②처럼 접혀요.</p>
+
+<div class="sec">정한 것</div>
+<ul>
+<li>'다 읽음'은 지금처럼 묶음을 끝 장까지 넘겼을 때로 쳐요.</li>
+<li>문구만 조금 고친 카드에는 표시를 켜지 않아요. 카드나 묶음이 <b>새로 생겼을 때만</b> 켜요.</li>
+<li>표시는 이 기기 기준이에요(지금의 '다 봤어요'와 같음).</li>
+<li>1.0.15 까지의 앱은 지금 모양 그대로예요.</li>
+</ul>
+</body></html>
