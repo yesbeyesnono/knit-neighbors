@@ -261,6 +261,7 @@ begin
   out := pg_temp.must_fail(out, '_first_intro_pick(member)', 'select * from public._first_intro_pick(gen_random_uuid(), true)');
   out := pg_temp.must_fail(out, 'neighbor_wait_notify(member)', 'select public.neighbor_wait_notify()');
   out := pg_temp.must_fail(out, 'knit_dates(member)', 'select count(*) from public.knit_dates');   -- schema 190
+  out := pg_temp.must_fail(out, 'knit_says(member)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(member)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'admin_knit_dates(member)', 'select public.admin_knit_dates(30)');   -- schema 195
   out := pg_temp.must_fail(out, '_kd_peer(member)', 'select public._kd_peer(gen_random_uuid(), auth.uid())');
@@ -387,6 +388,7 @@ begin
   out := pg_temp.must_fail(out, 'knit_date_cancel(anon)', 'select public.knit_date_cancel(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_beat(anon)', 'select public.knit_date_beat(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_leave(anon)', 'select public.knit_date_leave(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_says(anon)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'knit_dates_mine(anon)', 'select public.knit_dates_mine()');   -- schema 195
   out := pg_temp.must_fail(out, 'knit_date_say(anon)', $q$select public.knit_date_say(gen_random_uuid(), 'x')$q$);   -- schema 198
