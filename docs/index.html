@@ -792,6 +792,13 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 .myhub .nt{display:flex;gap:8px;align-items:center;font-size:.86rem;cursor:pointer;margin-bottom:10px}.myhub .nt i{font-style:normal;background:#C8453A;color:#fff;font-size:.66rem;font-weight:700;border-radius:999px;padding:2px 7px;flex:none}.myhub .nt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
 .gds{display:flex;gap:8px;overflow-x:auto;margin-right:-14px;padding-right:14px;scrollbar-width:none}.gds::-webkit-scrollbar{display:none}
 .gd{width:108px;flex:none;border-radius:13px;padding:9px;background:var(--color-bg);cursor:pointer;border:0;text-align:left;font:inherit;color:inherit}.gd .art{height:54px;border-radius:9px;display:grid;place-items:center;font-size:24px;margin-bottom:6px}.gd b{font-size:.8rem;display:block;line-height:1.3}.gd em{font-style:normal;font-size:.68rem;color:var(--ink3)}.gd em.ok{color:var(--color-primary);font-weight:700}
+/* 사용법: 다 읽으면 한 줄로 접힘 · 새 카드 표시(2026-12-09 대표 확정 시안 guide_fold_v1) */
+.gd .art{position:relative}.gd .nw{position:absolute;top:4px;right:4px;background:#C8453A;color:#fff;font-size:.6rem;font-weight:700;border-radius:999px;padding:1px 6px;line-height:1.5}
+.gd em.new,.gl em.new{color:#C8453A;font-weight:700}
+.gfold{display:flex;align-items:center;gap:9px;width:calc(100% - 32px);margin:0 16px 10px;background:var(--color-surface);border-radius:16px;padding:13px 14px;border:1.5px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gfold i{font-style:normal;font-size:1.15rem;flex:none}.gfold b{font-size:.9rem;white-space:nowrap;flex:none}.gfold span{font-size:.76rem;color:var(--ink3);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gfold u{margin-left:auto;text-decoration:none;color:var(--color-primary);font-size:.78rem;font-weight:600;white-space:nowrap;flex:none}
+.gfold.hot{border-color:#E7B4AE}.gfold .dot{background:#C8453A;color:#fff;font-weight:700;font-size:.68rem;border-radius:999px;padding:2px 8px;flex:none;overflow:visible}
 .qst .bar{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:2px 0 6px}.qst .bar i{display:block;height:100%;background:var(--color-primary)}
 .qst .q{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line2,var(--line));font-size:.86rem;cursor:pointer}.qst .q:first-of-type{border-top:0}.qst .ck{width:22px;height:22px;border-radius:50%;border:2px solid #CFCBBE;flex:none;display:grid;place-items:center;font-size:.72rem;color:#fff}.qst .q.done .ck{background:var(--color-primary);border-color:var(--color-primary)}.qst .q span{flex:1}.qst .q.done{cursor:default}.qst .q.done span{color:var(--ink3);text-decoration:line-through}.qst .q u{text-decoration:none;color:var(--color-primary);font-weight:700;font-size:.8rem}
 .hubtabs{display:flex;background:var(--bg2);border-radius:12px;padding:3px;margin:10px 0}.hubtabs button{flex:1;border:0;background:none;font:inherit;font-size:.88rem;padding:8px;border-radius:9px;color:var(--ink2);cursor:pointer}.hubtabs button.on{background:var(--color-surface);font-weight:800;color:var(--ink)}
@@ -6914,8 +6921,17 @@ const gImg=n=>/^[a-z0-9-]{1,40}$/.test(String(n||''))?(gNative()?'https://yesbey
 const gBg=c=>/^#[0-9a-fA-F]{6}$/.test(String(c||''))?c:'#DDE8D6';
 async function guidesLoad(){ if(GUIDES) return GUIDES; try{ const { data } = await sb.from('app_config').select('value').eq('key','guides').maybeSingle(); const t=data&&data.value&&Array.isArray(data.value.topics)?data.value.topics:[]; GUIDES=t.filter(x=>x&&x.id&&x.title&&Array.isArray(x.cards)&&x.cards.length); }catch(e){ return []; } return GUIDES; }
 function gSeen(){ try{ return JSON.parse(localStorage.getItem('kn_guide_seen')||'{}')||{}; }catch(e){ return {}; } }
-function gMark(id){ const x=gSeen(); if(x[id]) return; x[id]=1; try{ localStorage.setItem('kn_guide_seen', JSON.stringify(x)); }catch(e){} }
-function gState(t){ if(t.id==='cert' && (myProfile?.cert_count||0)>0) return ['ok','✓ 해 봤어요']; if(gSeen()[t.id]) return ['ok','✓ 다 봤어요']; return ['', t.cards.length+'장']; }
+// 묶음에 카드가 새로 들어오면 서버가 rev 를 올린다(1 → 2 …). 읽은 판 번호를 이 기기에 적어 두고, 더 높은 rev 가 오면 '새 카드'
+const gRev=t=>(t && t.rev>1)?(+t.rev):1;
+function gMark(id){ const x=gSeen(); const r=gRev((GUIDES||[]).find(g=>g.id===id)); if((+x[id]||0)>=r) return; x[id]=r; try{ localStorage.setItem('kn_guide_seen', JSON.stringify(x)); }catch(e){} }
+function gNew(t, s){ s=s||gSeen(); return gRev(t)>1 && Object.keys(s).length>0 && (+s[t.id]||0)<gRev(t); }   // 사용법을 한 번도 안 본 회원에게는 '새 카드'를 켜지 않는다(전부 처음이므로)
+function gDone(t, s){ s=s||gSeen(); return !gNew(t,s) && (!!s[t.id] || (t.id==='cert' && (myProfile?.cert_count||0)>0)); }
+let gOpen=false;
+function gHubHtml(T){ if(!T.length) return ''; const s=gSeen(); const nw=T.filter(t=>gNew(t,s)); const fold=T.every(t=>gDone(t,s)||gNew(t,s));
+  if(fold && !nw.length) return `<button type="button" class="gfold" onclick="openHub('guide')"><i>📘</i><b>사용법</b><span>다 봤어요</span><u>다시 보기 ›</u></button>`;
+  if(fold && !gOpen) return `<button type="button" class="gfold hot" onclick="gOpen=true;renderMyHub()"><i>📘</i><b>사용법</b><span class="dot">새 카드</span><span>${esc(nw.slice(0,2).map(t=>t.title).join(' · '))}</span><u>보기 ›</u></button>`;
+  return `<div class="myhub"><div class="hd"><span>사용법</span>${fold?`<a onclick="gOpen=false;renderMyHub()">접기</a>`:`<a onclick="openHub('guide')">전체 보기 ›</a>`}</div><div class="gds">${T.map(t=>{ const [c,l]=gState(t); return `<button type="button" class="gd" data-g="${esc(t.id)}" onclick="openGuide(this.dataset.g)"><div class="art" style="background:${gBg(t.bg)}">${esc(t.emoji||'📘')}${c==='new'?`<span class="nw">${t.tag==='새로'?'새로':'새 카드'}</span>`:''}</div><b>${esc(t.title)}</b><em class="${c}">${l}</em></button>`; }).join('')}</div></div>`; }
+function gState(t){ if(gNew(t)) return ['new', esc(t.add||(t.cards.length+'장'))]; if(t.id==='cert' && (myProfile?.cert_count||0)>0) return ['ok','✓ 해 봤어요']; if(gSeen()[t.id]) return ['ok','✓ 다 봤어요']; return ['', t.cards.length+'장']; }
 function myDotSet(on){ const e=$('#myDot'); if(e) e.hidden=!on || !$('#badgeFriends')?.hidden; }
 async function renderMyHub(){
   const w=$('#myWave'); if(w){ const on=isWaving(myProfile); const d=on?Math.max(1, Math.ceil((new Date(myProfile.wave_until)-Date.now())/864e5)):0;
@@ -6924,8 +6940,8 @@ async function renderMyHub(){
   const g=$('#myGuide'); if(g){ const isNew=!!nr && Date.parse(nr.published_at)>newsSeen();
     const nd=nr?new Date(new Date(nr.published_at).getTime()+9*36e5):null;
     const news = nr ? `<div class="mynews" data-n="${esc(nr.id)}" onclick="openNews(this.dataset.n)"><div class="h">📣</div><div class="tx"><b>${esc(nr.title)}</b><span>${isNew?'<i>새 글</i>':''}${nr.kind==='update'?'업데이트':'공지'} · ${nd.getUTCMonth()+1}월 ${nd.getUTCDate()}일 · 눌러서 읽기</span></div><u>›</u></div>` : '';
-    g.innerHTML = (nr||topics.length) ? `${news}${topics.length?`<div class="myhub"><div class="hd"><span>사용법</span><a onclick="openHub('guide')">전체 보기 ›</a></div>`:''}${topics.length?`<div class="gds">${topics.map(t=>{ const [c,l]=gState(t); return `<button type="button" class="gd" data-g="${esc(t.id)}" onclick="openGuide(this.dataset.g)"><div class="art" style="background:${gBg(t.bg)}">${esc(t.emoji||'📘')}</div><b>${esc(t.title)}</b><em class="${c}">${l}</em></button>`; }).join('')}</div></div>`:''}` : '';
-    myDotSet(isNew); }
+    g.innerHTML = (nr||topics.length) ? `${news}${gHubHtml(topics)}` : '';
+    myDotSet(isNew || topics.some(t=>gNew(t))); }
   renderQuest();
 }
 // 해 볼 것: 실제로 했는지 보고 자동으로 체크(모임 구경만 이 기기 기억). 다 하면 사라지고, 접어 둘 수 있다
