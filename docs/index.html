@@ -4018,7 +4018,7 @@ async function openRoom(id){
   show('room');
   let mq = sb.from('messages').select('*').eq('room_id',id); const leftAt = myRoomState[id]?.left_at; if(leftAt) mq = mq.gt('created_at', leftAt);   // 나갔던 방은 그 뒤의 대화만
   const { data:msgs } = await mq.order('created_at').limit(200);
-  $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach(appendMsg); scrollMsgs(); if(KD && r.kind==='direct' && !isSupportRoom(r)) kdLoad(id);
+  $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach(appendMsg); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
   await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id);
   if(roomChan) sb.removeChannel(roomChan);
   roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ appendMsg(p.new); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).subscribe();
@@ -4052,9 +4052,23 @@ const kdNow=()=>Date.now()-((kdInfo&&kdInfo.skew)||0);
 const kdPre=m=>m===60?'1시간':m===120?'2시간':m+'분';
 function kdHm(h, mi){ return `${h<12?'오전':'오후'} ${h%12||12}:${String(mi).padStart(2,'0')}`; }
 function kdWhen(iso, short){ const d=new Date(iso), t=kdHm(d.getHours(), d.getMinutes()); return short?`${KD_DAY[d.getDay()]}요일 ${t}`:`${d.getMonth()+1}월 ${d.getDate()}일(${KD_DAY[d.getDay()]}) ${t}`; }
-async function kdMine(){ const by={}; if(!KD) return by; try{ const { data }=await sb.rpc('knit_dates_mine'); ((data&&data.dates)||[]).forEach(d=>{ if(!by[d.room]) by[d.room]=d; }); }catch(e){} return by; }   // 채팅 목록의 '함뜨' 표시(schema 195)
-async function kdLoad(room){ if(!KD || !room) return; try{ const { data, error }=await sb.rpc('knit_dates_room', { p_room:room }); if(error || !data || roomId!==room) return; data.skew=Date.now()-new Date(data.now).getTime(); data.room=room; kdInfo=data; kdPaint(); }catch(e){} }
-function kdCard(d, peer, again){ const at=new Date(d.at).getTime(), now=kdNow(), who=d.now?(d.by===me.id?`${esc(peer)} 님에게 알렸어요 · 들어오면 함께 떠요`:`${esc(peer)} 님이 함뜨 방을 열었어요`):d.by===me.id?'약속을 잡았어요':`${esc(peer)} 님이 약속을 잡았어요`; let sub='', mid='', lnk=''; const full=d.left===0, lm=Math.max(1, Math.ceil((d.left||0)/60));   // 하루 30분(시안 friend_knit_limit_v1, schema 197): left = 그날 남은 초
+async function kdMine(){ const by={}; if(!KD) return by; try{ const rs=await Promise.all([sb.rpc('knit_dates_mine'), sb.rpc('knit_gdates_mine')]); rs.forEach(r=>((r.data&&r.data.dates)||[]).forEach(d=>{ if(!by[d.room]) by[d.room]=d; })); }catch(e){} return by; }   // 채팅 목록의 '함뜨' 표시(schema 195)
+async function kdLoad(room){ if(!KD || !room) return; try{ const grp=!!(roomInfo && roomInfo.id===room && roomInfo.kind==='group'); const { data, error }=await sb.rpc(grp?'knit_gdates_room':'knit_dates_room', { p_room:room });   /* 단체방·모임·클래스 방은 여럿이 하는 함뜨(schema 201) */ if(error || !data || roomId!==room) return; data.skew=Date.now()-new Date(data.now).getTime(); data.room=room; kdInfo=data; kdPaint(); }catch(e){} }
+// 단체방 함뜨의 카드(시안 friend_knit_group_v1, schema 201): 방장만 열고, 방장의 뜨친(공방·작가는 팔로워)만 들어간다. 하루 30분은 이 방의 몫
+function kgCard(d, again){ const k=kdInfo, at=new Date(d.at).getTime(), now=kdNow(), host=k.role==='host', hn=esc(k.host_name||'방장'), ok=host || k.role==='friend', full=d.left===0, lm=Math.max(1, Math.ceil((d.left||0)/60)); let sub='', mid='', lnk='';
+  const names=(d.names||[]).slice(0, 2).map(esc).join(' · ')+((d.names||[]).length>2?` 외 ${(d.names||[]).length-2}명`:''), who=host?'약속을 잡았어요':`${hn} 님이 약속을 잡았어요`;
+  if(d.status==='cancelled') sub='취소된 약속이에요';
+  else if(d.status==='done' && d.mins>0){ sub=`<b>${d.mins}분 함께 떴어요</b>${full && d.today?'오늘은 여기까지 · 내일 또 같이 떠요':'다음에도 같이 떠요'}`; if(again && host) mid=`<button class="go" onclick="kdOpen(null,${full && d.today})">${full && d.today?'내일 약속 잡기':'다음 약속 잡기'}</button>`; }
+  else if(d.status==='set' && full){ sub='이 방에서는 오늘 30분을 다 떴어요'; mid='<button class="go off" disabled>내일부터 다시 들어갈 수 있어요</button>'; }
+  else if(d.status==='done' || (!d.open && at<=now)) sub='지난 약속이에요';
+  else if(!ok){ sub=`${hn} 님과 뜨친이 되면 함께 뜰 수 있어요`; mid=`<button class="go" onclick="openProfile('${k.host}')">${hn} 님 프로필 보기</button>`; }
+  else if(d.open){ sub=d.n>0?`${names} 님이 뜨고 있어요`:d.me_was && d.left<(k.cap||1800)?`오늘 ${lm}분 남았어요`:d.now?(host?'뜨친들에게 알렸어요 · 들어오면 함께 떠요':`${hn} 님이 함뜨 방을 열었어요`):who; mid=`<button class="go" onclick="kdEnter('${d.id}')">${d.me_was?'다시 들어가기':'입장하기'}</button>`; }
+  else if(at>now){ sub=who; mid=`<div class="ok2">✓ 약속했어요${d.pre && at-d.pre*60000>now?` · ${kdPre(d.pre)} 전에 알려 드려요`:''}</div><button class="go off" disabled>${kdWhen(d.at, true)} 에 열려요</button>`; }
+  else sub='지난 약속이에요';
+  const live=d.status==='set' && (d.open || at>now);
+  if(live && host && !d.now && !d.me_was) lnk=`<div class="lnk"><span onclick="kdOpen('${d.id}')">시간 바꾸기</span><span onclick="kdCancel('${d.id}')">약속 취소</span></div>`;
+  return `<div class="kdcard${live?'':' end'}"><div class="kh">${KD_IC.yarn}온라인 함뜨</div><b class="kw">${d.now && d.open && !full?(d.n>0?'지금 함뜨 방이 열려 있어요':host?'함뜨 방을 열어 두었어요':'함뜨 방이 열려 있어요'):kdWhen(d.at)}</b><div class="ks">${sub}</div>${mid}${lnk}</div>`; }
+function kdCard(d, peer, again){ if(kdInfo && kdInfo.grp) return kgCard(d, again); const at=new Date(d.at).getTime(), now=kdNow(), who=d.now?(d.by===me.id?`${esc(peer)} 님에게 알렸어요 · 들어오면 함께 떠요`:`${esc(peer)} 님이 함뜨 방을 열었어요`):d.by===me.id?'약속을 잡았어요':`${esc(peer)} 님이 약속을 잡았어요`; let sub='', mid='', lnk=''; const full=d.left===0, lm=Math.max(1, Math.ceil((d.left||0)/60));   // 하루 30분(시안 friend_knit_limit_v1, schema 197): left = 그날 남은 초
   if(d.status==='cancelled') sub='취소된 약속이에요';
   else if(d.status==='done' && d.mins>0){ if(again){ const end=full && d.today; sub=`<b>${d.mins}분 함께 떴어요</b>${end?'오늘은 여기까지 · 내일 또 같이 떠요':'다음에도 같이 떠요'}`; mid=`<button class="go" onclick="kdOpen(null,${end})">${end?'내일 약속 잡기':'다음 약속 잡기'}</button>`; lnk='<div class="lnk"><span onclick="klOpenPick(\'new\')">오늘 뜬 것 뜨개 일기에 적기</span></div>'; } else sub=`끝났어요 · ${d.mins}분 함께 떴어요`; }   // 함께 뜬 뒤(시안 friend_knit_after_v1) — 버튼은 그 방의 가장 최근 카드에만
   else if(d.status==='set' && full){ sub=`${esc(peer)} 님과는 오늘 30분을 다 떴어요`; mid='<button class="go off" disabled>내일부터 다시 들어갈 수 있어요</button>'; }
@@ -4067,9 +4081,9 @@ function kdCard(d, peer, again){ const at=new Date(d.at).getTime(), now=kdNow(),
   return `<div class="kdcard${live?'':' end'}"><div class="kh">${KD_IC.yarn}온라인 함뜨</div><b class="kw">${d.now && d.open && !full?(d.peer_in?'지금 함뜨 방에 있어요':d.by===me.id?'함뜨 방을 열어 두었어요':'함뜨 방이 열려 있어요'):kdWhen(d.at)}</b><div class="ks">${sub}</div>${mid}${lnk}</div>`; }
 async function kdPaint(){ const k=kdInfo; if(!k || k.room!==roomId) return; const box=$('#msgs'), peer=$('#roomTitle').textContent, none=!k.dates.length;
   $('#kdBtn').hidden=!k.can; let off=false; try{ off=localStorage.getItem('kn_kdbar')==='1'; }catch(e){}
-  const bar=$('#kdBar'); bar.hidden=!(k.can && none && !off); if(!bar.hidden){ const tp=document.querySelector('#v-room .top'); if(tp) bar.style.setProperty('--kdtop', tp.offsetHeight+'px'); }
+  const bar=$('#kdBar'); bar.hidden=!(k.can && !k.grp && none && !off); if(!bar.hidden){ const tp=document.querySelector('#v-room .top'); if(tp) bar.style.setProperty('--kdtop', tp.offsetHeight+'px'); }
   const fc=box.querySelector('.kdfc');   // 뜨친이 된 직후(대화가 아직 몇 줄 없을 때) 방의 첫 카드
-  if(k.can && none && box.querySelectorAll('.bub').length<=5){ if(!fc){ const e=document.createElement('div'); e.className='kdfc'; e.innerHTML='<div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><p>지금 바로, 또는 시간을 정해서</p><button type="button" onclick="kdAsk()">온라인 함뜨</button>'; box.prepend(e); } } else if(fc) fc.remove();
+  if(k.can && !k.grp && none && box.querySelectorAll('.bub').length<=5){ if(!fc){ const e=document.createElement('div'); e.className='kdfc'; e.innerHTML='<div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><p>지금 바로, 또는 시간을 정해서</p><button type="button" onclick="kdAsk()">온라인 함뜨</button>'; box.prepend(e); } } else if(fc) fc.remove();
   const push=PushN ? await pushState() : 'granted'; if(kdInfo!==k || k.room!==roomId) return;
   box.querySelectorAll('.kdnudge').forEach(e=>e.remove());
   const last={}; box.querySelectorAll('.bub[data-kd]').forEach(e=>{ last[e.dataset.kd]=e; });   // 같은 약속의 글이 여러 줄이면 맨 아래 것만 카드로
@@ -4089,27 +4103,27 @@ function kdGuide(){ if(!KD) return; const w=kdWrap(), st=(n,a,b)=>`<div class="s
     <div style="height:14px"></div><button type="button" class="big" onclick="kdClose();kdAsk()">뜨친과 약속 잡으러 가기</button></div>`; }
 // 약속 화면. id 를 주거나 이미 잡아 둔 약속이 있으면 '시간 바꾸기'
 // [온라인 함뜨] → 바로 시작 · 예약하기 (시안 friend_knit_now_v1, schema 199). 바로 시작 = 지금 방을 열고 들어감, 상대에게 알림 한 번 + 대화방 카드. 열려 있는 방이 있으면 그 방으로
-function kdAsk(){ if(!KD || !kdInfo || !kdInfo.can || !roomId) return; const peer=esc($('#roomTitle').textContent), used=kdInfo.left_today===0, op=kdInfo.dates.some(d=>d.open && d.left!==0);
-  openSheet(`<h3 class="kdah">온라인 함뜨</h3><div class="kdas">${peer} 님과 둘이서</div>
-    <button type="button" class="kdop${used?' off':''}" ${used?'disabled':'onclick="kdNowGo()"'}><i><svg viewBox="0 0 24 24"><path d="M8.500 6.200v11.600L18 12z"/></svg></i><div><b>바로 시작</b><span>${used?'오늘은 30분을 다 떴어요 · 내일 다시 할 수 있어요':op?'지금 열려 있는 함뜨 방으로 들어가요':`지금 방에 들어가 기다려요<br>${peer} 님에게 알림이 가요`}</span></div>${used?'':'<u>›</u>'}</button>
-    <button type="button" class="kdop" onclick="closeSheet();kdOpen()"><i>${KD_IC.cal}</i><div><b>예약하기</b><span>${used?'내일 날짜로 잡아 두세요':'날짜와 시간을 정해요<br>시간이 되면 두 분 모두에게 알려 드려요'}</span></div><u>›</u></button>
-    <p class="kdaf">같은 뜨친과는 하루 30분까지 함께 뜰 수 있어요</p>`); }
+function kdAsk(){ if(!KD || !kdInfo || !kdInfo.can || !roomId) return; const g=!!kdInfo.grp, peer=esc($('#roomTitle').textContent), used=kdInfo.left_today===0, op=kdInfo.dates.some(d=>d.open && d.left!==0), fn=kdInfo.friends||0;
+  openSheet(`<h3 class="kdah">온라인 함뜨</h3><div class="kdas">${g?`${esc(kdInfo.title||'단체방')} · 함께 뜰 수 있는 뜨친 ${fn}명`:`${peer} 님과 둘이서`}</div>
+    <button type="button" class="kdop${used?' off':''}" ${used?'disabled':'onclick="kdNowGo()"'}><i><svg viewBox="0 0 24 24"><path d="M8.500 6.200v11.600L18 12z"/></svg></i><div><b>바로 시작</b><span>${used?(g?'이 방에서는 오늘 30분을 다 떴어요 · 내일 다시 할 수 있어요':'오늘은 30분을 다 떴어요 · 내일 다시 할 수 있어요'):op?'지금 열려 있는 함뜨 방으로 들어가요':g?`지금 방을 열고 들어가요<br>뜨친 ${fn}명에게 알림이 가요`:`지금 방에 들어가 기다려요<br>${peer} 님에게 알림이 가요`}</span></div>${used?'':'<u>›</u>'}</button>
+    <button type="button" class="kdop" onclick="closeSheet();kdOpen()"><i>${KD_IC.cal}</i><div><b>예약하기</b><span>${used?'내일 날짜로 잡아 두세요':g?'날짜와 시간을 정해요<br>시간이 되면 모두에게 알려 드려요':'날짜와 시간을 정해요<br>시간이 되면 두 분 모두에게 알려 드려요'}</span></div><u>›</u></button>
+    <p class="kdaf">${g?'방장의 뜨친만 들어올 수 있어요 · 이 방에서는 하루 30분까지':'같은 뜨친과는 하루 30분까지 함께 뜰 수 있어요'}</p>`); }
 let kdNowBusy=false;
-async function kdNowGo(){ if(kdNowBusy || kdLive || !kdInfo || !kdInfo.can || !roomId) return; const room=roomId, peerName=$('#roomTitle').textContent; kdNowBusy=true; closeSheet(); let r; try{ r=await sb.rpc('knit_date_now', { p_room:room }); }catch(e){ r={ error:e }; } kdNowBusy=false;
-  if(r.error || !r.data || !r.data.ok){ toast(r.data&&r.data.why==='limit'?`${peerName} 님과는 오늘 30분을 다 떴어요`:/not_friend/.test((r.error&&r.error.message)||'')?'뜨친과만 함께 뜰 수 있어요':'함뜨 방을 열지 못했어요'); return kdLoad(room); }
+async function kdNowGo(){ if(kdNowBusy || kdLive || !kdInfo || !kdInfo.can || !roomId) return; const room=roomId, peerName=$('#roomTitle').textContent; kdNowBusy=true; closeSheet(); let r; const g=!!kdInfo.grp; try{ r=await sb.rpc(g?'knit_gdate_now':'knit_date_now', { p_room:room }); }catch(e){ r={ error:e }; } kdNowBusy=false;
+  if(r.error || !r.data || !r.data.ok){ toast(r.data&&r.data.why==='limit'?(g?'이 방에서는 오늘 30분을 다 떴어요':`${peerName} 님과는 오늘 30분을 다 떴어요`):/not_host/.test((r.error&&r.error.message)||'')?'방장만 함뜨 방을 열 수 있어요':/not_friend/.test((r.error&&r.error.message)||'')?'뜨친과만 함께 뜰 수 있어요':'함뜨 방을 열지 못했어요'); return kdLoad(room); }
   if(roomId!==room) return; kdLoad(room); kdEnter(r.data.id); }
 function kdOpen(id, tom){ if(!KD || !kdInfo || !kdInfo.can || !roomId) return; const used=kdInfo.left_today===0;   // tom: 내일 날짜로 열기. 오늘 30분을 다 떴으면 저절로 내일
   const cur=kdInfo.dates.find(d=>d.status==='set' && !d.now && (!id || d.id===id)) || null; let t;
   if(cur) t=new Date(cur.at); else { t=new Date(Date.now()+30*60000); t.setMinutes(Math.ceil(t.getMinutes()/10)*10, 0, 0); if(tom || used) t=new Date(t.getTime()+864e5); }
-  kdF={ id:cur?cur.id:null, y:t.getFullYear(), m:t.getMonth(), d:t.getDate(), h:t.getHours(), mi:t.getMinutes()-t.getMinutes()%5, pre:(cur&&cur.pre)||15, preOn:cur?cur.pre!=null:true, room:roomId, peer:$('#roomTitle').textContent, used:!cur && used }; kdForm(); }
+  kdF={ id:cur?cur.id:null, y:t.getFullYear(), m:t.getMonth(), d:t.getDate(), h:t.getHours(), mi:t.getMinutes()-t.getMinutes()%5, pre:(cur&&cur.pre)||15, preOn:cur?cur.pre!=null:true, room:roomId, peer:$('#roomTitle').textContent, used:!cur && used, grp:!!kdInfo.grp }; kdForm(); }
 function kdForm(){ const f=kdF; if(!f) return; const w=kdWrap(), dt=new Date(f.y, f.m, f.d); w.className='on';
-  w.innerHTML=`<div class="kdpg"><button type="button" class="kx" onclick="kdClose()" aria-label="닫기">${KD_IC.x}</button><h3>온라인 함뜨 약속</h3><div class="sub">${esc(f.peer)} 님과 둘이서</div>
+  w.innerHTML=`<div class="kdpg"><button type="button" class="kx" onclick="kdClose()" aria-label="닫기">${KD_IC.x}</button><h3>온라인 함뜨 약속</h3><div class="sub">${f.grp?esc(f.peer)+' · 방장의 뜨친과 함께':esc(f.peer)+' 님과 둘이서'}</div>
     <div class="row" onclick="kdPick('d')">${KD_IC.cal}<b>날짜</b><span>${f.m+1}월 ${f.d}일 ${KD_DAY[dt.getDay()]}요일${KD_IC.dn}</span></div>
     <div class="row" onclick="kdPick('t')">${KD_IC.clk}<b>시간</b><span>${kdHm(f.h, f.mi)}${KD_IC.dn}</span></div>
     <div class="row" style="cursor:default">${KD_IC.home}<b>어디서</b><span class="mu">온라인 · 함뜨 방</span></div>
     <div class="row nb">${KD_IC.bell}<b>약속 전 미리 알림</b><button type="button" class="tg${f.preOn?' on':''}" aria-label="미리 알림" onclick="kdF.preOn=!kdF.preOn;kdForm()"></button></div>
     <div class="pre"${f.preOn?'':' hidden'}>${[5,15,30,60,120].map(m=>`<button type="button" class="${f.pre===m?'on':''}" onclick="kdF.pre=${m};kdForm()">${kdPre(m)} 전</button>`).join('')}</div>
-    <div class="free">${f.used?'<b>오늘은 30분을 다 떴어요</b>내일 날짜로 잡아 주세요':'<b>하루 30분 함께 떠요</b>같은 뜨친과는 하루에 30분까지 함께 뜰 수 있어요'}</div><div style="height:12px"></div><button type="button" class="big" id="kdGo" onclick="kdSave()">${f.id?'시간 바꾸기':'약속 만들기'}</button></div><div id="kdSh" hidden></div>`; }
+    <div class="free">${f.used?'<b>오늘은 30분을 다 떴어요</b>내일 날짜로 잡아 주세요':(f.grp?'<b>하루 30분 함께 떠요</b>이 방에서는 하루에 30분까지 함께 뜰 수 있어요':'<b>하루 30분 함께 떠요</b>같은 뜨친과는 하루에 30분까지 함께 뜰 수 있어요')}</div><div style="height:12px"></div><button type="button" class="big" id="kdGo" onclick="kdSave()">${f.id?'시간 바꾸기':'약속 만들기'}</button></div><div id="kdSh" hidden></div>`; }
 // 날짜는 달력, 시간은 돌림판(5분 단위)
 function kdPick(k, y, m){ const f=kdF, sh=$('#kdSh'); if(!f || !sh) return; sh.hidden=false;
   if(k==='d'){ if(y==null){ y=f.y; m=f.m; } const today=new Date(); today.setHours(0,0,0,0); const first=new Date(y, m, 1).getDay(), n=new Date(y, m+1, 0).getDate(); let c=KD_DAY.map(x=>`<em>${x}</em>`).join('')+'<span class="p"></span>'.repeat(first);
@@ -4121,45 +4135,48 @@ function kdPick(k, y, m){ const f=kdF, sh=$('#kdSh'); if(!f || !sh) return; sh.h
   set('kdW0', f.h<12?0:1); set('kdW1', (f.h%12||12)-1); set('kdW2', Math.floor(f.mi/5)); }
 function kdTimeOk(){ const ix=(id, n)=>Math.max(0, Math.min(n-1, Math.round($('#'+id).scrollTop/40))); const pm=ix('kdW0', 2), h=ix('kdW1', 12)+1; kdF.mi=ix('kdW2', 12)*5; kdF.h=(h%12)+(pm?12:0); kdForm(); }
 async function kdSave(){ const f=kdF; if(!f) return; const at=new Date(f.y, f.m, f.d, f.h, f.mi); if(at.getTime()<Date.now()) return toast('지난 시간이에요. 다시 골라 주세요'); const b=$('#kdGo'); b.disabled=true;
-  const { error }=await sb.rpc('knit_date_set', { p_room:f.room, p_at:at.toISOString(), p_pre:f.preOn?f.pre:null, p_id:f.id });
-  if(error){ b.disabled=false; const m=error.message||''; return toast(/bad_time/.test(m)?'지난 시간이에요. 다시 골라 주세요':/exists/.test(m)?'이미 잡아 둔 약속이 있어요':/not_friend/.test(m)?'뜨친과만 약속을 잡을 수 있어요':'약속을 만들지 못했어요'); }
+  const { error }=await sb.rpc(f.grp?'knit_gdate_set':'knit_date_set', { p_room:f.room, p_at:at.toISOString(), p_pre:f.preOn?f.pre:null, p_id:f.id });
+  if(error){ b.disabled=false; const m=error.message||''; return toast(/bad_time/.test(m)?'지난 시간이에요. 다시 골라 주세요':/exists/.test(m)?'이미 잡아 둔 약속이 있어요':/not_host/.test(m)?'방장만 약속을 잡을 수 있어요':/not_friend/.test(m)?'뜨친과만 약속을 잡을 수 있어요':'약속을 만들지 못했어요'); }
   kdClose(); toast(f.id?'약속 시간을 바꿨어요':'약속했어요'); setTimeout(()=>{ if(roomId===f.room){ kdLoad(f.room); scrollMsgs(); } }, 500); }
-async function kdCancel(id){ if(!(await askOk('약속을 취소할까요?', '약속 취소', '닫기'))) return; const { error }=await sb.rpc('knit_date_cancel', { p_id:id }); if(error) toast('취소하지 못했어요'); setTimeout(()=>kdLoad(roomId), 400); }
+async function kdCancel(id){ if(!(await askOk('약속을 취소할까요?', '약속 취소', '닫기'))) return; const { error }=await sb.rpc(kdInfo&&kdInfo.grp?'knit_gdate_cancel':'knit_date_cancel', { p_id:id }); if(error) toast('취소하지 못했어요'); setTimeout(()=>kdLoad(roomId), 400); }
 // 입장: 서버가 들어가도 된다고 하면 마을의 카메라 화면을 이 약속의 방으로 연다. 안에 있는 동안 1분마다 신호
-async function kdEnter(id){ if(kdLive || !roomId) return; const room=roomId, peer=kdInfo&&kdInfo.peer, peerName=$('#roomTitle').textContent; let r; try{ r=await sb.rpc('knit_date_beat', { p_id:id }); }catch(e){ r={ error:e }; }
-  if(r.error || !r.data || !r.data.ok){ toast(r.data&&r.data.why==='early'?'약속 시간 5분 전부터 들어갈 수 있어요':r.data&&r.data.limit?`${peerName} 님과는 오늘 30분을 다 떴어요`:'지금은 들어갈 수 없어요'); return kdLoad(room); }
-  kdLive={ id, room, peer, peerName, last:r.data, t:setInterval(kdBeat, 60000) }; document.body.classList.add('kdon');
+async function kdEnter(id){ if(kdLive || !roomId) return; const room=roomId, grp=!!(kdInfo&&kdInfo.grp), peer=grp?null:kdInfo&&kdInfo.peer, peerName=$('#roomTitle').textContent; let r; try{ r=await sb.rpc(grp?'knit_gdate_beat':'knit_date_beat', { p_id:id }); }catch(e){ r={ error:e }; }
+  if(r.error || !r.data || !r.data.ok){ const y=r.data&&r.data.why; toast(y==='early'?'약속 시간 5분 전부터 들어갈 수 있어요':r.data&&r.data.limit?(grp?'이 방에서는 오늘 30분을 다 떴어요':`${peerName} 님과는 오늘 30분을 다 떴어요`):y==='friend'?'방장과 뜨친이 되면 함께 뜰 수 있어요':y==='full'?'지금은 자리가 다 찼어요(6명)':'지금은 들어갈 수 없어요'); return kdLoad(room); }
+  kdLive={ id, room, peer, peerName, grp, last:r.data, t:setInterval(kdBeat, 60000) }; document.body.classList.add('kdon');
   let c=$('#kdCover'); if(!c){ c=document.createElement('div'); c.id='kdCover'; document.body.appendChild(c); } c.innerHTML='<div>🧶</div>함뜨 방을 여는 중…'; c.hidden=false;
   townOpen(); show('town'); kdJoin(0); }
 function kdJoin(n){ if(!kdLive) return; let w=null; try{ w=$('#townFrame').contentWindow; }catch(e){}
-  if(w && w.KN_DATE){ try{ w.KN_DATE.join(kdLive.id, kdLive.peerName); }catch(e){ return kdOut('함뜨 방을 열지 못했어요'); } kdLeftUi(); return setTimeout(()=>{ const c=$('#kdCover'); if(c) c.hidden=true; }, 400); }
+  if(w && w.KN_DATE){ try{ w.KN_DATE.join(kdLive.id, kdLive.peerName, kdLive.grp?{ group:true, warn:kdLive.last&&kdLive.last.strangers>0?`내 뜨친이 아닌 분이 ${kdLive.last.strangers}명 함께 있어요`:'' }:null); }catch(e){ return kdOut('함뜨 방을 열지 못했어요'); } kdLeftUi(); return setTimeout(()=>{ const c=$('#kdCover'); if(c) c.hidden=true; }, 400); }
   if(n<200) setTimeout(()=>kdJoin(n+1), 200); else kdOut('함뜨 방을 열지 못했어요'); }
-async function kdBeat(){ const L=kdLive; if(!L) return; let r; try{ r=await sb.rpc('knit_date_beat', { p_id:L.id }); }catch(e){ return; } if(kdLive!==L) return; if(!r.error && r.data && r.data.ok){ L.last=r.data; return kdLeftUi(); } if(!r.error && r.data && r.data.limit) return kdLimit(L); if(r.error ? r.error.code==='42501' : true) kdOut('함뜨 방이 닫혔어요'); }
+async function kdBeat(){ const L=kdLive; if(!L) return; let r; try{ r=await sb.rpc(L.grp?'knit_gdate_beat':'knit_date_beat', { p_id:L.id }); }catch(e){ return; } if(kdLive!==L) return; if(!r.error && r.data && r.data.ok){ L.last=r.data; return kdLeftUi(); } if(!r.error && r.data && r.data.limit) return kdLimit(L); if(r.error ? r.error.code==='42501' : true) kdOut('함뜨 방이 닫혔어요'); }
 // 하루 30분: 방 위에 남은 시간, 5분·1분 전에 한 번씩. 끝나는 순간에 맞춰 서버에 한 번 더 묻는다
 function kdLeftUi(){ const L=kdLive, d=L&&L.last; if(!d || d.left==null) return; let flash=null;
   if(d.peer_in){ if(d.left<=60 && !L.f1){ L.f1=L.f5=1; flash='1분 남았어요'; } else if(d.left<=300 && !L.f5){ L.f5=1; flash='5분 남았어요 · 인사 나눠요'; } clearTimeout(L.end); if(d.left<=75) L.end=setTimeout(kdBeat, d.left*1000+800); }
   try{ const cw=$('#townFrame').contentWindow; if(cw.__cam && cw.__cam.left) cw.__cam.left(Math.max(1, Math.ceil(d.left/60)), flash); }catch(e){} }
-function kdLimit(L){ kdOut(null); askNote('오늘 30분을 함께 떴어요', `${L.peerName} 님과는 내일 다시 30분 함께 뜰 수 있어요`, '내일 약속 잡기', ()=>kdOpen(null, true)); }
+function kdLimit(L){ kdOut(null); if(L.grp) return askNote('오늘 30분을 함께 떴어요', '이 방에서는 내일 다시 30분 함께 뜰 수 있어요'); askNote('오늘 30분을 함께 떴어요', `${L.peerName} 님과는 내일 다시 30분 함께 뜰 수 있어요`, '내일 약속 잡기', ()=>kdOpen(null, true)); }
 // 방에서 나올 때(일어나기·닫힘·신고·차단). to 가 'chats' 면 채팅 목록으로, 아니면 그 대화방으로 돌아온다 — 카드의 버튼은 [다시 들어가기]로 남는다
 // 함뜨 방 안에서 쓴 글: 대화방에는 남기지 않고 서버의 knit_says 에만 적는다(schema 200 — 신고가 들어왔을 때 확인하는 자료). 저장된 글만 방에 보인다
 async function kdSay(t){ const L=kdLive; if(!L) return false; try{ await loadBanned(); if(hasBanned(t)){ toast('커뮤니티 가이드라인에 맞지 않는 표현이 있어요'); return false; } }catch(e){}
-  const r=await sb.rpc('knit_date_say', { p_id:L.id, p_text:t }); if(r.error){ const m=r.error.message||''; toast(/가이드라인|제한/.test(m)?m:'글을 보내지 못했어요'); return false; }
+  const r=await sb.rpc(L.grp?'knit_gdate_say':'knit_date_say', { p_id:L.id, p_text:t }); if(r.error){ const m=r.error.message||''; toast(/가이드라인|제한/.test(m)?m:'글을 보내지 못했어요'); return false; }
   if(!(r.data&&r.data.ok)){ toast('글을 보내지 못했어요'); return false; } return true; }
-function kdOut(msg, to){ const L=kdLive; if(!L) return; kdLive=null; clearInterval(L.t); clearTimeout(L.end); try{ const cw=$('#townFrame').contentWindow; if(cw.__cam) cw.__cam.leave(); }catch(e){} sb.rpc('knit_date_leave', { p_id:L.id }).then(()=>{}, ()=>{});
+function kdOut(msg, to){ const L=kdLive; if(!L) return; kdLive=null; clearInterval(L.t); clearTimeout(L.end); try{ const cw=$('#townFrame').contentWindow; if(cw.__cam) cw.__cam.leave(); }catch(e){} sb.rpc(L.grp?'knit_gdate_leave':'knit_date_leave', { p_id:L.id }).then(()=>{}, ()=>{});
   document.body.classList.remove('kdon'); const c=$('#kdCover'); if(c) c.hidden=true; kdClose(); if(msg) toast(msg);
   if(to==='stay') return;   // 다른 화면으로 넘어가는 중 — 가던 곳으로 그대로
   if(to==='chats'){ if(roomChan){ sb.removeChannel(roomChan); roomChan=null; } roomId=null; clearInterval(kdTimer); return go('chats'); }
   openRoom(L.room).then(()=>{ if(roomId!==L.room) return; const s=document.createElement('div'); s.className='kdsys'; s.textContent='방에서 나왔어요'; $('#msgs').appendChild(s); scrollMsgs(); }); }
 window.kdLeft=()=>kdOut();
 // 함뜨 방의 … › 신고하기 / 차단하고 나가기 (마을 화면이 부른다). 영상은 저장하지 않으므로 이유 · 방 안에서 주고받은 글만 남긴다
-window.kdReport=lines=>{ const L=kdLive; if(!L) return; const w=kdWrap(); w.className='on'; kdRep={ lines:(Array.isArray(lines)?lines:[]).map(x=>String(x).slice(0, 110)).slice(-12), reason:null };
-  w.innerHTML=`<div class="dim" onclick="kdClose()"></div><div class="bs"><h5>${esc(L.peerName)} 님을 신고할까요?</h5><p>신고하면 바로 방에서 나와요. 상대에게는 누가 신고했는지 알리지 않아요.</p>${KD_REP.map((r,i)=>`<div class="op" data-i="${i}" onclick="kdRepPick(${i})"><i></i>${r[1]}</div>`).join('')}<label class="ck"><input type="checkbox" id="kdRepBlock" checked>이 회원을 차단하기</label><button type="button" class="big red" id="kdRepGo" disabled onclick="kdRepSend()">신고하고 나가기</button></div>`; };
+window.kdReport=async(lines, who)=>{ const L=kdLive; if(!L) return; const keep=(Array.isArray(lines)?lines:[]).map(x=>String(x).slice(0, 110)).slice(-12);
+  if(L.grp && !who){ let r; try{ r=await sb.rpc('knit_gdate_beat', { p_id:L.id }); }catch(e){ r=null; } const ps=(r&&r.data&&r.data.who)||[]; if(kdLive!==L) return; if(!ps.length) return toast('지금 방에 다른 분이 없어요');
+    const w0=kdWrap(); w0.className='on'; kdRep={ lines:keep, reason:null, ps }; w0.innerHTML=`<div class="dim" onclick="kdClose()"></div><div class="bs"><h5>누구를 신고할까요?</h5><p>신고하면 바로 방에서 나와요. 상대에게는 누가 신고했는지 알리지 않아요.</p>${ps.map((p,i)=>`<div class="op" onclick="kdReport(kdRep.lines, kdRep.ps[${i}])"><i></i>${esc(p.nickname||'')}</div>`).join('')}</div>`; return; }
+  const tgt=L.grp?who:{ id:L.peer, nickname:L.peerName }; const w=kdWrap(); w.className='on'; kdRep={ lines:keep, reason:null, target:tgt.id };
+  w.innerHTML=`<div class="dim" onclick="kdClose()"></div><div class="bs"><h5>${esc(tgt.nickname||'')} 님을 신고할까요?</h5><p>신고하면 바로 방에서 나와요. 상대에게는 누가 신고했는지 알리지 않아요.</p>${KD_REP.map((r,i)=>`<div class="op" data-i="${i}" onclick="kdRepPick(${i})"><i></i>${r[1]}</div>`).join('')}<label class="ck"><input type="checkbox" id="kdRepBlock" checked>이 회원을 차단하기</label><button type="button" class="big red" id="kdRepGo" disabled onclick="kdRepSend()">신고하고 나가기</button></div>`; };
 function kdRepPick(i){ if(!kdRep) return; kdRep.reason=i; document.querySelectorAll('#kdWrap .op').forEach(e=>e.classList.toggle('on', +e.dataset.i===i)); $('#kdRepGo').disabled=false; }
 async function kdRepSend(){ const L=kdLive, R=kdRep; if(!L || !R || R.reason==null) return; const b=$('#kdRepGo'), blk=$('#kdRepBlock').checked, r=KD_REP[R.reason]; b.disabled=true;
   const detail=('[온라인 함뜨] '+r[1]+(R.lines.length?'\n방 안에서 주고받은 글:\n'+R.lines.join('\n'):'')).slice(0, 500);
-  const { error }=await sb.from('reports').insert({ reporter_id:me.id, reported_id:L.peer, reason:r[0], detail });
+  const { error }=await sb.from('reports').insert({ reporter_id:me.id, reported_id:R.target||L.peer, reason:r[0], detail });
   if(error && error.code!=='23505'){ b.disabled=false; return toast('신고를 보내지 못했어요. 다시 눌러 주세요'); }
-  if(blk) await kdBlockDo(L.peer);
+  if(blk) await kdBlockDo(R.target||L.peer);
   kdOut(null, 'chats'); askNote('신고가 접수되었어요', '운영 정책에 따라 확인한 뒤 조치할게요.'); }
 async function kdBlockDo(id){ try{ const { data:rel }=await sb.from('friendships').select('requester_id,addressee_id').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`);
     if(rel && rel.length) await sb.from('friendships').update({ status:'blocked' }).eq('requester_id', rel[0].requester_id).eq('addressee_id', rel[0].addressee_id); loadPins(); return true; }catch(e){ return false; } }

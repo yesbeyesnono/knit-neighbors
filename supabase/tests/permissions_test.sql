@@ -261,6 +261,13 @@ begin
   out := pg_temp.must_fail(out, '_first_intro_pick(member)', 'select * from public._first_intro_pick(gen_random_uuid(), true)');
   out := pg_temp.must_fail(out, 'neighbor_wait_notify(member)', 'select public.neighbor_wait_notify()');
   out := pg_temp.must_fail(out, 'knit_dates(member)', 'select count(*) from public.knit_dates');   -- schema 190
+  out := pg_temp.must_fail(out, 'knit_gdates(member)', 'select count(*) from public.knit_gdates');   -- schema 201
+  out := pg_temp.must_fail(out, 'knit_gdate_in(member)', 'select count(*) from public.knit_gdate_in');
+  out := pg_temp.must_fail(out, 'knit_gdate_tick(member)', 'select public.knit_gdate_tick()');
+  out := pg_temp.must_fail(out, 'knit_gdate_now(남의 방)', 'select public.knit_gdate_now(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_gdate_set(남의 방)', 'select public.knit_gdate_set(gen_random_uuid(), now() + interval ''1 hour'')');
+  out := pg_temp.must_fail(out, 'knit_gdate_beat(없는 약속)', 'select public.knit_gdate_beat(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_gdates_room(남의 방)', 'select public.knit_gdates_room(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_says(member)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(member)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'admin_knit_dates(member)', 'select public.admin_knit_dates(30)');   -- schema 195
@@ -388,6 +395,12 @@ begin
   out := pg_temp.must_fail(out, 'knit_date_cancel(anon)', 'select public.knit_date_cancel(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_beat(anon)', 'select public.knit_date_beat(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_date_leave(anon)', 'select public.knit_date_leave(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_gdates(anon)', 'select count(*) from public.knit_gdates');   -- schema 201
+  out := pg_temp.must_fail(out, 'knit_gdate_now(anon)', 'select public.knit_gdate_now(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_gdate_beat(anon)', 'select public.knit_gdate_beat(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_gdates_room(anon)', 'select public.knit_gdates_room(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'knit_gdates_mine(anon)', 'select public.knit_gdates_mine()');
+  out := pg_temp.must_fail(out, 'knit_gdate_tick(anon)', 'select public.knit_gdate_tick()');
   out := pg_temp.must_fail(out, 'knit_says(anon)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'knit_dates_mine(anon)', 'select public.knit_dates_mine()');   -- schema 195

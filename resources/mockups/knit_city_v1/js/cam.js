@@ -16,7 +16,7 @@ function parentSb() { try { return (window.parent !== window && window.parent.KN
 function openTx(id, recv, ready) {
   const sb = parentSb();
   if (sb) {
-    const ch = sb.channel('town-cam:' + (parentTest() ? 'test:' : '') + id, { config: { private: /^date:/.test(id), broadcast: { self: false } } });   // 온라인 함뜨 방은 잠긴 채널 — 약속한 두 사람만(schema 193)
+    const ch = sb.channel('town-cam:' + (parentTest() ? 'test:' : '') + id, { config: { private: /^g?date:/.test(id), broadcast: { self: false } } });   // 온라인 함뜨 방은 잠긴 채널 — 약속한 두 사람만(schema 193)
     ch.on('broadcast', { event: 'm' }, e => recv(e.payload)).subscribe(st => { if (st === 'SUBSCRIBED') ready(); });
     return { kind: 'server', send: m => ch.send({ type: 'broadcast', event: 'm', payload: m }), close: () => sb.removeChannel(ch) };
   }
@@ -326,7 +326,7 @@ async function micOn() {
 }
 function micOff() { if (!local.mic) return; local.mic.getTracks().forEach(t => t.stop()); local.mic = null; peers.forEach(feed); pubFeed(); sendSt(); myT.el.classList.remove('mic'); bMic.classList.remove('on'); }
 
-function subSet() { if (!subT) return; const n = peers.size + 1; subT.textContent = cb.date ? (n > 1 ? (leftTx ? (cb.peer ? cb.peer + ' 님과 · ' : '') + leftTx : '함께 뜨는 중') : '뜨친을 기다리고 있어요') : n > 1 ? n + '명 함께 뜨는 중' : '아직 혼자 앉아 있어요'; }
+function subSet() { if (!subT) return; const n = peers.size + 1; subT.textContent = cb.date ? (n > 1 ? (cb.group ? n + '명이 함께 떠요' + (leftTx ? ' · ' + leftTx : '') : leftTx ? (cb.peer ? cb.peer + ' 님과 · ' : '') + leftTx : '함께 뜨는 중') : '뜨친을 기다리고 있어요') : n > 1 ? n + '명 함께 뜨는 중' : '아직 혼자 앉아 있어요'; }
 export const Cam = {
   get room() { return room; }, get uid() { return uid; },
   join(id, nm, callbacks = {}) {
@@ -335,6 +335,7 @@ export const Cam = {
     ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; leftTx = ''; clearTimeout(leftT); box.querySelector('#camLeft').style.display = 'none'; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; box.classList.add('start'); grid = false; focusNow = null; newB.style.display = 'none'; typeBox.classList.remove('on'); box.classList.remove('typing'); typeIn.value = '';
     { const dt = !!cb.date, q = s => box.querySelector(s); talk.length = 0; box.classList.toggle('date', dt); q('#camMore').hidden = !dt; q('#camMenu2').classList.remove('on');   // 온라인 함뜨 방(뜨친 둘만): 글귀와 … 단추가 다르다
       q('#camStart h3').textContent = dt ? '뜨친과 함께 뜨는 자리예요' : '함께 뜨는 자리예요'; q('#camStart p').innerHTML = dt ? '카메라를 켜면 손과 뜨개만 비춰 주세요.<br>켜지 않으면 내 캐릭터가 보여요.' : '손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.';
+      if (dt && cb.warn) { const wn = document.createElement('b'); wn.style.cssText = 'display:block;margin-top:8px;color:#F6E7A6'; wn.textContent = cb.warn; q('#camStart p').appendChild(wn); } q('#camBlk').style.display = cb.block ? '' : 'none';
       q('#camGo').textContent = dt ? '카메라 켜고 시작하기' : '카메라 켜고 함께 뜨기'; q('#camSkip').textContent = dt ? '캐릭터로 시작하기' : '켜지 않고 구경만 하기'; /* 두 버튼은 같은 크기·같은 모양(2026-12-08 대표) */ bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
     titleT.textContent = String(cb.title || '함께 뜨는 자리').slice(0, 30); myT = tile(name, true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null }); }); };
