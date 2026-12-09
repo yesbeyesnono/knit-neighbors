@@ -1399,7 +1399,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}
 
   <!-- 채팅방 -->
   <section class="view" id="v-room">
-    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="kdBtn" onclick="kdOpen()" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>약속잡기</button><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
+    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="kdBtn" onclick="kdOpen()" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>온라인 함뜨</button><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
     <div class="roomstrip" id="roomStrip" onclick="openMeetInfo()" hidden></div>
     <div id="kdBar" onclick="kdGuide()" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5.500 8.500c4 1.200 9 1.200 13 0M4.500 13c5 2 10 2 15 0M9 4.600c-1 5-1 10 1 14.800M15 4.600c1 5 1 10-1 14.800"/></svg><div><b>온라인 함뜨가 생겼어요</b>만나기 전에 온라인으로 먼저 떠 보세요</div><button type="button" aria-label="닫기" onclick="kdBarX(event)">✕</button></div>
     <div class="msgs" id="msgs"></div>
@@ -4064,7 +4064,7 @@ async function kdPaint(){ const k=kdInfo; if(!k || k.room!==roomId) return; cons
   $('#kdBtn').hidden=!k.can; let off=false; try{ off=localStorage.getItem('kn_kdbar')==='1'; }catch(e){}
   const bar=$('#kdBar'); bar.hidden=!(k.can && none && !off); if(!bar.hidden){ const tp=document.querySelector('#v-room .top'); if(tp) bar.style.setProperty('--kdtop', tp.offsetHeight+'px'); }
   const fc=box.querySelector('.kdfc');   // 뜨친이 된 직후(대화가 아직 몇 줄 없을 때) 방의 첫 카드
-  if(k.can && none && box.querySelectorAll('.bub').length<=5){ if(!fc){ const e=document.createElement('div'); e.className='kdfc'; e.innerHTML='<div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><p>시간을 정하면 두 분 모두에게 알려 드려요</p><button type="button" onclick="kdOpen()">약속잡기</button>'; box.prepend(e); } } else if(fc) fc.remove();
+  if(k.can && none && box.querySelectorAll('.bub').length<=5){ if(!fc){ const e=document.createElement('div'); e.className='kdfc'; e.innerHTML='<div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><p>시간을 정하면 두 분 모두에게 알려 드려요</p><button type="button" onclick="kdOpen()">온라인 함뜨</button>'; box.prepend(e); } } else if(fc) fc.remove();
   const push=PushN ? await pushState() : 'granted'; if(kdInfo!==k || k.room!==roomId) return;
   box.querySelectorAll('.kdnudge').forEach(e=>e.remove());
   const last={}; box.querySelectorAll('.bub[data-kd]').forEach(e=>{ last[e.dataset.kd]=e; });   // 같은 약속의 글이 여러 줄이면 맨 아래 것만 카드로
