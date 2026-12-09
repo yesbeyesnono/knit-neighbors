@@ -1192,6 +1192,11 @@ body.kb #nav{display:none!important}
 .nl,.nvhead,#wideSide,#chatPh{display:none}
 /* 온라인 함뜨(Lab — 시안 friend_knit_v6 · notice_v1 A · report_v1) */
 #kdBtn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}#kdBtn[hidden]{display:none}#kdBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kdah{margin:2px 0 2px;font-size:1.05rem;color:var(--color-primary-dark)}.kdas{font-size:.8rem;color:var(--color-text-muted);margin-bottom:12px}
+.kdop{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--color-primary-light);background:var(--color-surface);border-radius:14px;padding:14px 12px;margin-bottom:10px;font:inherit;color:var(--color-primary-dark);cursor:pointer}
+.kdop i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--color-primary-light);display:flex;align-items:center;justify-content:center}.kdop i svg{width:22px;height:22px;fill:none;stroke:var(--color-primary);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.kdop:first-of-type i svg{fill:var(--color-primary);stroke:none}
+.kdop div{flex:1;min-width:0}.kdop b{display:block;font-size:.98rem}.kdop span{display:block;font-size:.76rem;line-height:1.5;color:var(--color-text-muted);margin-top:2px}.kdop u{flex:none;text-decoration:none;font-size:1.3rem;color:var(--color-text-muted)}
+.kdop.off{opacity:.55;cursor:default}.kdaf{font-size:.74rem;color:var(--color-text-muted);text-align:center;margin:4px 0 2px}
 #kdBar{display:flex;align-items:center;gap:9px;background:var(--color-primary-light);color:var(--color-primary-dark);padding:8px 4px 8px 14px;font-size:.78rem;line-height:1.45;cursor:pointer;position:sticky;top:var(--kdtop,52px);z-index:4}#kdBar[hidden]{display:none}
 #kdBar svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--color-primary);stroke-width:1.7;stroke-linecap:round}#kdBar div{flex:1;min-width:0}#kdBar b{display:block;font-size:.85rem}
 #kdBar button{flex:none;border:0;background:none;width:38px;height:38px;color:var(--color-text-muted);font-size:1rem;cursor:pointer}
@@ -1399,7 +1404,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}
 
   <!-- 채팅방 -->
   <section class="view" id="v-room">
-    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="kdBtn" onclick="kdOpen()" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>온라인 함뜨</button><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
+    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="kdBtn" onclick="kdAsk()" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>온라인 함뜨</button><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
     <div class="roomstrip" id="roomStrip" onclick="openMeetInfo()" hidden></div>
     <div id="kdBar" onclick="kdGuide()" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5.500 8.500c4 1.200 9 1.200 13 0M4.500 13c5 2 10 2 15 0M9 4.600c-1 5-1 10 1 14.800M15 4.600c1 5 1 10-1 14.800"/></svg><div><b>온라인 함뜨가 생겼어요</b>만나기 전에 온라인으로 먼저 떠 보세요</div><button type="button" aria-label="닫기" onclick="kdBarX(event)">✕</button></div>
     <div class="msgs" id="msgs"></div>
@@ -4049,7 +4054,7 @@ function kdHm(h, mi){ return `${h<12?'오전':'오후'} ${h%12||12}:${String(mi)
 function kdWhen(iso, short){ const d=new Date(iso), t=kdHm(d.getHours(), d.getMinutes()); return short?`${KD_DAY[d.getDay()]}요일 ${t}`:`${d.getMonth()+1}월 ${d.getDate()}일(${KD_DAY[d.getDay()]}) ${t}`; }
 async function kdMine(){ const by={}; if(!KD) return by; try{ const { data }=await sb.rpc('knit_dates_mine'); ((data&&data.dates)||[]).forEach(d=>{ if(!by[d.room]) by[d.room]=d; }); }catch(e){} return by; }   // 채팅 목록의 '함뜨' 표시(schema 195)
 async function kdLoad(room){ if(!KD || !room) return; try{ const { data, error }=await sb.rpc('knit_dates_room', { p_room:room }); if(error || !data || roomId!==room) return; data.skew=Date.now()-new Date(data.now).getTime(); data.room=room; kdInfo=data; kdPaint(); }catch(e){} }
-function kdCard(d, peer, again){ const at=new Date(d.at).getTime(), now=kdNow(), who=d.by===me.id?'약속을 잡았어요':`${esc(peer)} 님이 약속을 잡았어요`; let sub='', mid='', lnk=''; const full=d.left===0, lm=Math.max(1, Math.ceil((d.left||0)/60));   // 하루 30분(시안 friend_knit_limit_v1, schema 197): left = 그날 남은 초
+function kdCard(d, peer, again){ const at=new Date(d.at).getTime(), now=kdNow(), who=d.now?(d.by===me.id?`${esc(peer)} 님에게 알렸어요 · 들어오면 함께 떠요`:`${esc(peer)} 님이 함뜨 방을 열었어요`):d.by===me.id?'약속을 잡았어요':`${esc(peer)} 님이 약속을 잡았어요`; let sub='', mid='', lnk=''; const full=d.left===0, lm=Math.max(1, Math.ceil((d.left||0)/60));   // 하루 30분(시안 friend_knit_limit_v1, schema 197): left = 그날 남은 초
   if(d.status==='cancelled') sub='취소된 약속이에요';
   else if(d.status==='done' && d.mins>0){ if(again){ const end=full && d.today; sub=`<b>${d.mins}분 함께 떴어요</b>${end?'오늘은 여기까지 · 내일 또 같이 떠요':'다음에도 같이 떠요'}`; mid=`<button class="go" onclick="kdOpen(null,${end})">${end?'내일 약속 잡기':'다음 약속 잡기'}</button>`; lnk='<div class="lnk"><span onclick="klOpenPick(\'new\')">오늘 뜬 것 뜨개 일기에 적기</span></div>'; } else sub=`끝났어요 · ${d.mins}분 함께 떴어요`; }   // 함께 뜬 뒤(시안 friend_knit_after_v1) — 버튼은 그 방의 가장 최근 카드에만
   else if(d.status==='set' && full){ sub=`${esc(peer)} 님과는 오늘 30분을 다 떴어요`; mid='<button class="go off" disabled>내일부터 다시 들어갈 수 있어요</button>'; }
@@ -4058,13 +4063,13 @@ function kdCard(d, peer, again){ const at=new Date(d.at).getTime(), now=kdNow(),
   else if(at>now){ sub=who; mid=`<div class="ok2">✓ 약속했어요${d.pre && at-d.pre*60000>now?` · ${kdPre(d.pre)} 전에 알려 드려요`:''}</div><button class="go off" disabled>${kdWhen(d.at, true)} 에 열려요</button>`; }
   else sub='지난 약속이에요';
   const live=d.status==='set' && (d.open || at>now);
-  if(live && !d.me_was) lnk=`<div class="lnk"><span onclick="kdOpen('${d.id}')">시간 바꾸기</span><span onclick="kdCancel('${d.id}')">약속 취소</span></div>`;
-  return `<div class="kdcard${live?'':' end'}"><div class="kh">${KD_IC.yarn}온라인 함뜨</div><b class="kw">${kdWhen(d.at)}</b><div class="ks">${sub}</div>${mid}${lnk}</div>`; }
+  if(live && !d.me_was && !d.now) lnk=`<div class="lnk"><span onclick="kdOpen('${d.id}')">시간 바꾸기</span><span onclick="kdCancel('${d.id}')">약속 취소</span></div>`;
+  return `<div class="kdcard${live?'':' end'}"><div class="kh">${KD_IC.yarn}온라인 함뜨</div><b class="kw">${d.now && d.open && !full?(d.peer_in?'지금 함뜨 방에 있어요':d.by===me.id?'함뜨 방을 열어 두었어요':'함뜨 방이 열려 있어요'):kdWhen(d.at)}</b><div class="ks">${sub}</div>${mid}${lnk}</div>`; }
 async function kdPaint(){ const k=kdInfo; if(!k || k.room!==roomId) return; const box=$('#msgs'), peer=$('#roomTitle').textContent, none=!k.dates.length;
   $('#kdBtn').hidden=!k.can; let off=false; try{ off=localStorage.getItem('kn_kdbar')==='1'; }catch(e){}
   const bar=$('#kdBar'); bar.hidden=!(k.can && none && !off); if(!bar.hidden){ const tp=document.querySelector('#v-room .top'); if(tp) bar.style.setProperty('--kdtop', tp.offsetHeight+'px'); }
   const fc=box.querySelector('.kdfc');   // 뜨친이 된 직후(대화가 아직 몇 줄 없을 때) 방의 첫 카드
-  if(k.can && none && box.querySelectorAll('.bub').length<=5){ if(!fc){ const e=document.createElement('div'); e.className='kdfc'; e.innerHTML='<div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><p>시간을 정하면 두 분 모두에게 알려 드려요</p><button type="button" onclick="kdOpen()">온라인 함뜨</button>'; box.prepend(e); } } else if(fc) fc.remove();
+  if(k.can && none && box.querySelectorAll('.bub').length<=5){ if(!fc){ const e=document.createElement('div'); e.className='kdfc'; e.innerHTML='<div class="pic">🧶</div><b>온라인으로 먼저 함께 떠 보세요</b><p>지금 바로, 또는 시간을 정해서</p><button type="button" onclick="kdAsk()">온라인 함뜨</button>'; box.prepend(e); } } else if(fc) fc.remove();
   const push=PushN ? await pushState() : 'granted'; if(kdInfo!==k || k.room!==roomId) return;
   box.querySelectorAll('.kdnudge').forEach(e=>e.remove());
   const last={}; box.querySelectorAll('.bub[data-kd]').forEach(e=>{ last[e.dataset.kd]=e; });   // 같은 약속의 글이 여러 줄이면 맨 아래 것만 카드로
@@ -4081,10 +4086,20 @@ function kdClose(){ const w=$('#kdWrap'); if(w){ w.className=''; w.innerHTML='';
 function kdGuide(){ if(!KD) return; const w=kdWrap(), st=(n,a,b)=>`<div class="st"><i>${n}</i><div><b>${a}</b><span>${b}</span></div></div>`; w.className='on';
   w.innerHTML=`<div class="kdpg"><button type="button" class="kx" onclick="kdClose()" aria-label="닫기">${KD_IC.x}</button><span class="tg2">새 기능</span><h3>뜨친과 온라인으로 함께 떠요<br>— 온라인 함뜨</h3><div class="hero">🧶</div>
     ${st(1,'채팅방 위 [약속잡기]','뜨친과의 대화방에서 날짜와 시간을 정해요')}${st(2,'약속 시간에 알림','두 분 모두에게 알려 드려요. 알림을 켜 두세요')}${st(3,'채팅방 카드의 [입장하기]','함뜨 방에 두 분만 앉아요')}${st(4,'카메라는 직접 켤 때만','손과 뜨개만 비춰 주세요. 켜지 않아도 괜찮아요')}${st(5,'불편한 일이 있으면 [신고하기]','방 위 오른쪽 … 에 있어요. 영상은 저장되지 않아요')}
-    <div style="height:14px"></div><button type="button" class="big" onclick="kdOpen()">뜨친과 약속 잡으러 가기</button></div>`; }
+    <div style="height:14px"></div><button type="button" class="big" onclick="kdClose();kdAsk()">뜨친과 약속 잡으러 가기</button></div>`; }
 // 약속 화면. id 를 주거나 이미 잡아 둔 약속이 있으면 '시간 바꾸기'
+// [온라인 함뜨] → 바로 시작 · 예약하기 (시안 friend_knit_now_v1, schema 199). 바로 시작 = 지금 방을 열고 들어감, 상대에게 알림 한 번 + 대화방 카드. 열려 있는 방이 있으면 그 방으로
+function kdAsk(){ if(!KD || !kdInfo || !kdInfo.can || !roomId) return; const peer=esc($('#roomTitle').textContent), used=kdInfo.left_today===0, op=kdInfo.dates.some(d=>d.open && d.left!==0);
+  openSheet(`<h3 class="kdah">온라인 함뜨</h3><div class="kdas">${peer} 님과 둘이서</div>
+    <button type="button" class="kdop${used?' off':''}" ${used?'disabled':'onclick="kdNowGo()"'}><i><svg viewBox="0 0 24 24"><path d="M8.500 6.200v11.600L18 12z"/></svg></i><div><b>바로 시작</b><span>${used?'오늘은 30분을 다 떴어요 · 내일 다시 할 수 있어요':op?'지금 열려 있는 함뜨 방으로 들어가요':`지금 방에 들어가 기다려요<br>${peer} 님에게 알림이 가요`}</span></div>${used?'':'<u>›</u>'}</button>
+    <button type="button" class="kdop" onclick="closeSheet();kdOpen()"><i>${KD_IC.cal}</i><div><b>예약하기</b><span>${used?'내일 날짜로 잡아 두세요':'날짜와 시간을 정해요<br>시간이 되면 두 분 모두에게 알려 드려요'}</span></div><u>›</u></button>
+    <p class="kdaf">같은 뜨친과는 하루 30분까지 함께 뜰 수 있어요</p>`); }
+let kdNowBusy=false;
+async function kdNowGo(){ if(kdNowBusy || kdLive || !kdInfo || !kdInfo.can || !roomId) return; const room=roomId, peerName=$('#roomTitle').textContent; kdNowBusy=true; closeSheet(); let r; try{ r=await sb.rpc('knit_date_now', { p_room:room }); }catch(e){ r={ error:e }; } kdNowBusy=false;
+  if(r.error || !r.data || !r.data.ok){ toast(r.data&&r.data.why==='limit'?`${peerName} 님과는 오늘 30분을 다 떴어요`:/not_friend/.test((r.error&&r.error.message)||'')?'뜨친과만 함께 뜰 수 있어요':'함뜨 방을 열지 못했어요'); return kdLoad(room); }
+  if(roomId!==room) return; kdLoad(room); kdEnter(r.data.id); }
 function kdOpen(id, tom){ if(!KD || !kdInfo || !kdInfo.can || !roomId) return; const used=kdInfo.left_today===0;   // tom: 내일 날짜로 열기. 오늘 30분을 다 떴으면 저절로 내일
-  const cur=kdInfo.dates.find(d=>d.status==='set' && (!id || d.id===id)) || null; let t;
+  const cur=kdInfo.dates.find(d=>d.status==='set' && !d.now && (!id || d.id===id)) || null; let t;
   if(cur) t=new Date(cur.at); else { t=new Date(Date.now()+30*60000); t.setMinutes(Math.ceil(t.getMinutes()/10)*10, 0, 0); if(tom || used) t=new Date(t.getTime()+864e5); }
   kdF={ id:cur?cur.id:null, y:t.getFullYear(), m:t.getMonth(), d:t.getDate(), h:t.getHours(), mi:t.getMinutes()-t.getMinutes()%5, pre:(cur&&cur.pre)||15, preOn:cur?cur.pre!=null:true, room:roomId, peer:$('#roomTitle').textContent, used:!cur && used }; kdForm(); }
 function kdForm(){ const f=kdF; if(!f) return; const w=kdWrap(), dt=new Date(f.y, f.m, f.d); w.className='on';
