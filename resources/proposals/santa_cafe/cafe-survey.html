@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>내 뜨개 카페 꾸미기 — 작가 질문지 | knitup</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#3F4A3C;--butter:#F6D58A;--line:#E4E0D4}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--pd);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%}
+.wrap{max-width:500px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{padding:18px 22px 0}
+.bar{height:6px;border-radius:3px;background:#E2DED2;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--p);border-radius:3px;transition:width .25s}
+.cnt{font-size:.84rem;color:var(--mut);margin-top:8px;font-weight:700}
+.body{flex:1;padding:22px 22px 12px}
+h1{font-size:1.5rem;line-height:1.4;margin:6px 0 8px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mut);font-size:.98rem;margin:0 0 18px}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0;font:inherit;color:inherit;cursor:pointer}
+.opt.on{border-color:var(--p);background:#F4F9F1}
+.opt .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px}
+.opt b{display:block;font-size:1.06rem}
+.opt span{display:block;color:var(--mut);font-size:.9rem;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:#fff;border:2px solid var(--line);border-radius:99px;padding:10px 16px;font:inherit;font-size:1rem;color:inherit;cursor:pointer}
+.chip.on{border-color:var(--p);background:var(--p);color:#fff;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.col{border:3px solid transparent;border-radius:18px;padding:0;height:84px;cursor:pointer;position:relative;font:inherit}
+.col.on{border-color:var(--pd)}
+.col span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:.84rem;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px 15px;font:inherit;font-size:1.02rem;background:#fff;color:inherit;outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--p)}
+textarea{min-height:120px;resize:vertical}
+.item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.item em{display:block;font-style:normal;font-weight:800;margin-bottom:9px}
+.item input{margin-top:8px}
+.item input:first-of-type{margin-top:0}
+.hint{font-size:.88rem;color:var(--mut);margin:10px 2px 0}
+.foot{position:sticky;bottom:0;background:linear-gradient(rgba(243,241,234,0),var(--bg) 26%);padding:18px 22px calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:16px;padding:17px;font:inherit;font-size:1.08rem;font-weight:800;background:var(--p);color:#fff;cursor:pointer;text-decoration:none;text-align:center;display:block}
+.btn.g{flex:none;width:92px;background:#E2DED2;color:var(--pd)}
+.btn:disabled{opacity:.45}
+.hero{background:var(--pd);color:#fff;border-radius:22px;padding:26px 22px;margin-bottom:18px}
+.hero .k{font-size:.8rem;letter-spacing:.06em;color:var(--butter);font-weight:700}
+.hero h1{color:#fff;margin-top:10px}
+.hero p{margin:0;color:#fff;font-size:1rem}
+.list{background:#fff;border:1px solid var(--line);border-radius:18px;padding:6px 18px;margin:12px 0}
+.list p{margin:12px 0;font-size:1rem}
+.list b{color:var(--p)}
+.done{text-align:center;padding-top:30px}
+.done .ok{width:76px;height:76px;border-radius:50%;background:var(--p);color:#fff;font-size:38px;display:grid;place-items:center;margin:0 auto 18px}
+.err{color:#B8402F;font-size:.92rem;margin-top:10px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="bar"><i id="bar"></i></div><div class="cnt" id="cnt"></div></div>
+  <div class="body" id="body"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+(function(){
+  var API='https://api.knitup.co.kr/rest/v1/rpc/cafe_survey_put', KEY='sb_publishable_lOC6sE1BIpj5JZPnpwPCpg_DxvVvT2y';
+  var A={}, i=0, busy=false;
+  try{ A=JSON.parse(localStorage.getItem('kn_cafe_survey')||'{}')||{}; }catch(e){ A={}; }
+  var keep=function(){ try{ localStorage.setItem('kn_cafe_survey', JSON.stringify(A)); }catch(e){} };
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var MOOD=[['fire','🔥','#F3D9C4','벽난로가 있는 오두막','나무 벽, 따뜻한 불빛, 포근한 러그'],['atelier','🧵','#DDE8D6','햇살 드는 작업실','큰 창, 실 선반, 넓은 작업 탁자'],['cafe','☕','#F6E7C8','수다 떠는 카페','둥근 탁자 여럿, 커피 향, 편한 의자'],['show','👗','#E6E1EE','깔끔한 쇼룸','흰 벽, 작품이 돋보이는 조명과 마네킹'],['etc','✏️','#EDEAE0','직접 적을게요','원하는 느낌을 글로 알려 주세요']];
+  var COL=[['#8A2F25','깊은 빨강'],['#3E6B48','숲 초록'],['#C98F7B','살구 분홍'],['#D9A75C','꿀 노랑'],['#5F7FA8','겨울 파랑'],['#6A4A6A','자주 보라'],['#F3EBDD','크림'],['#4A3A30','진한 나무'],['#22362A','짙은 숲']];
+  var PROP=['벽난로','성탄 트리','실 선반','마네킹','화분','흔들의자','러그','줄 조명','책장','고양이','강아지','창밖 눈 풍경'];
+  var DAY=['12/21(월)','12/22(화)','12/23(수)','12/24(목)','12/25(금)'], TIME=['오전','점심','오후','저녁','밤'];
+  var S=[
+    {k:'intro'},
+    {k:'nick',t:'앱에서 쓰시는 닉네임을 알려 주세요',s:'누구의 카페인지 저희가 알 수 있게요.',type:'text',ph:'예: 뜨마',need:true,max:40},
+    {k:'name',t:'카페 이름을 지어 주세요',s:'간판에 이 이름이 걸려요. 나중에 바꿀 수 있어요.',type:'text',ph:'예: ○○의 뜨개 카페',max:20},
+    {k:'mood',t:'어떤 분위기의 카페였으면 하나요?',s:'하나만 골라 주세요.',type:'mood'},
+    {k:'color',t:'카페의 주된 색을 골라 주세요',s:'간판·벽·소품에 이 색을 써요. 두 가지까지 고를 수 있어요.',type:'color'},
+    {k:'props',t:'카페에 두고 싶은 것을 골라 주세요',s:'다섯 가지까지 고를 수 있어요.',type:'props'},
+    {k:'wear',t:'벽에 걸 옷 세 가지',s:'카페 벽에 작가님의 옷 작품을 걸어요. 손님이 누르면 작품 사진을 보고, 적어 주신 주소(도안·키트·구매)로 갈 수 있어요.',type:'items',label:'옷',n:3},
+    {k:'goods',t:'탁자에 올릴 소품 세 가지',s:'가방·모자·인형처럼 작은 작품을 탁자에 진열해요. 옷과 같은 방식으로 연결돼요.',type:'items',label:'소품',n:3},
+    {k:'when',t:'함께 뜰 수 있는 날과 시간',s:'가능한 날을 모두 골라 주세요. 시간은 대략이면 돼요.',type:'when'},
+    {k:'hello',t:'손님에게 건넬 한마디',s:'카페에 들어온 분께 작가님 캐릭터가 건네는 인사예요.',type:'text',ph:'예: 어서 오세요! 오늘은 모자를 떠요',max:40},
+    {k:'more',t:'더 바라는 점이 있으면 적어 주세요',s:'꾸미고 싶은 모습, 걱정되는 점, 무엇이든 좋아요. 비워 두셔도 돼요.',type:'area',max:500},
+    {k:'send'}
+  ];
+  var N=S.length-2;
+  function val(k){ return A[k]; }
+  function render(){
+    var q=S[i], h='', foot='';
+    document.getElementById('bar').style.width=(i<=0?0:Math.min(100,Math.round(i/(S.length-1)*100)))+'%';
+    document.getElementById('cnt').textContent=(i>0&&i<S.length-1)?(i+' / '+N):'';
+    if(q.k==='intro'){
+      h='<div class="hero"><div class="k">KNITUP · 산타 마을</div><h1>작가님의 뜨개 카페를<br>함께 꾸며요</h1><p>몇 가지만 골라 주시면, 그대로 저희가 만들어 드려요.</p></div>'
+       +'<div class="list"><p><b>3분</b>이면 끝나요. 대부분 눌러서 고르는 질문이에요.</p><p>카페는 <b>작가님만의 건물</b>로 세워져요. 약속한 시간이 아니어도 손님이 들어와 작품을 구경해요.</p><p>작가님도 생각날 때 들러서 <b>가볍게 함께 뜨실 수</b> 있어요.</p><p>정하기 어려운 질문은 건너뛰셔도 돼요.</p></div>';
+      foot='<button class="btn" id="next">시작하기</button>';
+    } else if(q.k==='send'){
+      h='<h1>이대로 보낼까요?</h1><p class="sub">보내신 뒤에도 지기 채팅에서 얼마든지 바꿀 수 있어요.</p><div class="list">'+sum()+'</div><p class="hint">작품 사진(옷 3 · 소품 3 · 벽에 걸 작품)은 <b>지기 채팅</b>으로 보내 주세요.</p><p class="err" id="err"></p>';
+      foot='<button class="btn g" id="prev">이전</button><button class="btn" id="send">보내기</button>';
+    } else {
+      h='<h1>'+esc(q.t)+'</h1><p class="sub">'+esc(q.s)+'</p>';
+      if(q.type==='text') h+='<input type="text" id="f" maxlength="'+q.max+'" placeholder="'+esc(q.ph)+'" value="'+esc(val(q.k)||'')+'" autocomplete="off">';
+      if(q.type==='area') h+='<textarea id="f" maxlength="'+q.max+'">'+esc(val(q.k)||'')+'</textarea>';
+      if(q.type==='mood'){ h+=MOOD.map(function(m){ return '<button class="opt'+(val('mood')===m[0]?' on':'')+'" data-v="'+m[0]+'"><div class="ic" style="background:'+m[2]+'">'+m[1]+'</div><div><b>'+m[3]+'</b><span>'+m[4]+'</span></div></button>'; }).join('')
+        +'<div id="moodx" style="display:'+(val('mood')==='etc'?'block':'none')+'"><textarea id="f2" maxlength="300" placeholder="원하는 느낌을 적어 주세요">'+esc(val('mood_text')||'')+'</textarea></div>'; }
+      if(q.type==='color'){ var c=val('color')||[]; h+='<div class="cols">'+COL.map(function(x){ return '<button class="col'+(c.indexOf(x[1])>=0?' on':'')+'" data-v="'+x[1]+'" style="background:'+x[0]+'"><span'+(x[0]==='#F3EBDD'?' style="color:#4A3A30;text-shadow:none"':'')+'>'+x[1]+'</span></button>'; }).join('')+'</div>'; }
+      if(q.type==='props'){ var p=val('props')||[]; h+='<div class="chips">'+PROP.map(function(x){ return '<button class="chip'+(p.indexOf(x)>=0?' on':'')+'" data-v="'+x+'">'+x+'</button>'; }).join('')+'</div><p class="hint">목록에 없는 것은 마지막 질문에 적어 주세요.</p>'; }
+      if(q.type==='items'){ var it=val(q.k)||[]; for(var n=0;n<q.n;n++){ var o=it[n]||{}; h+='<div class="item"><em>'+q.label+' '+(n+1)+'</em><input type="text" data-i="'+n+'" data-f="name" maxlength="30" placeholder="작품 이름" value="'+esc(o.name||'')+'" autocomplete="off"><input type="text" data-i="'+n+'" data-f="link" maxlength="200" inputmode="url" autocapitalize="off" placeholder="연결할 주소(없으면 비워 두세요)" value="'+esc(o.link||'')+'" autocomplete="off"></div>'; } h+='<p class="hint">아직 정하지 못했으면 비워 두셔도 돼요. 사진은 지기 채팅으로 받아요.</p>'; }
+      if(q.type==='when'){ var d=val('days')||[], t=val('times')||[]; h+='<div class="chips" id="days">'+DAY.map(function(x){ return '<button class="chip'+(d.indexOf(x)>=0?' on':'')+'" data-v="'+x+'">'+x+'</button>'; }).join('')+'</div><p class="hint" style="margin:18px 2px 10px;font-weight:700;color:#22362A">편한 시간대</p><div class="chips" id="times">'+TIME.map(function(x){ return '<button class="chip'+(t.indexOf(x)>=0?' on':'')+'" data-v="'+x+'">'+x+'</button>'; }).join('')+'</div><p class="hint">정확한 시간은 지기 채팅에서 함께 정해요.</p>'; }
+      foot='<button class="btn g" id="prev">이전</button><button class="btn" id="next">'+(q.need?'다음':'다음')+'</button>';
+    }
+    var b=document.getElementById('body'); b.innerHTML=h; document.getElementById('foot').innerHTML=foot; window.scrollTo(0,0);
+    bind(q);
+  }
+  function tog(arr,v,max){ var k=arr.indexOf(v); if(k>=0) arr.splice(k,1); else { if(max&&arr.length>=max) arr.shift(); arr.push(v); } return arr; }
+  function bind(q){
+    var $=function(id){ return document.getElementById(id); }, all=function(s){ return [].slice.call(document.querySelectorAll(s)); };
+    if($('next')) $('next').onclick=function(){ if(!save(q)) return; i++; render(); };
+    if($('prev')) $('prev').onclick=function(){ save(q,true); i--; render(); };
+    if($('send')) $('send').onclick=send;
+    if(q.type==='mood') all('.opt').forEach(function(b){ b.onclick=function(){ A.mood=b.dataset.v; keep(); all('.opt').forEach(function(x){ x.classList.toggle('on',x===b); }); $('moodx').style.display=A.mood==='etc'?'block':'none'; }; });
+    if(q.type==='color') all('.col').forEach(function(b){ b.onclick=function(){ A.color=tog(A.color||[],b.dataset.v,2); keep(); all('.col').forEach(function(x){ x.classList.toggle('on',A.color.indexOf(x.dataset.v)>=0); }); }; });
+    if(q.type==='props') all('.chip').forEach(function(b){ b.onclick=function(){ var p=A.props||[]; if(p.indexOf(b.dataset.v)<0&&p.length>=5) return; A.props=tog(p,b.dataset.v); keep(); b.classList.toggle('on'); }; });
+    if(q.type==='when'){ all('#days .chip').forEach(function(b){ b.onclick=function(){ A.days=tog(A.days||[],b.dataset.v); keep(); b.classList.toggle('on'); }; }); all('#times .chip').forEach(function(b){ b.onclick=function(){ A.times=tog(A.times||[],b.dataset.v); keep(); b.classList.toggle('on'); }; }); }
+  }
+  function save(q,soft){
+    var f=document.getElementById('f');
+    if(q.type==='text'||q.type==='area'){ A[q.k]=(f.value||'').trim(); if(q.need&&!A[q.k]&&!soft){ f.focus(); f.style.borderColor='#B8402F'; return false; } }
+    if(q.type==='mood'){ var f2=document.getElementById('f2'); A.mood_text=A.mood==='etc'?(f2.value||'').trim():''; }
+    if(q.type==='items'){ var it=[]; [].slice.call(document.querySelectorAll('.item')).forEach(function(box,n){ var o={}; [].slice.call(box.querySelectorAll('input')).forEach(function(x){ o[x.dataset.f]=(x.value||'').trim(); }); it[n]=o; }); A[q.k]=it; }
+    keep(); return true;
+  }
+  function sum(){
+    var m=(MOOD.filter(function(x){ return x[0]===A.mood; })[0]||[])[3]||'', names=function(k){ return (A[k]||[]).map(function(o){ return o&&o.name; }).filter(Boolean).join(', '); };
+    var rows=[['닉네임',A.nick],['카페 이름',A.name],['분위기',A.mood==='etc'?A.mood_text:m],['색',(A.color||[]).join(', ')],['두고 싶은 것',(A.props||[]).join(', ')],['옷',names('wear')],['소품',names('goods')],['가능한 날',(A.days||[]).join(', ')],['시간대',(A.times||[]).join(', ')],['인사말',A.hello],['더 바라는 점',A.more]];
+    return rows.map(function(r){ return '<p><b>'+r[0]+'</b><br>'+(r[1]?esc(r[1]):'<span style="color:#9AA394">(비워 둠)</span>')+'</p>'; }).join('');
+  }
+  function send(){
+    if(busy) return; busy=true; var b=document.getElementById('send'), e=document.getElementById('err'); b.disabled=true; b.textContent='보내는 중…'; e.style.display='none';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify({p_nick:A.nick||'',p_answers:A})})
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+      .then(function(){ try{ localStorage.removeItem('kn_cafe_survey'); }catch(x){} done(); })
+      .catch(function(){ busy=false; b.disabled=false; b.textContent='다시 보내기'; e.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; e.style.display='block'; });
+  }
+  function done(){
+    document.getElementById('bar').style.width='100%'; document.getElementById('cnt').textContent='';
+    document.getElementById('body').innerHTML='<div class="done"><div class="ok">✓</div><h1>잘 받았어요, 고맙습니다</h1><p class="sub">적어 주신 대로 카페를 만들어, 지기 채팅으로 먼저 보여 드릴게요.</p><div class="list" style="text-align:left"><p><b>이제 한 가지만 더</b><br>옷 3 · 소품 3 · 벽에 걸 작품 사진을 지기 채팅으로 보내 주세요.</p></div></div>';
+    document.getElementById('foot').innerHTML='<a class="btn" href="knitneighbors://auth/back">닫고 채팅으로 돌아가기</a>';
+  }
+  if(A.nick) i=0;
+  render();
+})();
+</script>
+</body>
+</html>
