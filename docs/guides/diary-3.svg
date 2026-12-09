@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 -14 320 178" width="640" height="356"><rect x="-45" y="-14" width="320" height="178" fill="#DDE8D6"/>
+<path d="M10 34 h120 a14 14 0 0 1 14 14 v44 a14 14 0 0 1 -14 14 h-78 l-22 20 v-20 h-20 a14 14 0 0 1 -14 -14 v-44 a14 14 0 0 1 14 -14z" fill="#fff"/>
+<rect x="16" y="52" width="66" height="22" rx="11" fill="#3E6B48"/><text x="27" y="68.500" font-size="15" font-weight="700" fill="#fff" font-family="Arial">@</text><rect x="44" y="60" width="30" height="6" rx="3" fill="#fff"/>
+<rect x="90" y="60" width="36" height="6" rx="3" fill="#B9C2B4"/><rect x="16" y="84" width="96" height="6" rx="3" fill="#B9C2B4"/>
+<circle cx="200" cy="62" r="34" fill="#F3E3C8"/><circle cx="200" cy="52" r="13" fill="#E9B08E"/><path d="M176 86 q24 -26 48 0 a34 34 0 0 1 -48 0z" fill="#3E6B48"/>
+<circle cx="228" cy="32" r="14" fill="#E7B93A"/><path d="M228 23 l2.800 6 6.500 .7 -4.900 4.400 1.400 6.400 -5.800 -3.300 -5.800 3.300 1.400 -6.400 -4.900 -4.400 6.500 -.7z" fill="#fff"/>
+<path d="M150 70 h14" stroke="#3E6B48" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/></svg>
