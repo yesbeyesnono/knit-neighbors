@@ -471,4 +471,26 @@ Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n
 // 온라인 함뜨(앱의 뜨친 대화방 › 약속 카드 › 입장하기): 마을을 걷지 않고 바로 그 약속의 방으로. 두 사람만 아는 번호의 방이라 다른 이웃은 들어오지 못한다
 window.KN_DATE = { join(id, peer, g) { g = g && g.group ? g : null;   /* g: 단체방 함뜨(방장의 뜨친 여럿, schema 201) */ standUp(); const up = f => { try { if (window.parent !== window && window.parent[f]) return window.parent[f]; } catch (e) { /* 시안 */ } return () => {}; };
   Cam.join((g ? 'gdate:' : 'date:') + id, ME.name, { date: true, group: !!g, warn: g ? String(g.warn || '').slice(0, 60) : '', peer: g ? '' : String(peer || '').slice(0, 20), title: g ? String(peer || '함뜨 방').slice(0, 20) : '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: g ? null : () => up('kdBlock')(), save: t => { const r = up('kdSay')(t); return r === undefined ? true : r; } }); } };
+// 작가 카페 시안(?acafe=1): 공방을 한 작가의 카페로 — 간판 · 문 옆 얼굴 · 입간판 · 안쪽 벽 액자. 작가 사진 주소는 acafe.local.js(저장소에 올리지 않음)
+function photoMat(url, w, h) { const m = new THREE.MeshStandardMaterial({ color: '#E9DFCB', roughness: 0.9 }); new THREE.TextureLoader().setCrossOrigin('anonymous').load(url, t => { t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height, fr = w / h; if (ar > fr) { t.repeat.set(fr / ar, 1); t.offset.x = (1 - fr / ar) / 2; } else { t.repeat.set(1, ar / fr); t.offset.y = (1 - ar / fr) / 2; } m.map = t; m.color.set('#fff'); m.needsUpdate = true; }); return m; }
+function authorCafe(A) {
+  const b = W.B.studio, bg = b.sign.parent, g = W.interiors.studio.g, white = new THREE.MeshStandardMaterial({ color: '#fff', roughness: 0.8 }), wood = new THREE.MeshStandardMaterial({ color: '#8A6B45', roughness: 0.7 });
+  const mk = (geo, mat, par, x, y, z, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; par.add(m); return m; };
+  const sign = (t, sub, col, w) => mk(new THREE.PlaneGeometry(w, w * 220 / 768), new THREE.MeshStandardMaterial({ map: signTexture(t, sub, col), roughness: 0.7 }), new THREE.Group(), 0, 0, 0);
+  // 밖: 간판 · 문 옆 작가 얼굴 · 입간판(대표 사진 + 오늘 함께 뜨는 것)
+  b.def.name = A.name; b.def.sub = A.sub; b.sign.material.map = signTexture(A.name, A.sub, A.col); b.sign.material.needsUpdate = true; const pl = W.places.find(p => p.id === 'studio'); if (pl) { pl.name = A.name; pl.sub = A.sub; }
+  const fz = b.sign.position.z - 0.58;
+  mk(new THREE.CircleGeometry(0.6, 40), white, bg, -1.42, 2.45, fz + 0.2); mk(new THREE.CircleGeometry(0.52, 40), photoMat(A.avatar, 1, 1), bg, -1.42, 2.45, fz + 0.22);
+  { const st = new THREE.Group(); st.position.set(2.15, 0, fz + 2.3); st.rotation.y = -0.32; bg.add(st);
+    mk(new THREE.BoxGeometry(1.5, 2.1, 0.1), wood, st, 0, 1.08, 0); mk(new THREE.PlaneGeometry(1.3, 1.3), photoMat(A.cover, 1, 1), st, 0, 1.38, 0.06);
+    const s2 = sign(A.today, '오늘 함께 뜨는 것', A.col, 1.3); s2.position.set(0, 0.42, 0.06); st.add(s2); }
+  // 안: 뒷벽 가운데 대표 사진 + 이름 · 오른쪽 벽 작품 액자 3 · 왼쪽 벽 '오늘 함께 뜨는 것' + 액자 2
+  mk(new THREE.BoxGeometry(3.3, 2.3, 0.06), white, g, 0, 2.3, -5.34); mk(new THREE.PlaneGeometry(3.0, 2.0), photoMat(A.cover, 3, 2), g, 0, 2.3, -5.3);
+  { const s1 = sign(A.name, A.sub, A.col, 3.3); s1.position.set(0, 3.55, -5.3); g.add(s1); }
+  A.works.slice(0, 3).forEach((u, i) => { mk(new THREE.BoxGeometry(0.06, 1.75, 1.45), white, g, 7.24, 2.5, -3 + i * 2.2); mk(new THREE.PlaneGeometry(1.25, 1.55), photoMat(u, 1.25, 1.55), g, 7.2, 2.5, -3 + i * 2.2, -Math.PI / 2); });
+  { const s3 = sign(A.today, '오늘 함께 뜨는 것', '#3E6B48', 3.4); s3.position.set(-7.22, 2.6, -1); s3.rotation.y = Math.PI / 2; g.add(s3); }
+  A.works.slice(3, 5).forEach((u, i) => { const z = i ? 2.2 : -3.9; mk(new THREE.BoxGeometry(0.06, 1.75, 1.45), white, g, -7.24, 2.5, z); mk(new THREE.PlaneGeometry(1.25, 1.55), photoMat(u, 1.25, 1.55), g, -7.2, 2.5, z, Math.PI / 2); });
+  author.name = A.nick; author.av.setName(A.nick);
+}
+if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
 window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT };
