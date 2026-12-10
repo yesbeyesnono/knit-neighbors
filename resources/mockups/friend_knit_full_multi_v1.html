@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=420">
+<title>friend_knit_full_multi_v1</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--butter:#F6E7A1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:420px;background:var(--bg);font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;color:var(--pd);padding:16px 14px 30px}
+h1{font-size:19px;margin-bottom:4px}
+.sub{font-size:13px;color:var(--mut);margin-bottom:10px}
+.box{background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:22px}
+.cap{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:700;font-size:15px}
+.cap b{background:var(--p);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.note{font-size:12.5px;color:var(--mut);line-height:1.6;margin:8px 2px 26px}
+.ph{position:relative;width:100%;height:660px;border-radius:26px;overflow:hidden;background:#111;display:flex;flex-direction:column}
+.vid{position:relative;flex:1;min-height:0;overflow:hidden}
+.t1{background:radial-gradient(120px 90px at 22% 52%,rgba(255,226,160,.55),transparent 70%),linear-gradient(165deg,#5d4a33,#b98b55 40%,#8f6c47 70%,#4f3d2b)}
+.t2{background:linear-gradient(170deg,#cdbb98,#8fa37c 60%,#5f7a56)}
+.t3{background:linear-gradient(170deg,#b9a7b4,#8d7896 60%,#5c4d68)}
+.t4{background:linear-gradient(170deg,#c9b9a0,#b07a63 60%,#7a4c3f)}
+.t5{background:linear-gradient(170deg,#a9bcc6,#6e8fa0 60%,#48606e)}
+.t6{background:linear-gradient(170deg,#d8c9a0,#b3a05c 60%,#786a36)}
+.ps{position:absolute;inset:0}
+.ps i{position:absolute;left:50%;top:27%;width:36%;aspect-ratio:.88;transform:translateX(-50%);border-radius:50%;background:rgba(255,240,215,.4)}
+.ps u{position:absolute;left:50%;top:52%;width:80%;height:70%;transform:translateX(-50%);border-radius:40% 40% 0 0;background:rgba(255,255,255,.2)}
+.pill{position:absolute;left:14px;top:16px;background:var(--p);color:#fff;border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:700;z-index:3}
+.nm{position:absolute;left:16px;top:58px;color:#fff;font-weight:800;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.5);z-index:3}
+.nm.au{background:var(--butter);color:var(--pd);text-shadow:none;border-radius:99px;padding:3px 12px;font-size:14px;left:14px}
+.col{position:absolute;right:10px;top:14px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.sw{position:relative;width:78px;height:106px;border-radius:14px;border:2px solid rgba(255,255,255,.85);overflow:hidden}
+.sw.me{border:2.5px solid var(--butter)}
+.sw s,.cell s{position:absolute;left:5px;top:5px;background:rgba(34,54,42,.75);color:#fff;font-size:10.5px;border-radius:99px;padding:1px 7px;text-decoration:none;z-index:2}
+.more{width:78px;text-align:center;color:#fff;font-size:12px;background:rgba(34,54,42,.75);border-radius:99px;padding:4px 0}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:40px 0 22px;display:flex;justify-content:center;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.5));z-index:4}
+.rb{width:50px;height:50px;border-radius:50%;background:rgba(40,40,40,.72);display:flex;align-items:center;justify-content:center}
+.rb svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rb.end{background:#D9412F}
+.rb.on{background:#fff}.rb.on svg{stroke:var(--pd)}
+.lbl{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:10px;color:rgba(255,255,255,.85);font-size:10px;z-index:5}
+.lbl span{width:50px;text-align:center}
+.grid{position:absolute;inset:0;display:grid;gap:3px;background:#111}
+.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.g3 .cell:first-child{grid-column:1/3}
+.g6{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}
+.cell{position:relative;overflow:hidden}
+.cell.me{outline:3px solid var(--butter);outline-offset:-3px}
+.cell s{left:8px;top:8px;font-size:12px;padding:2px 9px}
+.grid .cell:first-child s{top:52px}
+.dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;z-index:3}
+.dots b{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}.dots b.o{background:#fff}
+.row{display:flex;gap:8px}.row .ph{height:330px;border-radius:18px}
+.row .pill{font-size:10px;padding:4px 9px;left:8px;top:8px}
+.row .cell s{font-size:10px}.row .grid .cell:first-child s{top:34px}
+</style></head><body>
+<h1>함뜨 방 — 여럿일 때</h1>
+<p class="sub">friend_knit_full_v1(둘) 에 이어, 단체방·타운 카페에서 셋 이상일 때. 닉네임은 예시입니다.</p>
+<div class="box">· 한 사람 크게 + <b>작은 창은 오른쪽에 세로 줄</b>(둘일 때 내 창 자리에서 아래로)<br>· 작은 창을 누르면 그 사람이 큰 칸으로<br>· 버튼 줄에 <b>[고르게]</b> 하나 추가 — 화면을 똑같이 나눠 봄</div>
+
+<div class="cap"><b>1</b> 3~4명 — 평소</div>
+<div class="ph"><div class="vid t1"><div class="ps"><i></i><u></u></div>
+ <div class="pill">● 온라인 함뜨 · 18분 남았어요</div><div class="nm">포근한코</div>
+ <div class="col">
+  <div class="sw me t2"><div class="ps"><i></i><u></u></div><s>나</s></div>
+  <div class="sw t3"><div class="ps"><i></i><u></u></div><s>실타래</s></div>
+  <div class="sw t4"><div class="ps"><i></i><u></u></div><s>코바늘</s></div>
+ </div>
+</div></div>
+<p class="note">· 내 창은 늘 맨 위(노란 테두리), 그 아래로 다른 분들<br>· 처음에는 먼저 온 분이 큰 칸, 그 뒤로는 내가 누른 사람</p>
+
+<div class="cap"><b>2</b> 화면을 누르면 — [고르게]가 생겨요</div>
+<div class="ph"><div class="vid t1"><div class="ps"><i></i><u></u></div>
+ <div class="pill">● 온라인 함뜨 · 18분 남았어요</div><div class="nm">포근한코</div>
+ <div class="col">
+  <div class="sw me t2"><div class="ps"><i></i><u></u></div><s>나</s></div>
+  <div class="sw t3"><div class="ps"><i></i><u></u></div><s>실타래</s></div>
+  <div class="sw t4"><div class="ps"><i></i><u></u></div><s>코바늘</s></div>
+ </div>
+ <div class="bar">
+  <div class="rb"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+  <div class="rb"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/></svg></div>
+  <div class="rb"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+  <div class="rb"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></div>
+  <div class="rb"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></div>
+  <div class="rb end"><svg viewBox="0 0 24 24"><path d="M6 12h12" stroke-width="4"/></svg></div>
+ </div>
+ <div class="lbl"><span>마이크</span><span>카메라</span><span>글</span><span>고르게</span><span>더 보기</span><span>나가기</span></div>
+</div></div>
+<p class="note">· 둘일 때는 [고르게]가 없어요(버튼 다섯), 셋부터 여섯<br>· 글 칸·더 보기는 둘일 때와 같음</p>
+
+<div class="cap"><b>3</b> [고르게]를 누르면 — 4명</div>
+<div class="ph"><div class="vid">
+ <div class="grid g4">
+  <div class="cell t1"><div class="ps"><i></i><u></u></div><s>포근한코</s></div>
+  <div class="cell t3"><div class="ps"><i></i><u></u></div><s>실타래</s></div>
+  <div class="cell t4"><div class="ps"><i></i><u></u></div><s>코바늘</s></div>
+  <div class="cell me t2"><div class="ps"><i></i><u></u></div><s>나</s></div>
+ </div>
+ <div class="pill">● 온라인 함뜨 · 18분 남았어요</div>
+</div></div>
+<p class="note">· 화면 끝까지 똑같은 크기로<br>· 칸을 누르면 그 사람이 크게(1번 화면으로) · 화면을 누르면 버튼([고르게]가 켜진 흰색)</p>
+
+<div class="cap"><b>4</b> 고르게 — 사람 수에 따라</div>
+<div class="row">
+ <div class="ph"><div class="vid"><div class="grid g3">
+  <div class="cell t1"><div class="ps"><i></i><u></u></div><s>포근한코</s></div>
+  <div class="cell t3"><div class="ps"><i></i><u></u></div><s>실타래</s></div>
+  <div class="cell me t2"><div class="ps"><i></i><u></u></div><s>나</s></div>
+ </div><div class="pill">● 18분 남았어요</div></div></div>
+ <div class="ph"><div class="vid"><div class="grid g6">
+  <div class="cell t1"><div class="ps"><i></i><u></u></div><s>포근한코</s></div>
+  <div class="cell t3"><div class="ps"><i></i><u></u></div><s>실타래</s></div>
+  <div class="cell t4"><div class="ps"><i></i><u></u></div><s>코바늘</s></div>
+  <div class="cell t5"><div class="ps"><i></i><u></u></div><s>한코두코</s></div>
+  <div class="cell t6"><div class="ps"><i></i><u></u></div><s>뜨는밤</s></div>
+  <div class="cell me t2"><div class="ps"><i></i><u></u></div><s>나</s></div>
+ </div><div class="pill">● 18분 남았어요</div><div class="dots"><b class="o"></b><b></b></div></div></div>
+</div>
+<p class="note">· 3명: 위 한 칸 + 아래 두 칸 · 5~6명: 여섯 칸<br>· 7명부터는 여섯 칸씩 옆으로 넘김(아래 점) — 지금과 같음</p>
+
+<div class="cap"><b>5</b> 작가와 함께 뜨기 — 8명</div>
+<div class="ph"><div class="vid t6"><div class="ps"><i></i><u></u></div>
+ <div class="pill">● 함께 뜨기 · 8명</div><div class="nm au">작가 · 뜨개하는 봄</div>
+ <div class="col">
+  <div class="sw me t2"><div class="ps"><i></i><u></u></div><s>나</s></div>
+  <div class="sw t1"><div class="ps"><i></i><u></u></div><s>포근한코</s></div>
+  <div class="sw t3"><div class="ps"><i></i><u></u></div><s>실타래</s></div>
+  <div class="sw t4"><div class="ps"><i></i><u></u></div><s>코바늘</s></div>
+  <div class="more">＋3명 ⌄</div>
+ </div>
+</div></div>
+<p class="note">· 작가는 처음부터 큰 칸(노란 이름표)<br>· 작은 창은 네 개까지 보이고 나머지는 줄을 위아래로 밀어서<br>· 타운 카페는 시간 제한이 없어 위 알약에 사람 수만</p>
+
+<div class="box" style="margin-bottom:0"><b>정해 주실 것</b><br>① 작은 창 자리 — <b>오른쪽 세로 줄</b>(이 시안) / 아래 가로 줄(지금 방식, 버튼이 나올 때 겹쳐서 위로 밀려야 함)<br>② [고르게] 자리 — 버튼 줄 안(이 시안, 평소 숨김) / 위에 늘 보이게</div>
+</body></html>
