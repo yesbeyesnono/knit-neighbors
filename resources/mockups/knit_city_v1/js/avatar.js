@@ -82,7 +82,11 @@ export class Avatar {
     const st = L.hairStyle || 'bob';
     hair.side = THREE.DoubleSide;
     if (st !== 'long') { const b = this._m(G.hairBack, hair, this.hairG, 0, -0.01, 0); b.scale.set(1, st === 'bob' ? 1.12 : 0.98, 1); }
-    if (st === 'long') { const b = this._m(G.hairBack, hair, this.hairG, 0, -0.02, 0); b.scale.set(1.02, 1.55, 1.04); }
+    if (st === 'long') {   // 긴 머리: 뒤통수는 단발처럼 둥글게 두고, 그 아래로 어깨까지 내려오는 머리 자락을 따로 붙인다(공을 위아래로 늘이면 머리가 뾰족하게 솟아 보였음 — 2026-12-10 대표)
+      const b = this._m(G.hairBack, hair, this.hairG, 0, -0.01, 0); b.scale.set(1.02, 1.1, 1.03);
+      G.hairLong = G.hairLong || new THREE.CylinderGeometry(0.318, 0.27, 0.4, 24, 1, true, Math.PI - 1.7, 3.4);
+      G.hairTip = G.hairTip || new THREE.SphereGeometry(0.27, 24, 10, Math.PI * 2 - 1.7 - Math.PI / 2, 3.4, Math.PI / 2, 0.5);
+      this._m(G.hairLong, hair, this.hairG, 0, -0.3, -0.005); const tip = this._m(G.hairTip, hair, this.hairG, 0, -0.5, -0.005); tip.scale.y = 0.45; }
     if (st === 'bun') { this.bun = this._m(G.ball, hair, this.hairG, 0, 0.31, -0.07); this.bun.scale.setScalar(0.12); }
     if (st === 'pony') { const b = this._m(G.ball, hair, this.hairG, 0, 0.02, -0.34); b.scale.set(0.1, 0.16, 0.1); }
     if (st === 'twin') for (const sx of [-1, 1]) { const b = this._m(G.ball, hair, this.hairG, sx * 0.3, -0.12, -0.04); b.scale.set(0.1, 0.15, 0.1); }

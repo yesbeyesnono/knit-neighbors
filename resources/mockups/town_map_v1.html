@@ -12,17 +12,17 @@ h2{font-size:15px;margin:10px 6px 4px}.c p{margin:0 6px 8px}
 <h1>산타 마을 평면 지도</h1>
 <p>시안 town_map_v1 · 지금 마을 시안을 위에서 내려다본 모습이에요. 위치와 크기는 실제 시안 그대로, 그림은 간단히 그렸어요.</p>
 <div class="c"><canvas id="a" width="784" height="784"></canvas>
-<h2>마을 전체</h2><p>가운데 광장에서 길 네 개가 뻗어 나가고, 천막 카페 거리는 위 왼쪽(털실 상점과 뜨개 카페 사이)에 고리 모양으로 붙어 있어요.</p>
+<h2>마을 전체</h2><p>가운데 광장에서 길 네 개가 뻗어 나가고, 천막 카페 거리는 광장 가장자리(위쪽)에 초승달 모양으로 붙어 있어요.</p>
 <div class="lg"><span><i style="background:#C8372D"></i>천막 카페 거리</span><span><i style="background:#C9B79A"></i>다른 거리</span><span><i style="background:#8FA7C4"></i>광장 건물</span><span><i style="background:#2F5E46;border-radius:50%"></i>나무·트리</span></div></div>
 <div class="c"><canvas id="b" width="784" height="900"></canvas>
-<h2>천막 카페 거리 크게</h2><p>광장에서 문 1로 들어가 큰 트리를 끼고 한 바퀴 돌면(점선) 문 2로 다시 광장에 나와요. 되돌아 걷지 않아도 돼요. 둥근 마당 둘레에 천막 여섯 개, 천막 사이에 눈사람·선물 상자·전나무. 천막 하나가 탁자 하나(의자 6개), 탁자 하나가 한 방이에요.</p></div>
+<h2>천막 카페 거리 크게</h2><p>광장에서 문 1로 나가 휘는 길(점선)을 걸으면 문 2로 다시 광장에 돌아와요. 되돌아 걷지 않아도 돼요. 길 바깥쪽에 천막 다섯, 안쪽(길과 광장 사이)에 셋 — 모두 여덟 개(48자리). 바깥 천막 사이에는 눈사람·선물 상자·전나무. 천막 하나가 탁자 하나(의자 6개), 탁자 하나가 한 방이에요.</p></div>
 </div>
 <script>
 const D = Math.PI / 180, dir = d => [Math.sin(d * D), Math.cos(d * D)], rgt = d => [Math.cos(d * D), -Math.sin(d * D)];
 const at = (d, s, l) => { const [dx, dz] = dir(d), [rx, rz] = rgt(d); return [dx * s + rx * l, dz * s + rz * l]; };
 const ST = [[96, '공방 거리', '#3E6B48'], [264, '뜨개 카페 거리', '#8A5A3A'], [330, '실 가게 거리', '#C0604A'], [32, '우리 집 골목', '#6A4A6A']];
 const BD = [[128, '숲길 공방', 10], [180, '털실 상점', 12], [232, '뜨개 카페', 10], [64, '도안 서점', 10], [296, '내 옷장', 10]];
-const TC = [['#C8372D', '빨강'], ['#2F6B4A', '초록'], ['#D9A441', '노랑'], ['#3D6FA0', '파랑'], ['#B4578A', '분홍'], ['#E07B39', '주황']];
+const TC = [['#C8372D', '빨강', 0.1, 1], ['#2F6B4A', '초록', 0.3, -1], ['#D9A441', '노랑', 0.3, 1], ['#3D6FA0', '파랑', 0.5, -1], ['#B4578A', '분홍', 0.5, 1], ['#E07B39', '주황', 0.7, -1], ['#7A5BA8', '보라', 0.7, 1], ['#4FA3B8', '하늘', 0.9, 1]];
 function draw(id, cx, cz, sc, big) {
   const cv = document.getElementById(id), c = cv.getContext('2d'), W = cv.width, H = cv.height;
   const P = (x, z) => [W / 2 + (x - cx) * sc, H / 2 + (z - cz) * sc];
@@ -34,20 +34,16 @@ function draw(id, cx, cz, sc, big) {
   dot(0, 0, 41, '#F4F7FB'); dot(0, 0, 22.5, '#E4E8EE');
   // 다른 거리
   for (const [d, n, col] of ST) { rect(d, 20, 88, 3.8, '#D9CDB8'); for (let i = 0; i < 8; i++) { const k = Math.floor(i / 2), sd = i % 2 ? 1 : -1, s = 40 + k * 12; rect(d, s - 3.7, s + 3.7, 0, null); poly([at(d, s - 3.7, sd * 3.9), at(d, s + 3.7, sd * 3.9), at(d, s + 3.7, sd * 9.8), at(d, s - 3.7, sd * 9.8)], '#C9B79A'); } }
-  // 천막 카페 거리(고리 모양)
-  const T = 207, [CX, CZ] = at(T, 62, 0), pol = (a, r) => [CX + Math.sin(T * D + Math.PI + a) * r, CZ + Math.cos(T * D + Math.PI + a) * r];
-  for (const la of [T - 10, T + 10]) { rect(la, 20, 44, 3.2, '#F2D9D2'); poly([at(la, 24, -3.8), at(la, 24, 3.8), at(la, 25, 3.8), at(la, 25, -3.8)], '#7A1F1A'); }
-  dot(CX, CZ, 24.6, '#C8372D'); dot(CX, CZ, 24, '#F7E3DD');
-  for (const la of [T - 10, T + 10]) rect(la, 36, 44, 3.2, '#F7E3DD');
-  { const [px, py] = P(CX, CZ); c.setLineDash([10, 10]); c.strokeStyle = '#C8372D'; c.lineWidth = big ? 5 : 3; c.beginPath(); c.arc(px, py, 9.6 * sc, 0, 7); c.stroke(); c.setLineDash([]); }
-  TC.forEach(([col, n], i) => { const a = i * Math.PI / 3, [x, z] = pol(a, 15); dot(x, z, 3.1, col); dot(x, z, 1.0, '#FFF6EC');
-    if (big) { for (let k = 0; k < 6; k++) { const b = k / 6 * 6.283; dot(x + Math.sin(b) * 1.75, z + Math.cos(b) * 1.75, 0.34, '#fff'); } const [lx, lz] = pol(a, 20.6); txt(n + ' 탁자', lx, lz, { s: 19, bg: col, c: '#fff' }); }
-    if (i === 0 || i === 5) return; const [gx, gz] = pol(a + Math.PI / 6, 17.5), [tx2, tz2] = pol(a + Math.PI / 6, 21.4);
-    if (i % 3 === 1) { dot(gx, gz, 0.9, '#fff'); dot(gx, gz, 0.45, '#B9C4D2'); if (big) txt('눈사람', tx2, tz2, { s: 16, b: false, c: '#55604F' }); }
-    else if (i % 3 === 2) { poly([[gx - 0.8, gz - 0.8], [gx + 0.8, gz - 0.8], [gx + 0.8, gz + 0.8], [gx - 0.8, gz + 0.8]], '#B8402F'); if (big) txt('선물', tx2, tz2, { s: 16, b: false, c: '#55604F' }); }
-    else { dot(gx, gz, 1.2, '#2F5E46'); if (big) txt('전나무', tx2, tz2, { s: 16, b: false, c: '#55604F' }); } });
-  for (let i = 0; i < 6; i++) { const [x, z] = pol(i * Math.PI / 3 + Math.PI / 6, 8.6); dot(x, z, 0.36, '#F2C94C'); }
-  dot(CX, CZ, 3.6, '#2F5E46'); dot(CX, CZ, 0.8, '#FFD23F'); if (big) txt('큰 트리', CX, CZ + 5.6, { s: 18 });
+  // 천막 카페 거리(초승달 모양 — 대표 손그림)
+  const A0 = 153, A1 = 246, rc = u => 41 + 17 * Math.sin(Math.PI * u), pt = (u, dr = 0) => { const a = (A0 + (A1 - A0) * u) * D, r = rc(u) + dr; return [Math.sin(a) * r, Math.cos(a) * r]; };
+  for (const la of [A0, A1]) { rect(la, 20, 43, 3.0, '#F2C9BF'); poly([at(la, 24, -3.6), at(la, 24, 3.6), at(la, 25, 3.6), at(la, 25, -3.6)], '#7A1F1A'); }
+  for (let k = 0; k <= 60; k++) { const [x, z] = pt(k / 60); dot(x, z, 4.4, '#F2C9BF'); }
+  { c.setLineDash([10, 10]); c.strokeStyle = '#C8372D'; c.lineWidth = big ? 5 : 3; c.beginPath(); for (let k = 0; k <= 60; k++) { const [px, py] = P(...pt(k / 60)); k ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); c.setLineDash([]); }
+  TC.forEach(([col, n, u, sd]) => { const [x, z] = pt(u, sd * 8.6); dot(x, z, 3.1, col); dot(x, z, 1.0, '#FFF6EC');
+    if (big) { for (let k = 0; k < 6; k++) { const b = k / 6 * 6.283; dot(x + Math.sin(b) * 1.75, z + Math.cos(b) * 1.75, 0.34, '#fff'); } const [lx, lz] = pt(u, sd * 8.6); txt(n, lx, lz + 4.6, { s: 17, bg: col, c: '#fff' }); } });
+  [0.2, 0.4, 0.6, 0.8].forEach((u, i) => { const [gx, gz] = pt(u, 9.4);
+    if (i % 3 === 0) { dot(gx, gz, 0.9, '#fff'); dot(gx, gz, 0.45, '#B9C4D2'); } else if (i % 3 === 1) poly([[gx - 0.8, gz - 0.8], [gx + 0.8, gz - 0.8], [gx + 0.8, gz + 0.8], [gx - 0.8, gz + 0.8]], '#B8402F'); else dot(gx, gz, 1.2, '#2F5E46'); });
+  for (let k = 0; k <= 8; k++) { const [x, z] = pt(0.04 + k * 0.115, (k % 2 ? 1 : -1) * 3.6); dot(x, z, 0.36, '#F2C94C'); }
   // 광장
   for (const [d, n, w] of BD) { const [x, z] = at(d, 31, 0); poly([at(d, 27, -w / 2), at(d, 27, w / 2), at(d, 35, w / 2), at(d, 35, -w / 2)], '#8FA7C4'); if (!big || Math.hypot(x - cx, z - cz) < 40) txt(n, x, z, { s: big ? 18 : 15, c: '#fff' }); }
   poly([[-1.3, 16], [1.3, 16], [1.3, 27], [-1.3, 27]], '#F6D58A'); poly([[-5.5, 26.5], [5.5, 26.5], [5.5, 31.5], [-5.5, 31.5]], '#F6D58A');
@@ -55,10 +51,10 @@ function draw(id, cx, cz, sc, big) {
   dot(0, 0, 4.4, '#2F5E46'); dot(0, 0, 1.1, '#FFD23F');
   if (!big) { txt('광장 · 큰 트리', 0, -7.5, { s: 17 }); txt('런웨이', 0, 21.5, { s: 14, c: '#6B5324' });
     for (const [d, n, col] of ST) { const [x, z] = at(d, 66, 0); txt(n, x, z, { s: 17, bg: col, c: '#fff' }); }
-    txt('천막 카페 거리', CX, CZ + 29, { s: 19, bg: '#C8372D', c: '#fff' }); }
-  else { txt('문 1', ...at(T - 10, 24.5, -7), { s: 18, bg: '#7A1F1A', c: '#fff' }); txt('문 2', ...at(T + 10, 24.5, 7), { s: 18, bg: '#7A1F1A', c: '#fff' }); txt('광장', ...at(T, 14, 0), { s: 19 }); }
+    txt('천막 카페 거리', ...pt(0.5, 17), { s: 19, bg: '#C8372D', c: '#fff' }); }
+  else { txt('문 1', ...at(A0, 24.5, -7), { s: 18, bg: '#7A1F1A', c: '#fff' }); txt('문 2', ...at(A1, 24.5, 7), { s: 18, bg: '#7A1F1A', c: '#fff' }); txt('광장', ...at(199.5, 12, 0), { s: 19 }); }
 }
 draw('a', 0, 0, 784 / 196, false);
-{ const [x, z] = at(207, 52, 0); draw('b', x, z, 900 / 78, true); }
+{ const [x, z] = at(199.5, 40, 0); draw('b', x, z, 900 / 100, true); }
 document.title = 'done';
 </script></body></html>
