@@ -496,13 +496,22 @@ function authorCafe(A) {
   const tag = (x, y, z, ry, k) => { const pv = new THREE.Group(); pv.position.set(x, y, z); pv.rotation.y = ry || 0; g.add(pv); const sw = new THREE.Group(); pv.add(sw);
     mk(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 4), strMat, sw, 0, -0.08, 0); const t = mk(new THREE.PlaneGeometry(0.46, 0.29), tagMat, sw, 0.17, -0.24, 0.02); t.rotation.z = -0.42;
     sw.rotation.z = 0.06 * (k % 2 ? 1 : -1); };   // 흔들지 않는다(2026-12-10 대표: 계속 딸랑거리면 거슬림)
-  [0, 1, 2].forEach(i => tag(7.1, 2.5 - 0.55, -3 + i * 2.2 - 0.62, -Math.PI / 2, i));
+  // 2026-12-10 대표: 이번에는 함뜨에 집중 — 판매·바깥 주소 연결(꼬리표·탁자 소품)은 내년. A.shop 일 때만 그린다
+  if (A.shop) [0, 1, 2].forEach(i => tag(7.1, 2.5 - 0.55, -3 + i * 2.2 - 0.62, -Math.PI / 2, i));
   const soft = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), tz = -0.6, ty = 0.93;
-  [-0.72, 0, 0.72].forEach((an, i) => { const x = Math.sin(an) * 1.42, z = tz + Math.cos(an) * 1.42, o = new THREE.Group(); o.position.set(x, ty, z); o.rotation.y = an; g.add(o);
+  if (A.shop) [-0.72, 0, 0.72].forEach((an, i) => { const x = Math.sin(an) * 1.42, z = tz + Math.cos(an) * 1.42, o = new THREE.Group(); o.position.set(x, ty, z); o.rotation.y = an; g.add(o);
     if (i === 0) { mk(new THREE.BoxGeometry(0.5, 0.4, 0.2), soft('#C98F7B'), o, 0, 0.2, 0); const h = mk(new THREE.TorusGeometry(0.16, 0.025, 8, 20, Math.PI), soft('#8A5A3A'), o, 0, 0.4, 0); mk(new THREE.BoxGeometry(0.5, 0.07, 0.21), soft('#F3EBDD'), o, 0, 0.3, 0); }
     if (i === 1) { mk(new THREE.SphereGeometry(0.27, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), soft('#3E6B48'), o, 0, 0, 0); mk(new THREE.CylinderGeometry(0.285, 0.285, 0.1, 20), soft('#F3EBDD'), o, 0, 0.05, 0); mk(new THREE.SphereGeometry(0.08, 12, 10), soft('#F3EBDD'), o, 0, 0.3, 0); }
     if (i === 2) { mk(new THREE.SphereGeometry(0.19, 16, 12), soft('#E9D2B0'), o, 0, 0.19, 0); mk(new THREE.SphereGeometry(0.15, 16, 12), soft('#E9D2B0'), o, 0, 0.47, 0); for (const sx of [-1, 1]) mk(new THREE.SphereGeometry(0.055, 10, 8), soft('#C9A473'), o, sx * 0.11, 0.6, 0); mk(new THREE.TorusGeometry(0.13, 0.035, 8, 16), soft('#8A2F25'), o, 0, 0.35, 0).rotation.x = Math.PI / 2; }
     tag(x + Math.cos(an) * 0.34, ty + 0.62, z - Math.sin(an) * 0.34 + 0.05, an, 3 + i); mk(new THREE.CylinderGeometry(0.012, 0.012, 0.62, 5), strMat, o, 0.34, 0.31, 0.05); });
+  // 분위기(작가가 채팅으로 말한 것): 외벽 색 · 안쪽 벽/바닥/가구 색 · 허리벽. 값이 없으면 기본 공방 그대로
+  if (A.theme) { const T = A.theme, near = (c, hex, d) => { const k = new THREE.Color(hex); return Math.abs(c.r - k.r) + Math.abs(c.g - k.g) + Math.abs(c.b - k.b) < (d || 0.3); };
+    if (T.out) { const wc = '#' + bg.children[1].material.color.getHexString(), hit = []; bg.traverse(o => { const c = o.isMesh && o.material && !o.material.map && o.material.color; if (c && near(c, wc, 0.22)) hit.push(o); });   // 산타 마을이 입힌 벽 색(빨강)을 찾아 바꾼다
+      hit.forEach(o => { o.material = o.material.clone(); o.material.color.set(T.out); }); const base = bg.children[0]; base.material = base.material.clone(); base.material.color.set(T.out).multiplyScalar(0.82); }
+    const I = W.interiors.studio; if (T.wall) I.wallMat.color.set(T.wall); if (T.floor) I.floorMat.color.set(T.floor);
+    if (T.wood) g.traverse(o => { const c = o.isMesh && o.material && !o.material.map && o.material.color; if (!c) return; for (const [hex, k] of [['#E6C89A', 1.15], ['#B8935F', 0.8], ['#C9A473', 1], ['#DDC7A4', 1.25], ['#8A6B45', 0.9]]) if (near(c, hex, 0.06)) { o.material = o.material.clone(); o.material.color.set(T.wood).multiplyScalar(k); break; } });
+    if (T.band) { mk(new THREE.BoxGeometry(I.w, 1.25, 0.05), new THREE.MeshStandardMaterial({ color: T.band, roughness: 0.9 }), g, 0, 0.75, -I.d / 2 + 0.05); for (const sx of [-1, 1]) mk(new THREE.BoxGeometry(0.05, 1.25, I.d), new THREE.MeshStandardMaterial({ color: T.band, roughness: 0.9 }), g, sx * (I.w / 2 - 0.03), 0.75, 0); }
+    if (T.light) I.light.color.set(T.light); }
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
