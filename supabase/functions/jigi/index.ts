@@ -392,7 +392,7 @@ const CAFE_SYS = `당신은 뜨개 앱 knitup(뜨개동네)의 '지기 AI'입니
 3) 벽에 걸 작품 사진 — 옷이나 큰 작품 세 장쯤을 이 채팅에 사진으로. (1)의 주소에 있는 사진을 써도 된다고 하면 그것으로 충분합니다.
 4) 탁자에 올릴 작은 작품 사진 — 가방·모자·인형 같은 소품 세 장쯤. 없으면 건너뜁니다.
 5) 그 작품들을 손님이 더 보거나 살 수 있는 곳이 있는지 — 주소를 붙여 넣기 어려우면 가게 이름이나 "(1)과 같아요"만으로 충분합니다. 가격은 묻지 않습니다.
-6) 함께 뜰 수 있는 날과 시간 — 12월 21일(월)~25일(금) 사이, 편하신 만큼. 아직 모르면 나중에 알려 주셔도 됩니다.
+6) 함께 뜰 수 있는 날과 시간 — 12월 21일(월)~25일(금) 사이, 편하신 만큼. 아직 모르면 나중에 알려 주셔도 됩니다. 한 번이라도 날짜를 받았으면 다른 날도 되는지 더 묻지 않습니다.
 사진을 받으면 보이는 것을 한마디로 반갑게 받아 주고(작품 종류·색 정도만, 꾸며 내지 않음) 다음으로 넘어갑니다. 사진이 벽용인지 탁자용인지 헷갈리면 묻습니다.
 다 받았으면(없다고 한 것은 받은 것으로 칩니다) 받은 것을 짧게 되짚고 "이대로 카페를 먼저 꾸며서 이 채팅으로 보여 드릴게요"로 맺습니다(action=done). 그 뒤에 작가님이 덧붙이거나 바꾸면 받아 적고 짧게 답합니다.
 
@@ -438,11 +438,11 @@ async function cafeTalk(roomId: string, member: string): Promise<boolean> {
   const show = photos.slice(-8); const urls: string[] = [];
   for (const ph of show) { try { const { data: su } = await db.storage.from("chat-photos").createSignedUrl(ph.path, 900); if (su?.signedUrl) urls.push(su.signedUrl); } catch (_e) { /* 건너뜀 */ } }
   const ctx = `작가 닉네임: ${cut(nick, 40)}\n상태: ${inv.talk_state === "done" ? "받을 것을 다 받고 맺은 뒤" : "받는 중"}\n지금까지 적어 둔 것: ${JSON.stringify(old.got ?? {})}\n받은 사진: 모두 ${photos.length}장${urls.length === show.length && show.length ? ` (함께 보이는 그림은 순서대로 ${show.map((x) => x.n + "번").join(", ")})` : photos.length ? " (그림은 지금 보이지 않음 — 보이는 척하지 말 것)" : ""}\n대화(오래된 순):\n${lines.join("\n")}`;
-  const model = env("AI_MODEL_CAFE") || "claude-opus-5-5"; let out: J = null; let saw = p.kind === "anthropic" && urls.length === show.length && urls.length > 0;
+  const model = env("AI_MODEL_CAFE") || "claude-opus-5-5"; let out: J = null; let used = ""; let saw = p.kind === "anthropic" && urls.length === show.length && urls.length > 0;
   const tries: [boolean, J][] = p.kind === "anthropic" ? [[saw, { model }], [false, { model }], [false, {}]] : [[false, {}]];
   for (const [pics, opt] of tries) {
     try { out = parseJson((await ai(CAFE_SYS, [{ role: "user", text: pics ? ctx : ctx.replace(/ \(함께 보이는 그림은[^)]*\)/, " (그림은 지금 보이지 않음 — 보이는 척하지 말 것)"), ...(pics ? { images: urls } : {}) }], [], false, 1500, opt)).text); } catch (_e) { out = null; }
-    if (out && typeof out === "object" && typeof out.action === "string") break; out = null;
+    if (out && typeof out === "object" && typeof out.action === "string") { used = (opt.model || "기본") + (pics ? "+사진" : ""); break; } out = null;
   }
   const got: J = { ...(old.got ?? {}) };
   if (out?.got && typeof out.got === "object") for (const k of CAFE_KEYS) { const v = String(out.got[k] ?? "").trim(); if (v) got[k] = v.slice(0, 600); }
@@ -453,7 +453,7 @@ async function cafeTalk(roomId: string, member: string): Promise<boolean> {
   if (act === "handoff" && !/알려 드릴게요/.test(reply)) reply = reply + " 확인하고 이 채팅으로 알려 드릴게요.";
   await sendSup(roomId, reply, true);
   const firstDone = act === "done" && inv.talk_state !== "done";
-  await save({ talk_state: act === "done" ? "done" : inv.talk_state, talk: { ...old, got, photos, turns: turns + 1, last: act, left: Array.isArray(out?.left) ? out.left.slice(0, 8).map((x: J) => String(x).slice(0, 60)) : [] } });
+  await save({ talk_state: act === "done" ? "done" : inv.talk_state, talk: { ...old, got, photos, turns: turns + 1, last: act, by: used, left: Array.isArray(out?.left) ? out.left.slice(0, 8).map((x: J) => String(x).slice(0, 60)) : [] } });
   if (act === "handoff" || firstDone || (inv.talk_state === "done" && act !== "none")) {
     const L: J = { site: "작품을 볼 수 있는 곳", mood: "카페 느낌", wall: "벽에 걸 작품", goods: "탁자 소품", links: "더 보거나 살 수 있는 곳", times: "가능한 날·시간", notes: "그 밖에 바란 것" };
     await tgSend(`[작가 카페] ${nick} 님 — ${act === "handoff" ? "대표님 확인이 필요해요" : firstDone ? "받을 것을 다 받았어요" : "맺은 뒤에 덧붙이셨어요"}\n\n` +
