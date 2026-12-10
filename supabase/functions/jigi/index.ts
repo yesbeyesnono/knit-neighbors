@@ -391,7 +391,7 @@ const SUP_APP = `· 아래 메뉴(왼쪽부터): 커뮤니티 · 지도 · ＋ �
 · 마이 › 사용법: 그림 카드로 된 사용법 모음
 · 위치: 정확한 주소가 아니라 약 200m 칸의 가운데로만 저장됨. 가입할 때 정한 동네에 고정되고, 바꾸려면 마이 › 설정 › 현위치로 동네 다시 설정. 지도에서 나를 감추려면 '지도에 내 핀 보이기'를 끔
 · 알림: 휴대폰의 설정 › 뜨개동네 › 알림에서 켜고 끔
-· 뜨친(뜨개 친구): 지도의 핀이나 프로필에서 신청, 상대가 수락하면 둘만의 대화방이 열림. 보낸 신청은 취소할 수 있음
+· 뜨친(뜨개 친구): 지도의 핀이나 프로필에서 신청, 상대가 수락하면 둘만의 대화방이 열림. 보낸 신청은 취소할 수 있음 — 그분 프로필의 '친구 신청 보냄' 옆, 또는 친구 목록의 '보낸 신청'에서 [신청 취소](취소했다는 알림은 상대에게 가지 않음)
 · 검색: 커뮤니티 맨 윗줄의 돋보기. 글과 회원을 두 글자부터
 · 글: 사진을 올릴 수 있고 영상은 글 하나에 한 개(30초까지). 댓글에는 사진을 넣을 수 없음
 · 모임·클래스: 참여·신청하면 그 모임의 대화방에 들어감. 참가비·수강료는 앱에서 오가지 않고 여는 분이 대화방에서 직접 안내함(knitup 은 돈을 받거나 돌려주지 않음)
@@ -416,8 +416,7 @@ ${know}
 반드시 JSON 하나만 출력: {"action":"answer|ask|chat|none|escalate|note|resolved|reopen|supporters|referral","reply":"회원에게 보낼 말(none 이면 빈 문자열)","basis":"answer 일 때 근거로 삼은 안내서 줄이나 회원 자료(운영팀 기록용, 한 줄)","friend_nickname":null,"category":"분류","urgency":"urgent|today|info","summary":"escalate/note/ask 일 때: 운영팀이 판단할 수 있게 회원이 겪는 일·바라는 것을 빠짐없이(3~6문장). 사진을 봤으면 무엇이 보였는지도","detail":{"screen":"","when":"","symptom":"","device":""},"recommend":{"draft":"escalate/note 일 때: 운영팀이 그대로 보내도 되는 답변 초안(확정되지 않은 약속은 넣지 않음)","reason":"그 답을 권하는 이유","check":"답하기 전에 확인하면 좋은 것. 없으면 빈 문자열"},"confidence":0~1}
 분류 목록: ${SUP_CATS.join(", ")}`;
 const supCut = (v: unknown, n: number) => String(v ?? "").replace(/[<>]/g, " ").slice(0, n);
-let SUP_NOW = 0;   // 시험(supTry)에서 지난 대화를 그때 시점으로 다시 볼 때만 채움
-const supAgo = (d: unknown) => { if (!d) return "?"; const m = Math.floor(((SUP_NOW || Date.now()) - +new Date(String(d))) / 60000); return m < 2 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
+const supAgo = (d: unknown, now = 0) => { if (!d) return "?"; const m = Math.floor(((now || Date.now()) - +new Date(String(d))) / 60000); return m < 2 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
 async function supOn() { const { data } = await db.from("jigi_config").select("value").eq("key", "sup_v2").maybeSingle(); return String(data?.value ?? "").replace(/"/g, "") === "on"; }
 // 응대에 쓰는 지식: 고정 안내서 + 앱 안 사용법 카드(app_config.guides) + 최근 공지 제목 + 지금 알아둘 것(jigi_config.sup_notes — 배포 없이 고침) + 승인된 FAQ
 async function supKnow(kb: J[]): Promise<string> {
@@ -429,7 +428,7 @@ async function supKnow(kb: J[]): Promise<string> {
   return `[앱 안내서 — 여기 적힌 것만 사실로 말한다]\n${SUP_APP}\n\n[앱 안의 사용법 카드(마이 › 사용법)]\n${cards || "(없음)"}\n\n[지금 알아둘 것]\n${notes.slice(0, 2000) || "(없음)"}\n\n[최근 공지 제목(마이 › 공지·새 소식)] ${news || "(없음)"}${faq ? `\n\n[승인된 FAQ — 맞는 물음이면 이 답을 그대로]\n${faq}` : ""}${term ? `\n\n[용어] ${term}` : ""}`;
 }
 // 그 회원 자신의 자료(읽기만). 주소·좌표·이메일·전화·다른 회원의 것은 읽지 않는다
-async function supFacts(member: string, noOld = false): Promise<string> {
+async function supFacts(member: string, at = 0): Promise<string> {   // at: 시험에서 지난 대화를 그때 시점으로 볼 때만(지난 문의 줄은 뺌)
   try {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
     const [pr, wk, kl, po, fr, sa, aa, sc, sh, dt, tk] = await Promise.all([
@@ -445,35 +444,35 @@ async function supFacts(member: string, noOld = false): Promise<string> {
       db.from("device_tokens").select("platform,app_version,disabled_at,last_seen").eq("profile_id", member).order("last_seen", { ascending: false }).limit(2),
       db.from("support_tickets").select("category,summary,status,admin_answer,created_at").eq("profile_id", member).order("id", { ascending: false }).limit(3),
     ]);
-    const p: J = pr.data ?? {}; const now = Date.now(); const on = (d: J) => d && +new Date(d) > now;
+    const p: J = pr.data ?? {}; const now = at || Date.now(); const ago = (d: unknown) => supAgo(d, at); const on = (d: J) => d && +new Date(d) > now;
     const RS: J = { pending: "확인 중", fix: "보완 요청", approved: "게시됨" }; const CR: J = { crochet: "코바늘", knit: "대바늘", both: "코바늘·대바늘" };
     const f = (fr.data ?? []) as J[]; const acc = f.filter((x) => x.status === "accepted").length; const got = f.filter((x) => x.status === "pending" && x.requester_id !== member).length; const sent = f.filter((x) => x.status === "pending" && x.requester_id === member).length;
     const dev = ((dt.data ?? []) as J[]).filter((d) => !d.disabled_at);
     const L: string[] = [];
-    L.push(`닉네임 ${supCut(p.nickname, 40) || "회원"} · Lv.${p.act_level ?? 0} · 가입 ${supAgo(p.created_at)}${p.onboarded_at ? "" : " · 가입 절차를 아직 끝내지 않음"} · 동네 ${supCut(p.dong_name, 30) || "미설정"}`);
+    L.push(`닉네임 ${supCut(p.nickname, 40) || "회원"} · Lv.${p.act_level ?? 0} · 가입 ${ago(p.created_at)}${p.onboarded_at ? "" : " · 가입 절차를 아직 끝내지 않음"} · 동네 ${supCut(p.dong_name, 30) || "미설정"}`);
     L.push(`뜨개: ${CR[p.craft] ?? "미정"}${p.level_crochet ? ` · 코바늘 ${p.level_crochet}단계` : ""}${p.level_knit ? ` · 대바늘 ${p.level_knit}단계` : ""} · 게시된 완성작품 인증 ${p.cert_count ?? 0}개${p.is_author ? " · 작가" : ""}`);
     L.push(`지도에 내 핀: ${p.is_visible ? "켜짐" : "꺼짐"} · 손 들기: ${on(p.wave_until) ? "켜짐" : "꺼짐"} · 뜨친 추천 받기: ${p.rec_off ? "꺼짐" : "켜짐"}`);
     L.push(`앱 알림: ${dev.length ? "켜진 기기 있음" : "켜진 기기 없음(알림을 허용하지 않았거나 앱이 아닌 웹으로 쓰는 중)"}${dev[0] ? ` · ${dev[0].platform ?? ""} 앱 ${dev[0].app_version ?? "?"}` : ""}`);
-    L.push(`완성작품 인증(최근 5개): ${((wk.data ?? []) as J[]).map((w) => `'${supCut(w.title, 30) || "제목 없음"}' ${RS[w.review_status] ?? w.review_status ?? "?"}(${supAgo(w.submitted_at ?? w.created_at)})${w.review_status === "fix" && w.review_note ? ` — 보완 요청 내용: ${supCut(w.review_note, 200)}` : ""}`).join(" / ") || "올린 적 없음"}`);
+    L.push(`완성작품 인증(최근 5개): ${((wk.data ?? []) as J[]).map((w) => `'${supCut(w.title, 30) || "제목 없음"}' ${RS[w.review_status] ?? w.review_status ?? "?"}(${ago(w.submitted_at ?? w.created_at)})${w.review_status === "fix" && w.review_note ? ` — 보완 요청 내용: ${supCut(w.review_note, 200)}` : ""}`).join(" / ") || "올린 적 없음"}`);
     L.push(`뜨개 일기(최근): ${((kl.data ?? []) as J[]).map((k) => `'${supCut(k.title, 30)}' 기록 ${k.post_count ?? 0}개${k.work_id ? "(인증으로 이어짐)" : ""}`).join(" / ") || "없음"} · 최근 30일에 쓴 글 ${po.count ?? 0}개`);
     L.push(`뜨친 ${acc}명 · 받은 신청(답 대기) ${got} · 보낸 신청(답 대기) ${sent}`);
     const etc: string[] = [];
-    if (sa.data?.length) etc.push(`1기 서포터즈 신청함(${supAgo(sa.data[0].created_at)})`);
+    if (sa.data?.length) etc.push(`1기 서포터즈 신청함(${ago(sa.data[0].created_at)})`);
     if (aa.data?.length) etc.push(`작가 신청 ${aa.data[0].status}`);
     if (sc.data?.length) etc.push(`가게 등록 신청 '${supCut(sc.data[0].name, 30)}' ${sc.data[0].status}`);
     if (sh.data?.length) etc.push(`가게 '${supCut(sh.data[0].name, 30)}' ${sh.data[0].is_active ? "열림" : "숨김"}`);
     if (p.suspended_at || on(p.post_restricted_until) || on(p.chat_restricted_until)) etc.push("이용 제한이 걸려 있음(이유·기간은 말하지 말고 운영팀에 넘길 것)");
     if (etc.length) L.push(etc.join(" · "));
-    const old = ((tk.data ?? []) as J[]).map((t) => `${supAgo(t.created_at)} [${t.category}] ${supCut(t.summary, 120)}${t.admin_answer ? ` → 운영팀 답: ${supCut(t.admin_answer, 120)}` : ""} (${t.status})`);
-    if (old.length && !noOld) L.push(`지난 문의: ${old.join(" / ")}`);
+    const old = ((tk.data ?? []) as J[]).map((t) => `${ago(t.created_at)} [${t.category}] ${supCut(t.summary, 120)}${t.admin_answer ? ` → 운영팀 답: ${supCut(t.admin_answer, 120)}` : ""} (${t.status})`);
+    if (old.length && !at) L.push(`지난 문의: ${old.join(" / ")}`);
     return L.join("\n");
   } catch (_e) { return "(자료를 읽지 못함 — 회원 상태를 아는 척하지 말 것)"; }
 }
-async function supBrain(member: string | null, thread: J[], ticket: J, know: string, replay = false): Promise<{ out: J; used: string }> {
+async function supBrain(member: string | null, thread: J[], ticket: J, know: string, at = 0): Promise<{ out: J; used: string; errs?: string[] }> {
   const p = provider(); if (!p) return { out: null, used: "" };
   const photos: { n: number; path: string }[] = []; const lines: string[] = [];
   for (const m of thread) {
-    const t = supAgo(m.created_at);
+    const t = supAgo(m.created_at, at);
     if (m.sender_id === SUPPORT_ID) { lines.push(`[${m.by_ai ? "지기 AI" : "운영팀"} · ${t}] ${supCut(m.body, 500) || (m.card ? "(안내 카드)" : "(사진)")}`); continue; }
     let tag = ""; if (m.photo_url) { photos.push({ n: photos.length + 1, path: String(m.photo_url) }); tag = ` (사진 ${photos.length}번)`; }
     lines.push(`<자료>[회원 · ${t}]${tag} ${supCut(m.body, 600) || (m.photo_url ? "(글 없이 사진만 올림)" : "")}</자료>`);
@@ -482,17 +481,17 @@ async function supBrain(member: string | null, thread: J[], ticket: J, know: str
   for (const ph of show) { try { if (/^https?:\/\//.test(ph.path)) urls.push(ph.path); else { const { data: su } = await db.storage.from("chat-photos").createSignedUrl(ph.path, 900); if (su?.signedUrl) urls.push(su.signedUrl); } } catch (_e) { /* 건너뜀 */ } }
   const seen = `함께 보이는 그림은 순서대로 ${show.map((x) => x.n + "번").join(", ")}`; const blind = "그림은 지금 보이지 않음 — 보이는 척하지 말 것";
   const canSee = p.kind === "anthropic" && urls.length === show.length && urls.length > 0;
-  const kst = new Date((SUP_NOW || Date.now()) + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
-  const facts = member ? await supFacts(member, replay) : "(없음)";
+  const kst = new Date((at || Date.now()) + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
+  const facts = member ? await supFacts(member, at) : "(없음)"; const errs: string[] = [];
   const ctx = (pics: boolean) => `지금: ${kst} (한국 시간)\n\n[회원 자료 — 이 회원 자신의 것]\n${facts}\n\n[티켓] ${ticket ? `#${ticket.id} 상태=${ticket.status} 분류=${ticket.category} 요약=${supCut(ticket.summary, 300)}${ticket.admin_answer ? " / 운영팀 답변=" + supCut(ticket.admin_answer, 300) : ""} / 지금까지 물은 횟수=${ticket.turns}` : "없음"}\n[사진] ${photos.length ? `대화에 ${photos.length}장 (${pics ? seen : blind})` : "없음"}\n\n[대화 — 오래된 순, 맨 아래가 방금 온 말]\n${lines.join("\n")}`;
   const model = env("AI_MODEL_SUP") || "claude-opus-5-5";
   const tries: [boolean, J][] = p.kind === "anthropic" ? [[canSee, { model }], [false, { model }], [false, {}]] : [[false, {}]];
   for (const [pics, opt] of tries) {
     let out: J = null;
-    try { out = parseJson((await ai(SUP2_SYS(know), [{ role: "user", text: ctx(pics), ...(pics ? { images: urls } : {}) }], [], false, 1500, opt)).text); } catch (_e) { out = null; }
-    if (out && typeof out === "object" && typeof out.action === "string") return { out, used: (opt.model || "기본") + (pics ? "+사진" : "") };
+    try { const tx = (await ai(SUP2_SYS(know), [{ role: "user", text: ctx(pics), ...(pics ? { images: urls } : {}) }], [], false, 3000, opt)).text; out = parseJson(tx); if (!out) errs.push("parse:" + tx.length); } catch (e) { out = null; errs.push(String((e as Error).message).slice(0, 60)); }
+    if (out && typeof out === "object" && typeof out.action === "string") return { out, used: (opt.model || "기본") + (pics ? "+사진" : ""), errs };
   }
-  return { out: null, used: "" };
+  return { out: null, used: "", errs };
 }
 // 모델의 답을 보낼 글로 다듬는다(주소·이메일 지움, 접수 문구는 여기서 한 번만 붙임, 답이 필요한 말에 '아무 말 안 함'을 고르면 운영팀에 넘김)
 function supShape(out: J, ticket: J, thread: J[]) {
@@ -508,7 +507,7 @@ function supShape(out: J, ticket: J, thread: J[]) {
   if (act === "note" && !ticket) act = "escalate";
   if (act === "escalate" && ticket?.status === "waiting_admin") act = "note";
   if (act === "escalate" || act === "note") {
-    const keep = reply.split(/(?<=[.!?。])\s+/).filter((s) => s && !/(접수|전달|회신|답변|답해|알려 드릴|연락|확인하고|확인해)/.test(s)).slice(0, 2).join(" ").slice(0, 160);
+    const keep = reply.split(/(?<=[.!?。])\s+/).filter((s) => s && !/(접수|전달|전해|전할|회신|답변|답해|알려 드릴|연락|확인하고|확인해)/.test(s)).slice(0, 2).join(" ").slice(0, 160);
     reply = (keep ? keep + " " : "") + (act === "note" ? "덧붙여 주신 내용도 함께 접수되었습니다." : "문의가 접수되었습니다.");
   }
   if (act !== "none" && !thread.some((m) => m.by_ai) && !/지기 AI/.test(reply)) reply = "지기 AI예요. " + reply;
@@ -525,11 +524,10 @@ async function supTry(body: J) {
   const { data: msgs } = await q.order("id", { ascending: false }).limit(30); const thread = (msgs ?? []).reverse();
   if (!thread.length || thread[thread.length - 1].sender_id === SUPPORT_ID) return { error: "last_is_support" };
   const { data: kbRows } = await db.from("support_kb").select("id,kind,category,q,a").eq("enabled", true);
-  if (body.upto) SUP_NOW = +new Date(thread[thread.length - 1].created_at) + 60000;
-  let b: { out: J; used: string }; try { b = await supBrain(member, thread, null, await supKnow(kbRows ?? []), !!body.upto); } finally { SUP_NOW = 0; }
-  if (!b.out) return { error: "no_answer" };
+  const b = await supBrain(member, thread, null, await supKnow(kbRows ?? []), body.upto ? +new Date(thread[thread.length - 1].created_at) + 60000 : 0);
+  if (!b.out) return { error: "no_answer", errs: b.errs };
   const s = supShape(b.out, null, thread);
-  return { by: b.used, last: supCut(thread[thread.length - 1].body, 200) || "(사진)", act: s.act, reply: s.reply, basis: b.out.basis ?? "", summary: b.out.summary ?? "", draft: b.out.recommend?.draft ?? "" };
+  return { by: b.used, errs: b.errs, last: supCut(thread[thread.length - 1].body, 200) || "(사진)", act: s.act, reply: s.reply, basis: b.out.basis ?? "", summary: b.out.summary ?? "", draft: b.out.recommend?.draft ?? "" };
 }
 
 // ---------- 작가 카페 대화 (2026-12-10 대표, schema 206) ----------

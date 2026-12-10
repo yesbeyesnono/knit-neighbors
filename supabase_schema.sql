@@ -3199,3 +3199,9 @@ begin
 end $$;
 revoke all on function public.cafe_accept(text) from public;
 grant execute on function public.cafe_accept(text) to anon, authenticated, service_role;
+
+-- 207. 지기 AI 문의 응대 v2(2026-12-10 대표) — Opus 5.5 · 앱 안내서 · 회원 자신의 자료 · 사진. 표·함수는 그대로, 스위치와 '지금 알아둘 것'만 더함
+--   켜기: update public.jigi_config set value = 'on' where key = 'sup_v2';   끄기: 'off' (끄면 옛 방식 그대로)
+--   자세한 것은 resources/plans/jigi_guide_v1.md, 코드는 supabase/functions/jigi (supBrain · supShape · supTry)
+insert into public.jigi_config(key, value) values ('sup_v2', 'off') on conflict (key) do nothing;
+insert into public.jigi_config(key, value) values ('sup_notes', '(지금 알아둘 것 — 공개된 것만. 값은 DB 에서 고침)') on conflict (key) do nothing;
