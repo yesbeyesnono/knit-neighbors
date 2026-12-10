@@ -268,6 +268,11 @@ begin
   out := pg_temp.must_fail(out, 'knit_gdate_set(남의 방)', 'select public.knit_gdate_set(gen_random_uuid(), now() + interval ''1 hour'')');
   out := pg_temp.must_fail(out, 'knit_gdate_beat(없는 약속)', 'select public.knit_gdate_beat(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_gdates_room(남의 방)', 'select public.knit_gdates_room(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'meet_pay(member)', 'select count(*) from public.meet_pay');   -- schema 209
+  out := pg_temp.must_fail(out, 'meet_pay_apps(member)', 'select count(*) from public.meet_pay_apps');
+  out := pg_temp.must_fail(out, 'meet_pay_out(member)', 'select public.meet_pay_out()');
+  out := pg_temp.must_fail(out, 'meet_pay_decide(member)', 'select public.meet_pay_decide(1, true)');
+  out := pg_temp.must_fail(out, 'meet_pay_waiting(member)', 'select public.meet_pay_waiting()');
   out := pg_temp.must_fail(out, 'town_testers(member)', 'select count(*) from public.town_testers');   -- schema 202
   out := pg_temp.must_fail(out, 'town_here(member)', 'select count(*) from public.town_here');   -- schema 203
   out := pg_temp.must_fail(out, 'cafe_surveys(member)', 'select count(*) from public.cafe_surveys');   -- schema 204
@@ -432,6 +437,9 @@ begin
   out := pg_temp.must_fail(out, 'admin_report_detail(anon)', 'select public.admin_report_detail(1)');   -- schema 192
   out := pg_temp.must_fail(out, 'test_wall(anon)', 'select public.test_wall(gen_random_uuid(), gen_random_uuid())');   -- schema 191
   out := pg_temp.must_fail(out, 'jigi_near_meets(anon)', 'select public.jigi_near_meets(gen_random_uuid())');   -- schema 208
+  out := pg_temp.must_fail(out, 'meet_pay(anon)', 'select count(*) from public.meet_pay');   -- schema 209
+  out := pg_temp.must_fail(out, 'meetup_pay_info(anon)', 'select public.meetup_pay_info(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'meet_pay_decide(anon)', 'select public.meet_pay_decide(1, true)');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

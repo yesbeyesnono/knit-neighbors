@@ -286,11 +286,29 @@ async function tgHook(req: Request, u: J) {
     return json({ ok: true });
   }
   const text = String(u.message?.text ?? "").slice(0, 1500); if (!text) return json({ ok: true });
+  if (await meetPayReply(String(u.message?.reply_to_message?.text ?? ""), text)) return json({ ok: true });   // 참가비 모임: 신청 알림에 답장 "입금 확인되었음"·"취소" (schema 209)
   if (u.message?.reply_to_message?.message_id) { if (await supportTgReply(u.message.reply_to_message.message_id, text)) return json({ ok: true }); }
   { const m = text.match(/^#?\s*(\d+)\s*(?:번)?\s*[:：]\s*([\s\S]+)$/); if (m) { if (await supportTgReply(+m[1], m[2].trim(), true)) return json({ ok: true }); await tgSend(`문의 #${m[1]}을 찾지 못했어요. '문의'라고 보내면 대기 중인 문의 번호를 볼 수 있어요.`); return json({ ok: true }); } }
   const q = await quick(text); if (q) { await tgSend(q); return json({ ok: true }); }
   try { const r = await agent("tg", text); await tgSend(r.reply, r.pend.length ? r.pend.map((p) => [{ text: p.label, callback_data: "p:" + p.token }, { text: "취소", callback_data: "x" }]) : undefined); } catch (e) { await tgSend("지금은 답하기 어려워요(" + String((e as Error).message).slice(0, 40) + "). 버튼과 '목록' 명령은 돼요."); }
   return json({ ok: true });
+}
+// ---------- 참가비 모임의 입금 확인(schema 209, 2026-12-10 대표) ----------
+// 신청 알림(글 안의 '#신청N')에 대표가 답장: "입금 확인되었음" → 확정, "취소" → 신청 취소. 판단은 대표만 — AI 는 끼지 않는다
+async function meetPay() { const { data } = await db.rpc("meet_pay_out"); let n = 0; for (const t of (data ?? []) as string[]) { await tgSend(String(t)); n++; } return { sent: n }; }
+async function meetPayReply(replied: string, text: string) {
+  const yes = /입금\s*(이|은|을)?\s*확인|확정/.test(text), no = /취소/.test(text);
+  const m = replied.match(/#신청(\d+)/);
+  if (m) {
+    if (yes === no) { await tgSend("이 신청은 '입금 확인되었음' 또는 '취소'로 답해 주세요."); return true; }
+    const { data, error } = await db.rpc("meet_pay_decide", { p_no: +m[1], p_accept: yes });
+    await tgSend(error ? "처리하지 못했어요: " + String(error.message).slice(0, 120) : String(data)); return true;
+  }
+  if (!/^\s*입금\s*(이|은|을)?\s*확인/.test(text)) return false;
+  const { data: w } = await db.rpc("meet_pay_waiting"); const list = (w ?? []) as J[];
+  if (!list.length) { await tgSend("입금을 기다리는 신청이 없어요."); return true; }
+  if (list.length === 1) { const { data, error } = await db.rpc("meet_pay_decide", { p_no: list[0].no, p_accept: true }); await tgSend(error ? "처리하지 못했어요: " + String(error.message).slice(0, 120) : String(data)); return true; }
+  await tgSend("입금을 기다리는 분이 여러 명이에요. 어느 분인지 그 신청 알림에 '답장'으로 적어 주세요.\n" + list.map((x) => `· ${x.nick} (기한 ${x.due})`).join("\n")); return true;
 }
 async function nextItem(prefix: string) { const it = ((await tool("list_open_items", {})) as J[])[0]; if (!it) return prefix ? null : tgSend("처리할 일이 없어요."); const full = await tool("get_item", { item_id: it.id }); await sendItemCard(full, prefix); }
 
@@ -914,11 +932,11 @@ Deno.serve(async (req: Request) => {
       if (!(!!cfg?.value && req.headers.get("x-jigi-secret") === cfg.value) && !(await isAdmin(req))) return json({ error: "forbidden" }, 403);
       return json(await supTry(body));
     }
-    if (["scan", "brief", "tech", "yarn", "support", "support_followup", "support_learn", "feedback", "supporters_room", "shop_claim"].includes(route)) {
+    if (["scan", "brief", "tech", "yarn", "support", "support_followup", "support_learn", "feedback", "supporters_room", "shop_claim", "meetpay"].includes(route)) {
       const { data: cfg } = await db.from("jigi_config").select("value").eq("key", "hook_secret").single();
       const viaHook = !!cfg?.value && req.headers.get("x-jigi-secret") === cfg.value;
       if (!viaHook && !(await isAdmin(req))) return json({ error: "forbidden" }, 403);
-      return json(await ({ scan, brief, tech, yarn, support: supportScan, support_followup: supportFollowup, support_learn: supportLearn, feedback: feedbackNotify, supporters_room: supportersRoom, shop_claim: shopClaims } as J)[route]());
+      return json(await ({ scan, brief, tech, yarn, support: supportScan, support_followup: supportFollowup, support_learn: supportLearn, feedback: feedbackNotify, supporters_room: supportersRoom, shop_claim: shopClaims, meetpay: meetPay } as J)[route]());
     }
     if (!(await isAdmin(req))) return json({ error: "forbidden" }, 403);
     if (route === "status") return json({ ai: !!provider(), provider: provider()?.kind ?? null, telegram: !!env("TG_BOT_TOKEN") && !!env("TG_ADMIN_CHAT_ID"), webhook_secret: !!env("TG_WEBHOOK_SECRET") });

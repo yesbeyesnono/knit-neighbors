@@ -5032,6 +5032,7 @@ async function openMeetup(id){
   if(!m) return toast('모임을 찾을 수 없어요');
   const joined = myRoomIds.has(m.room_id), past = new Date(m.starts_at) < new Date(), full = m.capacity && (m.participant_count||0) >= m.capacity;
   let app=null; if(m.join_mode==='apply' && !past){ const { data:sm } = await sb.rpc('meetup_app_summary', { p_meetup:id }); app=sm||{}; }
+  let pay=null; if(m.join_mode==='apply' && !past){ const { data:pi } = await sb.rpc('meetup_pay_info', { p_meetup:id }); pay=pi||null; } MEET_PAY[id]=pay; if(app) app.pay=pay;   // 참가비 입금 확인 모임(schema 209)
   await meetPeopleLoad([id], 5); const people=MEET_PEOPLE[id]||null;
   let reviews=[], myReviewed=false;
   if(past){ const { data:rv } = await sb.from('posts').select('*, '+AUTHOR_SEL).eq('review_of', id).order('created_at'); reviews=rv||[]; myReviewed = reviews.some(r=>r.author_id===me.id); }
@@ -5042,7 +5043,7 @@ async function openMeetup(id){
     <b style="font-size:1.25rem">${esc(m.title)}</b>
     <div>${esc(m.place_name)}${m.address?`<div class="muted" style="font-size:.88rem">${esc(m.address)}${(()=>{ const g=parseGeo(m.location); return g?` · <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lng}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">길찾기</a>`:''; })()}</div>`:''}${m.created_by===me.id&&!past?`<div><a href="#" onclick="editMeetOpen('${m.id}');return false" style="font-size:.85rem;color:var(--ink2);text-decoration:underline">모임 수정 · 일시·장소·참가비</a></div>`:''}</div><div class="muted">${fmtWhen(m.starts_at)}${m.repeat&&m.repeat!=='once'?` · ${MREPEAT[m.repeat]}`:''}${m.duration_min?` · ${m.duration_min>=60?Math.floor(m.duration_min/60)+'시간':m.duration_min+'분'}`:''}</div>
     <div class="mcard" style="margin:0"><div class="mtags" style="margin:0">${meetupTags(m)}</div>${m.bring?`<div class="ml" style="margin-top:8px">준비물: ${esc(m.bring)}</div>`:''}</div>
-    ${(m.fee_note||m.refund_note||m.join_mode==='apply')?`<div class="card soft" style="font-size:.9rem;line-height:1.6">${m.fee?`<b>참가비 ${esc(m.fee)}</b>`:''}${m.fee_note?`<div class="muted">${esc(m.fee_note)}</div>`:''}${m.refund_note?`<div>취소·환불 · ${esc(m.refund_note)}</div>`:''}${m.join_mode==='apply'?'<div class="muted">신청하면 개설자가 확정해요. 확정된 분만 채팅방에 들어와요.</div>':''}</div>`:''}
+    ${(m.fee_note||m.refund_note||m.join_mode==='apply')?`<div class="card soft" style="font-size:.9rem;line-height:1.6">${m.fee?`<b>참가비 ${esc(m.fee)}</b>`:''}${m.fee_note?`<div class="muted">${esc(m.fee_note)}</div>`:''}${m.refund_note?`<div>취소·환불 · ${esc(m.refund_note)}</div>`:''}${pay?`${pay.note?`<div class="muted" style="font-size:.82rem">${esc(pay.note)}</div>`:''}<button type="button" class="btn o" style="margin-top:10px;border-color:var(--color-primary);color:var(--color-primary);font-weight:700" onclick="meetPayShow('${m.id}')">계좌 보기</button>`:m.join_mode==='apply'?'<div class="muted">신청하면 개설자가 확정해요. 확정된 분만 채팅방에 들어와요.</div>':''}</div>`:''}
     ${m.descr?`<div style="white-space:pre-wrap">${esc(m.descr)}</div>`:''}
     <div class="row" style="cursor:pointer" onclick="closeSheet();openProfile('${m.host?.id}')">${avatar(m.host||{})}<div><b>${esc(m.host?.nickname||'')}</b><div class="muted">주최 · ${esc(m.host?.dong_name||'')}</div></div></div>
     ${meetPeopleBox(m, people)}
@@ -5050,17 +5051,29 @@ async function openMeetup(id){
 }
 // 참가비가 있는 모임(schema 109): 신청 → 개설자 확정
 function meetApplyBtn(m, app){ const st=app?.mine;
-  if(st==='applied') return `<button class="btn o" disabled>신청했어요 · 개설자 확정을 기다리는 중</button><button class="btn o" onclick="cancelMeetApply('${m.id}')">신청 취소</button>`;
+  if(st==='applied') return `<button class="btn o" disabled>${app?.pay?'신청했어요 · 입금 확인을 기다리는 중':'신청했어요 · 개설자 확정을 기다리는 중'}</button><button class="btn o" onclick="cancelMeetApply('${m.id}')">신청 취소</button>`;
   if(st==='rejected') return `<button class="btn o" disabled>이번 모임은 참여가 어려워요</button>`;
-  return `<button class="btn" onclick="applyMeetup('${m.id}')">참여 신청</button><div class="muted" style="text-align:center;font-size:.82rem">개설자가 확정하면 채팅방이 열려요</div>`; }
+  if(app?.pay?.closed) return `<button class="btn o" disabled>신청이 마감됐어요</button><div class="muted" style="text-align:center;font-size:.82rem">자리가 나면 다시 신청할 수 있어요</div>`;
+  return `<button class="btn" onclick="applyMeetup('${m.id}')">참여 신청</button><div class="muted" style="text-align:center;font-size:.82rem">${app?.pay?'입금이 확인되면 확정되고 모임 채팅방이 열려요':'개설자가 확정하면 채팅방이 열려요'}</div>`; }
 function applyMeetup(id){ openSheet(`<b style="font-size:1.1rem">참여를 신청할까요?</b>
-    <div class="muted" style="font-size:.88rem;line-height:1.55">개설자에게 신청 알림이 가요. 개설자가 확정하면 알림이 오고 모임 채팅방이 열려요. 참가비 안내는 채팅방에서 받아요.</div>
+    <div class="muted" style="font-size:.88rem;line-height:1.55">${MEET_PAY[id]?'신청하면 참가비 입금 계좌를 바로 보여 드려요. 입금이 확인되면 확정을 알려 드리고 모임 채팅방이 열려요.':'개설자에게 신청 알림이 가요. 개설자가 확정하면 알림이 오고 모임 채팅방이 열려요. 참가비 안내는 채팅방에서 받아요.'}</div>
     <label class="f">개설자에게 한마디 (선택)<input id="maNote" maxlength="200" placeholder="예: 안녕하세요, 같이 뜨고 싶어요"></label>
     <button class="btn" id="maGo" onclick="confirmApplyMeetup('${id}')">신청하기</button><button class="btn o" onclick="openMeetup('${id}')">다시 볼게요</button>`, 'c'); }
 async function confirmApplyMeetup(id){ const note=$('#maNote').value.trim(); await loadBanned(); if(hasBanned(note)) return toast('커뮤니티 가이드라인에 맞지 않는 표현이 있어요');
   $('#maGo').disabled=true; const { error } = await sb.rpc('meetup_apply', { p_meetup:id, p_note:note||null });
   if(error){ const b=$('#maGo'); if(b) b.disabled=false; return toast(error.message.replace(/^.*?: /,'')); }
+  if(MEET_PAY[id]){ toast('신청했어요 · 참가비를 입금해 주세요'); await openMeetup(id); return meetPayShow(id); }
   toast('신청했어요 · 개설자가 확정하면 알려 드릴게요'); openMeetup(id); }
+// 참가비 입금 확인 모임(시안 meet_xmas_v2, schema 209): [계좌 보기] — 계좌는 서버(meet_pay)에서만 받아 온다
+const MEET_PAY={};
+function meetPayShow(id){ const p=MEET_PAY[id]; if(!p) return;
+  openSheet(`<b style="font-size:1.1rem">참가비 입금 계좌</b>
+    <div class="card soft" style="margin:0;line-height:1.5"><div class="muted" style="font-size:.85rem">${esc(p.bank)}</div><b style="font-size:1.2rem;letter-spacing:.02em;display:block">${esc(p.acct)}</b><div class="muted" style="font-size:.85rem">예금주 ${esc(p.holder)} · ${esc(p.amount)}</div></div>
+    <div class="muted" style="font-size:.88rem;line-height:1.55"><b style="color:var(--ink)">신청한 닉네임과 입금자 이름이 다르면</b> 지기 채팅에 입금자 이름을 알려 주세요.</div>
+    <div class="muted" style="font-size:.88rem;line-height:1.55">${p.due?`${esc(p.due)}까지 입금해 주세요. `:''}신청 이후 1시간 이내에 입금하지 않으면 신청 취소 됩니다.</div>
+    <div style="display:flex;gap:8px"><button class="btn o" style="flex:1" onclick="openMeetup('${id}')">닫기</button><button class="btn" style="flex:1.4" data-a="${esc(p.acct)}" onclick="meetPayCopy(this.dataset.a)">계좌번호 복사</button></div>`, 'c'); }
+async function meetPayCopy(t){ try{ await navigator.clipboard.writeText(t); toast('계좌번호를 복사했어요'); }
+  catch(e){ try{ const x=document.createElement('textarea'); x.value=t; x.style.cssText='position:fixed;opacity:0'; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); toast('계좌번호를 복사했어요'); }catch(e2){ toast('복사하지 못했어요. 길게 눌러 복사해 주세요'); } } }
 async function cancelMeetApply(id){ const { error } = await sb.rpc('meetup_cancel_apply', { p_meetup:id }); if(error) return toast(error.message.replace(/^.*?: /,'')); toast('신청을 취소했어요'); openMeetup(id); }
 async function openMeetApplicants(id){ const { data, error } = await sb.rpc('meetup_applicants', { p_meetup:id }); if(error) return toast(error.message.replace(/^.*?: /,''));
   const rows=data||[]; const wait=rows.filter(r=>r.status==='applied').length;
