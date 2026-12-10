@@ -47,7 +47,7 @@ function recv(m) {
     const w = JSON.stringify(m.w || {}).slice(0, 120); if (w !== P.w) { P.w = w; try { P.av.setOutfit(o.outfit(m.w || {})); } catch (e) {} }
     const s = Number.isInteger(m.s) ? o.seats[m.s] : null;
     if (s !== P.seat) { if (P.seat && P.seat.taken === P) P.seat.taken = null; P.seat = s || null; if (s && !s.taken) s.taken = P; }
-    if (P.av.setBusy) P.av.setBusy(s && s.area !== 'city' ? '함께 뜨는 중' : '');
+    if (P.av.setBusy) P.av.setBusy(s && s.kind !== 'bench' ? '함께 뜨는 중' : '');
     if (P.fresh) { P.fresh = false; P.av.group.position.set(P.tx, P.ty, P.tz); P.av.group.rotation.y = P.tr; if (m.hi) send(true); }
   } else if (m.t === 'c') { const t = clean(m.text, 120); if (t && P.a === o.area()) { P.av.say(t); o.log(P.name, t); } }
   else if (m.t === 'e') { if (m.e === 'wave') { P.av.wave(); if (P.a === o.area()) P.av.say('안녕하세요 🧶', 2.5); } }
