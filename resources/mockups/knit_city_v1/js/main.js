@@ -68,7 +68,7 @@ for (const [spot, name, top] of [[W.npcSpots.keeper, '점원', 's9'], [W.npcSpot
 
 // ---------- 부딪힘
 function blocked(x, z, area) {
-  if (area === 'city') { if (x * x + z * z > 41 * 41 && !W.streets.some(s => { const sv = x * s.dx + z * s.dz, l = x * s.rx + z * s.rz; return sv > 20 && sv < 87.6 && Math.abs(l) < 3.4; }) && !(W.xst || []).some(s => { if (s.reg !== S.region) return false; const sv = x * s.dx + z * s.dz, l = x * s.rx + z * s.rz; return sv > 20 && sv < s.s1 && Math.abs(l) < (sv < s.s0 ? 3.4 : s.hw); })) return true; }
+  if (area === 'city') { if (x * x + z * z > 41 * 41 && !W.streets.some(s => { const sv = x * s.dx + z * s.dz, l = x * s.rx + z * s.rz; return sv > 20 && sv < 87.6 && Math.abs(l) < 3.4; }) && !(W.xwalk || []).some(f => f(x, z, S.region))) return true; }
   else { const b = W.interiors[area].bounds; if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) return true; }
   for (const c of W.colliders) { if ((c.area || 'city') !== area || (c.reg && c.reg !== S.region)) continue; const dx = x - c.x, dz = z - c.z, r = c.r + 0.32; if (dx * dx + dz * dz < r * r) return true; }
   for (const b of W.boxes) { if ((b.area || 'city') !== area) continue; const dx = x - b.x, dz = z - b.z, cs = Math.cos(b.rot), sn = Math.sin(b.rot), lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; if (Math.abs(lx) < b.hw + 0.3 && Math.abs(lz) < b.hd + 0.3) return true; }
