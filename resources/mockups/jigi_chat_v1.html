@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지기 채팅 화면 시안 v1</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#22362A;padding:18px 14px 26px}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0 0 6px;line-height:1.55}
+.rule{background:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.65;margin:10px 0 0}
+.rule b{color:var(--color-primary)}
+h2{font-size:13.5px;margin:26px 0 4px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 10px;line-height:1.55}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.55}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--color-primary-light);color:var(--color-primary-dark);margin-left:4px}
+.ph{border-radius:18px;overflow:hidden;background:#fff}
+.top{background:#22362A;color:#fff;display:flex;align-items:center;gap:12px;padding:13px 14px;font-size:16px;font-weight:700}
+.top .bk{font-size:20px;font-weight:400}.top .t{flex:1}
+.top .n{font-size:11px;font-weight:700;margin-left:6px;background:rgba(255,255,255,.18);border-radius:7px;padding:2px 6px;vertical-align:1px}
+.msgs{padding:14px 10px 16px;display:flex;flex-direction:column;gap:5px;background:var(--color-bg)}
+.in{display:flex;gap:8px;align-items:center;padding:9px 10px;border-top:1px solid #e6e3da;background:#fff}
+.in .pl{width:34px;height:34px;border-radius:50%;background:#ECE9E0;display:grid;place-items:center;font-size:19px}
+.in .tx{flex:1;background:#ECE9E0;border-radius:99px;padding:9px 14px;font-size:13.5px;color:#8a9085}
+.in .sd{width:34px;height:34px;border-radius:50%;background:var(--color-primary);color:#fff;display:grid;place-items:center;font-size:16px}
+/* 지금 */
+.ob{max-width:76%;background:#fff;border:1px solid #e3e0d6;border-radius:20px;padding:9px 14px;font-size:16px;line-height:1.3;align-self:flex-start}
+.ob .who{display:block;font-size:12px;color:#7b8477;margin:0 0 2px 2px}
+.ob.me{align-self:flex-end;background:var(--color-primary);color:#fff;border-color:transparent}
+.ob.pic{padding:5px}.pic .im{width:150px;height:150px;border-radius:15px;background:linear-gradient(135deg,#f3c9d3,#e9a9bb);display:grid;place-items:center;font-size:44px}
+/* 바꾼 모양 */
+.row{display:flex;gap:7px;align-items:flex-start}
+.row.me{justify-content:flex-end}
+.av{flex:none;width:36px;height:36px;border-radius:14px;display:grid;place-items:center;font-size:18px;background:#DDE8D6}
+.col{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:80%}
+.nm{font-size:11.5px;font-weight:600;margin:0 0 0 3px;color:var(--color-text-muted)}
+.nm em{font-style:normal;font-size:9.5px;font-weight:800;background:var(--color-primary-light);color:var(--color-primary-dark);border-radius:6px;padding:1px 5px;margin-left:4px}
+.ln{display:flex;align-items:flex-end;gap:5px}
+.row.me .ln{flex-direction:row-reverse}
+.b{background:#fff;border-radius:18px;padding:10px 14px;font-size:14.5px;line-height:1.6;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.b,.ob{word-break:keep-all;overflow-wrap:anywhere}.b p{margin:0}.b p+p{margin-top:8px}
+.b .path{font-weight:700;color:var(--color-primary-dark);background:var(--color-primary-light);border-radius:7px;padding:1px 6px;white-space:nowrap}
+.b .go{display:block;margin-top:10px;text-align:center;background:var(--color-primary);color:#fff;font-weight:700;font-size:13.5px;border-radius:11px;padding:9px}
+.row.me .b{background:var(--color-primary);color:#fff}
+.b.pic{padding:5px}
+.tm{flex:none;font-size:10px;white-space:nowrap;padding-bottom:2px;color:#8a9085}
+.dayline{align-self:center;font-size:10.5px;border-radius:99px;padding:3px 11px;margin:2px 0 6px;background:rgba(34,54,42,.08);color:var(--color-text-muted)}
+.gap{height:6px}
+.newline{display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:10.5px;font-weight:700;color:var(--color-primary)}.newline:before,.newline:after{content:'';flex:1;height:1px;background:var(--color-primary);opacity:.45}
+/* 기다리는 표시 */
+.wait{display:flex;align-items:center;gap:9px}
+.dots{display:inline-flex;gap:4px}
+.dots s{width:7px;height:7px;border-radius:50%;background:#9fb0a2;display:block}
+.dots s:nth-child(2){background:#7f9585}.dots s:nth-child(3){background:#5f7a67}
+.wait span{font-size:12.5px;color:var(--color-text-muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cmp div{background:#fff;border-radius:12px;padding:9px 10px;font-size:11.5px;line-height:1.5}
+.cmp b{display:block;font-size:12px;margin-bottom:2px}
+</style></head><body>
+<h1>뜨개동네 지기 채팅 — 읽기 편하게 · 기다리는 표시</h1>
+<p class="lead">지기 AI 가 직접 답하게 되면서 답이 길어졌습니다. 글 모양을 다듬고, 답을 준비하는 동안 표시를 보여 줍니다.</p>
+<div class="rule">· 답을 기다리는 동안 <b>점 세 개 + 한마디</b>("사진을 보고 있어요")<br>· 긴 답은 <b>문단을 나눠</b> 보여 주고 줄 사이를 넓힘<br>· 어디를 누르는지는 <b>눈에 띄게</b>, 바로 가는 <b>버튼</b>도 함께<br>· 지기 얼굴·이름은 말풍선 위로, 옆에 <b>보낸 시간</b>(콘솔에는 이미 있음)<br>· 다시 들어왔을 때 <b>'여기부터 새 메시지'</b> 선</div>
+
+<h2><i>1</i>지금</h2>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">뜨개동네 지기</span></div>
+  <div class="msgs">
+    <div class="ob me pic"><div class="im">🧶</div></div>
+    <div class="ob"><span class="who">지기 AI</span>고운 분홍빛 작품, 한창 뜨고 계시네요. 이 채팅에 올린 사진은 운영팀만 볼 수 있어서 이웃에게는 보이지 않아요. 아래 가운데 ＋ 버튼을 누르고 '뜨개 일기'를 고른 뒤 작품 이름만 적으면 바로 시작되니, 거기에 사진을 올려 보세요.</div>
+  </div>
+  <div class="in"><span class="pl">+</span><span class="tx">메시지 입력</span><span class="sd">↑</span></div>
+</div>
+<p class="note">· 사진을 보내고 답이 올 때까지 화면에 아무 표시가 없음(5~20초)<br>· 긴 답이 한 덩어리라 어디를 누르라는 건지 찾기 어려움<br>· 글이 크고 줄 사이가 좁음 · 보낸 시간이 없음</p>
+
+<h2><i>2</i>기다리는 동안 <span class="tag">새로</span></h2>
+<p class="why">보내자마자 지기 줄에 점 세 개가 움직입니다. 답이 오면 그 자리가 답으로 바뀝니다.</p>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">뜨개동네 지기<span class="n">AI</span></span></div>
+  <div class="msgs">
+    <div class="dayline">12월 10일 목요일</div>
+    <div class="row me"><div class="col"><div class="ln"><div class="b pic"><div class="pic"><div class="im">🧶</div></div></div><span class="tm">오후 2:14</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">뜨개동네 지기<em>AI</em></div>
+      <div class="ln"><div class="b wait"><span class="dots"><s></s><s></s><s></s></span><span>사진을 보고 있어요</span></div></div></div></div>
+  </div>
+  <div class="in"><span class="pl">+</span><span class="tx">메시지 입력</span><span class="sd">↑</span></div>
+</div>
+<div class="cmp">
+  <div><b>글을 보냈을 때</b>점 세 개 + "답을 쓰고 있어요"</div>
+  <div><b>사진을 보냈을 때</b>점 세 개 + "사진을 보고 있어요"</div>
+</div>
+<p class="note">· 기다리는 동안에도 이어서 글을 쓸 수 있음(막지 않음)<br>· 40초가 지나도 답이 없으면 표시를 거둠(대표에게 넘어간 건일 수 있음)<br>· 감사 인사처럼 답이 없는 말에는 2~3초 보이다 사라짐</p>
+
+<h2><i>3</i>바꾼 모양 — 답이 왔을 때</h2>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">뜨개동네 지기<span class="n">AI</span></span></div>
+  <div class="msgs">
+    <div class="dayline">12월 10일 목요일</div>
+    <div class="row me"><div class="col"><div class="ln"><div class="b pic"><div class="pic"><div class="im">🧶</div></div></div><span class="tm">오후 2:14</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">뜨개동네 지기<em>AI</em></div>
+      <div class="ln"><div class="b"><p>고운 분홍빛 작품, 한창 뜨고 계시네요.</p><p>이 채팅에 올린 사진은 운영팀만 볼 수 있어서 이웃에게는 보이지 않아요.</p><p>뜨는 중인 작품은 <span class="path">＋ › 뜨개 일기</span>에서 작품 이름만 적으면 바로 시작돼요.</p><span class="go">뜨개 일기 시작하기</span></div><span class="tm">오후 2:14</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row me"><div class="col"><div class="ln"><div class="b">아하 감사합니다~</div><span class="tm">오후 2:16</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">뜨개동네 지기<em>AI</em></div>
+      <div class="ln"><div class="b">네, 감사합니다. 오늘도 즐거운 뜨개 되세요.</div><span class="tm">오후 2:16</span></div></div></div>
+  </div>
+  <div class="in"><span class="pl">+</span><span class="tx">메시지 입력</span><span class="sd">↑</span></div>
+</div>
+<p class="note">· 글 크기 16 → 14.5, 줄 사이 1.3 → 1.6, 문장 묶음 사이를 띄움<br>· 누르는 길(＋ › 뜨개 일기)은 연한 녹색 바탕으로<br>· 그 화면으로 바로 가는 버튼은 앱이 아는 화면일 때만 붙음(인증 · 내 뜨개 단계 · 지도 · 모임 · 실함 · 작가 신청 · 가게 등록). 뜨개 일기 버튼은 앱에 연결을 더해야 해서 다음 앱 버전부터<br>· 대표님이 직접 쓴 답은 이름 옆에 'AI' 표시가 없음</p>
+
+<h2><i>4</i>대표에게 넘어간 문의</h2>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">뜨개동네 지기<span class="n">AI</span></span></div>
+  <div class="msgs">
+    <div class="row me"><div class="col"><div class="ln"><div class="b">알림을 눌러도 숫자가 안 없어져요</div><span class="tm">오후 4:02</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">뜨개동네 지기<em>AI</em></div>
+      <div class="ln"><div class="b"><p>확인해도 숫자가 남아 있으니 많이 불편하셨겠어요.</p><p>문의가 접수되었습니다.</p></div><span class="tm">오후 4:02</span></div></div></div>
+  </div>
+  <div class="in"><span class="pl">+</span><span class="tx">메시지 입력</span><span class="sd">↑</span></div>
+</div>
+<p class="note">· 문구는 지금 그대로, 모양만 같음</p>
+
+<h2><i>5</i>다시 들어왔을 때 <span class="tag">새로</span></h2>
+<p class="why">안 읽은 글이 시작되는 곳에 선을 긋고, 그 선이 화면 위쪽에 오도록 열립니다.</p>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">뜨개동네 지기<span class="n">AI</span></span></div>
+  <div class="msgs">
+    <div class="dayline">12월 9일 수요일</div>
+    <div class="row me"><div class="col"><div class="ln"><div class="b">서포터즈 신청</div><span class="tm">오후 8:40</span></div></div></div>
+    <div class="gap"></div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">뜨개동네 지기<em>AI</em></div>
+      <div class="ln"><div class="b">신청해 주셔서 고마워요. 1기 서포터즈로 이름을 올려 둘게요.</div><span class="tm">오후 8:40</span></div></div></div>
+    <div class="newline">여기부터 새 메시지</div>
+    <div class="dayline">12월 10일 목요일</div>
+    <div class="row"><div class="av">🧶</div><div class="col"><div class="nm">뜨개동네 지기</div>
+      <div class="ln"><div class="b"><p>안녕하세요, knitup 입니다.</p><p>첫 만남 날짜가 정해지면 이 채팅으로 알려 드릴게요.</p></div><span class="tm">오전 10:05</span></div></div></div>
+  </div>
+  <div class="in"><span class="pl">+</span><span class="tx">메시지 입력</span><span class="sd">↑</span></div>
+</div>
+<p class="note">· 날짜가 바뀌면 가운데에 날짜 한 줄<br>· 선은 그 방을 한 번 보고 나가면 사라짐<br>· 뜨친 대화방·단체방에도 같은 선과 시간을 넣을지는 채팅방 모양 시안(chat_room_look_v1)과 함께 정하면 됨</p>
+</body></html>
