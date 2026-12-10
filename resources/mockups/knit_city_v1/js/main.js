@@ -108,13 +108,15 @@ $('sheetWrap').addEventListener('click', e => { if (e.target === $('sheetWrap'))
 function place(b, s) { $('placeB').textContent = b; $('placeS').textContent = s || ''; $('place').classList.add('on'); clearTimeout(place.t); place.t = setTimeout(() => $('place').classList.remove('on'), 2600); }
 function log(who, text) { const d = document.createElement('div'); d.innerHTML = `<b>${who}</b>`; d.append(text); $('log').append(d); while ($('log').children.length > 4) $('log').firstChild.remove(); setTimeout(() => d.remove(), 9000); }
 function setCoins(n) { const from = S.coins; S.coins = n; const t0 = performance.now(); $('coin').classList.remove('bump'); void $('coin').offsetWidth; $('coin').classList.add('bump'); (function f() { const k = Math.min(1, (performance.now() - t0) / 600); $('coinN').textContent = Math.round(from + (n - from) * k); if (k < 1) requestAnimationFrame(f); })(); }
-const WALK = [['look', '이웃이 입은 작품 구경하기'], ['try', '마음에 드는 작품 입어 보기'], ['pat', '도안 하나 사 보기'], ['knit', '공방에서 함께 뜨기'], ['yarn', '실 가게에서 실 담기'], ['run', '런웨이 걷기']];
+// 2026-12-10 대표: 구매(실타래·바구니·도안 사기·실 가게·도안 서점)는 나중에 보여 준다 — 지금은 숨김. 시안에서 다시 보려면 주소에 ?shop=1
+const SHOP = new URLSearchParams(location.search).has('shop'); if (!SHOP) document.documentElement.classList.add('noshop');
+const WALK = [['look', '이웃이 입은 작품 구경하기'], ['try', '마음에 드는 작품 입어 보기'], ['pat', '도안 하나 사 보기'], ['knit', '공방에서 함께 뜨기'], ['yarn', '실 가게에서 실 담기'], ['run', '런웨이 걷기']].filter(w => SHOP || (w[0] !== 'pat' && w[0] !== 'yarn'));
 function walk(k) { if (k) S.walk.add(k); $('walkN').textContent = `${S.walk.size}/${WALK.length}`; $('walkL').innerHTML = WALK.map(([id, t]) => `<li class="${S.walk.has(id) ? 'ok' : ''}"><i></i>${t}</li>`).join(''); if (k && S.walk.size === WALK.length && !S.walkDone) { S.walkDone = true; setTimeout(() => { toast('마을을 한 바퀴 다 도셨어요 🧶'); burst(player.group.position, 14); }, 900); } }
 walk(); $('walk').querySelector('h4').onclick = () => $('walk').classList.toggle('fold'); if (innerWidth < 640) $('walk').classList.add('fold');
 
 // ---------- 작품 · 구매
 const thumb = it => itemThumb(it), kindKo = { top: '옷', hat: '모자', scarf: '목도리', bag: '가방' };
-const itRow = (it, sub) => `<div class="it" data-a="item" data-v="${it.id}"><img src="${thumb(it)}" alt=""><div><b>${it.name}</b><small>${sub || `${it.maker}님이 뜬 ${kindKo[it.kind]} · ${it.took}`}</small><span class="tg">도안 🧶 ${it.pat}</span></div><span class="go">›</span></div>`;
+const itRow = (it, sub) => `<div class="it" data-a="item" data-v="${it.id}"><img src="${thumb(it)}" alt=""><div><b>${it.name}</b><small>${sub || `${it.maker}님이 뜬 ${kindKo[it.kind]} · ${it.took}`}</small>${SHOP ? `<span class="tg">도안 🧶 ${it.pat}</span>` : ''}</div><span class="go">›</span></div>`;
 function focusOn(n) { const g = n.av.group; S.focus = n; n.wait = 99; const p = player.group.position; g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z); n.av.wave(); }
 S.friends = new Set(); S.asked = new Set();
 function openNpc(n) {
@@ -124,12 +126,13 @@ function openNpc(n) {
 function openItem(id) {
   const it = I[id], mine = S.mine.has(id), has = S.pats.has(id), on = S.worn[it.kind] === id, trying = S.tryOn[it.kind] === id, zc = it.crop || [0.3, 0.3, 0.4, 0.4];
   const zoom = it.photo ? `<div class="zl">편물 가까이</div><div class="zoom" style="background-image:url('${it.photo}');background-size:${Math.round(100 / (zc[2] * 0.45))}%;background-position:${Math.round((zc[0] + zc[2] / 2) * 100)}% ${Math.round((zc[1] + zc[3] / 2) * 100)}%"></div>` : '';
+  const buyHtml = SHOP ? `<div class="buy"><button class="btn p" data-a="buyPat" data-v="${id}" ${has ? 'disabled' : ''}>${has ? '도안 보유 중' : `도안 사기<b>🧶 ${it.pat}</b>`}</button><button class="btn" data-a="addKit" data-v="${id}">키트 담기 (실+도안)<b>${won(it.kit)}</b></button></div>
+    <p class="note">옷 자체는 살 수 없어요. <b>도안이나 키트를 사서 직접 뜨고 인증하면</b> 내 옷장에 들어와요. 도안은 실타래로 바로, 키트는 집으로 배송돼요.</p>` : '<p class="note">직접 뜨고 인증하면 내 옷장에 들어와요.</p>';
   sheet(it.name, mine ? '내가 인증한 작품' : `${it.maker}님의 인증 작품`, `<div class="hero"><img src="${thumb(it)}" alt=""><div class="lk">♥ ${it.likes}</div>${zoom}</div>
     <div class="meta"><div><small>걸린 시간</small>${it.took}</div><div><small>난이도</small>뜨개 ${it.lv}단계</div><div style="grid-column:1/3"><small>쓴 실</small>${it.yarn}</div></div>
-    ${mine ? `<button class="btn p big" style="width:100%" data-a="wear" data-v="${id}">${on ? '벗기' : '입기'}</button><p class="note">내가 인증한 작품이라 언제든 입을 수 있어요. 이웃이 이 작품의 도안·키트를 사면 수익이 쌓여요.</p>`
+    ${mine ? `<button class="btn p big" style="width:100%" data-a="wear" data-v="${id}">${on ? '벗기' : '입기'}</button><p class="note">내가 인증한 작품이라 언제든 입을 수 있어요.${SHOP ? ' 이웃이 이 작품의 도안·키트를 사면 수익이 쌓여요.' : ''}</p>`
       : `<button class="btn ${trying ? '' : 'b'} big" style="width:100%" data-a="try" data-v="${id}">${trying ? '입어 보기 끝내기' : '내 캐릭터에 입어 보기'}</button>
-    <div class="buy"><button class="btn p" data-a="buyPat" data-v="${id}" ${has ? 'disabled' : ''}>${has ? '도안 보유 중' : `도안 사기<b>🧶 ${it.pat}</b>`}</button><button class="btn" data-a="addKit" data-v="${id}">키트 담기 (실+도안)<b>${won(it.kit)}</b></button></div>
-    <p class="note">옷 자체는 살 수 없어요. <b>도안이나 키트를 사서 직접 뜨고 인증하면</b> 내 옷장에 들어와요. 도안은 실타래로 바로, 키트는 집으로 배송돼요.</p>`}`);
+    ${buyHtml}`}`);
 }
 const ACT = {
   close: closeSheet, item: openItem,
@@ -175,7 +178,7 @@ function openWeb() {
 function openCloset(tab = 'mine') {
   S.closet = tab; cam.ty = player.face; cam.td = innerWidth < 900 ? 6.4 : 5.4; cam.tp = 0.14;
   const cur = { ...S.worn, ...S.tryOn }, slot = k => `<div>${kindKo[k]}<b>${cur[k] && I[cur[k]] ? I[cur[k]].name : '—'}</b></div>`;
-  const cell = (it, cls = '') => `<div class="cell ${cur[it.kind] === it.id ? 'on' : ''} ${cls}" data-a="${S.mine.has(it.id) ? 'wear' : 'item'}" data-v="${it.id}"><img src="${thumb(it)}" alt=""><b>${it.name}</b>${S.mine.has(it.id) ? '' : `<small>${S.pats.has(it.id) ? '도안 보유' : '🧶 ' + it.pat}</small>`}</div>`;
+  const cell = (it, cls = '') => `<div class="cell ${cur[it.kind] === it.id ? 'on' : ''} ${cls}" data-a="${S.mine.has(it.id) ? 'wear' : 'item'}" data-v="${it.id}"><img src="${thumb(it)}" alt=""><b>${it.name}</b>${S.mine.has(it.id) || !SHOP ? '' : `<small>${S.pats.has(it.id) ? '도안 보유' : '🧶 ' + it.pat}</small>`}</div>`;
   let body;
   if (tab === 'mine') body = `<div class="grid">${ITEMS.filter(i => S.mine.has(i.id)).map(i => cell(i)).join('')}<div class="cell" style="display:grid;place-items:center;background:none;border:3px dashed #C9D3C4" data-a="newWork"><b style="color:#6A7566">＋<br>새 작품<br>인증하기</b></div></div><p class="note">옷장에는 <b>내가 떠서 인증한 작품</b>만 들어와요. 인증할 때 올린 사진의 무늬·색이 그대로 옷이 돼요.</p>`;
   else if (tab === 'pat') body = S.pats.size ? `<div class="grid">${[...S.pats].map(id => cell(I[id], 'lock')).join('')}</div><p class="note">도안을 가진 작품이에요. 다 뜨고 인증하면 '내 작품'으로 옮겨져요.</p>` : `<p class="note" style="text-align:center;padding:26px 0">아직 산 도안이 없어요.<br>이웃이 입은 작품을 눌러 도안을 구해 보세요.</p>`;
@@ -183,7 +186,7 @@ function openCloset(tab = 'mine') {
     const chip = k => (v, on) => `<button class="btn ${on ? 'p' : 'line'}" data-a="look" data-v="${k}:${v[0]}">${v[1]}</button>`, dot = k => (v, on) => `<button data-a="look" data-v="${k}:${v[0]}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${on ? '#3E6B48' : '#fff'};background:${v[0]};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`;
     body = row('머리 모양', 'hairStyle', [['bob', '단발'], ['long', '긴 머리'], ['bun', '똥머리'], ['pony', '묶음'], ['twin', '양갈래']], chip('hairStyle')) + row('머리 색', 'hair', ['#2E2A28', '#4A3A30', '#6B4A3A', '#8A6A4A', '#B98B5A', '#A85A4A', '#7A6A9A'].map(c => [c]), dot('hair')) + row('피부', 'skin', ['#FBE3D0', '#F4D3B8', '#E3B894', '#B98566'].map(c => [c]), dot('skin')) + row('바지', 'pants', ['#59657A', '#3F4756', '#7A6A5A', '#4E5A4A', '#B9A7C9', '#E9DFCB'].map(c => [c]), dot('pants')) + '<p class="note">얼굴·머리는 자유롭게, 옷은 <b>내가 뜬 작품</b>으로. 그래서 마을의 모든 옷에는 이야기가 있어요.</p>'; }
   else body = people.filter(p => p.home).map(n => `<div class="it" data-a="tryAll" data-v="${n.id}">${Object.values(n.av.outfit).filter(Boolean).slice(0, 2).map(it => `<img src="${thumb(it)}" style="width:58px;height:58px" alt="">`).join('')}<div><b>${n.name}님 코디</b><small>${Object.values(n.av.outfit).filter(Boolean).map(i => i.name).join(' + ')}</small><span class="tg">통째로 입어 보기</span></div></div>`).join('');
-  sheet('내 옷장', `인증 작품 ${S.mine.size}개 · 도안 ${S.pats.size}개`, `<div class="slots">${['top', 'hat', 'scarf', 'bag'].map(slot).join('')}</div><div class="tabs"><button class="${tab === 'mine' ? 'on' : ''}" data-a="tab" data-v="mine">내 작품</button><button class="${tab === 'pat' ? 'on' : ''}" data-a="tab" data-v="pat">뜨는 중·도안</button><button class="${tab === 'fit' ? 'on' : ''}" data-a="tab" data-v="fit">이웃 코디</button><button class="${tab === 'look' ? 'on' : ''}" data-a="tab" data-v="look">모습</button></div>${body}`, { side: true, onClose: () => { S.closet = null; cam.td = D0(); cam.tp = 0.34; } });
+  sheet('내 옷장', SHOP ? `인증 작품 ${S.mine.size}개 · 도안 ${S.pats.size}개` : `인증 작품 ${S.mine.size}개`, `<div class="slots">${['top', 'hat', 'scarf', 'bag'].map(slot).join('')}</div><div class="tabs"><button class="${tab === 'mine' ? 'on' : ''}" data-a="tab" data-v="mine">내 작품</button>${SHOP ? `<button class="${tab === 'pat' ? 'on' : ''}" data-a="tab" data-v="pat">뜨는 중·도안</button>` : ''}<button class="${tab === 'fit' ? 'on' : ''}" data-a="tab" data-v="fit">이웃 코디</button><button class="${tab === 'look' ? 'on' : ''}" data-a="tab" data-v="look">모습</button></div>${body}`, { side: true, onClose: () => { S.closet = null; cam.td = D0(); cam.tp = 0.34; } });
 }
 ACT.look = v => { const [k, val] = v.split(':'); player.restyle({ [k]: val }); openCloset('look'); };
 ACT.newWork = () => toast('knitup 앱의 완성작품 인증으로 이어져요');
@@ -297,7 +300,7 @@ function rndFit() { const by = k => ITEMS.filter(i => i.kind === k && !ME.mine.i
 const KIND = { studio: '공방', yarn: '실 가게', cafe: '뜨개 카페' };
 function openShop(sh) {
   if (sh.type === 'home') return sh.mine ? enter('home', sh) : toast(`${sh.name} · 뜨친이 초대하면 들어갈 수 있어요`);
-  S.shop = sh; sheet(sh.name, `${sh.st} · ${KIND[sh.type]}`, `<div class="meta"><div><small>지금</small>${sh.now}명 뜨는 중</div><div><small>오늘 모임</small>${sh.meet}개</div></div><div class="buy"><button class="btn p" data-a="shopIn">들어가기</button><button class="btn" data-a="shopFollow">소식 받기</button></div><p class="note">이 자리에는 <b>그 지역의 실제 ${KIND[sh.type]}</b>가 들어와요. 가게마다 모임을 열고, 실·도안·키트를 팔 수 있어요.</p>`);
+  S.shop = sh; sheet(sh.name, `${sh.st} · ${KIND[sh.type]}`, `<div class="meta"><div><small>지금</small>${sh.now}명 뜨는 중</div><div><small>오늘 모임</small>${sh.meet}개</div></div><div class="buy"><button class="btn p" data-a="shopIn">들어가기</button><button class="btn" data-a="shopFollow">소식 받기</button></div><p class="note">이 자리에는 <b>그 지역의 실제 ${KIND[sh.type]}</b>가 들어와요. ${SHOP ? '가게마다 모임을 열고, 실·도안·키트를 팔 수 있어요.' : '가게마다 모임을 열 수 있어요.'}</p>`);
 }
 ACT.shopIn = () => { const sh = S.shop; closeSheet(); enter(sh.type, sh); };
 ACT.shopFollow = () => toast('새 모임이 열리면 알려 드릴게요');
@@ -345,7 +348,7 @@ function findAct() {
   const p = player.group.position; let best = null, bd = 1.5;
   for (const s of W.seats) { if (s.area !== S.area || s.taken) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = s; } }
   if (best) return { label: best.area === 'city' ? '벤치에 앉기' : '앉아서 함께 뜨기', fn: () => sit(best), key: best };
-  for (const z of W.zones) { if (z.area !== S.area || Math.hypot(p.x - z.x, p.z - z.z) > z.r) continue;
+  for (const z of W.zones) { if (z.area !== S.area || Math.hypot(p.x - z.x, p.z - z.z) > z.r) continue; if (!SHOP && (z.id === 'yarn' || z.id === 'books')) continue;
     const fn = z.id === 'exit' ? leave : z.id === 'shop' ? () => openShop(z.shop) : z.id === 'books' ? openBooks : z.id === 'closet' ? () => openCloset() : z.id === 'runway' ? runway : () => enter(z.id);
     return { label: z.label, fn, key: z, g: z.id === 'exit' }; }
   return null;
