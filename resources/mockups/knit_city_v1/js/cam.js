@@ -59,7 +59,7 @@ const CSS = `#camBox{--st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(s
 .ct i{position:absolute;inset:0;display:none;place-items:center;color:#DDE8D6;font:600 12px "Noto Sans KR";font-style:normal;text-align:center;line-height:1.5}.ct.off i{display:grid}
 .ct b{position:absolute;left:8px;top:8px;max-width:70%;background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct u{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#4CC36B;display:none;text-decoration:none}.ct.mic u{display:block}
-#camBig .ct.me{outline:0}
+#camBig .ct.me,.cpg.n1 .ct.me{outline:0}
 #camBig .ct b{left:14px;top:calc(var(--st) + 46px);background:none;padding:0;border-radius:0;font-size:17px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6);max-width:calc(100% - 140px)}
 #camBig .ct.host b{background:#F6E7A6;color:#22362A;text-shadow:none;border-radius:99px;padding:3px 12px;font-size:13.5px}#camBig .ct.host b:before{content:"작가 · "}
 #camBig .ct u{right:auto;left:14px;top:calc(var(--st) + 51px);width:16px;height:16px}#camBig .ct.mic b{left:37px}
@@ -346,17 +346,22 @@ function fake() {
   draw(); fakeId = setInterval(draw, 100); return cv.captureStream(10);
 }
 function fakeMic() { const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination(); g.gain.value = 0.001; o.connect(g); g.connect(d); o.start(); return d.stream; }
+let camBusy = false, micBusy = false;   // 켜지는 도중에 또 누르거나 방을 나가도 카메라·마이크가 켜진 채 남지 않게
 async function camOn() {
-  try { local.cam = FAKE ? fake() : await navigator.mediaDevices.getUserMedia({ video: { facingMode: local.facing, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 15, max: 20 } }, audio: false }); }
-  catch (e) { local.cam = null; note('카메라를 켤 수 없어요. 카메라 권한을 확인해 주세요'); return; }
+  if (camBusy || local.cam) return; camBusy = true; const r0 = room; let ms;
+  try { ms = FAKE ? fake() : await navigator.mediaDevices.getUserMedia({ video: { facingMode: local.facing, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 15, max: 20 } }, audio: false }); }
+  catch (e) { camBusy = false; local.cam = null; note('카메라를 켤 수 없어요. 카메라 권한을 확인해 주세요'); return; }
+  camBusy = false; if (!room || room !== r0) { clearInterval(fakeId); ms.getTracks().forEach(t => t.stop()); return; } local.cam = ms;
   myT.v.srcObject = local.cam; myT.el.classList.remove('off'); myT.v.play().catch(() => {}); peers.forEach(feed); pubEnsure(); sendSt();
   bCam.classList.add('on'); bFlip.disabled = FAKE;
 }
 function camOff() { if (!local.cam) return; clearInterval(fakeId); local.cam.getTracks().forEach(t => t.stop()); local.cam = null; myT.v.srcObject = null; myT.el.classList.add('off'); pics(); peers.forEach(feed); pubFeed(); sendSt(); bCam.classList.remove('on'); bFlip.disabled = true; }
 async function flip() { if (!local.cam || FAKE) return; local.facing = local.facing === 'environment' ? 'user' : 'environment'; local.cam.getTracks().forEach(t => t.stop()); local.cam = null; await camOn(); }
 async function micOn() {
-  try { local.mic = FAKE ? fakeMic() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }); }
-  catch (e) { local.mic = null; note('마이크를 켤 수 없어요. 마이크 권한을 확인해 주세요'); return; }
+  if (micBusy || local.mic) return; micBusy = true; const r0 = room; let ms;
+  try { ms = FAKE ? fakeMic() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }); }
+  catch (e) { micBusy = false; local.mic = null; note('마이크를 켤 수 없어요. 마이크 권한을 확인해 주세요'); return; }
+  micBusy = false; if (!room || room !== r0) { ms.getTracks().forEach(t => t.stop()); return; } local.mic = ms;
   peers.forEach(feed); pubEnsure(); sendSt(); myT.el.classList.add('mic'); bMic.classList.add('on');
 }
 function micOff() { if (!local.mic) return; local.mic.getTracks().forEach(t => t.stop()); local.mic = null; peers.forEach(feed); pubFeed(); sendSt(); myT.el.classList.remove('mic'); bMic.classList.remove('on'); }
