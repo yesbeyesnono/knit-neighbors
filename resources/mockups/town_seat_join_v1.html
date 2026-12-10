@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>town_seat_join_v1</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mu:#55604F;--butter:#F6E7A6}
+*{box-sizing:border-box}body{margin:0;background:#e9e6dc;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--pd)}
+.wrap{width:420px;margin:0 auto;padding:18px 14px 30px}
+h1{font-size:17px;margin:4px 4px 2px}.sub{font-size:12.5px;color:var(--mu);margin:0 4px 14px;line-height:1.5}
+.lab{font-size:13px;font-weight:800;margin:22px 4px 8px}.lab small{font-weight:400;color:var(--mu)}
+.ph{position:relative;height:500px;border-radius:26px;overflow:hidden;background:linear-gradient(#2b3a55,#6d5a78 55%,#c98f72);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.ph:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 38%,rgba(255,226,160,.5),transparent 32%),radial-gradient(circle at 74% 46%,rgba(255,226,160,.35),transparent 28%)}
+.tbl{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:150px;height:56px;border-radius:50%;background:#7a5136;box-shadow:0 14px 0 -6px #5d3c27}
+.dim{position:absolute;inset:0;background:rgba(20,28,22,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px 18px}
+.grab{width:38px;height:4px;border-radius:2px;background:#d8d5cb;margin:0 auto 12px}
+.tt{font-size:16.5px;font-weight:800}.ts{font-size:12.5px;color:var(--mu);margin-top:3px}
+.row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #eeebe2}
+.row:last-of-type{border-bottom:0}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pl);display:grid;place-items:center;font-weight:800;color:var(--p);flex:none}
+.nm{font-size:14.5px;font-weight:700}.st{font-size:12px;color:var(--mu);margin-top:1px}
+.tag{margin-left:auto;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pl);color:var(--p)}
+.car{margin-left:auto;color:#b5b2a6;font-size:18px}
+.tag + .car{margin-left:6px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:15.5px;font-weight:800;margin-top:12px;background:var(--p);color:#fff}
+.btn.off{background:#e6e3da;color:#9a978c}
+.note{background:var(--bg);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.55;margin-top:10px}
+.note b{color:var(--p)}
+.hint{font-size:12px;color:var(--mu);text-align:center;margin-top:9px}
+.pf{text-align:center;padding:6px 0 2px}.pf .av{width:68px;height:68px;font-size:24px;margin:0 auto 8px}
+.chips{display:flex;gap:6px;justify-content:center;margin:8px 0 4px}.chips span{font-size:12px;background:var(--bg);padding:5px 10px;border-radius:99px}
+.btn2{display:block;width:100%;border:1.5px solid #dcd9ce;background:#fff;border-radius:14px;padding:12px;font-size:14.5px;font-weight:700;margin-top:8px;color:var(--pd)}
+.btn.bt{background:var(--butter);color:var(--pd)}
+</style></head><body><div class="wrap">
+<h1>카페 자리 — 앉기 전에 보는 창</h1>
+<p class="sub">시안 town_seat_join_v1 · 탁자를 누르면 먼저 누가 앉아 있는지 보여 줘요. 뜨친이 한 명이라도 있어야 함께 뜰 수 있어요.</p>
+
+<div class="lab">① 내 뜨친이 앉아 있는 탁자 <small>— 바로 들어가요</small></div>
+<div class="ph"><div class="tbl"></div><div class="dim"></div><div class="sheet"><div class="grab"></div>
+<div class="tt">창가 탁자</div><div class="ts">지금 3명이 함께 뜨고 있어요</div>
+<div class="row"><div class="av">지</div><div><div class="nm">뜨개하는 지니</div><div class="st">코바늘 3단계</div></div><span class="tag">내 뜨친</span><span class="car">›</span></div>
+<div class="row"><div class="av">은</div><div><div class="nm">은율</div><div class="st">대바늘 2단계</div></div><span class="car">›</span></div>
+<div class="row"><div class="av">하</div><div><div class="nm">하나</div><div class="st">코바늘 1단계</div></div><span class="car">›</span></div>
+<button class="btn">함께 뜨기</button>
+<div class="hint">카메라와 마이크는 꺼진 채로 시작해요</div></div></div>
+
+<div class="lab">② 뜨친이 없는 탁자 <small>— 들어갈 수 없어요</small></div>
+<div class="ph"><div class="tbl"></div><div class="dim"></div><div class="sheet"><div class="grab"></div>
+<div class="tt">난롯가 탁자</div><div class="ts">지금 2명이 함께 뜨고 있어요</div>
+<div class="row"><div class="av">봄</div><div><div class="nm">봄날의 실타래</div><div class="st">대바늘 4단계</div></div><span class="car">›</span></div>
+<div class="row"><div class="av">솔</div><div><div class="nm">솔방울</div><div class="st">코바늘 2단계</div></div><span class="car">›</span></div>
+<div class="note"><b>뜨친이 한 명이라도 있어야 함께 뜰 수 있어요.</b><br>이름을 눌러 프로필을 보고 뜨친 신청을 해 보세요.</div>
+<button class="btn off">함께 뜨기</button></div></div>
+
+<div class="lab">③ 이름을 눌렀을 때 <small>— 프로필 보고 뜨친 신청</small></div>
+<div class="ph"><div class="tbl"></div><div class="dim"></div><div class="sheet"><div class="grab"></div>
+<div class="pf"><div class="av">봄</div><div class="tt">봄날의 실타래</div><div class="ts">역삼1동 · 대바늘 4단계</div>
+<div class="chips"><span>완성작품 12</span><span>뜨는 중 2</span></div></div>
+<button class="btn bt">뜨친 신청</button>
+<button class="btn2">프로필 전체 보기</button>
+<div class="hint">뜨친이 되면 이 탁자에 함께 앉을 수 있어요</div></div></div>
+
+<div class="lab">④ 빈 탁자 <small>— 누구나 먼저 앉을 수 있어요</small></div>
+<div class="ph" style="height:330px"><div class="tbl"></div><div class="dim"></div><div class="sheet"><div class="grab"></div>
+<div class="tt">트리 옆 탁자</div><div class="ts">아직 아무도 없어요</div>
+<div class="note">먼저 앉아 계시면 뜨친이 찾아와 함께 뜰 수 있어요.</div>
+<button class="btn">앉아서 뜨기</button></div></div>
+</div></body></html>
