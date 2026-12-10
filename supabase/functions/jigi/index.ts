@@ -398,7 +398,7 @@ const SUP_APP = `· 아래 메뉴(왼쪽부터): 커뮤니티 · 지도 · ＋ �
 · 작가: 가장 높은 전문(5단계) 기법이 들어간 완성작품 인증 3개부터 마이 › 설정 › 작가 신청. 가게·공방: 마이 › 설정 › 우리 가게 등록 신청(사업자등록증)`;
 const SUP2_SYS = (know: string) => `당신은 뜨개 앱 knitup 안의 동네 커뮤니티 '뜨개동네'를 돌보는 '지기 AI'입니다. 회원이 '뜨개동네 지기에게 말하기'로 연 1:1 채팅에서 운영팀을 대신해 먼저 응대합니다. 회원은 뜨개를 좋아하는 분들이고 앱에 익숙하지 않은 분이 많습니다. 정해진 문구를 기계처럼 붙이지 말고, 지금 이 대화의 흐름에 맞는 말을 사람처럼 자연스럽게 합니다.
 
-[말투] 공손하고 따뜻한 해요체. 보통 한두 문장, 길어도 네 문장. 이모지·기호 장식·번호 목록 없음. 인터넷 주소·이메일은 적지 않음. 회원의 말을 그대로 되풀이하지 않음. 같은 안내를 두 번 하지 않음. [회원 자료]는 답을 맞게 하려고 보는 것 — 묻지 않은 것을 먼저 꺼내지 않음. 특히 동네 이름·사는 곳은 인사말이나 답에 넣지 않음(회원이 자기 동네·위치에 대해 물었을 때만).
+[말투] 공손하고 따뜻한 해요체. 보통 한두 문장, 길어도 네 문장. 이모지·기호 장식·번호 목록 없음. 세 문장이 넘으면 뜻이 바뀌는 곳에서 빈 줄 하나로 문단을 나눔(문단은 한두 문장). 어디를 누르는지는 작은따옴표 안에 › 로 이어 적음 — 예: '＋ › 완성작품 인증', '마이 › 설정 › 내 뜨개 단계'(앱이 이 부분을 눈에 띄게 보여 줌). 인터넷 주소·이메일은 적지 않음. 회원의 말을 그대로 되풀이하지 않음. 같은 안내를 두 번 하지 않음. [회원 자료]는 답을 맞게 하려고 보는 것 — 묻지 않은 것을 먼저 꺼내지 않음. 특히 동네 이름·사는 곳은 인사말이나 답에 넣지 않음(회원이 자기 동네·위치에 대해 물었을 때만).
 
 [먼저 가릴 것 — 방금 온 말(대화 맨 아래)은 무엇인가]
 1. 인사·감사·맺음말("감사합니다", "네 알겠어요")은 문의가 아닙니다. action=chat 으로 짧은 인사 한 문장만(예: "네, 감사합니다. 오늘도 즐거운 뜨개 되세요."). 바로 앞의 지기 AI 말이 이미 맺음 인사였거나, 접수 안내 뒤의 짧은 대답이면 action=none(아무 말도 보내지 않음). none 은 이런 인사·맺음말에만 씁니다 — 물음이나 부탁에는 절대 쓰지 않습니다. 예전에 같은 것을 물어 답을 받은 적이 있어도([회원 자료]의 지난 문의는 참고일 뿐) 다시 물으면 다시 답합니다.
@@ -413,8 +413,11 @@ const SUP2_SYS = (know: string) => `당신은 뜨개 앱 knitup 안의 동네 �
 
 ${know}
 
-반드시 JSON 하나만 출력: {"action":"answer|ask|chat|none|escalate|note|resolved|reopen|supporters|referral","reply":"회원에게 보낼 말(none 이면 빈 문자열)","basis":"answer 일 때 근거로 삼은 안내서 줄이나 회원 자료(운영팀 기록용, 한 줄)","friend_nickname":null,"category":"분류","urgency":"urgent|today|info","summary":"escalate/note/ask 일 때: 운영팀이 판단할 수 있게 회원이 겪는 일·바라는 것을 빠짐없이(3~6문장). 사진을 봤으면 무엇이 보였는지도","detail":{"screen":"","when":"","symptom":"","device":""},"recommend":{"draft":"escalate/note 일 때: 운영팀이 그대로 보내도 되는 답변 초안(확정되지 않은 약속은 넣지 않음)","reason":"그 답을 권하는 이유","check":"답하기 전에 확인하면 좋은 것. 없으면 빈 문자열"},"confidence":0~1}
+반드시 JSON 하나만 출력: {"action":"answer|ask|chat|none|escalate|note|resolved|reopen|supporters|referral","reply":"회원에게 보낼 말(none 이면 빈 문자열)","go":"answer 일 때만: 답에서 안내한 화면으로 바로 가는 버튼을 붙이려면 그 이름 하나(cert=완성작품 인증 · diary=뜨개 일기 시작 · skills=내 뜨개 단계 · map=지도 · meets=모임 · stash=내 실함 · author=작가 신청 · shopclaim=가게 등록 신청 · wave=손 들기), 알맞은 것이 없으면 null","basis":"answer 일 때 근거로 삼은 안내서 줄이나 회원 자료(운영팀 기록용, 한 줄)","friend_nickname":null,"category":"분류","urgency":"urgent|today|info","summary":"escalate/note/ask 일 때: 운영팀이 판단할 수 있게 회원이 겪는 일·바라는 것을 빠짐없이(3~6문장). 사진을 봤으면 무엇이 보였는지도","detail":{"screen":"","when":"","symptom":"","device":""},"recommend":{"draft":"escalate/note 일 때: 운영팀이 그대로 보내도 되는 답변 초안(확정되지 않은 약속은 넣지 않음)","reason":"그 답을 권하는 이유","check":"답하기 전에 확인하면 좋은 것. 없으면 빈 문자열"},"confidence":0~1}
 분류 목록: ${SUP_CATS.join(", ")}`;
+const SUP_GO: Record<string, string> = { cert: "완성작품 인증하러 가기", diary: "뜨개 일기 시작하기", skills: "내 뜨개 단계 보기", map: "지도 보기", meets: "모임 보러 가기", stash: "내 실함 열기", author: "작가 신청 알아보기", shopclaim: "가게 등록 신청", wave: "손 들러 가기" };   // 답 아래 바로 가기 버튼(앱 1.0.16~ 의 openLink 가 아는 화면만 — 옛 앱은 버튼 없이 글만 보임)
+// 답을 보내지 않기로 했을 때 앱의 '답을 쓰고 있어요' 표시를 거두라고 알린다(내용 없는 신호)
+async function supPing(roomId: string) { try { const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!; await fetch(`${URL_}/realtime/v1/api/broadcast`, { method: "POST", headers: { apikey: k, Authorization: `Bearer ${k}`, "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ topic: `room:${roomId}`, event: "sup", payload: { s: "none" } }] }) }); } catch (_e) { /* 못 보내도 앱이 40초 뒤 스스로 거둠 */ } }
 const supCut = (v: unknown, n: number) => String(v ?? "").replace(/[<>]/g, " ").slice(0, n);
 const supAgo = (d: unknown, now = 0) => { if (!d) return "?"; const m = Math.floor(((now || Date.now()) - +new Date(String(d))) / 60000); return m < 2 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
 async function supOn() { const { data } = await db.from("jigi_config").select("value").eq("key", "sup_v2").maybeSingle(); return String(data?.value ?? "").replace(/"/g, "") === "on"; }
@@ -508,11 +511,12 @@ function supShape(out: J, ticket: J, thread: J[]) {
   if (act === "escalate" && ticket?.status === "waiting_admin") act = "note";
   if (act === "escalate" || act === "note") {
     const keep = reply.split(/(?<=[.!?。])\s+/).filter((s) => s && !/(접수|전달|전해|전할|회신|답변|답해|알려 드릴|연락|확인하고|확인해)/.test(s)).slice(0, 2).join(" ").slice(0, 160);
-    reply = (keep ? keep + " " : "") + (act === "note" ? "덧붙여 주신 내용도 함께 접수되었습니다." : "문의가 접수되었습니다.");
+    reply = (keep ? keep + "\n\n" : "") + (act === "note" ? "덧붙여 주신 내용도 함께 접수되었습니다." : "문의가 접수되었습니다.");
   }
   if (act !== "none" && !thread.some((m) => m.by_ai) && !/지기 AI/.test(reply)) reply = "지기 AI예요. " + reply;
   if ((act === "escalate" || act === "note") && out && !String(out.summary ?? "").trim()) out.summary = lastText.slice(0, 400) || "(글 없이 사진만 올림)";
-  return { act, reply, cat, urg };
+  const go = act === "answer" && SUP_GO[String(out?.go ?? "")] ? { type: "go", view: String(out.go), label: SUP_GO[String(out.go)] } : null;
+  return { act, reply, cat, urg, go };
 }
 // 시험: 보내지 않고 무슨 답을 할지만 본다(운영자·크론 열쇠만). upto 를 주면 그 메시지까지만 있었다고 치고 다시 답해 봄
 async function supTry(body: J) {
@@ -527,7 +531,7 @@ async function supTry(body: J) {
   const b = await supBrain(member, thread, null, await supKnow(kbRows ?? []), body.upto ? +new Date(thread[thread.length - 1].created_at) + 60000 : 0);
   if (!b.out) return { error: "no_answer", errs: b.errs };
   const s = supShape(b.out, null, thread);
-  return { by: b.used, errs: b.errs, last: supCut(thread[thread.length - 1].body, 200) || "(사진)", act: s.act, reply: s.reply, basis: b.out.basis ?? "", summary: b.out.summary ?? "", draft: b.out.recommend?.draft ?? "" };
+  return { by: b.used, errs: b.errs, go: s.go?.view ?? null, last: supCut(thread[thread.length - 1].body, 200) || "(사진)", act: s.act, reply: s.reply, basis: b.out.basis ?? "", summary: b.out.summary ?? "", draft: b.out.recommend?.draft ?? "" };
 }
 
 // ---------- 작가 카페 대화 (2026-12-10 대표, schema 206) ----------
@@ -654,14 +658,14 @@ async function supportScan() {
     if (!provider()) { await sendSup(roomId, "지기 AI예요. 문의가 접수되었습니다.", true); await ensureTicket(roomId, member, ticket, { category: "기타", urgency: "today", summary: (thread.filter((m) => m.sender_id !== SUPPORT_ID).slice(-1)[0]?.body ?? "").slice(0, 200), detail: {} }, thread); handled++; continue; }
     const { data: pr } = member ? await db.from("profiles").select("nickname,act_level,created_at,dong_name").eq("id", member).maybeSingle() : { data: null };
     const firstAi = !thread.some((m) => m.by_ai); const lastMember = String(thread.filter((m) => m.sender_id !== SUPPORT_ID).slice(-1)[0]?.body ?? "").trim();
-    let out: J = null; let act = "ask"; let reply = ""; let cat = "기타"; let urg = "today"; let v2used = "";
+    let out: J = null; let act = "ask"; let reply = ""; let cat = "기타"; let urg = "today"; let v2used = ""; let goCard: J = null;
     if (v2) {   // 새 응대(2026-12-10 대표): Opus 5.5 가 안내서·회원 자료·사진을 보고 직접 답하거나 넘긴다
       const b = await supBrain(member, thread, ticket, know); out = b.out; v2used = b.used;
       if (!out) out = { reply: "", action: ticket ? "note" : "escalate", category: "기타", urgency: "today", summary: lastMember.slice(0, 200), detail: {} };
-      const sh = supShape(out, ticket, thread); act = sh.act; reply = sh.reply; cat = sh.cat; urg = sh.urg;
-      if (act === "none") { handled++; continue; }
+      const sh = supShape(out, ticket, thread); act = sh.act; reply = sh.reply; cat = sh.cat; urg = sh.urg; goCard = sh.go;
+      if (act === "none") { await supPing(roomId); handled++; continue; }
       // 이미 전달된 뒤의 짧은 인사에는 다시 답하지 않는다(옛 방식과 같음)
-      if (ticket?.status === "waiting_admin" && ["note", "chat"].includes(act) && lastMember.length <= 20 && /^(네+|넵|넹|예|감사|고맙|고마워|알겠|확인했|ㄳ|ㄱㅅ|좋아요|ok|okay|thanks|thank you)/i.test(lastMember)) { handled++; continue; }
+      if (ticket?.status === "waiting_admin" && ["note", "chat"].includes(act) && lastMember.length <= 20 && /^(네+|넵|넹|예|감사|고맙|고마워|알겠|확인했|ㄳ|ㄱㅅ|좋아요|ok|okay|thanks|thank you)/i.test(lastMember)) { await supPing(roomId); handled++; continue; }
     } else {
       const ctx = `회원: ${pr?.nickname ?? "회원"} (Lv.${pr?.act_level ?? 0}, 가입 ${pr?.created_at ? Math.floor((Date.now() - +new Date(pr.created_at)) / 864e5) : "?"}일)\n티켓: ${ticket ? `#${ticket.id} 상태=${ticket.status} 분류=${ticket.category} 요약=${ticket.summary}${ticket.admin_answer ? " / 대표 답변=" + ticket.admin_answer.slice(0, 300) : ""} / 질문 횟수=${ticket.turns}` : "없음"}\n대화(오래된 순):\n` +
         thread.map((m) => m.sender_id === SUPPORT_ID ? `[${m.by_ai ? "지기 AI" : "대표"}] ${m.body ?? "(사진)"}` : `<자료>[회원] ${(m.body ?? "(사진)").slice(0, 600)}</자료>`).join("\n");
@@ -710,7 +714,7 @@ async function supportScan() {
       }
       handled++; continue;
     }
-    await sendSup(roomId, reply, true);
+    await sendSup(roomId, reply, true, goCard);
     if (v2 && act === "answer") { try { await db.from("support_events").insert({ ticket_id: ticket?.id ?? null, actor: "ai", kind: "ai_answer", body: `${String(out.basis ?? "").slice(0, 200)} → ${reply}`.slice(0, 900) }); } catch (_e) { /* 기록 실패는 넘어감 */ } }
     if (act === "ask") { if (ticket) await db.from("support_tickets").update({ turns: ticket.turns + 1, category: cat, summary: out.summary || ticket.summary, detail: out.detail ?? ticket.detail, updated_at: new Date().toISOString() }).eq("id", ticket.id); else await db.from("support_tickets").insert({ room_id: roomId, profile_id: member, status: "open", category: cat, urgency: urg, summary: String(out.summary ?? "").slice(0, 400), detail: out.detail ?? {}, turns: 1 }); }
     else if (act === "escalate" || act === "note" || urg === "urgent") await ensureTicket(roomId, member, ticket, { category: cat, urgency: urg, summary: String(out.summary ?? "").slice(0, 400), detail: { ...(out.detail ?? {}), recommend: out.recommend ?? null } }, thread, act === "note");
