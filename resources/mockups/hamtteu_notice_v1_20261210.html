@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 함뜨 공지 카드 시안 v1</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--y:#FFD95C;--yl:#FFE9A8;--yd:#5A4300}
+*{box-sizing:border-box;margin:0}
+body{width:420px;margin:0;background:var(--bg);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 14px 30px}
+h1{font-size:19px;margin-bottom:4px}.lead{font-size:13px;color:var(--mut);line-height:1.55;margin-bottom:6px}
+h2{font-size:15px;margin:26px 0 4px;display:flex;align-items:center;gap:7px}
+h2 em{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+.cap{font-size:12.5px;color:var(--mut);line-height:1.55;margin-bottom:10px}
+.cap b{color:var(--pd)}
+.stage{background:rgba(20,28,22,.62);border-radius:22px;padding:26px 0 12px}
+.card{position:relative;width:340px;margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3);text-align:center}
+.bar{display:flex;justify-content:space-between;width:340px;margin:10px auto 0;padding:0 6px;color:#fff;font-size:14px}
+.dots{display:flex;gap:7px;justify-content:center;height:8px;margin:13px 0 16px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#e2dfd4}.dots i.on{width:20px;border-radius:999px;background:var(--p)}
+.btn{display:block;width:calc(100% - 36px);margin:0 18px;height:48px;border-radius:999px;border:0;background:var(--p);color:#fff;font:inherit;font-weight:700;font-size:15px}
+.k{font-size:12.5px;font-weight:700;color:var(--p)}
+.tx{padding:14px 14px 4px}
+.tx b{display:block;font-size:18px;line-height:1.35;margin:3px 0 6px;letter-spacing:-.02em}
+.tx p{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--mut);letter-spacing:-.01em;word-break:keep-all}
+
+/* ① 그림 자리에 노란 판 */
+.yimg{height:238px;background:var(--y);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+.yimg::before,.yimg::after{content:"";position:absolute;border-radius:50%;background:var(--yl)}
+.yimg::before{width:190px;height:190px;left:-70px;top:-80px}.yimg::after{width:150px;height:150px;right:-50px;bottom:-66px}
+.yimg>*{position:relative}
+.pill{background:var(--pd);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:5px 12px}
+.big{font-size:38px;font-weight:900;letter-spacing:-.04em;color:var(--pd);line-height:1.1}
+.sub{font-size:14px;font-weight:700;color:var(--yd)}
+.play{width:46px;height:46px;border-radius:50%;background:var(--pd);display:grid;place-items:center;margin-top:4px}
+.play i{border-left:15px solid var(--y);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+
+/* ② 카드 전체가 노랑 */
+.card.y{background:var(--y)}
+.card.y::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:var(--yl);right:-90px;top:-100px}
+.card.y>*{position:relative}
+.card.y .top{padding:34px 22px 6px;text-align:left}
+.card.y .big{font-size:36px;margin:12px 0 10px}
+.card.y .top p{font-size:15px;line-height:1.6;color:var(--yd);font-weight:500;word-break:keep-all}
+.card.y .btn{background:var(--pd);margin-top:22px;display:flex;align-items:center;justify-content:center;gap:8px}
+.card.y .btn i{border-left:11px solid var(--y);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.card.y .dots i{background:rgba(34,54,42,.22)}.card.y .dots i.on{background:var(--pd)}
+
+/* 눌렀을 때 */
+.row{display:flex;gap:10px}
+.ph{flex:1;background:#111;border-radius:20px;padding:5px}
+.sc{border-radius:16px;overflow:hidden;background:#fff;height:300px;display:flex;flex-direction:column}
+.hd{background:var(--pd);color:#fff;font-size:11.5px;font-weight:700;padding:9px 10px}
+.vid{flex:1;background:linear-gradient(160deg,#2c4636,#16231b);position:relative;display:grid;place-items:center;color:#fff;font-size:11px}
+.vid .play{width:40px;height:40px;background:rgba(255,255,255,.92)}.vid .play i{border-left-color:var(--pd)}
+.vid span{position:absolute;bottom:8px;left:0;right:0;text-align:center;opacity:.85}
+.pst{padding:8px 10px;font-size:11px;line-height:1.5;color:var(--mut)}.pst b{color:var(--pd);display:block;font-size:11.5px}
+.lab{font-size:12px;font-weight:700;text-align:center;margin-top:7px}.lab small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;line-height:1.45;margin-top:2px}
+</style></head><body>
+<h1>온라인 함뜨 공지 카드 시안 v1</h1>
+<p class="lead">앱을 열면 뜨는 시작 공지 카드. 1.0.16 부터 온라인 함뜨가 된다는 내용, 누르면 22초 영상.</p>
+
+<h2><em>①</em> 지금 바로 낼 수 있는 모양</h2>
+<p class="cap">지금 앱의 카드 틀 그대로 — <b>그림 자리에 노란 판</b>(사진 없이 글자만)을 넣습니다. 심사 없이 서버에서 켜면 1.0.15·1.0.16 모두에 뜹니다.</p>
+<div class="stage">
+  <div class="card">
+    <div class="yimg"><span class="pill">1.0.16 새 기능</span><div class="big">온라인 함뜨</div><div class="sub">뜨친과 영상으로 함께 떠요</div><div class="play"><i></i></div></div>
+    <div class="tx"><div class="k">업데이트 소식</div><b>온라인 함뜨가 열렸어요</b><p>만나기 전에, 영상으로 먼저 함께 떠요.<br>1.0.16 으로 업데이트하면 바로 돼요.</p></div>
+    <button class="btn">영상으로 보기</button>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="bar"><span>오늘 그만 보기</span><span>닫기</span></div>
+</div>
+
+<h2><em>②</em> 카드 전체가 노란 모양</h2>
+<p class="cap">그림 칸 없이 <b>카드 한 장이 통째로 노랑</b>. 지금 앱에는 이 틀이 없어서 <b>다음 판(1.0.17)부터</b> 보입니다.</p>
+<div class="stage">
+  <div class="card y">
+    <div class="top"><span class="pill">1.0.16 새 기능</span><div class="big">온라인 함뜨가<br>열렸어요</div><p>만나기 전에, 뜨친과 영상으로<br>먼저 함께 떠요.</p></div>
+    <button class="btn"><i></i>영상으로 보기 · 22초</button>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="bar"><span>오늘 그만 보기</span><span>닫기</span></div>
+</div>
+
+<h2>[영상으로 보기]를 누르면</h2>
+<p class="cap">지금 앱의 공지 버튼은 <b>앱 안 화면으로만</b> 갑니다(웹페이지는 못 엶). 그래서 두 길입니다.</p>
+<div class="row">
+  <div><div class="ph"><div class="sc"><div class="hd">‹ 글</div><div class="pst"><b>뜨개동네 지기</b>온라인 함뜨, 이렇게 해요</div><div class="vid"><div class="play"><i></i></div><span>눌러서 재생 · 소리 꺼짐</span></div></div></div>
+    <div class="lab">가 · 지기 글의 영상<small>심사 없이 지금 가능<br>한 번 더 눌러야 재생</small></div></div>
+  <div><div class="ph"><div class="sc"><div class="hd">✕ app.knitup.co.kr</div><div class="vid"><span>바로 재생 · 화면 가득</span></div></div></div>
+    <div class="lab">나 · 홈페이지 영상 페이지<small>바로 재생<br>다음 판(1.0.17)부터</small></div></div>
+</div>
+</body></html>
