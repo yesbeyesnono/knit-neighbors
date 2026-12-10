@@ -442,6 +442,7 @@ begin
   out := pg_temp.must_fail(out, 'meet_pay_decide(anon)', 'select public.meet_pay_decide(1, true)');
   out := pg_temp.must_fail(out, 'radar_ingest(anon)', 'select public.radar_ingest(current_date, ''{}''::jsonb, ''[]''::jsonb)');   -- schema 210
   out := pg_temp.must_fail(out, 'radar_image_done(anon)', 'select public.radar_image_done(''x'', ''x'', ''x'')');   -- schema 210
+  out := pg_temp.must_fail(out, 'notice_hamtteu_on(anon)', 'select public.notice_hamtteu_on()');   -- schema 211
   out := pg_temp.must_fail(out, 'radar_items(anon select)', 'select 1 from public.radar_items limit 1');   -- schema 210
   out := pg_temp.must_fail(out, 'radar_sources(anon select)', 'select 1 from public.radar_sources limit 1');   -- schema 210
   reset role;

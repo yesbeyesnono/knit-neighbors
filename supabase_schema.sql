@@ -3627,3 +3627,20 @@ grant execute on function public.radar_image_done(text, text, text) to service_r
 
 comment on table public.radar_items is '뜨개 소식 수집 자료(피클) — 한 소식 한 줄, 대>중>소 분류. 서버만 읽음. schema 210';
 comment on table public.radar_sources is '수집 출처(작가·가게·커뮤니티)와 연락처 — 서버만 읽음, 지기 AI·회원 화면으로 내보내지 않음. schema 210';
+
+-- ============================================================
+-- 211. 온라인 함뜨 공지 카드 예약(2026-12-10 대표 확정 시안 hamtteu_notice_v1 ①+가) — 12-11 20:00 KST 에 지기 글(소개 영상)을 올리고 카드를 켠다
+--      영상은 Edge video-upload 의 운영용 길(action import · import_finish, x-jigi-secret)로 홈페이지 videos/ 에서 Cloudflare Stream 으로 가져옴
+-- ============================================================
+create or replace function public.notice_hamtteu_on() returns void language plpgsql security definer set search_path to 'public' as $f$
+begin
+  insert into posts(id, author_id, body, video)
+  values ('c5c45c17-a11f-4bdf-ac39-cc7e2df5354c', 'e120eb67-b254-4008-92d8-08c95c821e9e',
+    E'온라인 함뜨, 이렇게 해요 🧶\n\n1.0.16 부터 뜨친과 영상으로 함께 뜰 수 있어요.\n뜨친과의 대화방 위 [온라인 함뜨]를 누르면 바로 시작하거나 시간을 예약할 수 있어요.\n\n· 같은 뜨친과 하루 30분\n· 영상과 소리는 저장하지 않아요\n\n앱을 1.0.16 으로 업데이트한 뒤 써 보세요.',
+    '{"cf":"4945a240e2ff71c4d352ddcc65ceddd2","dur":22.3,"w":1080,"h":1920}'::jsonb)
+  on conflict (id) do nothing;
+  update app_config set value = (select jsonb_agg(case when e->>'id' = '20261211-hamtteu' then e || '{"active":true}'::jsonb else e end order by ord) from jsonb_array_elements(value) with ordinality t(e,ord)) where key = 'home_notices_v2';
+end $f$;
+revoke all on function public.notice_hamtteu_on() from public, anon, authenticated;
+grant execute on function public.notice_hamtteu_on() to service_role;
+select cron.schedule('notice-hamtteu-on', '0 11 11 12 *', $c$select public.notice_hamtteu_on(); select cron.unschedule('notice-hamtteu-on');$c$);

@@ -29,11 +29,48 @@ Deno.serve(async (req: Request) => {
     if (body.ping) return json({ ready: !!token });   // 열쇠가 들어 있는지만 알려 준다
     if (!token) return json({ error: "not_ready" }, 503);
 
+    const cf = (path: string, init: RequestInit = {}) =>
+      fetch(API + path, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) } });
+
+    // 운영용(2026-12-10): knitup 이 만든 안내 영상을 홈페이지(app.knitup.co.kr/videos/)에서 가져와 그 계정의 영상으로 등록한다.
+    // 서버(SQL·예약 작업)에서만 부른다 — x-jigi-secret = jigi_config.hook_secret. 회원 앱은 이 길을 쓰지 않는다.
+    if (body.action === "import" || body.action === "import_finish") {
+      const { data: cfg } = await admin.from("jigi_config").select("value").eq("key", "hook_secret").maybeSingle();
+      if (!cfg?.value || req.headers.get("x-jigi-secret") !== cfg.value) return json({ error: "forbidden" }, 403);
+      if (body.action === "import") {
+        const src = String(body.src ?? ""), owner = String(body.owner ?? "");
+        if (!/^https:\/\/app\.knitup\.co\.kr\/videos\/[a-z0-9._-]+\.mp4$/.test(src)) return json({ error: "bad_src" }, 400);
+        if (!/^[0-9a-f-]{36}$/.test(owner)) return json({ error: "bad_owner" }, 400);
+        const { data: prof } = await admin.from("profiles").select("id").eq("id", owner).maybeSingle();
+        if (!prof) return json({ error: "bad_owner" }, 400);
+        const r = await cf("/copy", { method: "POST", body: JSON.stringify({ url: src, creator: owner, requireSignedURLs: false, meta: { name: `knitup official ${src.split("/").pop()}` } }) });
+        const j = await r.json().catch(() => null);
+        if (!r.ok || !j?.success || !j.result?.uid) return json({ error: "cf_copy" }, 502);
+        const { error } = await admin.from("video_uploads").insert({ uid: j.result.uid, owner });
+        if (error) return json({ error: "save" }, 500);
+        return json({ uid: j.result.uid });
+      }
+      const id = String(body.uid ?? "");
+      if (!/^[0-9a-f]{32}$/.test(id)) return json({ error: "bad_uid" }, 400);
+      const { data: row } = await admin.from("video_uploads").select("uid").eq("uid", id).maybeSingle();
+      if (!row) return json({ error: "forbidden" }, 403);
+      const r = await cf(`/${id}`);
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j?.success) return json({ error: "cf_status" }, 502);
+      const v = j.result ?? {};
+      let mp4 = "";
+      if (v.readyToStream) {
+        const d = await cf(`/${id}/downloads`, { method: "POST" });
+        const dj = await d.json().catch(() => null);
+        mp4 = String(dj?.result?.default?.status ?? "");
+      }
+      await admin.from("video_uploads").update({ ready_at: v.readyToStream ? new Date().toISOString() : null, duration: typeof v.duration === "number" && v.duration > 0 ? v.duration : null }).eq("uid", id);
+      return json({ state: String(v.status?.state ?? ""), ready: !!v.readyToStream, mp4, duration: v.duration ?? null, w: v.input?.width ?? null, h: v.input?.height ?? null });
+    }
+
     const { data: u } = await sb.auth.getUser();
     const uid = u?.user?.id;
     if (!uid) return json({ error: "auth" }, 401);
-    const cf = (path: string, init: RequestInit = {}) =>
-      fetch(API + path, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) } });
 
     if (body.action === "create") {
       const { data: prof } = await admin.from("profiles").select("suspended_at, deleted_at, post_restricted_until").eq("id", uid).maybeSingle();
