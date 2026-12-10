@@ -40,7 +40,7 @@ const Radio = { on: false, a: null, vol: 0.45, url: 'https://knkx-live-a.edge.au
   start() { if (Radio.on) return; Radio.on = true; if (!Radio.a) { Radio.a = new Audio(); Radio.a.preload = 'none'; Radio.a.addEventListener('error', () => { if (Radio.on) { toast('라디오가 연결되지 않아 오르골을 틀어요'); Carol.start(); } }); }
     Radio.a.src = Radio.url; Radio.a.volume = Radio.vol; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); toast('♪ Jazz24 라디오 · jazz24.org'); },
   stop() { Radio.on = false; if (Radio.a) { Radio.a.pause(); Radio.a.removeAttribute('src'); Radio.a.load(); } Carol.stop(); },
-  duck(q) { Radio.vol = q ? 0.1 : 0.45; if (Radio.a) Radio.a.volume = Radio.vol; } };   // 함께 뜨기 방에 앉으면 소리를 줄인다
+  duck(q) { if (!Radio.a || !Radio.on) return; if (q) Radio.a.pause(); else { Radio.a.src = Radio.url; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); } } };   // 함께 뜨기 방(마을 자리·대화방 함뜨)에 들어가면 음악을 멈추고, 나오면 다시 튼다(2026-12-10 대표: 마을을 돌아다닐 때만 들리게)
 const hemi = new THREE.HemisphereLight('#F4F8FF', '#D9DFC4', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#FFF0D2', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
@@ -480,7 +480,8 @@ Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n
     player.group.position.set(g.x + Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, 0, g.z - Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6); player.face = yaw; cam.ty = cam.yaw = yaw; cam.td = cam.dist = d; cam.tp = cam.pitch = +(q.get('pitch') || 0.18); if (q.get('night')) $('bNight').click(); } }
 // 온라인 함뜨(앱의 뜨친 대화방 › 약속 카드 › 입장하기): 마을을 걷지 않고 바로 그 약속의 방으로. 두 사람만 아는 번호의 방이라 다른 이웃은 들어오지 못한다
 window.KN_DATE = { join(id, peer, g) { g = g && g.group ? g : null;   /* g: 단체방 함뜨(방장의 뜨친 여럿, schema 201) */ standUp(); const up = f => { try { if (window.parent !== window && window.parent[f]) return window.parent[f]; } catch (e) { /* 시안 */ } return () => {}; };
-  Cam.join((g ? 'gdate:' : 'date:') + id, ME.name, { date: true, group: !!g, warn: g ? String(g.warn || '').slice(0, 60) : '', peer: g ? '' : String(peer || '').slice(0, 20), title: g ? String(peer || '함뜨 방').slice(0, 20) : '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: g ? null : () => up('kdBlock')(), save: t => { const r = up('kdSay')(t); return r === undefined ? true : r; } }); } };
+  Radio.duck(true);
+  Cam.join((g ? 'gdate:' : 'date:') + id, ME.name, { date: true, group: !!g, warn: g ? String(g.warn || '').slice(0, 60) : '', peer: g ? '' : String(peer || '').slice(0, 20), title: g ? String(peer || '함뜨 방').slice(0, 20) : '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); Radio.duck(false); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: g ? null : () => up('kdBlock')(), save: t => { const r = up('kdSay')(t); return r === undefined ? true : r; } }); } };
 // 작가 카페 시안(?acafe=1): 공방을 한 작가의 카페로 — 간판 · 문 옆 얼굴 · 입간판 · 안쪽 벽 액자. 작가 사진 주소는 acafe.local.js(저장소에 올리지 않음)
 function photoMat(url, w, h) { const m = new THREE.MeshStandardMaterial({ color: '#E9DFCB', roughness: 0.9 }); new THREE.TextureLoader().setCrossOrigin('anonymous').load(url, t => { t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height, fr = w / h; if (ar > fr) { t.repeat.set(fr / ar, 1); t.offset.x = (1 - fr / ar) / 2; } else { t.repeat.set(1, ar / fr); t.offset.y = (1 - ar / fr) / 2; } m.map = t; m.color.set('#fff'); m.needsUpdate = true; }); return m; }
 function authorCafe(A) {
