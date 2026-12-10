@@ -1822,6 +1822,8 @@ async function nativeOAuth(provider){
 }
 if(isNative){
   CAP.Plugins.App.addListener('appUrlOpen', async ({ url }) => {
+    const gm = url && url.match(/^[a-z]+:\/\/(?:auth\/)?meetup\/([0-9a-f-]{36})/i);   // Android 는 주소의 host 가 auth 인 것만 앱으로 넘긴다 → 바깥에서는 knitneighbors://auth/meetup/<id> 로 부를 것
+    if(gm){ if(!goKeep(gm[1])) return; if(typeof myProfile!=='undefined' && myProfile?.onboarded_at){ const g=goTake(); if(g){ try{ closeSheet(); }catch(e){} openMeetup(g); } } return; }   // 로그인 전이면 기억해 두었다가 들어온 뒤에 연다
     if(!url || !url.startsWith(NATIVE_REDIRECT)) return;
     try{ await CAP.Plugins.Browser.close(); }catch(e){}
     const u = new URL(url); const code = u.searchParams.get('code'); const err = u.searchParams.get('error_description') || u.searchParams.get('error');
@@ -3623,6 +3625,7 @@ let homeNoticeCur=null;
 function hnSeen(k, id){ try{ return localStorage.getItem(k)===id; }catch(e){ return true; } }
 async function loadHomeNotice(pop){   // pop = 앱을 연 직후 한 번만 true(그때만 시작 팝업을 띄운다)
   const box=$('#homeNotice'); if(!box) return;
+  if(pop){ const g=goTake(); if(g){ pop=false; setTimeout(()=>openMeetup(g), 300); } }   // 링크로 들어온 날은 시작 공지를 띄우지 않는다
   try{ const [cfg, sw] = await hnData(); startWorks=sw; const n=(cfg||[]).find(r=>r.key==='home_notice')?.value;
     const ls=(cfg||[]).find(r=>r.key==='home_notices_v2')?.value || (cfg||[]).find(r=>r.key==='home_notices')?.value; homeNotices=(Array.isArray(ls)?ls:[]).filter(x=>x && x.active && x.id && x.title);
     if(homeNotices.length || startWorks.length){ homeNoticeCur=n&&n.active?n:null; box.hidden=true; if(pop) homeNoticePop(); return; }   // 공지 여러 개(schema 134): 넘겨 보는 팝업만 쓰고 옛 카드·시트는 띄우지 않는다
@@ -3907,6 +3910,10 @@ async function submitSurvey(id, qs){
 }
 async function supRoom(){ const { data, error } = await sb.rpc('join_supporter_room'); if(error) return toast(error.message.replace(/^.*?: /,'')); await loadMyRooms(); openRoom(data); }
 // 추천인: 링크(?ref=CODE)는 접속 때 기억해 뒀다가 가입 저장 뒤 기록. 링크 없으면 가입 화면의 닉네임 칸
+// ---- 바깥 링크로 모임 바로 열기(2026-12-10 대표 — 뉴스레터·홈페이지 → 웹 ?meetup=<id> · 앱 knitneighbors://auth/meetup/<id>). 모임만 연다(다른 종류를 더할 때는 여기 goKeep 의 검사에)
+function goKeep(id){ if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(id||''))) return false; try{ localStorage.setItem('kn_go', JSON.stringify({ m:String(id).toLowerCase(), t:Date.now() })); }catch(e){} return true; }
+function goTake(){ try{ const g=JSON.parse(localStorage.getItem('kn_go')||'null'); if(!g) return null; localStorage.removeItem('kn_go'); return (Date.now()-g.t < 7200000) ? g.m : null; }catch(e){ return null; } }
+(()=>{ try{ const u=new URL(location.href); const m=u.searchParams.get('meetup'); if(m){ goKeep(m); u.searchParams.delete('meetup'); history.replaceState(null, '', u.pathname+u.search+u.hash); } }catch(e){} })();
 (()=>{ try{ const r=new URLSearchParams(location.search).get('ref'); if(r) localStorage.setItem('kn_ref', r.toUpperCase().slice(0,12)); }catch(e){} })();
 async function applyReferrer(){
   if(!SUPPORTERS) return;
