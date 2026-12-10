@@ -121,7 +121,7 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
     <div class="card do"><div class="n">1</div><div><b>가능한 시간을 알려 주세요</b><span>12월 21일(월)~25일(금) 가운데 편하신 날, 시간은 정해진 길이가 없어요. 편하신 만큼, 한 번이어도 여러 번이어도 좋아요.</span></div></div>
     <div class="card do"><div class="n">2</div><div><b>카페에 걸 사진과 원하는 느낌을 알려 주세요</b><span>함께하기로 하시면 지기 채팅에서 하나씩 여쭤봐요. 벽과 입간판에 걸 사진 몇 장이면 충분해요.</span></div></div>
     <div class="card do"><div class="n">3</div><div><b>그 시간에 카페에 앉아 함께 떠 주세요</b><span>휴대폰을 세워 손을 비추고, 평소 뜨시던 것을 뜨면서 이야기 나눠 주시면 돼요. 수업처럼 준비하지 않으셔도 돼요.</span></div></div>
-    <div class="note">노트북·PC 로도 하실 수 있어요. 크롬에서 <b>yesbeyesnono.github.io/knit-neighbors</b> 를 열고 같은 계정으로 로그인하면 왼쪽에 '뜨개 마을'이 보여요. 화면이 커서 손과 작품을 비추기 좋아요.</div>
+    <div class="note">노트북·PC 로도 하실 수 있어요. 크롬에서 <b>app.knitup.co.kr/web</b> 를 열고 같은 계정으로 로그인하면 왼쪽에 '뜨개 마을'이 보여요. 화면이 커서 손과 작품을 비추기 좋아요.</div>
     <div class="note">미리 한 번, 저희와 5분만 연결해 보는 시간을 가져요. 화면과 소리가 잘 되는지 함께 확인해 드려요.</div>
   </section>
 
@@ -163,7 +163,7 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
     <div id="ctaDone" style="display:none">
       <p style="font-size:1.08rem;font-weight:700;margin:0 0 6px">고맙습니다! 함께하게 되어 기뻐요.</p>
       <p style="margin:0 0 18px">지기 채팅에서 카페 꾸미기를 하나씩 여쭤볼게요.</p>
-      <a class="btn" id="ctaBack" href="knitneighbors://auth/back" style="display:block;text-decoration:none">닫고 채팅으로 돌아가기</a>
+      <a class="btn" id="ctaBack" href="knitneighbors://auth/back" style="display:block;text-decoration:none">채팅에서 이어가기</a>
     </div>
   </div>
 </div>
@@ -175,11 +175,14 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
   var done=function(){ $('ctaAsk').style.display='none'; $('ctaDone').style.display='block'; document.querySelector('.cta h2').style.display='none'; document.querySelector('.cta > p').style.display='none'; };
   $('ctaOld').style.display='none'; $('ctaAsk').style.display='block';
   try{ if(localStorage.getItem('kn_cafe_ok_'+t)) done(); }catch(e){}
+  var call=function(){ return fetch('https://api.knitup.co.kr/rest/v1/rpc/cafe_accept',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify({p_token:t})}); };
+  // 이미 수락한 화면으로 다시 들어온 분: 버튼을 누르면 수락이 서버에 있는지 한 번 더 맞춘 뒤(여러 번 눌러도 한 번만 적힘) 채팅으로 돌아간다
+  $('ctaBack').onclick=function(ev){ ev.preventDefault(); var a=$('ctaBack'); if(a.dataset.go) return; a.dataset.go='1'; a.textContent='채팅으로 돌아가는 중…'; var go=function(){ location.href='knitneighbors://auth/back'; setTimeout(function(){ a.textContent='채팅에서 이어가기'; delete a.dataset.go; }, 3000); }; call().then(go, go); };
   $('okBtn').onclick=function(){
     if(busy) return; busy=true; var b=$('okBtn'); b.disabled=true; b.textContent='보내는 중…'; $('okErr').style.display='none';
     fetch('https://api.knitup.co.kr/rest/v1/rpc/cafe_accept',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify({p_token:t})})
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
-      .then(function(){ try{ localStorage.setItem('kn_cafe_ok_'+t,'1'); }catch(e){} done(); $('ctaBack').textContent='채팅으로 돌아가는 중…'; setTimeout(function(){ location.href='knitneighbors://auth/back'; }, 900); setTimeout(function(){ $('ctaBack').textContent='닫고 채팅으로 돌아가기'; }, 4000); })
+      .then(function(){ try{ localStorage.setItem('kn_cafe_ok_'+t,'1'); }catch(e){} done(); $('ctaBack').textContent='채팅으로 돌아가는 중…'; setTimeout(function(){ location.href='knitneighbors://auth/back'; }, 900); setTimeout(function(){ $('ctaBack').textContent='채팅에서 이어가기'; }, 4000); })
       .catch(function(){ busy=false; b.disabled=false; b.textContent='네, 함께할게요'; $('okErr').style.display='block'; });
   };
 })();

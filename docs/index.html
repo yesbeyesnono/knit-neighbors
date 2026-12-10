@@ -2037,7 +2037,7 @@ async function loadMe(){
   myProfile = data;
   setTimeout(()=>{ frInit().catch(()=>{}); }, 6000);   // 오늘의 추천 뜨친(친구 탭의 빨간 점)
   const { data:shop } = await sb.from('shops').select('*').eq('owner_id', me.id).maybeSingle(); myShop = shop||null;
-  if(!isNative && !FULL){ try{ const pro=!!(myProfile?.is_author || myShop); if(pro!==WEB_PRO && !sessionStorage.getItem('kn_pro_re')){ sessionStorage.setItem('kn_pro_re','1'); pro ? localStorage.setItem('kn_web_pro','1') : localStorage.removeItem('kn_web_pro'); location.reload(); return; } }catch(e){} }   // 작가·공방의 웹 함뜨(WEB_PRO) — 한 번만 다시 연다
+  if(!isNative && !FULL){ try{ let tg=null; try{ const r=await sb.rpc('town_gate'); if(!r.error && r.data){ tg=r.data; townGate=tg; townGateAt=Date.now(); } }catch(e){} const pro=!!(myProfile?.is_author || myShop || (tg && tg.tester));   /* 내부 테스터(운영자·심사 계정·town_testers)도 웹에서 시험할 수 있게(2026-12-10 대표) */ if(pro!==WEB_PRO && !sessionStorage.getItem('kn_pro_re')){ sessionStorage.setItem('kn_pro_re','1'); pro ? localStorage.setItem('kn_web_pro','1') : localStorage.removeItem('kn_web_pro'); location.reload(); return; } }catch(e){} }   // 작가·공방의 웹 함뜨(WEB_PRO) — 한 번만 다시 연다
   if(myProfile?.location){ const c = parseGeo(myProfile.location); if(c) myProfile._c = c; }
   if(!loadMe.checked && myProfile?.onboarded_at){ loadMe.checked=true; supCheckIn(); } else renderBeta();
 }
