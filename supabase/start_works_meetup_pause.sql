@@ -1,0 +1,10 @@
+-- 모임 공지가 켜져 있는 동안 시작 카드에 회원 작품을 섞지 않는다 (2026-12-10 대표 · Studio 세션에서 적용 — migration start_works_pause_for_meetups)
+-- 대표: "모임이 많다. 당분간은 뜨개 작품보다 모임 공지가 앞에"
+-- start_works() 맨 앞에 아래 검사를 넣음 — 켜진 공지 중 link.type=meetup 이 하나라도 있으면 [] 를 돌려준다.
+-- 앱(hnDeck)은 작품이 없으면 공지만 넘겨 보여 준다(앱 코드 변경 없음). 모임 공지가 모두 내려가면(notice_expire) 작품 소개가 저절로 다시 나온다.
+-- 그동안에도 작품 승인 때 '오늘의 완성작품에 올랐어요' 알림은 그대로 간다(works_feature_on_approve 는 손대지 않음).
+--   if exists (select 1 from public.app_config c, jsonb_array_elements(case when jsonb_typeof(c.value)='array' then c.value else '[]'::jsonb end) e
+--               where c.key = 'home_notices_v2' and coalesce((e->>'active')::boolean,false) and e->'link'->>'type' = 'meetup') then
+--     return '[]'::jsonb;
+--   end if;
+-- 공지 순서: home_notices_v2 배열 앞에 모임 공지를 모임 날짜 순으로 둔다.
