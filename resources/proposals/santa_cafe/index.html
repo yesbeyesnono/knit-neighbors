@@ -141,7 +141,7 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
     <div id="ctaDone" style="display:none">
       <p style="font-size:1.08rem;font-weight:700;margin:0 0 6px">고맙습니다! 함께하게 되어 기뻐요.</p>
       <p style="margin:0 0 18px">지기 채팅에서 카페 꾸미기를 하나씩 여쭤볼게요.</p>
-      <a class="btn" href="knitneighbors://auth/back" style="display:block;text-decoration:none">닫고 채팅으로 돌아가기</a>
+      <a class="btn" id="ctaBack" href="knitneighbors://auth/back" style="display:block;text-decoration:none">닫고 채팅으로 돌아가기</a>
     </div>
   </div>
 </div>
@@ -157,7 +157,7 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
     if(busy) return; busy=true; var b=$('okBtn'); b.disabled=true; b.textContent='보내는 중…'; $('okErr').style.display='none';
     fetch('https://api.knitup.co.kr/rest/v1/rpc/cafe_accept',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify({p_token:t})})
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
-      .then(function(){ try{ localStorage.setItem('kn_cafe_ok_'+t,'1'); }catch(e){} done(); })
+      .then(function(){ try{ localStorage.setItem('kn_cafe_ok_'+t,'1'); }catch(e){} done(); $('ctaBack').textContent='채팅으로 돌아가는 중…'; setTimeout(function(){ location.href='knitneighbors://auth/back'; }, 900); setTimeout(function(){ $('ctaBack').textContent='닫고 채팅으로 돌아가기'; }, 4000); })
       .catch(function(){ busy=false; b.disabled=false; b.textContent='네, 함께할게요'; $('okErr').style.display='block'; });
   };
 })();
