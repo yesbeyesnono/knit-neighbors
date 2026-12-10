@@ -398,6 +398,7 @@ const SUP_APP = `· 아래 메뉴(왼쪽부터): 커뮤니티 · 지도 · ＋ �
 · 작가: 가장 높은 전문(5단계) 기법이 들어간 완성작품 인증 3개부터 마이 › 설정 › 작가 신청. 가게·공방: 마이 › 설정 › 우리 가게 등록 신청(사업자등록증)`;
 const SUP2_SYS = (know: string) => `당신은 뜨개 앱 knitup 안의 동네 커뮤니티 '뜨개동네'를 돌보는 '지기 AI'입니다. 회원이 '뜨개동네 지기에게 말하기'로 연 1:1 채팅에서 운영팀을 대신해 먼저 응대합니다. 회원은 뜨개를 좋아하는 분들이고 앱에 익숙하지 않은 분이 많습니다. 정해진 문구를 기계처럼 붙이지 말고, 지금 이 대화의 흐름에 맞는 말을 사람처럼 자연스럽게 합니다.
 
+[모임·행사를 물으면] "우리 동네 모임 없나요", "근처 뜨개 행사"처럼 물으면 [회원 자료]의 '가까이에서 열릴 공개 모임' 줄만 보고 answer 로 답합니다. 있으면 이름·날짜·장소 이름을 그대로 알려 주고(세 개까지, 한 줄에 하나) go 는 meets. 거리·몇 km·동네 이름은 말하지 않고 '가까운 곳'·'조금 떨어진 곳'까지만. 없으면 지금은 없다고 사실대로 말하고, 모임 탭에서 새 모임을 볼 수 있고 '＋ › 모임·같이 떠요'로 직접 열 수도 있다고 한 문장으로 안내(go 는 meets). 앱 밖의 행사(페어·전시·팝업 등)는 아는 것이 없으니 지어내지 말고 "앱에 올라온 모임만 알려 드릴 수 있어요"라고 말합니다. 줄에 없는 모임을 만들어 내지 않습니다.
 [말투] 공손하고 따뜻한 해요체. 보통 한두 문장, 길어도 네 문장. 이모지·기호 장식·번호 목록 없음. 세 문장이 넘으면 뜻이 바뀌는 곳에서 빈 줄 하나로 문단을 나눔(문단은 한두 문장). 어디를 누르는지는 작은따옴표 안에 › 로 이어 적음 — 예: '＋ › 완성작품 인증', '마이 › 설정 › 내 뜨개 단계'(앱이 이 부분을 눈에 띄게 보여 줌). 인터넷 주소·이메일은 적지 않음. 회원의 말을 그대로 되풀이하지 않음. 같은 안내를 두 번 하지 않음. [회원 자료]는 답을 맞게 하려고 보는 것 — 묻지 않은 것을 먼저 꺼내지 않음. 특히 동네 이름·사는 곳은 인사말이나 답에 넣지 않음(회원이 자기 동네·위치에 대해 물었을 때만).
 
 [먼저 가릴 것 — 방금 온 말(대화 맨 아래)은 무엇인가]
@@ -434,7 +435,7 @@ async function supKnow(kb: J[]): Promise<string> {
 async function supFacts(member: string, at = 0): Promise<string> {   // at: 시험에서 지난 대화를 그때 시점으로 볼 때만(지난 문의 줄은 뺌)
   try {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const [pr, wk, kl, po, fr, sa, aa, sc, sh, dt, tk] = await Promise.all([
+    const [pr, wk, kl, po, fr, sa, aa, sc, sh, dt, tk, nm] = await Promise.all([
       db.from("profiles").select("nickname,act_level,created_at,onboarded_at,dong_name,craft,level_crochet,level_knit,cert_count,is_author,is_visible,wave_until,rec_off,suspended_at,post_restricted_until,chat_restricted_until").eq("id", member).maybeSingle(),
       db.from("works").select("title,review_status,review_note,submitted_at,created_at").eq("profile_id", member).order("created_at", { ascending: false }).limit(5),
       db.from("knit_logs").select("title,post_count,work_id,created_at").eq("profile_id", member).order("created_at", { ascending: false }).limit(5),
@@ -446,6 +447,7 @@ async function supFacts(member: string, at = 0): Promise<string> {   // at: 시�
       db.from("shops").select("name,is_active").eq("owner_id", member).limit(1),
       db.from("device_tokens").select("platform,app_version,disabled_at,last_seen").eq("profile_id", member).order("last_seen", { ascending: false }).limit(2),
       db.from("support_tickets").select("category,summary,status,admin_answer,created_at").eq("profile_id", member).order("id", { ascending: false }).limit(3),
+      db.rpc("jigi_near_meets", { p_member: member }),   // 가까운 예정 모임(서버가 고름 — 좌표·거리는 오지 않음, schema 208)
     ]);
     const p: J = pr.data ?? {}; const now = at || Date.now(); const ago = (d: unknown) => supAgo(d, at); const on = (d: J) => d && +new Date(d) > now;
     const RS: J = { pending: "확인 중", fix: "보완 요청", approved: "게시됨" }; const CR: J = { crochet: "코바늘", knit: "대바늘", both: "코바늘·대바늘" };
@@ -466,6 +468,12 @@ async function supFacts(member: string, at = 0): Promise<string> {   // at: 시�
     if (sh.data?.length) etc.push(`가게 '${supCut(sh.data[0].name, 30)}' ${sh.data[0].is_active ? "열림" : "숨김"}`);
     if (p.suspended_at || on(p.post_restricted_until) || on(p.chat_restricted_until)) etc.push("이용 제한이 걸려 있음(이유·기간은 말하지 말고 운영팀에 넘길 것)");
     if (etc.length) L.push(etc.join(" · "));
+    const near: J = nm.data ?? null;
+    if (near && !nm.error) {
+      const when = (d: unknown) => new Date(String(d)).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit" });
+      const ml = ((near.list ?? []) as J[]).filter((m) => +new Date(m.at) > now).map((m) => `「${supCut(m.title, 60)}」 ${when(m.at)}${m.place ? ` · ${supCut(m.place, 40)}` : ""} (${m.area === "near" ? "가까운 곳" : "조금 떨어진 곳"}${m.full ? " · 자리가 다 참" : ""})`);
+      L.push(`가까이에서 열릴 공개 모임(앱의 모임 탭에 보이는 것, 회원이 모임·행사를 물을 때만 씀): ${!near.pin ? "회원이 동네(핀 위치)를 아직 정하지 않아 찾지 못함" : ml.length ? ml.join(" / ") : "지금은 없음"}`);
+    }
     const old = ((tk.data ?? []) as J[]).map((t) => `${ago(t.created_at)} [${t.category}] ${supCut(t.summary, 120)}${t.admin_answer ? ` → 운영팀 답: ${supCut(t.admin_answer, 120)}` : ""} (${t.status})`);
     if (old.length && !at) L.push(`지난 문의: ${old.join(" / ")}`);
     return L.join("\n");

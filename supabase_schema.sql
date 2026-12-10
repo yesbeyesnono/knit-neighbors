@@ -3205,3 +3205,46 @@ grant execute on function public.cafe_accept(text) to anon, authenticated, servi
 --   자세한 것은 resources/plans/jigi_guide_v1.md, 코드는 supabase/functions/jigi (supBrain · supShape · supTry)
 insert into public.jigi_config(key, value) values ('sup_v2', 'off') on conflict (key) do nothing;
 insert into public.jigi_config(key, value) values ('sup_notes', '(지금 알아둘 것 — 공개된 것만. 값은 DB 에서 고침)') on conflict (key) do nothing;
+
+-- ============================================================
+-- 208. 지기 AI: "우리 동네 모임 없나요?" — 그 회원 가까이에서 열릴 공개 모임만 골라 준다 (2026-12-10 대표)
+--   지기 AI 는 회원 위치·좌표를 보지 않는다(5절). 서버가 가까운 모임만 골라 '이름·날짜·장소 이름'을 넘긴다
+--   — 거리 숫자·좌표·주소는 내보내지 않고, 가까움은 near(5km 안)/wide(30km 안) 두 가지로만.
+--   앱에서 누구나 보는 공개 모임만(공개 · 숨김 아님 · 지기 점검 통과 · 연 사람이 정상 · 서로 차단 아님 · 테스트 계정끼리만).
+--   service_role 만 부른다(Edge jigi 의 supFacts).
+-- ============================================================
+create or replace function public.jigi_near_meets(p_member uuid)
+returns jsonb
+language sql stable security definer
+set search_path to 'public', 'extensions'
+as $fn$
+  with me as (
+    select id, location, is_test from public.profiles where id = p_member and deleted_at is null
+  ), c as (
+    select mt.title, mt.place_name, mt.starts_at, mt.kind, mt.capacity, mt.participant_count,
+           (me.location is not null and ST_DWithin(me.location, mt.location, 5000)) as near
+      from public.meetups mt
+      join me on true
+      join public.profiles hp on hp.id = mt.created_by
+     where mt.is_public and not coalesce(mt.hidden, false) and mt.mod_scanned_at is not null
+       and mt.location is not null and mt.starts_at > now() and mt.starts_at < now() + interval '60 days'
+       and hp.deleted_at is null and hp.suspended_at is null and hp.is_test = me.is_test
+       and me.location is not null and ST_DWithin(me.location, mt.location, 30000)
+       and not exists (select 1 from public.friendships f where f.status = 'blocked'
+                        and ((f.requester_id = me.id and f.addressee_id = mt.created_by) or (f.requester_id = mt.created_by and f.addressee_id = me.id)))
+     order by (me.location is not null and ST_DWithin(me.location, mt.location, 5000)) desc, mt.starts_at
+     limit 5
+  )
+  select jsonb_build_object(
+    'pin', (select location is not null from me),
+    'list', coalesce((select jsonb_agg(jsonb_build_object(
+        'title', left(coalesce(nullif(btrim(title), ''), '뜨개 모임'), 60),
+        'place', left(coalesce(btrim(place_name), ''), 40),
+        'at', starts_at,
+        'area', case when near then 'near' else 'wide' end,
+        'full', (capacity is not null and capacity > 0 and coalesce(participant_count, 0) >= capacity)
+      )) from c), '[]'::jsonb));
+$fn$;
+revoke all on function public.jigi_near_meets(uuid) from public, anon, authenticated;
+grant execute on function public.jigi_near_meets(uuid) to service_role;
+comment on function public.jigi_near_meets(uuid) is '지기 AI 문의 응대용: 그 회원 가까이의 예정 공개 모임 5개까지(이름·날짜·장소 이름·near/wide). 좌표·거리·주소는 내보내지 않음. service_role 만. schema 208';

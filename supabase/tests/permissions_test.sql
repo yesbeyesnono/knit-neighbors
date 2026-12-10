@@ -431,6 +431,7 @@ begin
   out := pg_temp.must_fail(out, 'knit_log_srcs(anon)', 'select public.knit_log_srcs()');
   out := pg_temp.must_fail(out, 'admin_report_detail(anon)', 'select public.admin_report_detail(1)');   -- schema 192
   out := pg_temp.must_fail(out, 'test_wall(anon)', 'select public.test_wall(gen_random_uuid(), gen_random_uuid())');   -- schema 191
+  out := pg_temp.must_fail(out, 'jigi_near_meets(anon)', 'select public.jigi_near_meets(gen_random_uuid())');   -- schema 208
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
