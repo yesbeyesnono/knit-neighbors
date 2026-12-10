@@ -166,9 +166,11 @@ export class Avatar {
     this.label = makeLabel(name, tag === 'me' ? { bg: '#3E6B48', fg: '#fff' } : tag === 'author' ? { bg: '#22362A', fg: '#fff' } : tag === 'real' ? { bg: '#B8432F', fg: '#fff' } : {});
     this.label.position.y = 1.86; this.group.add(this.label); this.name = name;
   }
+  // 자리에 앉아 영상으로 함께 뜨는 이웃 — 마을에서 건 말을 못 본다는 것을 말 거는 쪽이 알 수 있게(2026-12-10 대표)
+  setBusy(text) { text = text || ''; if ((this.busyText || '') === text) return; this.busyText = text; if (this.busy) { this.group.remove(this.busy); this.busy.material.map.dispose(); this.busy = null; } if (text) { this.busy = makeLabel(text, { bg: '#22362A', fg: '#fff', h: 0.22 }); this.busy.position.y = 2.14; this.group.add(this.busy); } }
   say(text, sec = 4.5) {
     if (this.bubble) { this.group.remove(this.bubble); this.bubble.material.map.dispose(); }
-    this.bubble = makeBubble(text); this.bubble.position.y = 2.06; this.group.add(this.bubble); this.bubbleT = sec;
+    this.bubble = makeBubble(text); this.bubble.position.y = this.busy ? 2.4 : 2.06; this.group.add(this.bubble); this.bubbleT = sec;
   }
   wave() { this.waveT = 1.6; }
   update(dt) {
