@@ -3671,7 +3671,7 @@ function swSeen(){ try{ const a=JSON.parse(localStorage.getItem('kn_sw_seen')||'
 function swMark(id){ try{ const a=swSeen(); if(id && !a.includes(id)){ a.push(id); localStorage.setItem('kn_sw_seen', JSON.stringify(a.slice(-300))); } }catch(e){} }
 function hnDeck(){ const left=hnLeft(), seen=swSeen();
   let ws=startWorks.filter(w=>w && w.id && w.post && w.photo && !seen.includes(w.id));
-  if(!ws.length) return { ls:left, start:left.length?Math.floor(Math.random()*left.length):0 };   // 작품이 없으면 지금처럼 남은 공지만
+  if(!ws.length){ const pi=left.findIndex(x=>x.pin); return { ls:left, start: pi>=0 ? pi : (left.length?Math.floor(Math.random()*left.length):0) }; }   // pin 이 붙은 공지가 있으면 그 카드부터(2026-12-10 대표 — 맨 앞에 둔 카드가 먼저 보이게), 없으면 아무 카드부터   // 작품이 없으면 지금처럼 남은 공지만
   // 공지·소개는 세 장까지(3·7·10번째 자리). 여럿이면 열 때마다 돌아가며(pin 이 붙은 것 먼저)
   let ns=[];
   if(left.length){ let shown=[]; try{ const o=JSON.parse(localStorage.getItem('kn_notice_shown')||'{}'); if(o && o.day===hnDay() && Array.isArray(o.ids)) shown=o.ids.map(String); }catch(e){}
