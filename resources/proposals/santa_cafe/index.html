@@ -40,6 +40,24 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
 .row div.cz{background:#7A5A44}
 .say{margin-top:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 13px;font-size:.92rem;color:#fff}
 .say p{margin:3px 0}
+.scr2{position:relative;height:500px;border-radius:24px;margin:14px 0 4px;color:#fff;overflow:hidden;background:linear-gradient(165deg,#C9B48A 0%,#A8915F 45%,#6E6A3E 100%)}
+.scr2 .pill{position:absolute;left:12px;top:12px;background:rgba(34,54,42,.82);border-radius:99px;padding:6px 13px 6px 10px;font-size:.84rem;font-weight:700;display:flex;align-items:center;gap:7px}
+.scr2 .pill u{width:8px;height:8px;border-radius:50%;background:#fff;display:block}
+.scr2 .who{position:absolute;left:12px;top:50px;background:#F6D58A;color:#3A2A08;border-radius:10px;padding:4px 10px;font-size:.84rem;font-weight:700}
+.scr2 .hand2{position:absolute;left:0;right:78px;top:42%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:1.02rem;line-height:1.5;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.scr2 .hand2 small{display:block;font-weight:400;font-size:.84rem;margin-top:6px}
+.scr2 .col{position:absolute;right:10px;top:12px;display:grid;gap:8px;justify-items:end}
+.scr2 .col i{display:block;width:62px;height:84px;border-radius:12px;border:2px solid #F6D58A;background:linear-gradient(160deg,#A9C2A0,#6F8F78);position:relative;font-style:normal}
+.scr2 .col i.c2{border-color:rgba(255,255,255,.85);background:linear-gradient(160deg,#B6A6C6,#7C6C92)}
+.scr2 .col i.c3{border-color:rgba(255,255,255,.85);background:linear-gradient(160deg,#D8A894,#A56F5C)}
+.scr2 .col b{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.5);border-radius:99px;padding:1px 7px;font-size:.66rem;font-weight:400}
+.scr2 .col em{font-style:normal;background:rgba(34,54,42,.82);border-radius:99px;padding:3px 10px;font-size:.74rem}
+.scr2 .line{position:absolute;left:12px;right:12px;bottom:92px;background:rgba(0,0,0,.5);border-radius:14px;padding:9px 13px;font-size:.9rem}
+.scr2 .bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:12px 8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.scr2 .bar span{display:grid;justify-items:center;gap:5px}
+.scr2 .bar e{width:42px;height:42px;border-radius:50%;background:rgba(20,28,22,.72);display:grid;place-items:center;font-size:1.05rem}
+.scr2 .bar .out e{background:#D8453A;font-size:.8rem}
+.scr2 .bar small{font-size:.68rem}
 .note{background:var(--pl);border-radius:16px;padding:16px 18px;font-size:.98rem;margin:14px 0}
 .next{background:#fff;border:1px solid #E4E0D4;border-radius:18px;padding:18px;margin:12px 0;font-size:1rem}
 .next li{margin:10px 0;line-height:1.6}.next ul{margin:0;padding-left:20px}
@@ -75,13 +93,16 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
     <p class="sub">영상 통화처럼 <b>실시간 영상과 목소리</b>로 만나는 자리예요. 각자 집에서, 같은 탁자에 앉은 것처럼 뜨는 손을 서로 보며 이야기해요.</p>
     <img class="pic cafe" src="cafe.png" alt="마을 안 뜨개 카페" style="border-radius:18px">
     <div class="cap" style="padding-left:2px">마을 안 카페 — 탁자에 앉으면 함께 뜨기 화면으로 넘어가요</div>
-    <div class="scr">
-      <div class="big"><span class="live"><u></u>실시간 영상</span><span class="mic">🎤 소리 켜짐</span><div class="hand">▶<br>뜨고 있는 작가님의 손<small>카메라로 지금 비추는 모습이 그대로 보여요</small></div><i>작가님</i></div>
-      <div class="row"><div>회원 영상</div><div>회원 영상</div><div class="cz">캐릭터</div><div>회원 영상</div></div>
-      <div class="say"><p><b>솜사탕</b> 그 코는 어떻게 줍나요?</p><p><b>작가님</b> (말로) 바늘을 뒤에서 넣어서 이렇게요</p></div>
-    </div>
-    <div class="cap" style="padding-left:2px">함께 뜨기 화면(그림으로 옮긴 모습)</div>
-    <div class="av"><div><b>🎥 실시간 영상</b>뜨는 손이 끊김 없이 그대로 보여요</div><div><b>🎤 목소리</b>말로 설명하고 서로 이야기해요</div><div><b>💬 글</b>말하기 어려울 땐 글로도 물어요</div></div>
+    <div class="scr2">
+<span class="pill"><u></u>함께 뜨기 · 8명</span>
+<span class="who">작가님 · 뜨개하는 봄</span>
+<div class="hand2">뜨고 있는 작가님의 손<small>카메라로 지금 비추는 모습이<br>화면 가득 그대로 보여요</small></div>
+<div class="col"><i><b>나</b></i><i class="c2"><b>솜사탕</b></i><i class="c3"><b>코바늘</b></i><em>＋4명</em></div>
+<div class="line"><b>솜사탕</b> 그 코는 어떻게 줍나요?</div>
+<div class="bar"><span><e>🎤</e><small>마이크</small></span><span><e>🎥</e><small>카메라</small></span><span><e>💬</e><small>글</small></span><span><e>▦</e><small>고르게</small></span><span><e>⋯</e><small>더 보기</small></span><span class="out"><e>━</e><small>나가기</small></span></div>
+</div>
+<div class="cap" style="padding-left:2px">함께 뜨기 화면(그림으로 옮긴 모습) — 작가님은 처음부터 큰 화면, 함께 뜨는 분들은 오른쪽 작은 창. 버튼은 화면을 누를 때만 나와요</div>
+    <div class="av"><div><b>🎥 실시간 영상</b>뜨는 손이 끊김 없이 그대로 보여요</div><div><b>🎤 목소리</b>말로 설명하고 서로 이야기해요</div><div><b>💬 글</b>말하기 어려울 땐 [글]을 눌러 글로도 물어요</div></div>
   </section>
 
   <section data-p="2">
@@ -100,6 +121,7 @@ h2::before{content:"";display:block;width:34px;height:4px;border-radius:2px;back
     <div class="card do"><div class="n">1</div><div><b>가능한 시간을 알려 주세요</b><span>12월 21일(월)~25일(금) 가운데 편하신 날, 시간은 정해진 길이가 없어요. 편하신 만큼, 한 번이어도 여러 번이어도 좋아요.</span></div></div>
     <div class="card do"><div class="n">2</div><div><b>카페에 걸 사진과 원하는 느낌을 알려 주세요</b><span>함께하기로 하시면 지기 채팅에서 하나씩 여쭤봐요. 벽과 입간판에 걸 사진 몇 장이면 충분해요.</span></div></div>
     <div class="card do"><div class="n">3</div><div><b>그 시간에 카페에 앉아 함께 떠 주세요</b><span>휴대폰을 세워 손을 비추고, 평소 뜨시던 것을 뜨면서 이야기 나눠 주시면 돼요. 수업처럼 준비하지 않으셔도 돼요.</span></div></div>
+    <div class="note">노트북·PC 로도 하실 수 있어요. 크롬에서 <b>yesbeyesnono.github.io/knit-neighbors</b> 를 열고 같은 계정으로 로그인하면 왼쪽에 '뜨개 마을'이 보여요. 화면이 커서 손과 작품을 비추기 좋아요.</div>
     <div class="note">미리 한 번, 저희와 5분만 연결해 보는 시간을 가져요. 화면과 소리가 잘 되는지 함께 확인해 드려요.</div>
   </section>
 

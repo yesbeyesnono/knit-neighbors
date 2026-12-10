@@ -1729,8 +1729,10 @@ const EDITION = (()=>{ let e = window.KN_EDITION==='full' ? 'full' : 'meet';
   return e; })();
 const FULL = EDITION==='full';
 const KD_PUBLIC = true, KD_WEB = false, WIDE_PUBLIC = true;   // 온라인 함뜨: 공개 앱의 앱(1.0.16~)에서 켬 · 웹 앱은 KD_WEB 을 켤 때(정식 공개하는 날) / 패드·폴드 넓은 화면(앱에서만, PC 웹 제외)
-const KD = FULL || (KD_PUBLIC && (isNative || KD_WEB)), WIDE = FULL || (WIDE_PUBLIC && isNative);
-const TOWN_PUBLIC = true, TOWN = FULL || (TOWN_PUBLIC && isNative);   // 뜨개 마을 입구(시안 town_nav_v4): 공개 앱의 앱에도 붙여 둠(2026-12-09 대표) — 문은 서버가 연다(schema 202 town_gate: 여는 날 전에는 내부 테스터만)
+// 작가·공방은 노트북 웹에서도 함뜨·뜨개 마을(2026-12-10 대표): 로그인해 작가·가게 계정으로 확인되면 이 브라우저에 표시를 남기고 한 번 다시 연다(loadMe). 화면만 여는 것 — 마을 문·함뜨 권한은 서버가 따로 본다
+const WEB_PRO = !isNative && !FULL && (()=>{ try{ return localStorage.getItem('kn_web_pro')==='1'; }catch(e){ return false; } })();
+const KD = FULL || WEB_PRO || (KD_PUBLIC && (isNative || KD_WEB)), WIDE = FULL || WEB_PRO || (WIDE_PUBLIC && isNative);
+const TOWN_PUBLIC = true, TOWN = FULL || WEB_PRO || (TOWN_PUBLIC && isNative);   // 뜨개 마을 입구(시안 town_nav_v4): 공개 앱의 앱에도 붙여 둠(2026-12-09 대표) — 문은 서버가 연다(schema 202 town_gate: 여는 날 전에는 내부 테스터만)
 const STUDIO_URL='https://yesbeyesnono.github.io/knitup/knitup-studio.html';   // knitup Studio — 작가용 도안 제작 도구(같은 운영자 사이트)
 function openStudio(){
   openSheet(`<b style="font-size:1.05rem">knitup Studio 로 이동해요</b>
@@ -2035,6 +2037,7 @@ async function loadMe(){
   myProfile = data;
   setTimeout(()=>{ frInit().catch(()=>{}); }, 6000);   // 오늘의 추천 뜨친(친구 탭의 빨간 점)
   const { data:shop } = await sb.from('shops').select('*').eq('owner_id', me.id).maybeSingle(); myShop = shop||null;
+  if(!isNative && !FULL){ try{ const pro=!!(myProfile?.is_author || myShop); if(pro!==WEB_PRO && !sessionStorage.getItem('kn_pro_re')){ sessionStorage.setItem('kn_pro_re','1'); pro ? localStorage.setItem('kn_web_pro','1') : localStorage.removeItem('kn_web_pro'); location.reload(); return; } }catch(e){} }   // 작가·공방의 웹 함뜨(WEB_PRO) — 한 번만 다시 연다
   if(myProfile?.location){ const c = parseGeo(myProfile.location); if(c) myProfile._c = c; }
   if(!loadMe.checked && myProfile?.onboarded_at){ loadMe.checked=true; supCheckIn(); } else renderBeta();
 }
