@@ -35,6 +35,12 @@ const Carol = { on: false, ctx: null, i: 0, t: 0, id: 0,
   tick() { const c = Carol.ctx, U = 0.3; while (Carol.t < c.currentTime + 0.4) { const [n, d] = Carol.seq[Carol.i++ % Carol.seq.length]; if (n) for (const [mul, vol] of [[2, 0.07], [4, 0.025], [1, 0.03]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = Carol.hz(n) * mul; g.gain.setValueAtTime(0, Carol.t); g.gain.linearRampToValueAtTime(vol, Carol.t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, Carol.t + Math.max(1.2, d * U * 1.6)); o.connect(g).connect(c.destination); o.start(Carol.t); o.stop(Carol.t + Math.max(1.3, d * U * 1.7)); } Carol.t += d * U; } },
   start() { if (Carol.on) return; Carol.ctx = Carol.ctx || new (window.AudioContext || window.webkitAudioContext)(); Carol.ctx.resume(); Carol.on = true; Carol.t = Carol.ctx.currentTime + 0.1; Carol.id = setInterval(Carol.tick, 120); },
   stop() { Carol.on = false; clearInterval(Carol.id); } };
+// 라디오(2026-12-10 대표): 산타 마을의 음악 버튼은 Jazz24(jazz24.org, 미국 공영 재즈 방송)의 공개 방송을 그대로 튼다 — 파일을 받아 두지 않고 그 방송국 주소에서 바로. 못 틀면 오르골로
+const Radio = { on: false, a: null, vol: 0.45, url: 'https://knkx-live-a.edge.audiocdn.com/6285_128k',
+  start() { if (Radio.on) return; Radio.on = true; if (!Radio.a) { Radio.a = new Audio(); Radio.a.preload = 'none'; Radio.a.addEventListener('error', () => { if (Radio.on) { toast('라디오가 연결되지 않아 오르골을 틀어요'); Carol.start(); } }); }
+    Radio.a.src = Radio.url; Radio.a.volume = Radio.vol; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); toast('♪ Jazz24 라디오 · jazz24.org'); },
+  stop() { Radio.on = false; if (Radio.a) { Radio.a.pause(); Radio.a.removeAttribute('src'); Radio.a.load(); } Carol.stop(); },
+  duck(q) { Radio.vol = q ? 0.1 : 0.45; if (Radio.a) Radio.a.volume = Radio.vol; } };   // 함께 뜨기 방에 앉으면 소리를 줄인다
 const hemi = new THREE.HemisphereLight('#F4F8FF', '#D9DFC4', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#FFF0D2', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
@@ -195,7 +201,7 @@ function openMap() { const live = { studio: '모임 중', cafe: '7명' }, col = 
 
 // ---------- 이동 · 드나들기
 function fade(fn) { S.lock = true; $('fade').classList.add('on'); setTimeout(() => { fn(); setTimeout(() => { $('fade').classList.remove('on'); S.lock = false; }, 120); }, 300); }
-function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; Cam.leave(); player.mode = 'idle'; for (const [f, r] of [[-1.05, 0], [1.05, 0], [0, 1.05], [0, -1.05]]) { const x = s.x + Math.sin(s.rot) * f + Math.cos(s.rot) * r, z = s.z + Math.cos(s.rot) * f - Math.sin(s.rot) * r; if (!blocked(x, z, S.area)) { p.set(x, 0, z); break; } } p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
+function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; Cam.leave(); Radio.duck(false); player.mode = 'idle'; for (const [f, r] of [[-1.05, 0], [1.05, 0], [0, 1.05], [0, -1.05]]) { const x = s.x + Math.sin(s.rot) * f + Math.cos(s.rot) * r, z = s.z + Math.cos(s.rot) * f - Math.sin(s.rot) * r; if (!blocked(x, z, S.area)) { p.set(x, 0, z); break; } } p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
 function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); document.body.classList.toggle('atcafe', a === 'cafe'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); }
 function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.46; cam.td = 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
 function travel(id) { standUp(); fade(() => { setArea('city'); const p = id === 'plaza' ? { x: 0, z: 11, face: Math.PI } : W.places.find(p => p.id === id); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place(id === 'plaza' ? RG().plaza : p.name, p.sub); }); }
@@ -220,6 +226,7 @@ function snapAvatar(src, sig) {
 const camPic = id => { if (id === 'me') return snapAvatar(player, 'me|' + JSON.stringify(S.worn) + JSON.stringify(S.tryOn)); const P = Net.peers.get(id); return P ? snapAvatar(P.av, id + '|' + P.w) : null; };
 function sit(s) { S.seat = s; s.taken = 'me'; player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (s.kind === 'bench') { toast('벤치에 앉아 한 단 떠요'); return; }
+  Radio.duck(true);
   Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
   walk('knit'); const st = s.area === 'studio', ppl = st ? studioPpl : cafePpl.filter(n => cafeSeats[n.seat].table === s.table);
   $('sessT').textContent = st ? '숲길 작가의 모임' : ppl.length ? '함께 뜨는 자리' : '혼자 뜨는 자리'; $('bAsk').style.display = st ? '' : 'none';
@@ -253,7 +260,7 @@ function applyRegion(id) {
   { const xm = !!R.xmas; S.xmas = xm; document.body.classList.toggle('xmas', xm); W.fountain.visible = !xm; W.flowers.visible = !xm; W.balloon.visible = !xm; W.clouds.forEach(c => c.visible = !xm); W.allTrees.forEach(t => t.visible = !xm); if (xm) W.ringTrees.forEach(t => t.visible = false); else W.ringTrees.forEach(t => t.visible = !jj);
     if (xm) for (const h of W.houses) { h.wall.material = h.matX; h.roof.visible = true; h.thatch.visible = false; } for (const h of W.houses) h.roof.material = xm ? W.snowRoof : h.rmat0;
     W.hills.forEach(h => { h._c = h._c || '#' + h.material.color.getHexString(); h.material.color.set(xm ? '#E6EDF5' : h._c); }); snowP.visible = xm && S.area === 'city'; W.plaza.material.color.set(xm ? '#C9D6EA' : '#ffffff');
-    if (S.area === 'city') scene.fog.color.set(S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); $('bMusic').style.display = xm ? '' : 'none'; if (!xm) { Carol.stop(); $('musicT').textContent = '캐럴'; } }
+    if (S.area === 'city') scene.fog.color.set(S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); $('bMusic').style.display = xm ? '' : 'none'; if (!xm) { Radio.stop(); $('musicT').textContent = '음악'; } }
   for (const k in W.marks) W.marks[k].visible = k === id; W.sea.visible = !!R.sea; W.hills.forEach(h => h.visible = !R.sea); W.ground.material.color.set(R.ground);
   SKY.day = SKYD[id]; if (!S.night) sky.material.map = SKY.day;
   reshuffle(R.names || NAMES0); regUi();
@@ -389,7 +396,7 @@ function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); player.wave
 // ---------- 버튼
 $('coin').onclick = () => openCharge(); $('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
 $('bTryOff').onclick = () => { S.tryOn = {}; dress(); toast('원래 옷으로 돌아왔어요'); };
-$('bMusic').onclick = () => { if (Carol.on) { Carol.stop(); $('musicT').textContent = '캐럴'; } else { Carol.start(); $('musicT').textContent = '끄기'; } };
+$('bMusic').onclick = () => { if (Radio.on) { Radio.stop(); $('musicT').textContent = '음악'; } else { Radio.start(); $('musicT').textContent = '끄기'; } };
 $('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.night ? '낮' : '밤'; sky.material.map = S.night ? SKY.night : SKY.day; if (S.area === 'city') scene.fog.color.set(S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); };
 { const h = (new Date().getUTCHours() + 9) % 24; if (h >= 18 || h < 7) $('bNight').click(); }   // 들어온 때가 한국 시간 저녁 6시~아침 7시면 밤 풍경으로 시작(버튼으로 바꿀 수 있음, 2026-12-09 대표)
 $('bShot').onclick = () => { document.body.classList.add('shot'); setTimeout(() => { renderer.render(scene, camera); S.shot = canvas.toDataURL('image/png'); document.body.classList.remove('shot'); sheet('찰칵!', '내 코디를 사진으로', `<div class="hero" style="aspect-ratio:auto"><img src="${S.shot}" alt=""></div><div class="buy"><button class="btn p" data-a="save">사진 저장</button><button class="btn" data-a="close">닫기</button></div><p class="note">찍은 사진은 knitup 앱 커뮤니티에 바로 올릴 수 있게 이어져요.</p>`); }, 280); };
