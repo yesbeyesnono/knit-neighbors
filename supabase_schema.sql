@@ -3443,3 +3443,187 @@ grant execute on function public.meetup_pay_info(uuid) to authenticated, service
 -- 놓친 알림 줍기(아침 8시 묶음 · 1시간 지남) — 할 일이 있을 때만 부른다
 select cron.unschedule('meet-pay-tick') where exists (select 1 from cron.job where jobname = 'meet-pay-tick');
 select cron.schedule('meet-pay-tick', '* * * * *', $$select public.jigi_call('meetpay') where exists (select 1 from public.meet_pay_apps where (state = 'wait' and ((tg_sent_at is null and notify_at <= now()) or (tg_sent_at is not null and late_sent_at is null and due_at <= now()))) or (state = 'left' and left_sent_at is null))$$);
+
+-- ============================================================
+-- 210. 뜨개 소식 수집 자료(radar) — 피클이 매일 모은 소식·출처를 서버에 쌓는다 (2026-12-10 대표)
+--   흐름: 피클 → 비공개 저장소 yesbeyesnono/knitup-radar → 그 저장소의 자동 작업 → Edge radar-put(연결 열쇠 확인) → radar_ingest
+--   대>중>소 분류(cat1·cat2·cat3)는 서버가 매긴다. 도안의 기법 번호·단계는 우리 기법 사전으로 다시 확인한다(틀린 번호는 버림, 단계 = 가장 높은 기법).
+--   같은 소식은 한 줄로 합치고(처음 본 날·마지막 본 날·본 날 수), 내용이 바뀐 날마다 radar_item_log 에 그날 모습을 남긴다(가격·기간의 지난 기록).
+--   회원·앱은 읽지 못한다(서버만). 출처의 연락처(contacts)도 그대로 보관하되 서버만 본다 — 지기 AI·회원 화면으로 내보내지 말 것.
+--   사진은 비공개 보관함 radar 에(i/<사진 지문>.<확장자>).
+-- ============================================================
+create table if not exists public.radar_sources (
+  id text primary key,
+  name text, type text, platform text, url text, handle text, region text, country text, craft text,
+  contacts jsonb,
+  raw jsonb not null,
+  first_seen date not null, last_seen date not null,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.radar_items (
+  id text primary key,
+  section text not null,
+  cat1 text not null, cat2 text not null, cat3 text,
+  title text, link text, source_id text,
+  image text, image_sha text, image_path text,
+  start_on date, end_on date, region text,
+  craft text, item_type text, technique_ids text[], level smallint,
+  price integer, summary text, about text,
+  raw jsonb not null,
+  first_seen date not null, last_seen date not null, seen_days integer not null default 1, changed_on date,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create index if not exists radar_items_cat on public.radar_items (cat1, cat2, cat3);
+create index if not exists radar_items_seen on public.radar_items (last_seen desc);
+create index if not exists radar_items_when on public.radar_items (end_on) where end_on is not null;
+create table if not exists public.radar_item_log (
+  item_id text not null, day date not null, raw jsonb not null,
+  primary key (item_id, day)
+);
+create table if not exists public.radar_runs (
+  day date primary key, received_at timestamptz not null default now(),
+  items integer, fresh integer, changed integer, sources integer, counts jsonb
+);
+alter table public.radar_sources enable row level security;
+alter table public.radar_items enable row level security;
+alter table public.radar_item_log enable row level security;
+alter table public.radar_runs enable row level security;
+revoke all on public.radar_sources, public.radar_items, public.radar_item_log, public.radar_runs from anon, authenticated;
+grant all on public.radar_sources, public.radar_items, public.radar_item_log, public.radar_runs to service_role;
+
+insert into storage.buckets (id, name, public) values ('radar', 'radar', false) on conflict (id) do nothing;
+
+create or replace function public._radar_date(p text) returns date
+language plpgsql immutable set search_path to 'public' as $fn$
+begin
+  if p is null or p !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if;
+  return p::date;
+exception when others then return null;
+end $fn$;
+revoke all on function public._radar_date(text) from public, anon, authenticated;
+grant execute on function public._radar_date(text) to service_role;
+
+create or replace function public.radar_ingest(p_day date, p_data jsonb, p_sources jsonb, p_images jsonb default '{}'::jsonb)
+returns jsonb
+language plpgsql security definer
+set search_path to 'public'
+as $fn$
+declare
+  secs constant text[] := array['shops','supplies','fairs','popups','classes','sns','creators','free'];
+  types constant text[] := array['의류','가방·파우치','목도리·숄','소품·키링','모자','인형','수세미·코스터','블랭킷·쿠션','기타'];
+  sups constant text[] := array['실','바늘·바늘 세트','마커·단수링','돗바늘','가위','울와인더','프로젝트백·파우치','시침핀·핀','줄자·게이지','키트','책·잡지','기타'];
+  sec text; it jsonb; s jsonb; vid text; old jsonb; idmap jsonb;
+  c1 text; c2 text; c3 text; vcraft text; vtype text; tids text[]; lv smallint; ab text; absec text; vprice integer;
+  n int := 0; nfresh int := 0; nchg int := 0; nsrc int := 0; need jsonb;
+begin
+  if p_day is null or jsonb_typeof(p_data) is distinct from 'object' then raise exception 'radar: bad input'; end if;
+
+  -- 출처
+  if jsonb_typeof(p_sources) = 'array' then
+    for s in select value from jsonb_array_elements(p_sources) loop
+      continue when coalesce(s->>'id', '') = '';
+      insert into public.radar_sources (id, name, type, platform, url, handle, region, country, craft, contacts, raw, first_seen, last_seen)
+      values (s->>'id', left(s->>'name', 200), left(s->>'type', 40), left(s->>'platform', 80), left(s->>'url', 500), left(s->>'handle', 120),
+              left(s->>'region', 40), left(s->>'country', 60), left(s->>'craft', 20), s->'contacts', s, p_day, p_day)
+      on conflict (id) do update set name = excluded.name, type = excluded.type, platform = excluded.platform, url = excluded.url, handle = excluded.handle,
+        region = excluded.region, country = excluded.country, craft = excluded.craft, contacts = excluded.contacts, raw = excluded.raw,
+        last_seen = greatest(public.radar_sources.last_seen, p_day), updated_at = now();
+      nsrc := nsrc + 1;
+    end loop;
+  end if;
+
+  -- 후기가 가리키는 것을 알아내려고: 이번 자료의 id → 묶음
+  select coalesce(jsonb_object_agg(e->>'id', x.sname), '{}'::jsonb) into idmap
+    from unnest(secs) as x(sname), jsonb_array_elements(case when jsonb_typeof(p_data->x.sname) = 'array' then p_data->x.sname else '[]'::jsonb end) e
+   where coalesce(e->>'id', '') <> '';
+
+  foreach sec in array secs loop
+    continue when jsonb_typeof(p_data->sec) is distinct from 'array';
+    for it in select value from jsonb_array_elements(p_data->sec) loop
+      vid := it->>'id';
+      continue when coalesce(vid, '') = '';
+      vcraft := case when it->>'craft' in ('코바늘','대바늘') then it->>'craft' end;
+      vtype := case when it->>'item_type' = any(types) then it->>'item_type' end;
+      tids := null; lv := null; ab := nullif(it->>'about', ''); c3 := null;
+      vprice := case when jsonb_typeof(it->'price') = 'number' and (it->>'price')::numeric between 0 and 100000000 then (it->>'price')::numeric::int end;
+
+      if sec in ('creators','free') and vcraft is not null and jsonb_typeof(it->'technique_ids') = 'array' then
+        select array_agg(t.id order by t.id), max(t.level)::smallint into tids, lv
+          from public.techniques t
+         where t.id in (select jsonb_array_elements_text(it->'technique_ids'))
+           and not coalesce(t.hidden, false) and t.merged_into is null
+           and t.craft::text = case vcraft when '코바늘' then 'crochet' else 'knitting' end;
+      end if;
+
+      if sec = 'shops' then c1 := '살 것'; c2 := '가게 소식';
+        c3 := case when jsonb_typeof(it->'deals') = 'array' and jsonb_array_length(it->'deals') > 0 then '할인 중' else '상시 소식' end;
+      elsif sec = 'supplies' then c1 := '살 것'; c2 := '용품 특가';
+        c3 := case when it->>'supply_type' = any(sups) then it->>'supply_type' else '미분류' end;
+      elsif sec in ('fairs','popups','classes') then c1 := '갈 곳';
+        c2 := case sec when 'fairs' then '페어·박람회' when 'popups' then '팝업' else '클래스·원데이' end;
+        c3 := coalesce(nullif(left(it->>'region', 20), ''), '지역 미확인');
+      elsif sec in ('creators','free') then c1 := '뜰 것'; c2 := case sec when 'creators' then '작가 신작' else '무료 도안' end;
+        c3 := nullif(btrim(coalesce(vcraft, '') || ' ' || coalesce(vtype, '')), '');
+        c3 := coalesce(c3, '미분류');
+      else c1 := '사람들 말'; c2 := '후기·동향';
+        absec := coalesce(idmap->>ab, (select r.section from public.radar_items r where r.id = ab));
+        c3 := case when ab is null then '일반 동향'
+                   when absec = 'shops' then '가게' when absec = 'supplies' then '용품'
+                   when absec in ('fairs','popups','classes') then '행사' when absec in ('creators','free') then '도안'
+                   when exists (select 1 from public.radar_sources rs where rs.id = ab) then '작가·가게'
+                   else '일반 동향' end;
+      end if;
+
+      select r.raw into old from public.radar_items r where r.id = vid;
+      if old is null then nfresh := nfresh + 1; elsif old is distinct from it then nchg := nchg + 1; end if;
+      if old is null or old is distinct from it then
+        insert into public.radar_item_log (item_id, day, raw) values (vid, p_day, it)
+        on conflict (item_id, day) do update set raw = excluded.raw;
+      end if;
+
+      insert into public.radar_items (id, section, cat1, cat2, cat3, title, link, source_id, image, start_on, end_on, region, craft, item_type,
+                                      technique_ids, level, price, summary, about, raw, first_seen, last_seen, changed_on)
+      values (vid, sec, c1, c2, c3, left(coalesce(it->>'title', it->>'name'), 300), left(it->>'link', 800), nullif(it->>'source_id', ''),
+              nullif(it->>'image', ''), public._radar_date(it->>'start'), public._radar_date(it->>'end'), nullif(left(it->>'region', 20), ''),
+              vcraft, vtype, tids, lv, vprice, left(coalesce(it->>'summary', it->>'detail', it->>'note'), 2000), ab, it, p_day, p_day, p_day)
+      on conflict (id) do update set section = excluded.section, cat1 = excluded.cat1, cat2 = excluded.cat2, cat3 = excluded.cat3,
+        title = excluded.title, link = excluded.link, source_id = excluded.source_id, image = excluded.image,
+        start_on = excluded.start_on, end_on = excluded.end_on, region = excluded.region, craft = excluded.craft, item_type = excluded.item_type,
+        technique_ids = excluded.technique_ids, level = excluded.level, price = excluded.price, summary = excluded.summary, about = excluded.about,
+        seen_days = public.radar_items.seen_days + case when public.radar_items.last_seen < p_day then 1 else 0 end,
+        last_seen = greatest(public.radar_items.last_seen, p_day),
+        changed_on = case when public.radar_items.raw is distinct from excluded.raw then p_day else public.radar_items.changed_on end,
+        raw = excluded.raw, updated_at = now();
+      n := n + 1;
+    end loop;
+  end loop;
+
+  insert into public.radar_runs (day, items, fresh, changed, sources, counts)
+  values (p_day, n, nfresh, nchg, nsrc, p_data->'counts')
+  on conflict (day) do update set received_at = now(), items = excluded.items, fresh = public.radar_runs.fresh + excluded.fresh,
+    changed = public.radar_runs.changed + excluded.changed, sources = excluded.sources, counts = excluded.counts;
+
+  -- 아직 받지 않았거나 바뀐 사진(경로 → 지문은 저장소가 알려 준다)
+  select coalesce(jsonb_agg(distinct r.image), '[]'::jsonb) into need
+    from public.radar_items r
+   where r.last_seen = p_day and r.image is not null and jsonb_typeof(p_images) = 'object'
+     and p_images->>r.image is not null and r.image_sha is distinct from p_images->>r.image;
+
+  return jsonb_build_object('ok', true, 'day', p_day, 'items', n, 'fresh', nfresh, 'changed', nchg, 'sources', nsrc, 'need', need);
+end $fn$;
+revoke all on function public.radar_ingest(date, jsonb, jsonb, jsonb) from public, anon, authenticated;
+grant execute on function public.radar_ingest(date, jsonb, jsonb, jsonb) to service_role;
+
+create or replace function public.radar_image_done(p_image text, p_sha text, p_path text)
+returns integer
+language sql security definer
+set search_path to 'public'
+as $fn$
+  with u as (update public.radar_items set image_sha = p_sha, image_path = p_path, updated_at = now() where image = p_image returning 1)
+  select count(*)::int from u;
+$fn$;
+revoke all on function public.radar_image_done(text, text, text) from public, anon, authenticated;
+grant execute on function public.radar_image_done(text, text, text) to service_role;
+
+comment on table public.radar_items is '뜨개 소식 수집 자료(피클) — 한 소식 한 줄, 대>중>소 분류. 서버만 읽음. schema 210';
+comment on table public.radar_sources is '수집 출처(작가·가게·커뮤니티)와 연락처 — 서버만 읽음, 지기 AI·회원 화면으로 내보내지 않음. schema 210';
