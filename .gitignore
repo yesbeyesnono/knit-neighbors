@@ -67,3 +67,6 @@ resources/mockups/meet_xmas_card_v2.png
 resources/mockups/knit_city_v1/review.local.*
 # 크리스마스 이벤트 시안의 화면 그림(회원 작품 사진이 보임)
 resources/mockups/xmas_event_v1/
+
+# 올리지 않는 자료의 드라이브 백업 묶음(tools/backup/pack_private.py)
+.private-backup/
