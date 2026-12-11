@@ -384,14 +384,14 @@ function heart(x, y, z, big = 1) { const s = new THREE.Sprite(new THREE.SpriteMa
 function burst(p, n) { for (let i = 0; i < n; i++) setTimeout(() => heart(p.x + (Math.random() - 0.5) * 1.6, p.y + 1.2 + Math.random() * 0.8, p.z + (Math.random() - 0.5) * 1.6), i * 60); }
 function spinShow() { S.spin = 1.1; }
 let vy = 0, jumpY = 0;
-document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.dataset.e, p = player.group.position; if (e === 'wave') { player.wave(); player.say('안녕하세요 🧶', 2.5); Net.emote('wave'); } if (e === 'heart') burst(p, 6); if (e === 'spin') spinShow(); if (e === 'jump' && !S.seat && jumpY === 0) vy = 5.2; });
+document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.dataset.e, p = player.group.position; if (e === 'wave') { player.wave(); player.say('안녕하세요 🧶', 2.5); Net.emote('wave'); X.wave(); } if (e === 'heart') burst(p, 6); if (e === 'spin') spinShow(); if (e === 'jump' && !S.seat && jumpY === 0) vy = 5.2; });
 
 // ---------- 런웨이
 function runway() {
   S.auto = { pts: [[0, 26.2], [0, 17.4]], i: 0, hearts: 0, t: 0 }; fade(() => { player.group.position.set(0, 0.5, 28.6); player.face = Math.PI; cam.ty = cam.yaw = Math.PI; cam.td = 8.5; cam.tp = 0.22; place('이번 주 런웨이', '주제 · 겨울 모자 — 걸으면 이웃들이 하트를 보내요'); });
   people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (2.6 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
 }
-function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); X.hit('runway'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; });
+function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); if (Object.values(S.worn).some(id => id && S.mine.has(id))) X.hit('runway'); else if (X.on) toast('내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; });
   setTimeout(() => sheet('런웨이를 걸었어요', '이번 주 주제 · 겨울 모자', `<div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div><p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`), 1500); cam.td = 9.5; cam.tp = 0.34; }
 
 // ---------- 버튼
@@ -401,7 +401,7 @@ $('bMusic').onclick = () => { if (Radio.on) { Radio.stop(); $('musicT').textCont
 $('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.night ? '낮' : '밤'; sky.material.map = S.night ? SKY.night : SKY.day; if (S.area === 'city') scene.fog.color.set(S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); };
 { const h = (new Date().getUTCHours() + 9) % 24; if (h >= 18 || h < 7) $('bNight').click(); }   // 들어온 때가 한국 시간 저녁 6시~아침 7시면 밤 풍경으로 시작(버튼으로 바꿀 수 있음, 2026-12-09 대표)
 $('bShot').onclick = () => { document.body.classList.add('shot'); setTimeout(() => { renderer.render(scene, camera); S.shot = canvas.toDataURL('image/png'); document.body.classList.remove('shot'); sheet('찰칵!', '내 코디를 사진으로', `<div class="hero" style="aspect-ratio:auto"><img src="${S.shot}" alt=""></div><div class="buy"><button class="btn p" data-a="save">사진 저장</button><button class="btn" data-a="close">닫기</button></div>${X.on ? '<button class="btn b big" style="width:100%;margin-top:8px" data-a="x" data-v="post">커뮤니티에 올리기</button>' : ''}<p class="note">찍은 사진은 knitup 앱 커뮤니티에 바로 올릴 수 있게 이어져요.</p>`); }, 280); };
-$('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v);
+$('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v); X.chat(v);
   const p = player.group.position, near = people.filter(n => !n.staff && !n.mq && (n.area === S.area) && n.av.group.position.distanceTo(p) < 9)[0]; if (near) setTimeout(() => { const l = CHAT_REPLY[Math.floor(Math.random() * CHAT_REPLY.length)]; near.av.say(l); log(near.name, l); }, 1100 + Math.random() * 600); });
 
 // ---------- 매 프레임
@@ -430,8 +430,8 @@ function stepNpc(n, dt) {
   n.av.update(dt);
 }
 // 크리스마스 이벤트 시안(js/xmas.js) — 파일이 없거나 꺼져 있으면 아무 일도 하지 않는다
-let X = { on: false, hit() {}, seat() {}, act() { return null; }, step() {}, snow() { return true; }, region() {} };
-try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, regions: REGIONS, spin: spinShow }) || X; } catch (e) { console.warn('[xmas]', e); }
+let X = { on: false, hit() {}, seat() {}, knit() {}, wave() {}, chat() {}, act() { return null; }, step() {}, snow() { return true; }, light() { return 1; }, region() {} };
+try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, sky, stars, regions: REGIONS, spin: spinShow }) || X; } catch (e) { console.warn('[xmas]', e); }
 function frame() {
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임
@@ -461,7 +461,7 @@ function frame() {
   // 낮밤
   night += ((S.night ? 1 : S.xmas ? 0.7 : 0) - night) * Math.min(1, dt * 2.5); const nn = inn ? 0 : night;
   sun.intensity = 2.1 - nn * 1.75; sun.color.set(nn > 0.5 ? '#9FB4FF' : '#FFF0D2'); hemi.intensity = 1.15 - nn * 0.6; stars.material.opacity = nn;
-  W.windowMat.emissiveIntensity = night * 1.5; W.bulbMat.emissiveIntensity = 0.15 + night * 2.2; for (const l of W.lamps) l.intensity = night * 60; 
+  W.windowMat.emissiveIntensity = night * 1.5; { const xl = X.light(); W.bulbMat.emissiveIntensity = (0.15 + night * 2.2) * xl; for (const l of W.lamps) l.intensity = night * 60 * (0.3 + 0.7 * xl); }
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
   for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
@@ -484,8 +484,8 @@ Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n
     player.group.position.set(g.x + Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, 0, g.z - Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6); player.face = yaw; cam.ty = cam.yaw = yaw; cam.td = cam.dist = d; cam.tp = cam.pitch = +(q.get('pitch') || 0.18); if (q.get('night')) $('bNight').click(); } }
 // 온라인 함뜨(앱의 뜨친 대화방 › 약속 카드 › 입장하기): 마을을 걷지 않고 바로 그 약속의 방으로. 두 사람만 아는 번호의 방이라 다른 이웃은 들어오지 못한다
 window.KN_DATE = { join(id, peer, g) { g = g && g.group ? g : null;   /* g: 단체방 함뜨(방장의 뜨친 여럿, schema 201) */ standUp(); const up = f => { try { if (window.parent !== window && window.parent[f]) return window.parent[f]; } catch (e) { /* 시안 */ } return () => {}; };
-  Radio.duck(true);
-  Cam.join((g ? 'gdate:' : 'date:') + id, ME.name, { date: true, group: !!g, warn: g ? String(g.warn || '').slice(0, 60) : '', peer: g ? '' : String(peer || '').slice(0, 20), title: g ? String(peer || '함뜨 방').slice(0, 20) : '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); Radio.duck(false); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: g ? null : () => up('kdBlock')(), save: t => { const r = up('kdSay')(t); return r === undefined ? true : r; } }); } };
+  Radio.duck(true); X.knit(true);
+  Cam.join((g ? 'gdate:' : 'date:') + id, ME.name, { date: true, group: !!g, warn: g ? String(g.warn || '').slice(0, 60) : '', peer: g ? '' : String(peer || '').slice(0, 20), title: g ? String(peer || '함뜨 방').slice(0, 20) : '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); Radio.duck(false); X.knit(false); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: g ? null : () => up('kdBlock')(), save: t => { const r = up('kdSay')(t); return r === undefined ? true : r; } }); } };
 // 작가 카페 시안(?acafe=1): 공방을 한 작가의 카페로 — 간판 · 문 옆 얼굴 · 입간판 · 안쪽 벽 액자. 작가 사진 주소는 acafe.local.js(저장소에 올리지 않음)
 function photoMat(url, w, h) { const m = new THREE.MeshStandardMaterial({ color: '#E9DFCB', roughness: 0.9 }); new THREE.TextureLoader().setCrossOrigin('anonymous').load(url, t => { t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height, fr = w / h; if (ar > fr) { t.repeat.set(fr / ar, 1); t.offset.x = (1 - fr / ar) / 2; } else { t.repeat.set(1, ar / fr); t.offset.y = (1 - ar / fr) / 2; } m.map = t; m.color.set('#fff'); m.needsUpdate = true; }); return m; }
 function authorCafe(A) {
