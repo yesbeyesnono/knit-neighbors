@@ -6,6 +6,7 @@
 - 받는 곳: 데스크톱용 Google Drive 가 만든 드라이브(G: 등) 안의 폴더. 경로는 `.private-backup/dest.txt` 한 줄
   (저장소에 올리지 않는 파일 — 없으면 멈춘다). 실제로 드라이브에 올리는 것은 Google Drive 프로그램이 한다.
 - 폴더 모양 그대로 복사한다. 노트북에서 지운 파일은 드라이브에서 지우지 않는다(실수로 지운 것을 되찾을 수 있게).
+- Claude 의 메모 폴더(`~/.claude/projects/…/memory`)도 `resources/private/claude_memory/` 로 복사해 함께 보낸다
 - 넣지 않는 것: 서명 열쇠(android/) · ios/ · node_modules · 빌드 산출물 · .claude/
 - 매일 실행: 윈도우 작업 스케줄러의 'knitup-private-backup'(이 PC 에만 있음). 기록은 `.private-backup/last.log`
 """
@@ -45,6 +46,18 @@ def main():
         say("FAIL: .private-backup/dest.txt 가 없어요(받는 폴더 경로 한 줄)"); return 2
     if not os.path.isdir(dest):
         say("FAIL: 받는 폴더가 안 보여요 — Google Drive 프로그램이 켜져 있는지 확인: " + dest); return 2
+
+    # Claude 의 메모(노트북의 다른 폴더에만 있음 — 공개 못 하는 것 포함)를 올리지 않는 폴더로 먼저 복사해 함께 보낸다
+    mem = os.path.join(os.path.expanduser("~"), ".claude", "projects", "C--Users-yesbe-OneDrive-Documents-Claude-Projects-knit-neighbors", "memory")
+    if os.path.isdir(mem) and not dry:
+        keep = os.path.join(ROOT, "resources", "private", "claude_memory")
+        os.makedirs(keep, exist_ok=True)
+        for f in os.listdir(mem):
+            if f.endswith(".md"):
+                try:
+                    shutil.copy2(os.path.join(mem, f), os.path.join(keep, f))
+                except Exception as e:
+                    say("ERR memo %s: %s" % (f, str(e)[:80]))
 
     n = size = bad = 0
     ps = files()
