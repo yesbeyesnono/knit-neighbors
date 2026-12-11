@@ -4370,8 +4370,7 @@ async function loadFeed(more){
     if(error){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
     await Promise.all([loadLikes(data||[]), attachMeetups(data||[]), loadTech()]);
     const now=Date.now();
-    const kup = p => (p.meetup.created_by==='e120eb67-b254-4008-92d8-08c95c821e9e' && new Date(p.meetup.starts_at)>=now) ? 0 : 1;   // knitup(지기 계정)이 여는 예정 모임은 맨 위에 둔다 — '고정'이라고 적지는 않는다(2026-12-10 대표)
-    feedRows = (data||[]).filter(p=>p.meetup).sort((a,b)=>{ const ap=new Date(a.meetup.starts_at)<now, bp=new Date(b.meetup.starts_at)<now; if(kup(a)!==kup(b)) return kup(a)-kup(b); if(ap!==bp) return ap?1:-1; return ap ? new Date(b.meetup.starts_at)-new Date(a.meetup.starts_at) : new Date(a.meetup.starts_at)-new Date(b.meetup.starts_at); });
+    feedRows = (data||[]).filter(p=>p.meetup).sort((a,b)=>{ const ap=new Date(a.meetup.starts_at)<now, bp=new Date(b.meetup.starts_at)<now; if(ap!==bp) return ap?1:-1; return ap ? new Date(b.meetup.starts_at)-new Date(a.meetup.starts_at) : new Date(a.meetup.starts_at)-new Date(b.meetup.starts_at); });
     $('#feedMore').hidden = true;
     $('#feed').innerHTML = feedRows.length ? feedRows.map(p=>postGroup(p)).join('') : '<div class="empty">예정된 모임이 없어요.<br>＋ 버튼 › 모임 탭에서 첫 모임을 만들어 보세요</div>';
     return;
