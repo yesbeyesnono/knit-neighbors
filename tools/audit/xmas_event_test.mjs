@@ -30,14 +30,14 @@ await ev(() => document.querySelector('.em[data-e="wave"]').click()); await w(30
 ok('손만 흔들면 아직 스탬프 없음', (await st()).stamps === 0);
 await p.focus('#chatI'); await p.keyboard.type('안녕하세요 반가워요'); await p.keyboard.press('Enter'); await w(500);
 let s = await st(); ok('인사 + 한마디 → 스탬프 1', s.stamps === 1 && s.byDay[0].done.includes('greet'), JSON.stringify(s.byDay));
-// 같은 날 소원쪽지: 미션은 되지만 스탬프는 그대로
+// 같은 날 칭찬쪽지: 미션은 되지만 스탬프는 그대로
 await p.goto('about:blank'); await go('?ev=1#go');
-await tp(0, 6); ok('트리 앞 버튼', (await actIs(/소원쪽지/)) === '소원쪽지 달기', await act());
+await tp(0, 6); ok('트리 앞 버튼', (await actIs(/칭찬쪽지/)) === '칭찬쪽지 달기', await act());
 await ev(() => document.getElementById('act').click()); await w(300);
 await ev(() => { document.getElementById('xwish').value = '<img src=x onerror=alert(1)>올해는 완성'; }); await clickV('wish'); await w(400);
 s = await st(); ok('같은 날 두 번째 미션은 스탬프 없음', s.stamps === 1 && s.byDay[0].done.includes('wish') && s.wishes.length === 1, await toastT());
-await actIs(/소원쪽지/); await ev(() => document.getElementById('act').click()); await w(300);
-ok('소원쪽지 하루 한 장', await ev(() => !document.getElementById('xwish')));
+await actIs(/칭찬쪽지/); await ev(() => document.getElementById('act').click()); await w(300);
+ok('칭찬쪽지 하루 한 장', await ev(() => !document.getElementById('xwish')));
 ok('쪽지 글은 그대로 글자로만 보임', await ev(() => !document.querySelector('#sheet .xw img')));
 await closeS();
 
@@ -113,7 +113,7 @@ await p.goto('about:blank'); await go('?ev=1&evday=8#go'); await ev(() => window
 await ev(() => window.KN_XMAS.api.hit('knit')); s = await st(); ok('12-29: 함뜨는 스탬프', s.stamps === 3);
 await p.goto('about:blank'); await go('?ev=1&evday=11&evtab=stamp#go'); await ev(() => window.KN_XMAS.api.hit('knit')); s = await st();
 ok('1-1: 끝난 뒤에는 세지 않음', s.stamps === 3 && /끝났어요/.test(await ev(() => document.querySelector('#sheet .body').textContent)));
-await closeS(); await tp(0, 6); await actIs(/소원쪽지/); await ev(() => document.getElementById('act').click()); await w(300); ok('끝난 뒤 소원쪽지는 읽기만', await ev(() => !document.getElementById('xwish')), await title());
+await closeS(); await tp(0, 6); await actIs(/칭찬쪽지/); await ev(() => document.getElementById('act').click()); await w(300); ok('끝난 뒤 칭찬쪽지는 읽기만', await ev(() => !document.getElementById('xwish')), await title());
 
 await fresh();
 // ── 다른 마을에서는 숨김 · 뜨친 함뜨 방

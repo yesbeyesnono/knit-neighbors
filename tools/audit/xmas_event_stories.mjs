@@ -62,7 +62,7 @@ await run(1, '처음 온 구경꾼: 둘러보고 → 이웃 옷 입어 보고 �
 await run(2, '함뜨 카페에 갔다가 → 거리로 나와 → 런웨이', async () => {
   await go('?ev=reset#go');
   await ev(() => window.__town.enter('cafe')); await until(async () => (await area()) === 'cafe', 10); await w(800); ok('카페 안', (await area()) === 'cafe');
-  ok('안에서는 이벤트 버튼(소원쪽지·상자)이 안 뜸', !/소원|선물/.test(await act()), await act());
+  ok('안에서는 이벤트 버튼(칭찬쪽지·상자)이 안 뜸', !/칭찬|선물/.test(await act()), await act());
   const seat = await ev(() => { const s = window.__town.W.seats.find(s => s.area === 'cafe' && !s.taken && s.kind !== 'bench'); return { x: s.x, z: s.z }; });
   await tp(seat.x, seat.z); ok('앉기 버튼', /앉아/.test(await actIs(/앉아/))); await doAct(); await w(21500);
   let s = await st(); ok('20초 함께 뜨기 → 스탬프 1', s.stamps === 1 && s.byDay[0].done.includes('knit'));
@@ -76,7 +76,7 @@ await run(2, '함뜨 카페에 갔다가 → 거리로 나와 → 런웨이', as
 await run(3, '선물 사냥꾼: 닷새 동안 상자 열고 → 쓰고 → 내 집 구경 → 산타 마을로 돌아오기', async () => {
   await go('?ev=reset#go'); let wins = 0;
   for (let d = 0; d < 5; d++) { for (let i = 0; i < 3; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); if (!bx) { ok('열 상자가 있음', false, `day${d} try${i}`); break; }
-      await tp(bx.x, bx.z + 0.5); const a = await actIs(/선물박스|앉|들어|구경|런웨이|소원/); if (!/선물박스/.test(a)) { ok('상자 앞 버튼', false, `day${d} (${bx.x.toFixed(1)},${bx.z.toFixed(1)}) → "${a}"`); break; } await doAct(); await w(1300); if (/획득|하나 더/.test(await title())) wins++; await closeS(); await w(150); }
+      await tp(bx.x, bx.z + 0.5); const a = await actIs(/선물박스|앉|들어|구경|런웨이|칭찬/); if (!/선물박스/.test(a)) { ok('상자 앞 버튼', false, `day${d} (${bx.x.toFixed(1)},${bx.z.toFixed(1)}) → "${a}"`); break; } await doAct(); await w(1300); if (/획득|하나 더/.test(await title())) wins++; await closeS(); await w(150); }
     await inv('상자 ' + (d + 1) + '일째'); if (d < 4) await nextDay(); }
   let s = await st(); ok('닷새 동안 당첨 5번', wins === 5 && Object.values(s.items).reduce((a, n) => a + n, 0) === 5, 'wins=' + wins + ' ' + JSON.stringify(s.items));
   await evOpen('item'); await w(200); const wearable = Object.keys(s.items).filter(k => ['hat', 'band', 'beard', 'mitt'].includes(k)); for (const k of wearable) { await clickX('wear:' + k); await w(250); }
@@ -118,7 +118,7 @@ await run(5, '산타와 가위바위보를 하던 중에 단체 사진 시각이
 
 await run(6, '닷새 개근: 날마다 다른 미션 → 완주 → 루돌프와 카페로', async () => {
   await go('?ev=reset#go');
-  await tp(0, 6); await actIs(/소원쪽지/); await doAct(); await w(300); await ev(() => { document.getElementById('xwish').value = '모두 따뜻한 겨울'; }); await clickX('wish'); await w(400); ok('1일 소원쪽지', (await st()).stamps === 1);
+  await tp(0, 6); await actIs(/칭찬쪽지/); await doAct(); await w(300); await ev(() => { document.getElementById('xwish').value = '모두 따뜻한 겨울'; }); await clickX('wish'); await w(400); ok('1일 칭찬쪽지', (await st()).stamps === 1);
   await nextDay(); await ev(() => document.getElementById('bCloset').click()); await w(400); await ev(() => { [...document.querySelectorAll('#sheet .cell[data-a="wear"]')].find(c => !c.classList.contains('on')).click(); }); await w(400); await closeS(); ok('2일 옷장', (await st()).stamps === 2);
   await evOpen('stamp'); await w(200); await clickX('slot'); await w(4500); await nextDay(); ok('타임 중에 날이 바뀌면 타임이 끝남', await ev(() => !window.KN_XMAS.api.snow() && !window.KN_XMAS.santa.group.visible));
   await evOpen('stamp'); await w(200); await clickX('invite'); await w(300); await closeS(); ok('3일 초대', (await st()).stamps === 3);
@@ -160,21 +160,21 @@ await run(9, '크리스마스 타임 중에 다른 마을에 다녀오기 · 밤
   await go('?ev=reset#go'); await evOpen('stamp'); await w(200); await clickX('slot'); await w(4500); ok('타임', await ev(() => window.KN_XMAS.api.snow()));
   await ev(() => window.__town.ACT.region('seoul')); await until(async () => await ev(() => window.__town.S.region === 'seoul'), 10); await w(1500);
   ok('서울 마을: 산타·버튼·상자 버튼 없음, 조명 그대로', await ev(() => { const K = window.KN_XMAS; return !K.santa.group.visible && !document.getElementById('bEv').offsetParent && K.api.light() === 1 && K.api.act(K.player.group.position) === null; }));
-  await tp(0, 6); await w(800); ok('서울 마을 분수 앞에 소원쪽지 버튼이 뜨지 않음', !/소원/.test(await act()), await act());
+  await tp(0, 6); await w(800); ok('서울 마을 분수 앞에 칭찬쪽지 버튼이 뜨지 않음', !/칭찬/.test(await act()), await act());
   await ev(() => document.getElementById('bNight').click()); await w(500); await ev(() => document.getElementById('bNight').click()); await w(300);
   await ev(() => window.__town.ACT.region('santa')); await until(async () => await ev(() => window.__town.S.region === 'santa'), 10); await w(1500);
   ok('돌아오면 타임이 이어짐(산타·눈)', await ev(() => { const K = window.KN_XMAS; return K.api.snow() === K.santa.group.visible; }));
   await ev(() => document.getElementById('bMusic').click()); await w(400); await ev(() => document.getElementById('bMusic').click()); await w(200);
   await ev(() => document.getElementById('bNight').click()); await w(500); await inv('밤');
   await evOpen('stamp'); await w(200); await clickX('slot'); await w(500); ok('타임을 끝내면 눈·산타가 사라짐', await ev(() => !window.KN_XMAS.api.snow() && !window.KN_XMAS.santa.group.visible && window.KN_XMAS.W.xOn < 0.1));
-  await tp(0, 6); ok('산타 마을 트리 앞은 소원쪽지', /소원쪽지/.test(await actIs(/소원쪽지/))); await inv('끝');
+  await tp(0, 6); ok('산타 마을 트리 앞은 칭찬쪽지', /칭찬쪽지/.test(await actIs(/칭찬쪽지/))); await inv('끝');
 });
 
 await run(10, '하다가 앱을 껐다 켬 · 저장이 깨졌을 때 · 모습 바꾸기', async () => {
   await go('?ev=reset#go');
   for (let i = 0; i < 2; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return { x: b.x, z: b.z }; }); await tp(bx.x, bx.z + 0.5); await actIs(/선물박스/); await doAct(); await w(1300); await closeS(); await w(150); }
   await ev(() => { const K = window.KN_XMAS; K.st.items.hat = 1; }); await evOpen('item'); await w(200); await clickX('wear:hat'); await w(300); await closeS();
-  await tp(0, 6); await actIs(/소원쪽지/); await doAct(); await w(300); await ev(() => { document.getElementById('xwish').value = '다시 켜도 남아 있기'; }); await clickX('wish'); await w(400);
+  await tp(0, 6); await actIs(/칭찬쪽지/); await doAct(); await w(300); await ev(() => { document.getElementById('xwish').value = '다시 켜도 남아 있기'; }); await clickX('wish'); await w(400);
   const before = await st(); await go('?ev=1#go'); const after = await st();
   ok('껐다 켜도 스탬프·아이템·쪽지·상자가 그대로', after.stamps === before.stamps && JSON.stringify(after.items) === JSON.stringify(before.items) && after.wishes[0].t === before.wishes[0].t && after.box[0].n === 2, JSON.stringify(after.box));
   ok('연 상자 2개는 닫힌 채 · 모자는 쓴 채', await ev(() => { const K = window.KN_XMAS; return K.boxes.filter(b => b.open).length === 2 && K.st.wear.includes('hat') && K.player.hatG.visible === false; }));

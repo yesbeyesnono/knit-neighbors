@@ -1,5 +1,5 @@
 // 뜨개마을 오픈 기념 크리스마스 이벤트 — 시안(2026-12-11, 기획안 '뜨개마을 크리스마스 이벤트 기획안' 그대로)
-// 스탬프 5개 · 선물박스 줍줍 · 소원쪽지 · 지정시간 이벤트(눈·불·트리 앞 사진·스페셜 박스·산타 게임) · 쿠폰 · 완주 보상
+// 스탬프 5개 · 선물박스 줍줍 · 칭찬쪽지 · 지정시간 이벤트(눈·불·트리 앞 사진·스페셜 박스·산타 게임) · 쿠폰 · 완주 보상
 // 시안이라 모두 이 기기(localStorage)에만 적는다 — 서버 저장·추첨·푸시·실제 지급은 없다.
 // 켜는 법: 시안 서버(8771)에서는 늘 켜짐, 그 밖에서는 주소에 ?ev=1. docs/town 에는 아직 복사하지 않는다(값이 확정된 뒤).
 import * as THREE from 'three';
@@ -13,7 +13,7 @@ export const CFG = {
   makeupPerDay: 2,        // 보충 기간에는 하루 스탬프 2개까지
   knitUntilDay: 10,       // 온라인 함뜨 미션만 12-31까지 인정
   announce: '1월 4일(월)', ship: '1월 둘째 주', couponUntil: '1월 17일',   // 발표는 함뜨 연장까지 모두 끝난 뒤
-  wishPerDay: 1,          // 소원쪽지는 하루 한 장
+  wishPerDay: 1,          // 칭찬쪽지는 하루 한 장
   greetNear: 5, greetSec: 90,   // 인사 나누기: 5m 안 이웃에게 손을 흔들고 90초 안에 한마디
   slots: [[12, 30], [21, 0]], slotMin: 30, pushBefore: 10,     // 지정시간: 하루 2번(낮 12:30 · 밤 9:00) 30분씩, 10분 전 알림
   stampNeed: 5, boxTries: 3, santaTries: 3,                    // 하루 3번, 그중 1번만 당첨(기획안)
@@ -35,7 +35,7 @@ const MISSIONS = [
   ['friend', '동네 친구맺기', '이웃을 눌러 [뜨친 신청] — 상대가 받으면 인정'],
   ['greet', '인사 나누기', '이웃 곁에서 [인사]로 손을 흔들고 한마디 건네기'],
   ['shot', '스샷 인증', '[사진]으로 찍고 [커뮤니티에 올리기]'],
-  ['wish', '트리에 소원쪽지', '큰 트리 앞에서 [소원쪽지 달기]'],
+  ['wish', '트리에 칭찬쪽지', '큰 트리 앞에서 [칭찬쪽지 달기]'],
   ['closet', '옷장에 옷 등록하기', '[옷장]에서 내 인증 작품을 한 벌 골라 입기'],
   ['runway', '런웨이', '내 작품을 입고 무대에서 [런웨이 걷기]'],
   ['knit', '온라인 함뜨', '카페·공방 자리나 뜨친과의 함뜨 방에서 5분 함께 뜨기'],
@@ -45,7 +45,7 @@ const MISSIONS = [
 const COUPON = { knit30: ['함뜨 30분 연장', '온라인 함뜨 하루 30분에 30분을 더해요'], deco: ['방꾸미기 · 벽난로', '내 집에 벽난로를 놓아요'] };
 const DAYS_KO = { main: '12.21(월)~25(금)', makeup: '12.26(토)~28(월)', knit: '~12.31(목)' };
 const PRIZES = [['스탬프 5개 (완주)', '추첨 2명', '대바늘 세트'], ['스탬프 4개', '추첨 3명', '레벨업 쿠션'], ['스탬프 3개', '추첨 10명', '실 구매 1만원 이용권'], ['완주한 분 모두', '전원', '아기 루돌프(따라다니는 친구) · 미니 트리(집) · 함뜨 30분 연장 쿠폰 1장']];
-const WISHES = [['솜사탕', '올해는 스웨터 완성하게 해 주세요'], ['모과', '실값이 조금만 내리길'], ['보리차', '우리 동네에도 뜨친이 생기길'], ['달무리', '손목아 버텨 줘'], ['콩떡', '문어발 그만하고 하나만 끝내기'], ['도토리', '엄마 목도리 성탄 전에 완성!'], ['유자', '코 빠뜨리지 않게 해 주세요'], ['감귤', '내년엔 가디건 도전'], ['포근', '다 같이 건강한 겨울'], ['라떼', '뜨개방에 햇살 가득'], ['밤톨', '첫 양말 성공 기원'], ['하늘', '선물 받는 사람이 좋아하길']];
+const WISHES = [['솜사탕', '첫 스웨터를 끝까지 뜬 나, 정말 장해'], ['모과', '풀고 또 풀어도 포기 안 한 나 칭찬해'], ['보리차', '올해 뜨친을 사귄 용기에 박수'], ['달무리', '아픈 손목 달래 가며 여기까지 왔어'], ['콩떡', '문어발 하나를 드디어 끝냈다, 잘했어'], ['도토리', '엄마 목도리 선물한 나, 기특해'], ['유자', '코 빠뜨려도 웃어넘긴 나 멋져'], ['호두', '바쁜 중에도 매일 몇 단씩 뜬 나'], ['단풍', '처음 배운 꽈배기, 해냈다'], ['모카', '서랍 속 실을 세 볼이나 썼어, 대단해'], ['하루', '도안 없이 모자 하나 완성한 나'], ['여름', '서툴러도 올해 뜨개를 시작한 나 칭찬해'], ['구름', '올 한 해 손이 참 부지런했어, 수고했어']];
 const esc = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
 const mesh = (geo, mat, par, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
@@ -190,7 +190,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
   const dressMe = () => buildAcc(player, st.wear);
   // 따라다니는 친구(완주 보상)
   const pet = FX.rudolph(); scene.add(pet); pet.visible = false; pet.position.set(1, 0, 12);
-  // 소원쪽지(트리 아래 단에 매달림) — 내 쪽지는 금빛 테, 내가 서 있던 쪽 가지에 걸린다
+  // 칭찬쪽지(트리 아래 단에 매달림) — 내 쪽지는 금빛 테, 내가 서 있던 쪽 가지에 걸린다
   const tags = new THREE.Group(); G.add(tags);
   const PC = ['#FFFFFF', '#F7D9D2', '#DDE8D6', '#F6E3A1'];
   const tagTex = (c, mine) => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 96; const g = cv.getContext('2d'); g.fillStyle = c; g.beginPath(); g.roundRect(4, 4, 56, 88, 8); g.fill(); if (mine) { g.strokeStyle = '#E9B93B'; g.lineWidth = 6; g.stroke(); } g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.arc(32, 16, 5, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 3; i++) g.fillRect(14, 36 + i * 15, 36 - i * 6, 5); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -269,7 +269,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
     else body = `<div class="xh" style="margin-top:0">경품</div><table class="xt p3">${PRIZES.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('')}</table>
 <div class="xh">일정</div><table class="xt"><tr><td>${DAYS_KO.main}</td><td>매일 미션 · 선물박스 · 크리스마스 타임</td></tr><tr><td>${DAYS_KO.makeup}</td><td>놓친 미션 보충 기간 (하루 ${CFG.makeupPerDay}개까지)</td></tr><tr><td>${DAYS_KO.knit}</td><td>온라인 함뜨 미션 연장</td></tr><tr><td>${CFG.announce}</td><td>당첨자 발표 (지기 채팅)</td></tr><tr><td>${CFG.ship}</td><td>경품 발송</td></tr></table>
 <div class="xh">크리스마스 타임</div><p class="note" style="margin-top:0;font-size:13px">매일 <b>${CFG.slots.map(([h, m]) => `${h < 12 ? '오전' : h === 12 ? '낮' : '밤'} ${h > 12 ? h - 12 : h}시${m ? ' ' + m + '분' : ''}`).join(' · ')}</b>부터 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. 산타와 가위바위보, 금빛 선물박스, 트리 앞 단체 사진이 이때만 열려요. 시작 ${CFG.pushBefore}분 전에 알림을 보내 드려요.</p>
-<div class="xh">규칙</div><p class="note" style="margin-top:0;font-size:13px">스탬프는 하루에 하나, 3개부터 추첨 대상이에요. 선물박스와 산타 게임은 하루 ${CFG.boxTries}번씩, 소원쪽지는 하루 한 장. 당첨된 분께는 경품을 보낼 주소를 지기 채팅으로 따로 여쭤봐요.</p>`;
+<div class="xh">규칙</div><p class="note" style="margin-top:0;font-size:13px">스탬프는 하루에 하나, 3개부터 추첨 대상이에요. 선물박스와 산타 게임은 하루 ${CFG.boxTries}번씩, 칭찬쪽지는 하루 한 장. 당첨된 분께는 경품을 보낼 주소를 지기 채팅으로 따로 여쭤봐요.</p>`;
     body += `<div class="xdemo"><p>시안 확인용 — 실제 앱에는 없는 버튼이에요 · 지금 <b>${CFG.days[st.day]}</b></p><div><button class="btn" data-a="x" data-v="next">다음 날로</button><button class="btn" data-a="x" data-v="slot">${slot ? '크리스마스 타임 끝내기' : '크리스마스 타임 시작'}</button><button class="btn" data-a="x" data-v="stat">운영 기록</button><button class="btn" data-a="x" data-v="reset">처음으로</button></div></div>`;
     sheet('크리스마스 이벤트', `${CFG.days[st.day]} · 스탬프 ${st.stamps}/${CFG.stampNeed}`, tabs() + body); }
   const SK = [
@@ -277,13 +277,13 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
     '<svg viewBox="0 0 24 24"><path d="M12 21C4.500 15.500 2 11.500 3.500 7.500 5 4 9.500 4 12 7.500 14.500 4 19 4 20.500 7.500 22 11.500 19.500 15.500 12 21z" fill="#C8362B"/></svg>',
     '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><circle cx="11" cy="12" r="8" fill="#3E6B48"/><path d="M5 9c4 1 8 4 10 9M4 13c3 0 7 2 9 6M8 5c4 2 8 6 9 11" stroke="#DDE8D6" stroke-width="1.500"/><path d="M17 17c2 1 3 3 5 3" stroke="#3E6B48" stroke-width="2"/></svg>',
     '<svg viewBox="0 0 24 24" fill="none" stroke="#5A8FC8" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M12 6l-2.500-2.500M12 6l2.500-2.500M12 18l-2.500 2.500M12 18l2.500 2.500"/></svg>'];
-  const HINT = ['올해는 스웨터 한 벌 완성하기', '함께 뜰 뜨친 한 명 더 만나기', '서랍 속 실 다 써 보기', '엄마 목도리 떠 드리기'];
+  const HINT = ['끝까지 완성한 나, 정말 잘했어', '풀고 다시 뜬 끈기 칭찬해', '올해 뜨개를 시작한 나 대견해', '한 해 동안 수고 많았어'];
   const BADW = /(\d[\s.\-]?){8,}|https?:|www\.|\.com|\.kr|@|카톡|오픈\s*채팅|텔레그램|계좌/i;
   const canWish = () => phase() !== 'end' && (st.wishDay[st.day] || 0) < CFG.wishPerDay;
   const likesOf = w => Math.min(30, Math.floor((Date.now() - w.at) / 15000) + Math.max(0, st.day - w.day) * 4);   // 시안: 이웃들의 응원이 시간이 갈수록 쌓인다(실제로는 서버가 셈)
   let wc = 1, ws = 0, wEdit = -1;
   const noteCard = (w, o = {}) => `<div class="xnote${o.me ? ' me' : ''}" style="background:${PC[w.c % 4]};--r:${o.r || 0}deg"><i class="sk">${SK[w.s % 4]}</i><p>${esc(w.t)}</p><div class="ft"><small>${o.me ? '내 쪽지' : esc(w.n)}</small>${o.foot || ''}</div></div>`;
-  const composer = (w, idx) => `<div class="xpaper" id="xpaper" style="background:${PC[wc]}"><i class="sk" id="xsk">${SK[ws]}</i><textarea id="xwish" maxlength="${CFG.wishMax}" rows="2" placeholder="올해의 뜨개 소원을 적어 보세요">${w ? esc(w.t) : ''}</textarea><small id="xcnt">${w ? w.t.length : 0}/${CFG.wishMax}</small></div>
+  const composer = (w, idx) => `<div class="xpaper" id="xpaper" style="background:${PC[wc]}"><i class="sk" id="xsk">${SK[ws]}</i><textarea id="xwish" maxlength="${CFG.wishMax}" rows="2" placeholder="올해 수고한 나에게 칭찬 한마디">${w ? esc(w.t) : ''}</textarea><small id="xcnt">${w ? w.t.length : 0}/${CFG.wishMax}</small></div>
 <div class="xpick"><span>종이</span>${PC.map((c, i) => `<button class="pc${i === wc ? ' on' : ''}" style="background:${c}" data-a="x" data-v="wc:${i}" aria-label="종이 색 ${i + 1}"></button>`).join('')}<span style="margin-left:8px">장식</span>${SK.map((v, i) => `<button class="ps${i === ws ? ' on' : ''}" data-a="x" data-v="ws:${i}">${v}</button>`).join('')}</div>
 ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="wx:${i}">${h}</button>`).join('')}</div>`}
 <button class="btn p big" style="width:100%" data-a="x" data-v="${w ? 'wsave:' + idx : 'wish'}">${w ? '고친 쪽지 다시 걸기' : '트리에 걸기'}</button>${w ? '<button class="btn" style="width:100%;margin-top:6px" data-a="x" data-v="wboard">그만두기</button>' : ''}`;
@@ -291,21 +291,21 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     const nb = NB.slice(0, nbShown).filter(w => !st.hide[w.n]), total = nb.length + st.wishes.length, got = st.wishes.reduce((a, w) => a + likesOf(w), 0), fresh = st.wishes.reduce((a, w) => a + Math.max(0, likesOf(w) - (w.seen || 0)), 0);
     const mine = st.wishes.map((w, i) => noteCard(w, { me: 1, r: i % 2 ? 1.5 : -1.5, foot: `<span class="xlk got">♥ ${likesOf(w)}</span>` }) + `<div class="xmy">${w.day === st.day && phase() !== 'end' ? `<button data-a="x" data-v="wedit:${i}">고쳐 쓰기</button>` : ''}<button data-a="x" data-v="wshot:${i}">사진으로 남기기</button><button data-a="x" data-v="wdel:${i}">내리기</button></div>`).join('');
     const others = nb.map((w, i) => noteCard(w, { r: [-2, 1.5, -1, 2.5][i % 4], foot: `<button class="xlk${st.liked[w.n] ? ' on' : ''}" data-a="x" data-v="wl:${NB.indexOf(w)}">♥ <b>${w.likes + (st.liked[w.n] ? 1 : 0)}</b></button><button class="xrp" data-a="x" data-v="wr:${NB.indexOf(w)}">신고</button>` })).join('');
-    sheet(ew ? '쪽지 고쳐 쓰기' : '소원 나무', ew ? '오늘 건 쪽지는 오늘 안에 고칠 수 있어요' : `트리에 걸린 쪽지 ${total}장${st.wishes.length ? ` · 내 쪽지에 응원 ${got}개` : ''}`,
-      ew ? composer(ew, edit) : `${can ? composer() : `<p class="note" style="font-size:13.5px;margin:0 2px 8px">${phase() === 'end' ? '이벤트가 끝났어요 · 쪽지는 계속 읽을 수 있어요.' : '오늘은 쪽지를 걸었어요 · 내일 또 한 장 걸 수 있어요.'}</p>`}${mine ? `<div class="xh">내 쪽지${fresh ? ` <em class="xnew">새 응원 ${fresh}</em>` : ''}</div><div class="xmine">${mine}</div>` : ''}<div class="xh">이웃들의 소원 <small style="font-weight:600;color:#55604F">마음에 드는 소원에 ♥ 응원을 보내 보세요</small></div><div class="xboard">${others}</div><p class="note">쪽지는 산타 마을의 모든 이웃이 함께 읽어요. 연락처·링크·광고는 적을 수 없어요.</p>`);
+    sheet(ew ? '쪽지 고쳐 쓰기' : '칭찬 나무', ew ? '오늘 건 쪽지는 오늘 안에 고칠 수 있어요' : `트리에 걸린 쪽지 ${total}장${st.wishes.length ? ` · 내 쪽지에 응원 ${got}개` : ''}`,
+      ew ? composer(ew, edit) : `${can ? composer() : `<p class="note" style="font-size:13.5px;margin:0 2px 8px">${phase() === 'end' ? '이벤트가 끝났어요 · 쪽지는 계속 읽을 수 있어요.' : '오늘은 쪽지를 걸었어요 · 내일 또 한 장 걸 수 있어요.'}</p>`}${mine ? `<div class="xh">내 쪽지${fresh ? ` <em class="xnew">새 응원 ${fresh}</em>` : ''}</div><div class="xmine">${mine}</div>` : ''}<div class="xh">이웃들의 칭찬 <small style="font-weight:600;color:#55604F">서로의 한 해에 ♥ 박수를 보내 보세요</small></div><div class="xboard">${others}</div><p class="note">쪽지는 산타 마을의 모든 이웃이 함께 읽어요. 연락처·링크·광고는 적을 수 없어요.</p>`);
     st.wishes.forEach(w => { w.seen = likesOf(w); }); save();
     const inp = document.getElementById('xwish'); if (inp) { inp.addEventListener('keydown', e => e.stopPropagation()); inp.addEventListener('input', () => { inp.value = inp.value.replace(/\n/g, ' '); document.getElementById('xcnt').textContent = `${inp.value.length}/${CFG.wishMax}`; }); } }
-  const wishText = () => { const inp = document.getElementById('xwish'); if (!inp) return null; const t = (inp.value || '').replace(/\s+/g, ' ').trim().slice(0, CFG.wishMax); if (!t) { toast('소원을 한 줄 적어 주세요'); return null; } if (BADW.test(t)) { toast('연락처·링크·광고는 쪽지에 적을 수 없어요'); return null; } return t; };
+  const wishText = () => { const inp = document.getElementById('xwish'); if (!inp) return null; const t = (inp.value || '').replace(/\s+/g, ' ').trim().slice(0, CFG.wishMax); if (!t) { toast('칭찬을 한 줄 적어 주세요'); return null; } if (BADW.test(t)) { toast('연락처·링크·광고는 쪽지에 적을 수 없어요'); return null; } return t; };
   function hangWish(t) { const p = player.group.position; let a = Math.atan2(p.x, p.z); for (let k = 0; k < 12 && st.wishes.some(o => Math.abs(Math.atan2(Math.sin(o.a - a), Math.cos(o.a - a))) < 0.2); k++) a += 0.23;   // 먼저 건 내 쪽지와 겹치지 않게 옆 가지로
     const w = { t, c: wc, s: ws, day: st.day, at: Date.now(), a, seen: 0 };
-    st.wishes.unshift(w); st.wishDay[st.day] = (st.wishDay[st.day] || 0) + 1; save(); closeSheet(); toast('소원쪽지를 걸고 있어요'); hit('wish');
+    st.wishes.unshift(w); st.wishDay[st.day] = (st.wishDay[st.day] || 0) + 1; save(); closeSheet(); toast('칭찬쪽지를 걸고 있어요'); hit('wish');
     const here = city && S.area === 'city'; if (!here) { layTags(); return; }
     player.face = Math.atan2(-p.x, -p.z); player.wave();
-    flyTag(w, new THREE.Vector3(p.x, p.y + 2.1, p.z), tagAt(a, 0).setY(2.25), true, () => { layTags(); banner('소원쪽지가 트리에 걸렸어요', 3); log('마을', '나 님이 트리에 소원쪽지를 걸었어요');
+    flyTag(w, new THREE.Vector3(p.x, p.y + 2.1, p.z), tagAt(a, 0).setY(2.25), true, () => { layTags(); banner('칭찬쪽지가 트리에 걸렸어요', 3); log('마을', '나 님이 트리에 칭찬쪽지를 걸었어요');
       // 가까이 있던 이웃들이 함께 봐 준다
-      people.filter(n => !n.staff && !n.mq && n.area === 'city' && n.av.group.visible && n.av.group.position.distanceTo(p) < 9).slice(0, 3).forEach((n, i) => setTimeout(() => { n.av.wave(); n.av.say(['소원 꼭 이루어지길!', '저도 응원할게요 ♥', '와, 예쁜 쪽지네요'][i % 3], 4); }, 500 + i * 900));
+      people.filter(n => !n.staff && !n.mq && n.area === 'city' && n.av.group.visible && n.av.group.position.distanceTo(p) < 9).slice(0, 3).forEach((n, i) => setTimeout(() => { n.av.wave(); n.av.say(['올해 정말 수고했어요!', '저도 박수 보내요 ♥', '와, 예쁜 쪽지네요'][i % 3], 4); }, 500 + i * 900));
       setTimeout(() => { if (document.getElementById('sheetWrap').classList.contains('on') || st.wishes[0] !== w) return;
-        sheet('쪽지를 걸었어요', '이웃들이 트리를 지나며 함께 읽어요', `<div class="xmine one">${noteCard(w, { me: 1, r: -2 })}</div><p class="note" style="text-align:center;font-size:13.5px">응원(♥)이 오면 [소원쪽지 보기]에서 알려 드려요.</p><div class="buy"><button class="btn p" data-a="x" data-v="wshot:0">사진으로 남기기</button><button class="btn" data-a="x" data-v="wboard">이웃 소원 읽기</button></div>`); }, 1700); }); }
+        sheet('쪽지를 걸었어요', '이웃들이 트리를 지나며 함께 읽어요', `<div class="xmine one">${noteCard(w, { me: 1, r: -2 })}</div><p class="note" style="text-align:center;font-size:13.5px">응원(♥)이 오면 [칭찬쪽지 보기]에서 알려 드려요.</p><div class="buy"><button class="btn p" data-a="x" data-v="wshot:0">사진으로 남기기</button><button class="btn" data-a="x" data-v="wboard">이웃 칭찬 읽기</button></div>`); }, 1700); }); }
   // 쪽지가 걸린 트리 앞에서 한 장 — 찍은 사진은 [커뮤니티에 올리기]로 이어진다(스샷 인증)
   function wishShot(i) { const w = st.wishes[i]; if (!w) return; if (!(city && S.area === 'city')) return toast('산타 마을 트리 앞에서 찍을 수 있어요');
     const a = w.a, tp = tagAt(a, 0), p = player.group.position, ca = a - 0.09, cm = new THREE.PerspectiveCamera(42, C.camera.aspect, 0.1, 1500);
@@ -314,7 +314,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     for (const o of [C.sky, C.stars]) if (o) o.position.copy(cm.position); const pk = tags.children.find(m => m.userData.w === w); if (pk) pk.scale.setScalar(1.7);
     player.group.updateMatrixWorld(true); C.renderer.render(scene, cm); const url = C.canvas.toDataURL('image/jpeg', 0.88); if (pk) pk.scale.setScalar(1); p.x = keep.x; p.z = keep.z; player.group.rotation.y = keep.r;
     flash.classList.add('on'); setTimeout(() => flash.classList.remove('on'), 60); st.m.wishShot++; save();
-    sheet('소원쪽지 인증샷', '내 쪽지가 걸린 트리 앞에서', `<div class="hero xpol" style="aspect-ratio:auto"><img src="${url}" alt=""><div class="cap">${SK[w.s % 4]}<span>${esc(w.t)}</span></div></div><div class="buy"><button class="btn p" data-a="x" data-v="post">커뮤니티에 올리기</button><button class="btn" data-a="x" data-v="wboard">소원 나무로</button></div><p class="note">올리면 [스샷 인증] 미션도 함께 돼요.</p>`); }
+    sheet('칭찬쪽지 인증샷', '내 쪽지가 걸린 트리 앞에서', `<div class="hero xpol" style="aspect-ratio:auto"><img src="${url}" alt=""><div class="cap">${SK[w.s % 4]}<span>${esc(w.t)}</span></div></div><div class="buy"><button class="btn p" data-a="x" data-v="post">커뮤니티에 올리기</button><button class="btn" data-a="x" data-v="wboard">칭찬 나무로</button></div><p class="note">올리면 [스샷 인증] 미션도 함께 돼요.</p>`); }
   const friends = () => people.filter(n => C.isBuddy(n.id) && !n.src);
 
   ACT.x = v => { const [k, a] = String(v).split(':');
@@ -346,7 +346,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     else if (k === 'slot') { closeSheet(); if (slot) slotEnd(); else { banner(`알림 · ${CFG.pushBefore}분 뒤 큰 트리 광장에 눈이 내려요`, 3.5); setTimeout(() => slotStart(true), 3800); } }
     else if (k === 'reset') { st = blank(); save(); slotEnd(); layBoxes(); nbShown = Math.min(8, NB.length); layTags(); dressMe(); applyHomeProps(); pet.visible = false; greet = null; badge(); open('stamp'); }
     else if (k === 'stat') { const m = st.m, r = (a2, b) => b ? Math.round(a2 / b * 100) + '%' : '—', row = (a2, b) => `<tr><td>${a2}</td><td>${b}</td></tr>`;
-      sheet('운영 기록 (시안)', '이 기기에서 쌓인 숫자 — 실제로는 서버가 모아요', `<table class="xt">${row('마을 방문', m.visit + '번')}${row('스탬프', st.stamps + '개' + (st.complete ? ' · 완주' : ''))}${MISSIONS.map(([id, n]) => row('미션 · ' + n, (m.mission[id] || 0) + '번')).join('')}${row('선물박스', `${m.boxOpen}번 열어 ${m.boxWin}번 당첨`)}${row('뜨친에게 선물', (m.gift || 0) + '번')}${row('소원쪽지', `${st.wishes.length}장 · 응원 보냄 ${m.wishLike}번 · 인증샷 ${m.wishShot}번`)}${row('산타 게임', `${m.santaPlay}판 · ${m.santaWin}번 이김`)}${row('크리스마스 타임 참여', m.slot + '번 · 사진에 찍힘 ' + m.shotIn + '번')}${Object.keys(COUPON).map(k2 => row('쿠폰 · ' + COUPON[k2][0], `받음 ${m.got[k2] || 0} · 씀 ${m.used[k2] || 0} (${r(m.used[k2] || 0, m.got[k2] || 0)})`)).join('')}${row('다시 쓰고 싶다', Object.entries(m.again).map(([k2, n]) => `${k2.replace('|', ' ')} ${n}`).join(' · ') || '—')}</table><button class="btn p big" style="width:100%;margin-top:10px" data-a="x" data-v="tab:stamp">돌아가기</button>`); }
+      sheet('운영 기록 (시안)', '이 기기에서 쌓인 숫자 — 실제로는 서버가 모아요', `<table class="xt">${row('마을 방문', m.visit + '번')}${row('스탬프', st.stamps + '개' + (st.complete ? ' · 완주' : ''))}${MISSIONS.map(([id, n]) => row('미션 · ' + n, (m.mission[id] || 0) + '번')).join('')}${row('선물박스', `${m.boxOpen}번 열어 ${m.boxWin}번 당첨`)}${row('뜨친에게 선물', (m.gift || 0) + '번')}${row('칭찬쪽지', `${st.wishes.length}장 · 응원 보냄 ${m.wishLike}번 · 인증샷 ${m.wishShot}번`)}${row('산타 게임', `${m.santaPlay}판 · ${m.santaWin}번 이김`)}${row('크리스마스 타임 참여', m.slot + '번 · 사진에 찍힘 ' + m.shotIn + '번')}${Object.keys(COUPON).map(k2 => row('쿠폰 · ' + COUPON[k2][0], `받음 ${m.got[k2] || 0} · 씀 ${m.used[k2] || 0} (${r(m.used[k2] || 0, m.got[k2] || 0)})`)).join('')}${row('다시 쓰고 싶다', Object.entries(m.again).map(([k2, n]) => `${k2.replace('|', ' ')} ${n}`).join(' · ') || '—')}</table><button class="btn p big" style="width:100%;margin-top:10px" data-a="x" data-v="tab:stamp">돌아가기</button>`); }
   };
 
   // ───────── 마을과 잇기
@@ -365,7 +365,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       if (slot && Math.hypot(p.x - santa.group.position.x, p.z - santa.group.position.z) < 2.4) return { label: '산타와 가위바위보', fn: openSanta, key: santa };
       if (slot && sp.g.visible && !sp.opening && !boxDay().sp && Math.hypot(p.x - sp.x, p.z - sp.z) < 1.8) return { label: '금빛 선물박스 열기', fn: () => { if (boxDay().sp) return; boxDay().sp = true; sp.opening = { t: 0, win: true }; const dup = !!st.items.cape; st.items.cape = (st.items.cape || 0) + 1; save(); later(() => showGain('cape', dup, '크리스마스 타임 한정 · 스페셜 착장')); }, key: sp };
       for (const b of boxes) if (!b.open && Math.hypot(p.x - b.x, p.z - b.z) < 1.7) return { label: '선물박스 열기', fn: () => openBox(b), key: b };
-      const d = Math.hypot(p.x, p.z); if (d < 7.6 && d > 4) return { label: canWish() ? '소원쪽지 달기' : '소원쪽지 보기', fn: () => openWish() };
+      const d = Math.hypot(p.x, p.z); if (d < 7.6 && d > 4) return { label: canWish() ? '칭찬쪽지 달기' : '칭찬쪽지 보기', fn: () => openWish() };
       return null; },
     step(dt, T) {
       const now = performance.now(), rdt = Math.min(5, (now - (lastT || now)) / 1000); lastT = now;   // 시간 재기는 실제 시간으로(느린 기기에서 화면이 끊겨도 5분은 5분)
@@ -381,7 +381,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       for (const m of tags.children) m.rotation.z = Math.sin(T * 1.6 + m.userData.i) * 0.12;
       flyStep(rdt);
       // 이웃도 이따금 쪽지를 걸러 온다(시안: 정해 둔 쪽지가 한 장씩 늘어남)
-      if (S.area === 'city' && nbShown < NB.length && !fly && (nbT -= rdt) <= 0) { nbT = 45; const w = NB[nbShown++]; if (!st.hide[w.n]) { const to = tagAt(w.a, w.tier); flyTag(w, new THREE.Vector3(to.x * 1.9, 1.6, to.z * 1.9), to, false, () => { layTags(); if (Math.hypot(player.group.position.x, player.group.position.z) < 16) log('마을', `${w.n} 님이 트리에 소원쪽지를 걸었어요`); }); } }
+      if (S.area === 'city' && nbShown < NB.length && !fly && (nbT -= rdt) <= 0) { nbT = 45; const w = NB[nbShown++]; if (!st.hide[w.n]) { const to = tagAt(w.a, w.tier); flyTag(w, new THREE.Vector3(to.x * 1.9, 1.6, to.z * 1.9), to, false, () => { layTags(); if (Math.hypot(player.group.position.x, player.group.position.z) < 16) log('마을', `${w.n} 님이 트리에 칭찬쪽지를 걸었어요`); }); } }
       // 트리 둘레를 걸으면 가장 가까운 쪽지가 한 줄로 떠오른다
       if ((peekT -= rdt) <= 0) { peekT = 0.25; const pp = player.group.position, d = Math.hypot(pp.x, pp.z); let best = null, bd = 1.5;
         if (S.area === 'city' && d > 3.4 && d < 8.2 && !S.seat && !document.getElementById('sheetWrap').classList.contains('on')) for (const m of tags.children) { const dd = Math.hypot(m.position.x * (d / 3.6) - pp.x, m.position.z * (d / 3.6) - pp.z); if (dd < bd) { bd = dd; best = m.userData; } }
