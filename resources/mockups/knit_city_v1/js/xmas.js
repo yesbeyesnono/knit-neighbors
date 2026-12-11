@@ -309,10 +309,13 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
   // 쪽지가 걸린 트리 앞에서 한 장 — 찍은 사진은 [커뮤니티에 올리기]로 이어진다(스샷 인증)
   function wishShot(i) { const w = st.wishes[i]; if (!w) return; if (!(city && S.area === 'city')) return toast('산타 마을 트리 앞에서 찍을 수 있어요');
     const a = w.a, tp = tagAt(a, 0), p = player.group.position, ca = a - 0.09, cm = new THREE.PerspectiveCamera(42, C.camera.aspect, 0.1, 1500);
-    const keep = { x: p.x, z: p.z, r: player.group.rotation.y }; p.x = Math.sin(a - 0.18) * 5.6; p.z = Math.cos(a - 0.18) * 5.6;   // 사진 속에서는 내 쪽지 옆에 선다(찍고 나면 제자리로)
-    cm.position.set(Math.sin(ca) * 11.6, 2.3, Math.cos(ca) * 11.6); cm.lookAt((tp.x + p.x) / 2, 1.75, (tp.z + p.z) / 2); player.group.rotation.y = Math.atan2(cm.position.x - p.x, cm.position.z - p.z);
-    for (const o of [C.sky, C.stars]) if (o) o.position.copy(cm.position); const pk = tags.children.find(m => m.userData.w === w); if (pk) pk.scale.setScalar(1.7);
-    player.group.updateMatrixWorld(true); C.renderer.render(scene, cm); const url = C.canvas.toDataURL('image/jpeg', 0.88); if (pk) pk.scale.setScalar(1); p.x = keep.x; p.z = keep.z; player.group.rotation.y = keep.r;
+    const keep = { x: p.x, z: p.z, r: player.group.rotation.y }; p.x = Math.sin(a - 0.13) * 8.3; p.z = Math.cos(a - 0.13) * 8.3;   // 사진 속에서는 내 쪽지 옆에 선다(찍고 나면 제자리로)
+    cm.position.set(Math.sin(a + 0.02) * 12.2, 1.9, Math.cos(a + 0.02) * 12.2); cm.lookAt(tp.x * 0.45 + p.x * 0.55, 1.7, tp.z * 0.45 + p.z * 0.55); player.group.rotation.y = Math.atan2(cm.position.x - p.x, cm.position.z - p.z);
+    for (const o of [C.sky, C.stars]) if (o) o.position.copy(cm.position); const pk = tags.children.find(m => m.userData.w === w); if (pk) pk.scale.setScalar(2.1);
+    // 사진에는 나와 내 쪽지가 가려지지 않게: 선물 상자·이웃의 작품 카드·사진기 앞을 막는 이웃은 잠깐 숨긴다
+    const hid = []; const hide = o => { if (o && o.visible) { o.visible = false; hid.push(o); } };
+    for (const b of [...boxes, sp]) hide(b.g); for (const n of people) { for (const c of Object.values(n.cards || {})) hide(c); const q2 = n.av.group.position; if (n.area === 'city' && (q2.distanceTo(p) < 3.2 || Math.hypot(q2.x - cm.position.x, q2.z - cm.position.z) < 5.5)) hide(n.av.group); } if (pet.visible) hide(pet);
+    player.group.updateMatrixWorld(true); C.renderer.render(scene, cm); const url = C.canvas.toDataURL('image/jpeg', 0.88); if (pk) pk.scale.setScalar(1); for (const o of hid) o.visible = true; p.x = keep.x; p.z = keep.z; player.group.rotation.y = keep.r;
     flash.classList.add('on'); setTimeout(() => flash.classList.remove('on'), 60); st.m.wishShot++; save();
     sheet('칭찬쪽지 인증샷', '내 쪽지가 걸린 트리 앞에서', `<div class="hero xpol" style="aspect-ratio:auto"><img src="${url}" alt=""><div class="cap">${SK[w.s % 4]}<span>${esc(w.t)}</span></div></div><div class="buy"><button class="btn p" data-a="x" data-v="post">커뮤니티에 올리기</button><button class="btn" data-a="x" data-v="wboard">칭찬 나무로</button></div><p class="note">올리면 [스샷 인증] 미션도 함께 돼요.</p>`); }
   const friends = () => people.filter(n => C.isBuddy(n.id) && !n.src);
