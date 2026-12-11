@@ -354,6 +354,8 @@ function findAct() {
   if (S.auto) return null; if (S.seat) return { label: '일어나기', fn: standUp, g: true };
   const p = player.group.position; let best = null, bd = 1.5;
   for (const s of W.seats) { if (s.area !== S.area || s.taken || (s.reg && s.reg !== S.region)) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = s; } }
+  // 문 앞에 서 있으면 [나가기]가 먼저 — 문 옆 빈자리 때문에 나가는 버튼이 가려지지 않게
+  if (best && W.zones.some(z => z.id === 'exit' && z.area === S.area && Math.hypot(p.x - z.x, p.z - z.z) < Math.min(z.r, bd))) best = null;
   if (best) return { label: best.kind === 'bench' ? '벤치에 앉기' : best.tname ? best.tname + '에 앉아 함께 뜨기' : '앉아서 함께 뜨기', fn: () => sit(best), key: best };
   const xa = X.act(p); if (xa) return xa;
   for (const z of W.zones) { if (z.area !== S.area || Math.hypot(p.x - z.x, p.z - z.z) > z.r) continue; if (!SHOP && (z.id === 'yarn' || z.id === 'books')) continue;

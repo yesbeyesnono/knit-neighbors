@@ -1,7 +1,12 @@
 import puppeteer from 'puppeteer-core';
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-const p = await b.newPage(); await p.setViewport({ width: 420, height: 860 });
-const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|net::|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+let p, errs = [];
+// 카메라를 쓴 탭을 다시 쓰면 헤드리스 크롬이 그 탭의 화면 갱신을 멈추는 일이 있어, 장면마다 새 탭을 쓴다
+const fresh = async () => { if (p) await p.close().catch(() => {}); p = await b.newPage(); await p.setViewport({ width: 420, height: 860 });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|net::|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); }); };
+await fresh();
+// 헤드리스 크롬은 카메라를 쓴 뒤 화면 갱신(rAF)이 멈출 때가 있다 — 작은 화면 찍기로 계속 깨워 둔다
+const kick = setInterval(() => { if (p) p.screenshot({ clip: { x: 0, y: 0, width: 2, height: 2 } }).catch(() => {}); }, 2000);
 const w = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0; const ok = (name, cond, info = '') => { if (cond) pass++; else fail++; console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== '' ? '  → ' + info : '')); };
 const go = async u => { await p.goto('http://127.0.0.1:8771/' + u, { waitUntil: 'domcontentloaded' }); for (let i = 0; i < 40; i++) { if (await p.evaluate(() => !!window.KN_XMAS)) break; await w(500); } await w(1500); await p.evaluate(() => { document.getElementById('load').style.display = 'none'; }); };
@@ -38,7 +43,7 @@ await closeS();
 
 // ── 선물박스: 세 번 중 한 번
 const got = [];
-for (let i = 0; i < 4; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(350); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
+for (let i = 0; i < 4; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(1300); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
 s = await st(); const nItems = Object.values(s.items).reduce((a, n) => a + n, 0);
 ok('선물박스 3번 · 당첨 1번', s.box[0].n === 3 && nItems === 1, got.join(' | '));
 ok('네 번째는 막힘', /세 번 다/.test(got[3]), got[3]);
@@ -59,6 +64,7 @@ await nextDay(); await p.goto('about:blank'); await go('?ev=1&in=cafe');
 const seat = await ev(() => { const K = window.KN_XMAS, s = K.W.seats.find(s => s.area === 'cafe' && !s.taken && s.kind !== 'bench'); return s ? { x: s.x, z: s.z } : null; });
 ok('카페 자리 있음', !!seat); if (seat) { await tp(seat.x, seat.z); const a = await actIs(/앉아/); const s0 = (await st()).stamps; await ev(() => document.getElementById('act').click()); await w(10000); ok('10초에는 아직', (await st()).stamps === s0, a); await w(12500); s = await st(); ok('함뜨 20초 → 스탬프 +1', s.stamps === s0 + 1 && s.byDay[3].done.includes('knit'), JSON.stringify(s.byDay[3])); }
 
+await fresh();
 // ── 5일째: 뜨친 → 완주
 await p.goto('about:blank'); await go('?ev=1&evday=4&fr=1#go'); await w(300);
 ok('이웃 창 열림', !!(await title()), await title());
@@ -77,10 +83,11 @@ await ev(() => window.KN_XMAS.api.open('item')); await w(200); await clickV('wea
 ok('산타 모자 쓰면 뜬 모자는 가려짐', await ev(() => { const K = window.KN_XMAS; return K.st.wear.includes('hat') && K.player.hatG.visible === false; })); await closeS();
 
 // ── 크리스마스 타임
-await ev(() => window.KN_XMAS.api.open('stamp')); await w(200); await clickV('slot'); await w(4600);
+await ev(() => window.KN_XMAS.api.open('stamp')); await w(200); await clickV('slot'); for (let i = 0; i < 40 && !(await ev(() => window.KN_XMAS.api.snow() && window.KN_XMAS.santa.group.visible)); i++) await w(400); await w(600);
 ok('눈 · 불 · 산타', await ev(() => { const K = window.KN_XMAS; return K.api.snow() && K.W.xOn === 1 && K.api.light() === 1 && K.santa.group.visible && Math.hypot(K.santa.group.position.x, K.santa.group.position.z) > 10; }));
+for (let i = 0; i < 30 && !(await ev(() => window.KN_XMAS.sp.g.visible && window.KN_XMAS.api.snow())); i++) await w(400);
 const spp = await ev(() => ({ x: window.KN_XMAS.sp.x, z: window.KN_XMAS.sp.z, v: window.KN_XMAS.sp.g.visible })); await tp(spp.x, spp.z + 0.7);
-ok('금빛 선물박스', spp.v && /금빛/.test(await actIs(/금빛/)), await act()); await ev(() => document.getElementById('act').click()); await w(350);
+ok('금빛 선물박스', spp.v && /금빛/.test(await actIs(/금빛/)), 'act=' + (await act()) + ' ' + await ev(() => { const K = window.KN_XMAS, T = window.__town, p = K.player.group.position; return JSON.stringify({ v: K.sp.g.visible, sp: [K.sp.x, K.sp.z], p: [p.x, p.z], auto: !!T.S.auto, seat: !!T.S.seat, area: T.S.area, snow: K.api.snow(), bsp: K.st.box[K.st.day], sheet: document.getElementById('sheetWrap').className, actTxt: document.getElementById('act').textContent, xact: String((K.api.act(p) || {}).label) }); })); await ev(() => document.getElementById('act').click()); await w(1300);
 ok('산타 망토', (await st()).items.cape === 1, await title()); await closeS();
 const sa = await ev(() => { const s = window.KN_XMAS.santa.group.position; return { x: s.x, z: s.z }; }); await tp(sa.x * 0.9, sa.z * 0.9);
 ok('산타 버튼', /가위바위보/.test(await actIs(/가위바위보/)), await act()); const res = [];
@@ -96,6 +103,7 @@ await clickV('stat'); await w(200); ok('운영 기록 창', /운영 기록/.test
 await ev(() => window.KN_XMAS.api.open('info')); await w(200); ok('안내 창', await ev(() => document.querySelectorAll('#sheet .xt tr').length >= 9));
 await clickV('slot'); await w(300); ok('크리스마스 타임 끝', await ev(() => !window.KN_XMAS.api.snow() && !window.KN_XMAS.santa.group.visible));
 
+await fresh();
 // ── 보충 기간(하루 2개) · 함뜨만 · 끝난 뒤
 await p.goto('about:blank'); await go('?ev=reset&evday=5#go');
 await ev(() => window.KN_XMAS.api.open('stamp')); await w(200); await clickV('invite'); await w(200);
@@ -107,11 +115,12 @@ await p.goto('about:blank'); await go('?ev=1&evday=11&evtab=stamp#go'); await ev
 ok('1-1: 끝난 뒤에는 세지 않음', s.stamps === 3 && /끝났어요/.test(await ev(() => document.querySelector('#sheet .body').textContent)));
 await closeS(); await tp(0, 6); await actIs(/소원쪽지/); await ev(() => document.getElementById('act').click()); await w(300); ok('끝난 뒤 소원쪽지는 읽기만', await ev(() => !document.getElementById('xwish')), await title());
 
+await fresh();
 // ── 다른 마을에서는 숨김 · 뜨친 함뜨 방
 await p.goto('about:blank'); await go('?ev=reset&reg=seoul');
 ok('서울 마을: 버튼·상자 숨김', await ev(() => document.getElementById('bEv').offsetParent === null && window.KN_XMAS.api.light() === 1 && window.KN_XMAS.api.act(window.KN_XMAS.player.group.position) === null));
-await ev(() => { try { window.KN_DATE.join('test-xm', '시험'); } catch (e) { window.__de = String(e); } }); await w(22500);
+await ev(() => { try { window.KN_DATE.join('test-xm', '시험'); } catch (e) { window.__de = String(e); } }); for (let i = 0; i < 90 && !((await st()).stamps); i++) await w(500);
 s = await st(); ok('뜨친 함뜨 방 20초 → 함뜨 미션', s.stamps === 1 && s.byDay[0].done.includes('knit'), JSON.stringify(s.byDay) + ' ' + (await ev(() => window.__de || '')));
 
 console.log(`\n${pass} pass · ${fail} fail`); console.log(errs.length ? 'ERRORS:\n' + [...new Set(errs)].join('\n') : 'no page errors');
-await b.close();
+clearInterval(kick); await b.close();
