@@ -145,7 +145,7 @@ const ACT = {
   hi(id) { const n = people.find(p => p.id === id); closeSheet(); player.wave(); player.say('안녕하세요!'); log('나', '안녕하세요!'); setTimeout(() => { n.av.wave(); const l = n.lines[Math.floor(Math.random() * n.lines.length)]; n.av.say(l); log(n.name, l); }, 700); },
   try(id) { const it = I[id]; S.tryOn[it.kind] = S.tryOn[it.kind] === id ? null : id; dress(); walk('try'); spinShow(); toast(S.tryOn[it.kind] ? `${it.name} 입어 봤어요` : '원래 옷으로 돌아왔어요'); openItem(id); },
   tryAll(id) { const n = people.find(p => p.id === id); for (const [k, it] of Object.entries(n.av.outfit)) if (it && !S.mine.has(it.id)) S.tryOn[k] = it.id; dress(); walk('try'); closeSheet(); spinShow(); toast(`${n.mq ? '인기 코디' : n.name + '님 코디'}를 입어 봤어요`); },
-  wear(id) { const it = I[id]; S.worn[it.kind] = S.worn[it.kind] === id ? null : id; S.tryOn[it.kind] = null; dress(); spinShow(); if (S.closet) openCloset(S.closet); else openItem(id); },
+  wear(id) { const it = I[id]; S.worn[it.kind] = S.worn[it.kind] === id ? null : id; delete S.tryOn[it.kind]; dress(); spinShow(); if (S.closet) openCloset(S.closet); else openItem(id); },
   buyPat(id) { const it = I[id]; if (S.coins < it.pat) { toast('실타래가 모자라요'); return openCharge(it.pat - S.coins); } setCoins(S.coins - it.pat); S.pats.add(id); walk('pat'); burst(player.group.position, 8); toast('도안을 샀어요 · knitup 앱의 내 도안에 담겼어요'); openItem(id); },
   addKit(id) { const it = I[id]; addCart({ id: 'kit_' + id, name: it.name + ' 키트', sub: it.yarn + ' + 도안', price: it.kit, img: thumb(it) }); },
   tab(v) { openCloset(v); }, charge() { openCharge(); }, web() { openWeb(); }, cart() { openCart(); },

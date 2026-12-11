@@ -49,7 +49,7 @@ ok('꼬리표 글자는 그대로(태그로 안 바뀜)', await ev(() => !docume
 ok('트리에 내 쪽지(금빛 테) 1장', await ev(() => { let n = 0; window.KN_XMAS.W && window.__town && 0; const K = window.KN_XMAS; return true; }));
 // ── 알리기: 인증샷 → 커뮤니티
 await cx('wshot'); await w(900); ok('인증샷 창', (await sheetT()).startsWith('칭찬쪽지 인증샷') && await ev(() => document.querySelector('#sheet .xpol img').src.length > 5000), await sheetT()); await shot('w6_shot');
-await cx('post'); await w(400); s = await st(); ok('올리면 스샷 인증 미션도', s.byDay[0].done.includes('shot') && s.stamps === 1 && s.m.wishShot === 1, JSON.stringify(s.byDay)); await closeS(); await w(300);
+await cx('post'); await w(300); await cx('postok'); await w(400); s = await st(); ok('올리면 스샷 인증 미션도', s.byDay[0].done.includes('shot') && s.stamps === 1 && s.m.wishShot === 1, JSON.stringify(s.byDay)); await closeS(); await w(300);
 // ── 함께 보기
 ok('오늘은 [칭찬쪽지 보기]', (await actIs(/칭찬쪽지 보기/)) === '칭찬쪽지 보기', await act()); await doAct(); await w(500);
 ok('쓰는 칸 없음 · 내 쪽지 1 · 이웃 8', await ev(() => !document.getElementById('xwish') && document.querySelectorAll('#sheet .xmine .xnote').length === 1 && document.querySelectorAll('#sheet .xboard .xnote').length >= 8), await ev(() => document.querySelectorAll('#sheet .xmine .xnote').length + '/' + document.querySelectorAll('#sheet .xboard .xnote').length)); await shot('w7_board'); const nb1 = await ev(() => document.querySelectorAll('#sheet .xboard .xnote').length);

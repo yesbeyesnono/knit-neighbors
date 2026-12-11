@@ -53,7 +53,7 @@ await run(1, '처음 온 구경꾼: 둘러보고 → 이웃 옷 입어 보고 �
   ok('이웃 창', await clickA('tryAll')); await w(400); ok('입어 보는 중', await ev(() => document.getElementById('try').classList.contains('on')));
   await ev(id => window.__town.openNpc(window.__town.people.find(n => n.id === id)), n.id); await w(300); await clickA('hi'); await w(1400);
   let s = await st(); ok('인사하기 → 스탬프 1', s.stamps === 1 && s.byDay[0].done.includes('greet'), JSON.stringify(s.byDay));
-  await ev(() => document.getElementById('bShot').click()); await w(900); ok('찰칵 창', /찰칵/.test(await title())); ok('올리기 버튼', await clickX('post')); await w(300);
+  await ev(() => document.getElementById('bShot').click()); await w(900); ok('찰칵 창', /찰칵/.test(await title())); ok('올리기 버튼', await clickX('post')); await w(300); ok('글 미리 보기 → 올리기', await clickX('postok')); await w(300);
   s = await st(); ok('사진 올리기는 되지만 스탬프는 그대로', s.stamps === 1 && s.byDay[0].done.includes('shot'), await toastT());
   await ev(() => document.getElementById('bTryOff').click()); await w(200);
   await evOpen('stamp'); await w(200); ok('오늘 한 미션 두 개에 체크', await ev(() => document.querySelectorAll('#sheet .xm.ok').length) === 2); await closeS(); await inv('끝');

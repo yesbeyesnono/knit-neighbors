@@ -145,7 +145,7 @@ const ACT = {
   hi(id) { const n = people.find(p => p.id === id); closeSheet(); player.wave(); player.say('안녕하세요!'); log('나', '안녕하세요!'); setTimeout(() => { n.av.wave(); const l = n.lines[Math.floor(Math.random() * n.lines.length)]; n.av.say(l); log(n.name, l); X.hit('greet'); }, 700); },
   try(id) { const it = I[id]; S.tryOn[it.kind] = S.tryOn[it.kind] === id ? null : id; dress(); walk('try'); spinShow(); toast(S.tryOn[it.kind] ? `${it.name} 입어 봤어요` : '원래 옷으로 돌아왔어요'); openItem(id); },
   tryAll(id) { const n = people.find(p => p.id === id); for (const [k, it] of Object.entries(n.av.outfit)) if (it && !S.mine.has(it.id)) S.tryOn[k] = it.id; dress(); walk('try'); closeSheet(); spinShow(); toast(`${n.mq ? '인기 코디' : n.name + '님 코디'}를 입어 봤어요`); },
-  wear(id) { const it = I[id]; S.worn[it.kind] = S.worn[it.kind] === id ? null : id; S.tryOn[it.kind] = null; dress(); spinShow(); if (S.worn[it.kind]) X.hit('closet'); if (S.closet) openCloset(S.closet); else openItem(id); },
+  wear(id) { const it = I[id]; S.worn[it.kind] = S.worn[it.kind] === id ? null : id; delete S.tryOn[it.kind]; dress(); spinShow(); if (S.worn[it.kind]) X.hit('closet'); if (S.closet) openCloset(S.closet); else openItem(id); },
   buyPat(id) { const it = I[id]; if (S.coins < it.pat) { toast('실타래가 모자라요'); return openCharge(it.pat - S.coins); } setCoins(S.coins - it.pat); S.pats.add(id); walk('pat'); burst(player.group.position, 8); toast('도안을 샀어요 · knitup 앱의 내 도안에 담겼어요'); openItem(id); },
   addKit(id) { const it = I[id]; addCart({ id: 'kit_' + id, name: it.name + ' 키트', sub: it.yarn + ' + 도안', price: it.kit, img: thumb(it) }); },
   tab(v) { openCloset(v); }, charge() { openCharge(); }, web() { openWeb(); }, cart() { openCart(); },
@@ -394,7 +394,26 @@ function runway() {
   people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (2.6 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
 }
 function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); if (Object.values(S.worn).some(id => id && S.mine.has(id))) X.hit('runway'); else if (X.on) toast('내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; });
-  setTimeout(() => sheet('런웨이를 걸었어요', '이번 주 주제 · 겨울 모자', `<div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div><p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`), 1500); cam.td = 9.5; cam.tp = 0.34; }
+  setTimeout(() => { const url = coverShot(a.hearts), names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · ');
+    sheet('이번 주 표지 모델', '런웨이를 걸으면 표지 한 장이 남아요', `<div class="hero" style="aspect-ratio:auto;background:none" data-post="런웨이를 걸었어요 · 이번 주 주제 ‘겨울 모자’${names ? '\n입은 작품 — ' + names : ''}"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div><div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div><div class="buy">${X.on ? '<button class="btn p" data-a="x" data-v="post">커뮤니티에 올리기</button>' : ''}<button class="btn${X.on ? '' : ' p'}" data-a="close">좋아요</button></div><p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p>`); }, 1500); cam.td = 9.5; cam.tp = 0.34; }
+// 런웨이 표지: 걸은 사람을 모델처럼 한 장 찍어 잡지 표지로 꾸민다(잡지 이름은 우리 것 — knitup town)
+function coverShot(hearts) { const p = player.group.position, f = player.face, A = camera.aspect, band = A > 3 / 4 ? 1 : A * 4 / 3, cm = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(15 * Math.PI / 180) / band) * 180 / Math.PI, A, 0.1, 1500);
+  cm.position.set(p.x + Math.sin(f) * 4.4 + Math.cos(f) * 0.25, p.y + 0.9, p.z + Math.cos(f) * 4.4 - Math.sin(f) * 0.25); cm.lookAt(p.x, p.y + 1.0, p.z);
+  const hid = []; for (const n of people) { const g = n.av.group; if (g.visible && g.position.distanceTo(p) < 3.2) { g.visible = false; hid.push(g); } for (const c of Object.values(n.cards || {})) if (c.visible) { c.visible = false; hid.push(c); } } if (player.label && player.label.visible) { player.label.visible = false; hid.push(player.label); } for (const e of fx) if (e.s && e.s.visible) { e.s.visible = false; hid.push(e.s); } const xp = window.KN_XMAS && window.KN_XMAS.pet; if (xp && xp.visible) { xp.visible = false; hid.push(xp); }
+  const keep = player.group.rotation.y; player.group.rotation.y = Math.atan2(cm.position.x - p.x, cm.position.z - p.z) - 0.18; for (const o of [sky, stars]) if (o) o.position.copy(cm.position);
+  const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = ex * 1.35; player.group.updateMatrixWorld(true); renderer.render(scene, cm); renderer.toneMappingExposure = ex; player.group.rotation.y = keep; for (const o of hid) o.visible = true;
+  const cw = canvas.width, ch = canvas.height, sw = A > 3 / 4 ? Math.round(ch * 3 / 4) : cw, sh = A > 3 / 4 ? ch : Math.round(cw * 4 / 3), cv = document.createElement('canvas'), W_ = cv.width = 720, H_ = cv.height = 960, g = cv.getContext('2d');
+  g.drawImage(canvas, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, W_, H_);
+  let gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(20,28,22,.72)'); gr.addColorStop(1, 'rgba(20,28,22,0)'); g.fillStyle = gr; g.fillRect(0, 0, W_, 300);
+  gr = g.createLinearGradient(0, H_ - 380, 0, H_); gr.addColorStop(0, 'rgba(20,28,22,0)'); gr.addColorStop(1, 'rgba(20,28,22,.82)'); g.fillStyle = gr; g.fillRect(0, H_ - 380, W_, 380);
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.strokeRect(22, 22, W_ - 44, H_ - 44);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'italic 700 150px Georgia, "Times New Roman", serif'; g.fillText('knitup', W_ / 2, 178);
+  g.font = '600 22px Georgia, serif'; g.fillText('T O W N   ·   D E C E M B E R   2 0 2 6', W_ / 2, 222);
+  g.textAlign = 'left'; g.font = '700 20px sans-serif'; g.fillStyle = '#FFE08A'; g.fillText('COVER MODEL', 54, H_ - 268); g.fillStyle = '#fff'; g.font = '800 58px sans-serif'; g.fillText($('meName') ? $('meName').textContent : '나', 54, H_ - 206);
+  g.font = '700 30px sans-serif'; g.fillText('이번 주 런웨이 · 겨울 모자', 54, H_ - 150);
+  const worn = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name); g.font = '600 24px sans-serif'; g.fillStyle = 'rgba(255,255,255,.92)'; worn.slice(0, 3).forEach((t, i) => g.fillText('— ' + t, 54, H_ - 106 + i * 32));
+  g.textAlign = 'right'; g.font = '800 34px sans-serif'; g.fillStyle = '#FF9A8A'; g.fillText('♥ ' + hearts, W_ - 54, H_ - 206); g.font = '600 20px sans-serif'; g.fillStyle = '#fff'; g.fillText('손으로 뜬 겨울', W_ - 54, H_ - 268);
+  return cv.toDataURL('image/jpeg', 0.9); }
 
 // ---------- 버튼
 $('coin').onclick = () => openCharge(); $('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
