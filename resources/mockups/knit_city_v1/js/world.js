@@ -411,7 +411,7 @@ export function buildWorld(scene, DATA) {
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + 0.2, r = 5.4 + (i % 3) * 0.35, s = 0.55 + (i % 4) * 0.14, [c1, c2] = GC[i % GC.length], bx = add(box(s, s, s), std(c1), T0, Math.sin(a) * r, 0.5 + s / 2, Math.cos(a) * r); bx.rotation.y = a; add(box(s + 0.02, s + 0.02, s * 0.2), std(c2), bx, 0, 0, 0, false); add(box(s * 0.2, s + 0.02, s + 0.02), std(c2), bx, 0, 0, 0, false); }
     // 가로등 사이 줄 전구
     for (let i = 0; i < 8; i++) { const [x0, z0] = lampPos[i], [x1, z1] = lampPos[(i + 1) % 8]; for (let k = 1; k < 14; k++) { const u = k / 14; bulbs.push(add(new THREE.SphereGeometry(0.1, 8, 6), BC[(k + i) % BC.length], g, x0 + (x1 - x0) * u, 3.1 - Math.sin(u * Math.PI) * 0.75, z0 + (z1 - z0) * u, false)); } }
-    W.update.push(t => { if (!g.visible) return; star.rotation.y = t * 0.6; BC.forEach((m, i) => { m.emissiveIntensity = 1.5 + Math.sin(t * 2.2 + i * 1.7) * 1.1; }); });
+    W.update.push(t => { if (!g.visible) return; const k = W.xOn == null ? 1 : W.xOn; star.rotation.y = t * 0.6; star.material.emissiveIntensity = 3 * k; tl.intensity = 90 * k; BC.forEach((m, i) => { m.emissiveIntensity = (1.5 + Math.sin(t * 2.2 + i * 1.7) * 1.1) * k; }); });   // W.xOn: 크리스마스 이벤트 시안 — 지정시간에만 불이 켜짐
     // 눈 더미 · 눈사람
     for (let i = 0; i < 46; i++) { const a = i * 0.83, r = 22.6 + (i % 5) * 0.5, m = add(new THREE.SphereGeometry(0.7 + (i % 3) * 0.3, 12, 8), snow, g, Math.sin(a) * r, 0, Math.cos(a) * r, false); m.scale.y = 0.45; }
     for (const sx of [-1, 1]) { const m = new THREE.Group(); m.position.set(sx * 5.4, 0, 15.2); m.rotation.y = Math.PI - sx * 0.25; g.add(m);
