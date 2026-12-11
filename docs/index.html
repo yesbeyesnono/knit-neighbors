@@ -1077,6 +1077,7 @@ body.kb #nav{display:none!important}
 #msgs .jrow .bub{max-width:none;min-width:0}#msgs .jrow .bub:not(.ph){font-size:14.5px;line-height:1.6;padding:10px 14px;border-radius:18px;white-space:normal;word-break:keep-all}
 #msgs .jrow .bub p{margin:0;white-space:pre-wrap}#msgs .jrow .bub p+p{margin-top:8px}
 #msgs .spath{font-weight:700;background:var(--color-primary-light);color:var(--color-primary-dark);border-radius:7px;padding:1px 6px}
+#msgs .trow{display:flex;align-items:flex-end;gap:5px;max-width:86%;min-width:0;align-self:flex-start}#msgs .trow.me{align-self:flex-end;flex-direction:row-reverse}#msgs .trow .bub{max-width:none;min-width:0;align-self:auto}#msgs .trow .bub>time{display:none!important}#msgs .trow .bub.kdc{max-width:100%}
 #msgs .stm{flex:none;font-size:10px;white-space:nowrap;padding-bottom:2px;color:var(--color-text-muted);opacity:.8}
 #msgs .sday{align-self:center;font-size:10.5px;border-radius:99px;padding:3px 11px;margin:6px 0;background:rgba(34,54,42,.08);color:var(--color-text-muted)}
 #msgs .snew{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:10.5px;font-weight:700;color:var(--color-primary)}#msgs .snew:before,#msgs .snew:after{content:'';flex:1;height:1px;background:currentColor;opacity:.45}
@@ -4070,7 +4071,7 @@ async function openRoom(id){
 }
 // 채팅 안전 점검(schema 96): 기계가 위험 신호를 찾은 메시지 아래에, 받는 사람에게만 주의 문구를 작게 붙인다(보낸 사람에게는 안 보임). 점검이 꺼져 있으면 아무것도 안 옴
 const CAU_TEXT={money:'⚠ 돈을 먼저 보내 달라는 요청은 사기일 수 있어요. 불안하면 신고해 주세요.', offapp:'⚠ 앱 밖으로 연락을 옮기자는 요청은 조심해 주세요. 불안하면 신고해 주세요.'};
-async function chatWarns(room){ try{ const {data}=await sb.rpc('chat_warns',{p_room:room}); if(roomId!==room) return; (data||[]).forEach(w=>{ const el=document.querySelector(`#msgs .bub[data-mid="${w.message_id}"]`); if(!el || !CAU_TEXT[w.warn] || el.nextElementSibling?.classList.contains('cau')) return; const c=document.createElement('div'); c.className='cau'; c.textContent=CAU_TEXT[w.warn]; el.after(c); }); }catch(e){} }
+async function chatWarns(room){ try{ const {data}=await sb.rpc('chat_warns',{p_room:room}); if(roomId!==room) return; (data||[]).forEach(w=>{ const el=document.querySelector(`#msgs .bub[data-mid="${w.message_id}"]`); const at=el?.closest('.trow')||el; if(!el || !CAU_TEXT[w.warn] || at.nextElementSibling?.classList.contains('cau')) return; const c=document.createElement('div'); c.className='cau'; c.textContent=CAU_TEXT[w.warn]; at.after(c); }); }catch(e){} }
 // 작가·가게 안내 카드(schema 128): 우리 홈페이지 안내만 연다
 const GUIDE_URL=/^https:\/\/app\.knitup\.co\.kr\/[a-z0-9-]+\.html$/;
 function guideCard(el){ const u=el.dataset.u||''; if(!GUIDE_URL.test(u)) return; if(isNative) CAP.Plugins.Browser.open({ url:u }); else window.open(u,'_blank','noopener'); }
@@ -4083,7 +4084,11 @@ function appendMsg(m){
   el.innerHTML = `${!mine&&roomInfo?.kind==='group'?`<span class="who">${esc(nameOf(m.sender_id))}</span>`:''}${!mine&&m.sender_id===SUPPORT_ID?`<span class="who">${m.by_ai?'지기 AI':'뜨개동네 지기'}</span>`:''}${body}<time>${hhmm(m.created_at)}</time>`;
   if(m.photo_url){ const img=el.querySelector('img.chatph'); resolveChatPhoto(img, m.photo_url).then(()=>{ img.onload=scrollMsgs; }); if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')){ img.dataset.u=m.card.url; img.onclick=()=>guideCard(img); } }   /* 안내 카드의 그림을 눌러도 그 안내 화면이 열림 */
   if(supMode){ el.querySelector(':scope > .who')?.remove(); return supWrap(el, m, mine); }
-  $('#msgs').appendChild(el);
+  /* 모든 대화방: 날짜가 바뀌면 날짜 줄, 말풍선 옆에 보낸 시간(2026-12-11 대표 — 지기 방과 같은 모양) */
+  const box=$('#msgs'), d=new Date(m.created_at||Date.now()), day=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
+  if(day!==supDay){ supDay=day; const dl=document.createElement('div'); dl.className='sday'; dl.textContent=day; box.appendChild(dl); }
+  const row=document.createElement('div'); row.className='trow'+(mine?' me':''); row.appendChild(el);
+  const tm=document.createElement('time'); tm.className='stm'; tm.textContent=d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}); row.appendChild(tm); box.appendChild(row);
 }
 // 지기 채팅 화면(시안 jigi_chat_v1): 다른 대화방은 그대로, 지기와의 방만 이 모양으로 그린다
 let supMode=false, supDay='', supNewEl=null, supWaitT=null;
