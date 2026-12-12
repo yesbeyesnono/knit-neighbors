@@ -423,9 +423,18 @@ const COVER_POSE = {   // 팔·다리 각도(자세) — 찍는 순간에만 잡
   walk: { ll: 0.5, lr: -0.5, alx: -0.45, arx: 0.45 }, step: { ll: -0.32, lr: 0.22, alx: 0.3, arx: -0.3, alz: -0.3, arz: 0.3 }, tilt: { alz: -0.34, arz: 0.34, hz: 0.14 } };
 // 런웨이 쇼장 배경(AI로 한 번 만든 고정 그림 — 회원마다 다시 만들지 않음, 2026-12-12 대표)
 const COVER_BG = new Image(); COVER_BG.src = 'img/cover_runway.jpg';
-const COVER_BGS = Object.fromEntries(['snow', 'red', 'yarn', 'alley'].map(k => { const im = new Image(); im.src = `img/cover_${k}.jpg`; return [k, im]; }));
+['Cinzel Decorative', 'Pinyon Script', 'Cormorant Garamond', 'Bodoni Moda', 'Anton', 'Shrikhand', 'Abril Fatface', 'Italiana'].forEach(f => { try { document.fonts.load(`80px "${f}"`); document.fonts.load(`italic 500 80px "${f}"`); document.fonts.load(`800 80px "${f}"`); document.fonts.load(`700 80px "${f}"`); } catch (e) {} });
+const COVER_BGS = Object.fromEntries(['snow', 'red', 'yarn', 'alley', 'award', 'flower', 'hotel', 'limo', 'yacht', 'fansign', 'backstage', 'blossom'].map(k => { const im = new Image(); im.src = `img/cover_${k}.jpg`; return [k, im]; }));
 const COVERS = [   // d 거리 · fv 세로 시야 · ly 바라보는 높이 · h 카메라 높이 · ang 옆으로 돈 각 · mx 모델을 화면에서 옆으로 민 만큼(＋ 오른쪽) · walk 걷던 방향을 봄 · r 사진이 들어갈 칸
   { k: 'gala', d: 5.9, fv: 30, ly: 0.76, h: 0.8, pose: 'stand' },
+  { k: 'award', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: 0, pose: 'hurray' },
+  { k: 'flower', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: -0.25, pose: 'wave' },
+  { k: 'hotel', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: 0.35, pose: 'a' },
+  { k: 'limo', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: -0.3, pose: 'wave' },
+  { k: 'yacht', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: 0.25, pose: 'hurray' },
+  { k: 'fansign', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: 0, pose: 'point' },
+  { k: 'backstage', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: -0.2, pose: 'tilt' },
+  { k: 'blossom', d: 5.8, fv: 30, ly: 0.76, h: 0.8, ang: 0.3, pose: 'wave' },
   { k: 'snowst', d: 5.4, fv: 30, ly: 0.76, h: 0.8, ang: -0.35, pose: 'wave' },
   { k: 'redcarpet', d: 5.9, fv: 30, ly: 0.76, h: 0.8, pose: 'a' },
   { k: 'alley', d: 6.2, fv: 30, ly: 0.76, h: 0.9, ang: 0.45, walk: 1, pose: 'walk' },
@@ -507,7 +516,7 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
         for (let y = 0; y < ch2; y += 2) for (let x = 0; x < cw2; x += 2) if (d[(y * cw2 + x) * 4 + 3] > 40) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
         const th = H_ * o.th, k = th / Math.max(1, by1 - by0), dw = (bx1 - bx0) * k, dx = W_ / 2 - dw / 2, dy = H_ * o.fy - th;
         const glowA = g.createRadialGradient(W_ / 2, dy + th * .45, 20, W_ / 2, dy + th * .45, th * .75); glowA.addColorStop(0, `rgba(${o.glow},.35)`); glowA.addColorStop(1, `rgba(${o.glow},0)`); g.fillStyle = glowA; g.fillRect(0, 0, W_, H_);
-        if (!o.film) { soft(1); mast(W_ / 2, 198, 228, o.mc); soft(0); g.save(); g.globalCompositeOperation = 'lighter'; mast(W_ / 2, 198, 228, 'rgba(255,220,160,.18)'); g.restore();
+        if (!o.film) { soft(1); if (o.mf) { let fs = o.ms || 200; const F = sz => `${o.mst || ''} ${o.mw || 400} ${sz}px ${o.mf}`; g.font = F(fs); const mw = g.measureText('knitup').width; if (mw > W_ * .9) fs *= W_ * .9 / mw; T('knitup', W_ / 2, o.my || 198, F(fs), o.mc, 'center'); } else mast(W_ / 2, 198, 228, o.mc); soft(0); if (!o.mf) { g.save(); g.globalCompositeOperation = 'lighter'; mast(W_ / 2, 198, 228, 'rgba(255,220,160,.18)'); g.restore(); }
         T(sp(ISSUE + ' · No.' + (S.runN || 37)), 50, 240, `600 14px ${SF}`, o.mc); }
         g.save(); g.translate(0, (dy + th) * 2); g.scale(1, -1); g.globalAlpha = o.refl; g.drawImage(tc, bx0, by0, bx1 - bx0, by1 - by0, dx, dy, dw, th); g.restore();
         const fade = g.createLinearGradient(0, dy + th, 0, dy + th * 1.45); fade.addColorStop(0, 'rgba(10,8,12,0)'); fade.addColorStop(1, 'rgba(10,8,12,.85)'); g.fillStyle = fade; g.fillRect(0, dy + th, W_, H_);
@@ -541,6 +550,14 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
       if (top) { T(top.name, W_ - 50, H_ - 136, `italic 700 30px ${DID}`, '#E9D9BC', 'right'); T(`도안 ${top.maker} · ${top.yarn}`, W_ - 50, H_ - 106, `500 16px ${KF}`, 'rgba(243,233,214,.75)', 'right'); }
       g.fillStyle = 'rgba(201,165,106,.6)'; g.fillRect(50, H_ - 76, W_ - 100, 1);
       T('뜨개동네', 50, H_ - 40, `800 18px ${KF}`, '#C9A56A'); T('직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr', W_ - 50, H_ - 40, `500 15px ${KF}`, 'rgba(243,233,214,.75)', 'right'); } }); },
+    award() { PL(COVER_BGS.award, { th: .42, fy: .78, refl: .15, glow: '255,210,120', mf: '"Cinzel Decorative",serif', mw: 700, ms: 150, my: 170, mc: '#FFE7A8', ac: '#F2C760', spk: 8 }); },
+    flower() { PL(COVER_BGS.flower, { th: .42, fy: .79, refl: 0, glow: '255,220,220', mf: '"Pinyon Script",cursive', ms: 210, my: 200, mc: '#C2477A', ac: '#E07FA4', spk: 3 }); },
+    hotel() { PL(COVER_BGS.hotel, { th: .42, fy: .8, refl: .12, glow: '255,235,200', mf: '"Cormorant Garamond",serif', mst: 'italic', mw: 500, ms: 210, my: 190, mc: '#5E4314', ac: '#C9A15A', spk: 2 }); },
+    limo() { PL(COVER_BGS.limo, { th: .4, fy: .8, refl: 0, glow: '255,210,150', mf: '"Bodoni Moda",serif', mw: 800, ms: 210, my: 190, mc: '#FFFFFF', ac: '#F2C760', spk: 5 }); },
+    yacht() { PL(COVER_BGS.yacht, { th: .42, fy: .8, refl: .1, glow: '255,245,220', mf: 'Anton,Impact,sans-serif', ms: 230, my: 210, mc: '#FFFFFF', ac: '#7FD3E8', spk: 4 }); },
+    fansign() { PL(COVER_BGS.fansign, { th: .4, fy: .8, refl: 0, glow: '255,230,190', mf: 'Shrikhand,cursive', ms: 180, my: 190, mc: '#FF6F61', ac: '#FF9A7A', spk: 3 }); },
+    backstage() { PL(COVER_BGS.backstage, { th: .44, fy: .8, refl: .06, glow: '255,250,240', mf: '"Abril Fatface",serif', ms: 220, my: 200, mc: '#141414', ac: '#C9A15A', spk: 2 }); },
+    blossom() { PL(COVER_BGS.blossom, { th: .4, fy: .8, refl: 0, glow: '255,225,235', mf: 'Italiana,serif', ms: 220, my: 195, mc: '#B8336A', ac: '#F7A8C4', spk: 3, snow: 0 }); },
     yarnshop() { PL(COVER_BGS.yarn, { th: .43, fy: .79, refl: .08, glow: '255,200,140', mc: '#FFF3DE', ac: '#F0B866', spk: 3 }); },
     classic() { coverRunway(g, W_, H_); mast(W_ / 2, 196, 220, '#F3E6CC'); T(sp(ISSUE), 54, 240, `600 15px ${SF}`, '#F3E6CC'); foot(.5); av();   // 런웨이 쇼장 — 객석 플래시가 터지는 순간
       soft(1); T('RUNWAY', 54, H_ - 150, `700 74px ${DID}`, '#fff'); T(THEME, 54, H_ - 104, `italic 400 34px ${SF}`, '#F3E6CC'); T(worn.join(' · '), 54, H_ - 66, `600 19px ${KF}`, 'rgba(255,255,255,.88)');
