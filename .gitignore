@@ -1,4 +1,5 @@
-.claude/
+.claude/*
+!.claude/settings.json
 _shots/
 *.tmp
 .~lock.*

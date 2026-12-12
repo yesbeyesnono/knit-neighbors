@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안: 뜨친 채팅·신청 알림을 한눈에 v1</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;width:420px;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--color-primary-dark);padding:18px 14px 26px;word-break:keep-all}
+h1{font-size:17px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--color-text-muted);margin:0;line-height:1.6}
+h2{font-size:14px;margin:28px 0 6px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;width:23px;height:23px;border-radius:50%;background:var(--color-primary);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+h3{font-size:12px;margin:14px 2px 6px;color:var(--color-text-muted);font-weight:700}
+.why{font-size:12px;color:var(--color-text-muted);margin:0 0 8px;line-height:1.6}
+.lock{border-radius:18px;padding:12px 10px;background:linear-gradient(160deg,#31473a,#22362A);display:flex;flex-direction:column;gap:8px}
+.n{background:rgba(255,255,255,.93);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.n .ic{flex:none;width:34px;height:34px;border-radius:9px;background:var(--color-primary);color:#fff;display:grid;place-items:center;font-size:17px}
+.n .tx{flex:1;min-width:0}
+.n .t{font-size:13.5px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.n .t span{font-weight:400;font-size:11px;color:#7b8477;flex:none}
+.n .b{font-size:13px;line-height:1.45;margin-top:1px}
+.tagl{display:inline-block;font-size:10.5px;font-weight:800;border-radius:7px;padding:1px 6px;margin-right:5px;vertical-align:1px}
+.old .n{background:rgba(255,255,255,.8)}
+.rule{background:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.7;margin-top:8px}
+.rule b{color:var(--color-primary)}
+.go{background:#fff;border-radius:14px;overflow:hidden;margin-top:8px}
+.go .r{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:12.5px;line-height:1.5;border-top:1px solid #eeebe2}
+.go .r:first-child{border-top:0}
+.go .a{flex:none;width:92px;font-weight:800}
+.go .ar{flex:none;color:var(--color-primary);font-weight:800}
+.go .d{flex:1}
+.go small{display:block;color:#8a9085;font-size:11px}
+.ph{border-radius:18px;overflow:hidden;background:var(--color-bg);margin-top:8px}
+.top{background:var(--color-primary-dark);color:#fff;padding:12px 14px;font-size:15px;font-weight:700}
+.prof{padding:18px 14px 14px;text-align:center}
+.prof .av{width:62px;height:62px;border-radius:50%;background:var(--color-primary-light);margin:0 auto 8px;display:grid;place-items:center;font-size:28px}
+.prof b{font-size:15px}.prof p{font-size:12px;color:var(--color-text-muted);margin:3px 0 0}
+.fq{background:#FFD95C;color:#3B1D08;padding:12px 14px 14px}
+.fq b{display:block;font-size:13.5px;margin-bottom:8px}
+.fq div{display:flex;gap:8px}
+.fq span{height:42px;border-radius:99px;display:grid;place-items:center;font-weight:900;font-size:13.5px}
+.fq .a{flex:1.7;background:#E2572B;color:#fff}.fq .b2{flex:1;border:2.5px solid #3B1D08}
+.num{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.num div{background:#fff;border-radius:14px;padding:11px 12px;font-size:11.5px;line-height:1.5;color:var(--color-text-muted)}
+.num b{display:block;font-size:19px;color:var(--color-primary-dark)}
+.fix{background:#fff;border-radius:14px;padding:4px 13px;margin-top:8px}
+.fix .f{padding:10px 0;border-top:1px solid #eeebe2;font-size:12.5px;line-height:1.6}
+.fix .f:first-child{border-top:0}
+.fix .f b{display:block;font-size:13px}
+.fix em{font-style:normal;font-size:10.5px;font-weight:800;border-radius:7px;padding:1px 6px;margin-left:5px;background:var(--color-primary-light);color:var(--color-primary-dark)}
+.fix em.app{background:#F1E3C2;color:#5c4310}
+.bar{display:flex;align-items:center;gap:9px;background:var(--color-primary-light);border-radius:13px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin:10px}
+.bar span{flex:1}.bar u{flex:none;text-decoration:none;background:var(--color-primary);color:#fff;font-weight:800;border-radius:99px;padding:6px 12px;font-size:12px}
+.note{font-size:11.5px;color:var(--color-text-muted);margin:8px 2px 0;line-height:1.6}
+</style></head><body>
+<h1>뜨친 채팅·신청 알림 — 한눈에 · 확실히 · 바로 가게</h1>
+<p class="lead">회원 문의 3건을 한 번에 풉니다. 아래는 휴대폰 잠금 화면에 뜨는 알림과, 눌렀을 때 열리는 화면입니다.</p>
+
+<h2><i>1</i>무슨 알림인지 한눈에</h2>
+<p class="why">지금은 채팅 알림 제목이 닉네임뿐이고, 뜨친 신청은 제목이 '뜨개동네'라 다른 안내와 구별이 안 됩니다.</p>
+<h3>지금</h3>
+<div class="lock old">
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">냥냥<span>지금</span></div><div class="b">오늘 저녁에 같이 뜰까요?</div></div></div>
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">뜨개동네<span>3분 전</span></div><div class="b">케이님이 친구 신청을 보냈어요</div></div></div>
+</div>
+<h3>A안 — 제목 맨 앞에 종류를 글로 (권함)</h3>
+<div class="lock">
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">뜨친 채팅 · 냥냥<span>지금</span></div><div class="b">오늘 저녁에 같이 뜰까요?</div></div></div>
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">뜨친 신청 · 케이<span>3분 전</span></div><div class="b">케이 님이 뜨친을 신청했어요. 눌러서 인사해 보세요</div></div></div>
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">뜨친이 되었어요 · 쿠롱<span>1시간 전</span></div><div class="b">이제 쿠롱 님과 대화할 수 있어요</div></div></div>
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">모임 채팅 · 연말정산 모임<span>어제</span></div><div class="b">라우럴: 저는 7시쯤 도착해요</div></div></div>
+</div>
+<h3>B안 — 그림을 함께</h3>
+<div class="lock">
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">💬 뜨친 채팅 · 냥냥<span>지금</span></div><div class="b">오늘 저녁에 같이 뜰까요?</div></div></div>
+  <div class="n"><div class="ic">🧶</div><div class="tx"><div class="t">💌 뜨친 신청 · 케이<span>3분 전</span></div><div class="b">케이 님이 뜨친을 신청했어요. 눌러서 인사해 보세요</div></div></div>
+</div>
+<div class="rule">· 뜨친이 아닌 분(가게 문의 등)과의 1:1 대화는 <b>'채팅 · 닉네임'</b><br>· 단체방은 <b>'단체 채팅 · 방 이름'</b>, 모임방은 <b>'모임 채팅 · 모임 이름'</b><br>· 앱 안의 말도 '친구 신청' → <b>'뜨친 신청'</b>으로 맞춤(활동 목록)<br>· 문구는 서버가 만들어서 <b>지금 깔린 앱에도 바로</b> 적용됩니다</div>
+
+<h2><i>2</i>누르면 그 화면으로 바로</h2>
+<p class="why">지금은 채팅 알림만 대화방으로 가고, 뜨친 신청·수락 알림은 활동 목록이 열려 한 번 더 찾아 눌러야 합니다. 앱이 꺼져 있을 때 누르면 아무 화면도 안 열리는 경우도 있습니다.</p>
+<div class="go">
+  <div class="r"><span class="a">뜨친 채팅</span><span class="ar">→</span><span class="d">그 대화방<small>지금도 됨 · 앱이 꺼져 있었을 때도 열리게 고침</small></span></div>
+  <div class="r"><span class="a">뜨친 신청</span><span class="ar">→</span><span class="d">보낸 분 프로필 + 노란 수락 띠<small>지금은 활동 목록</small></span></div>
+  <div class="r"><span class="a">뜨친이 되었어요</span><span class="ar">→</span><span class="d">그 뜨친과의 대화방<small>지금은 활동 목록</small></span></div>
+  <div class="r"><span class="a">댓글·좋아요·언급</span><span class="ar">→</span><span class="d">그 글<small>지금은 활동 목록</small></span></div>
+  <div class="r"><span class="a">모임 참여·후기</span><span class="ar">→</span><span class="d">그 모임<small>지금은 활동 목록</small></span></div>
+</div>
+<h3>뜨친 신청 알림을 누르면</h3>
+<div class="ph">
+  <div class="top">‹ &nbsp;프로필</div>
+  <div class="prof"><div class="av">🧶</div><b>케이</b><p>은천동 · 코바늘 3단계 · 대바늘 2단계</p></div>
+  <div class="fq"><b>💌 케이 님이 뜨친을 신청했어요</b><div><span class="a">뜨친 할래요! 🙌</span><span class="b2">다음에</span></div></div>
+</div>
+<p class="note">이 화면은 지금 앱에 있는 것 그대로입니다. 알림에서 여기로 곧장 오는 길만 새로 냅니다. (앱 다음 판부터)</p>
+
+<h2><i>3</i>푸시가 확실히 가게</h2>
+<p class="why">서버 기록을 보니 보내는 쪽은 정상입니다(최근 6시간 발송 246건 모두 성공). 못 받는 까닭은 받는 쪽에 있었습니다.</p>
+<div class="num">
+  <div><b>36%</b>가입 회원 2,094명 가운데 알림이 켜진 분 751명</div>
+  <div><b>절반</b>최근 2주 뜨친 신청 359건 가운데 받는 분께 푸시가 갈 수 있었던 것 181건</div>
+</div>
+<div class="fix">
+  <div class="f"><b>① 알림을 꺼 둔 분께 받는 순간에 권하기<em class="app">앱 다음 판</em></b>안 읽은 채팅이나 받은 뜨친 신청이 있는데 알림이 꺼져 있으면, 채팅 목록 맨 위에 아래 띠를 보입니다. 지금은 활동 화면에만 있습니다.</div>
+  <div class="f"><b>② Android 알림을 화면 위에 뜨게<em class="app">앱 다음 판</em></b>지금은 기본 알림 묶음으로 가서, 기기에 따라 소리만 나고 화면 위에 뜨지 않습니다. '채팅·뜨친' 알림 묶음을 따로 만들어 화면 위에 뜨게 합니다.</div>
+  <div class="f"><b>③ 앱 아이콘 숫자에 채팅도<em>서버 · 바로</em></b>지금 채팅 푸시에는 아이콘 숫자가 없습니다. 안 읽은 대화방 수를 더합니다.</div>
+  <div class="f"><b>④ 그대로 두는 것</b>같은 대화방에서 1분 안에 연달아 온 글은 알림 한 번(연속으로 울리지 않게) · 그 대화방을 보고 있을 때는 알림 없음.</div>
+</div>
+<h3>① 채팅 목록 맨 위 띠</h3>
+<div class="ph"><div class="top">채팅</div><div class="bar"><span>알림이 꺼져 있어요. 켜 두면 뜨친의 메시지와 신청을 바로 알 수 있어요</span><u>알림 켜기</u></div></div>
+<p class="note">띠의 문구는 활동 화면의 것과 같은 말투로 맞췄습니다. 알림을 켠 분께는 보이지 않습니다.</p>
+</body></html>

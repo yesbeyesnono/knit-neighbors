@@ -15,7 +15,7 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const b64url = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const pemDer = (pem: string) => Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), (c) => c.charCodeAt(0));
-type Msg = { title: string; body: string; badge?: number; kind: string; nid?: string; room?: string; support?: boolean };
+type Msg = { title: string; body: string; badge?: number; kind: string; nid?: string; room?: string; support?: boolean; chan?: string };
 
 // ---- APNs 제공자 토큰(JWT ES256), 50분마다 갱신
 let jwtCache: { t: string; at: number } | null = null;
@@ -59,7 +59,7 @@ async function fcmAccess(): Promise<{ t: string; pid: string }> {
 }
 async function sendFcm(token: string, m: Msg) {
   const a = await fcmAccess();
-  const message = { token, notification: { title: m.title, body: m.body }, data: { kind: String(m.kind ?? ""), nid: String(m.nid ?? ""), room: String(m.room ?? ""), support: m.support ? "1" : "" }, android: { priority: "HIGH", ttl: "86400s", notification: { sound: "default", tag: m.room ? "chat-" + m.room : m.nid ? String(m.nid) : undefined } } };
+  const message = { token, notification: { title: m.title, body: m.body }, data: { kind: String(m.kind ?? ""), nid: String(m.nid ?? ""), room: String(m.room ?? ""), support: m.support ? "1" : "" }, android: { priority: "HIGH", ttl: "86400s", notification: { sound: "default", ...(m.chan ? { channel_id: m.chan } : {}), tag: m.room ? "chat-" + m.room : m.nid ? String(m.nid) : undefined } } };
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${a.pid}/messages:send`, { method: "POST", headers: { authorization: `Bearer ${a.t}`, "content-type": "application/json" }, body: JSON.stringify({ message }) });
   const txt = r.ok ? "" : await r.text();
   const dead = r.status === 404 || /UNREGISTERED/.test(txt);
@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
       const mid = Number(body.message_id ?? 0); if (!mid) return json({ error: "no_id" }, 400);
       const { data: c } = await db.rpc("push_chat_payload", { p_msg: mid });
       if (!c || !(c.tokens ?? []).length) return json({ sent: 0 });
-      const cm: Msg = { title: c.title, body: c.body, kind: "chat", room: c.room, support: !!c.support };
+      const cm: Msg = { title: c.title, body: c.body, kind: "chat", room: c.room, support: !!c.support, chan: c.chan || undefined };
       const res = []; for (const t of c.tokens) res.push(await sendTo(t, cm));
       return json({ sent: res.filter((o) => o.status === 200).length });
     }
@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
     const id = String(body.notification_id ?? ""); if (!id) return json({ error: "no_id" }, 400);
     const { data: p } = await db.rpc("push_payload", { p_id: id });
     if (!p || !(p.tokens ?? []).length) return json({ sent: 0 });
-    const m: Msg = { title: p.title, body: p.body, badge: p.badge ?? 0, kind: p.kind, nid: p.notification_id };
+    const m: Msg = { title: p.title, body: p.body, badge: p.badge ?? 0, kind: p.kind, nid: p.notification_id, chan: p.chan || undefined };
     const out = []; for (const t of p.tokens) out.push(await sendTo(t, m));
     return json({ sent: out.filter((o) => o.status === 200).length, results: out });
   } catch (e) { return json({ error: String((e as Error).message).slice(0, 120) }, 200); }

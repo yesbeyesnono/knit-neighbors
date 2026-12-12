@@ -3668,3 +3668,68 @@ begin
 end $f$;
 revoke all on function public.nudge_first_work() from public, anon;
 grant execute on function public.nudge_first_work() to authenticated, service_role;
+
+-- ============================================================
+-- 213. 뜨친 채팅·신청 푸시를 한눈에(2026-12-12 대표 시안 push_clear_v1 A안 — 회원 문의 3건)
+--      푸시 제목 맨 앞에 종류: '뜨친 채팅 · 닉네임' · '채팅 · 닉네임'(뜨친 아님) · '모임 채팅 · 모임 이름' · '단체 채팅 · 방 이름' · '뜨친 신청 · 닉네임' · '뜨친이 되었어요 · 닉네임'
+--      chan = Android 알림 묶음(채팅·뜨친은 'chat' — 앱이 만든 묶음이 없으면 FCM 이 기본 묶음으로 보냄). 받는 사람·60초 묶음·차단 제외는 그대로
+-- ============================================================
+create or replace function public.push_payload(p_id uuid) returns jsonb language plpgsql security definer set search_path to 'public' as $function$
+declare n public.notifications; who text; body text; title text := '뜨개동네'; unread integer; kinds jsonb := '{
+  "mention":"님이 회원님을 언급했어요","reply":"님이 댓글을 남겼어요","like":"님이 좋아해요","friend_request":"님이 친구 신청을 보냈어요","friend_accept":"님이 친구 신청을 수락했어요",
+  "meetup_join":"님이 모임에 참여했어요","review":"님이 모임 후기를 남겼어요","solved":"님이 회원님의 댓글을 해결로 표시했어요","repost":"님이 회원님의 글을 리포스트했어요",
+  "meetup_leave":"님이 모임 참여를 취소했어요","meetup_cancel":"님이 모임을 취소했어요","event_open":"새 이벤트가 열렸어요","event_selected":"이벤트에 선정됐어요!","event_rejected":"이번 이벤트에는 함께하지 못했어요"}';
+begin
+  select * into n from public.notifications where id = p_id; if n.id is null then return null; end if;
+  select count(*) into unread from public.notifications where recipient_id = n.recipient_id and read_at is null;
+  if n.kind = 'shop_post' then select s.name into who from public.shops s where s.id = n.shop_id; body := coalesce(who,'가게')||'에 새 소식이 올라왔어요';
+  elsif n.kind in ('notice','supporter','cheer','remind') then body := coalesce(n.snippet, '새 소식이 있어요'); title := case when n.kind='supporter' then '서포터즈' when n.kind='notice' then '뜨개동네 지기' else '뜨개동네' end;
+  elsif n.kind like 'event_%' then body := kinds->>n.kind; title := '이벤트';
+  elsif n.kind = 'friend_request' then select nickname into who from public.profiles where id = n.actor_id; who := coalesce(who,'이웃');
+    title := '뜨친 신청 · '||who; body := who||' 님이 뜨친을 신청했어요. 눌러서 인사해 보세요';
+  elsif n.kind = 'friend_accept' then select nickname into who from public.profiles where id = n.actor_id; who := coalesce(who,'이웃');
+    title := '뜨친이 되었어요 · '||who; body := '이제 '||who||' 님과 대화할 수 있어요';
+  else select nickname into who from public.profiles where id = n.actor_id; body := coalesce(who,'이웃')||coalesce(kinds->>n.kind, '님의 새 소식');
+    if n.snippet is not null and n.kind in ('mention','reply','review','notice') then body := body||': '||left(n.snippet, 60); end if;
+  end if;
+  return jsonb_build_object('recipient', n.recipient_id, 'title', title, 'body', body, 'badge', unread, 'kind', n.kind, 'notification_id', n.id,
+    'chan', case when n.kind in ('friend_request','friend_accept') then 'chat' end,
+    'tokens', (select coalesce(jsonb_agg(jsonb_build_object('token', d.token, 'bundle', d.bundle, 'platform', d.platform)), '[]'::jsonb) from public.device_tokens d where d.profile_id = n.recipient_id and d.disabled_at is null));
+end $function$;
+
+create or replace function public.push_chat_payload(p_msg bigint) returns jsonb language plpgsql security definer set search_path to 'public' as $function$
+declare m public.messages; r public.rooms; who text; v_title text; v_body text; v_tokens jsonb; sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e'; v_sup boolean; v_meet text;
+begin
+  select * into m from public.messages where id = p_msg; if m.id is null then return null; end if;
+  select * into r from public.rooms where id = m.room_id; if r.id is null then return null; end if;
+  v_sup := exists(select 1 from public.room_members where room_id = m.room_id and profile_id = sup);
+  select case when m.sender_id = sup then '뜨개동네 지기' else coalesce(nickname,'이웃') end into who from public.profiles where id = m.sender_id;
+  who := coalesce(who,'이웃');
+  v_body := coalesce(nullif(left(regexp_replace(coalesce(m.body,''), '\s+', ' ', 'g'), 80), ''), case when m.photo_url is not null then '사진을 보냈어요' when m.place is not null then '장소를 보냈어요' else '새 메시지' end);
+  if r.kind = 'direct' then
+    v_title := case
+      when v_sup then who
+      when exists (select 1 from public.friendships f join public.room_members rm on rm.room_id = m.room_id and rm.profile_id <> m.sender_id
+                   where f.status = 'accepted' and ((f.requester_id = m.sender_id and f.addressee_id = rm.profile_id) or (f.addressee_id = m.sender_id and f.requester_id = rm.profile_id))) then '뜨친 채팅 · '||who
+      else '채팅 · '||who end;
+  else
+    select title into v_meet from public.meetups where room_id = r.id order by starts_at desc limit 1;
+    v_title := case when v_meet is not null then '모임 채팅 · '||coalesce(nullif(r.title,''), v_meet) else '단체 채팅 · '||coalesce(nullif(r.title,''), '단체방') end;
+    v_body := who||': '||v_body;
+  end if;
+  with tg as (
+    select rm.profile_id from public.room_members rm join public.profiles p on p.id = rm.profile_id
+    where rm.room_id = m.room_id and rm.profile_id <> m.sender_id and rm.profile_id <> sup and not (r.kind <> 'direct' and rm.left_at is not null)
+      and p.suspended_at is null and p.deleted_at is null
+      and (rm.last_read_at is null or rm.last_read_at < now() - interval '20 seconds')
+      and not exists (select 1 from public.friendships f where f.status = 'blocked' and ((f.requester_id = rm.profile_id and f.addressee_id = m.sender_id) or (f.requester_id = m.sender_id and f.addressee_id = rm.profile_id)))
+      and not exists (select 1 from public.chat_push_log l where l.room_id = m.room_id and l.profile_id = rm.profile_id and l.sent_at > now() - interval '60 seconds')
+      and exists (select 1 from public.device_tokens d where d.profile_id = rm.profile_id and d.disabled_at is null)
+  ), lg as (
+    insert into public.chat_push_log(room_id, profile_id) select m.room_id, profile_id from tg
+    on conflict (room_id, profile_id) do update set sent_at = now() returning profile_id
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('token', d.token, 'bundle', d.bundle, 'platform', d.platform)), '[]'::jsonb) into v_tokens
+    from public.device_tokens d where d.disabled_at is null and d.profile_id in (select profile_id from lg);
+  return jsonb_build_object('title', v_title, 'body', v_body, 'kind', 'chat', 'room', m.room_id, 'support', v_sup, 'chan', 'chat', 'tokens', v_tokens);
+end $function$;
