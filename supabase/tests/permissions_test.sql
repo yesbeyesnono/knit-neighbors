@@ -280,6 +280,7 @@ begin
   out := pg_temp.must_fail(out, '_town_caps(member)', 'select public._town_caps()');
   out := pg_temp.must_fail(out, 'knit_says(member)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(member)', 'select public.knit_date_tick()');
+  out := pg_temp.must_fail(out, 'nudge_diary_next(member)', 'select public.nudge_diary_next()');   -- schema 214
   out := pg_temp.must_fail(out, 'admin_knit_dates(member)', 'select public.admin_knit_dates(30)');   -- schema 195
   out := pg_temp.must_fail(out, '_kd_peer(member)', 'select public._kd_peer(gen_random_uuid(), auth.uid())');
   out := pg_temp.must_fail(out, 'knit_dates_room(남의 방)', 'select public.knit_dates_room(gen_random_uuid())');
@@ -421,6 +422,7 @@ begin
   out := pg_temp.must_fail(out, 'town_move(anon)', 'select public.town_move(''santa'', 1)');
   out := pg_temp.must_fail(out, 'knit_says(anon)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
+  out := pg_temp.must_fail(out, 'nudge_diary_next(anon)', 'select public.nudge_diary_next()');   -- schema 214
   out := pg_temp.must_fail(out, 'knit_dates_mine(anon)', 'select public.knit_dates_mine()');   -- schema 195
   out := pg_temp.must_fail(out, 'knit_date_say(anon)', $q$select public.knit_date_say(gen_random_uuid(), 'x')$q$);   -- schema 198
   out := pg_temp.must_fail(out, 'admin_knit_dates(anon)', 'select public.admin_knit_dates(30)');
