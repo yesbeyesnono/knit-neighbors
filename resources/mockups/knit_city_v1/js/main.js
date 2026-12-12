@@ -435,6 +435,37 @@ const COVERS = [   // d 거리 · fv 세로 시야 · ly 바라보는 높이 · 
 let coverN = -1;
 function coverPick() { const q = +new URLSearchParams(location.search).get('cover'); if (q >= 1 && q <= COVERS.length) return q - 1;
   if (coverN < 0) { try { coverN = +localStorage.getItem('kc_cover_n') || 0; } catch (e) { coverN = 0; } } const i = coverN % COVERS.length; coverN++; try { localStorage.setItem('kc_cover_n', coverN); } catch (e) {} return i; }
+// 표지 모델 컷: 캐릭터만 배경 없이 따로 그린다(작은 화면 하나를 두고 다시 씀). 정면 위 주광 + 뒤에서 테두리 빛
+const Cov = { r: null };
+function coverCut(cm0, C, r) {
+  const w = r[2], h = r[3], p = player.group.position;
+  if (!Cov.r) { const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.outputColorSpace = renderer.outputColorSpace; R.toneMapping = renderer.toneMapping;
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#FFF8F0', '#B9B2A4', 1.25)); const k = new THREE.DirectionalLight('#FFF3E0', 2.5), rim = new THREE.DirectionalLight('#DCE6FF', 1.7); sc.add(k, k.target, rim, rim.target); Object.assign(Cov, { r: R, sc, k, rim }); }
+  const cm = new THREE.PerspectiveCamera(C.fv, w / h, 0.1, 60); cm.position.copy(cm0.position); cm.quaternion.copy(cm0.quaternion); cm.updateMatrixWorld(true);
+  const v = new THREE.Vector3().subVectors(cm.position, p).setY(0).normalize(), L = new THREE.Vector3(v.z, 0, -v.x);
+  Cov.k.position.copy(p).addScaledVector(v, 5).addScaledVector(L, 2.4).add(new THREE.Vector3(0, 4.5, 0)); Cov.k.target.position.copy(p);
+  Cov.rim.position.copy(p).addScaledVector(v, -5).addScaledVector(L, -2).add(new THREE.Vector3(0, 3, 0)); Cov.rim.target.position.copy(p);
+  Cov.r.setSize(w, h, false); Cov.r.toneMappingExposure = renderer.toneMappingExposure * 1.25; Cov.r.setClearColor(0x000000, 0);
+  const par = player.group.parent; Cov.sc.add(player.group); player.group.updateMatrixWorld(true); Cov.r.render(Cov.sc, cm); if (par) par.add(player.group);
+  const f = p.clone().project(cm);
+  return { cv: Cov.r.domElement, fx: (f.x + 1) / 2 * w, fy: (1 - f.y) / 2 * h };
+}
+// 런웨이 쇼장(그림으로 그림): 어두운 객석 · 반짝이는 무대 바닥 · 위에서 떨어지는 조명 · 객석 카메라 플래시
+function coverRunway(g, W, H) { let sd = 7; const R = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#09090d'); bg.addColorStop(.5, '#16121b'); bg.addColorStop(1, '#0c0a0e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const wall = g.createRadialGradient(W * .5, H * .36, 10, W * .5, H * .36, W * .55); wall.addColorStop(0, 'rgba(255,214,170,.35)'); wall.addColorStop(1, 'rgba(255,214,170,0)'); g.fillStyle = wall; g.fillRect(0, 0, W, H);
+  const vy = H * .44;
+  for (let side = 0; side < 2; side++) for (let row = 0; row < 5; row++) { const t = row / 4, y = vy + H * (.03 + t * .5), xin = W * (side ? .58 + t * .2 : .42 - t * .2), xout = side ? W * 1.05 : -W * .05, n = 6 + row * 3;
+    for (let i = 0; i < n; i++) { const x = xin + (xout - xin) * (i + .5) / n, s = W * (.012 + t * .03); g.fillStyle = 'rgba(4,4,6,.92)'; g.beginPath(); g.arc(x, y - s * 1.6, s, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + s * .6, s * 1.7, s * 1.4, 0, Math.PI, 0); g.fill(); g.fillRect(x - s * 1.7, y + s * .6, s * 3.4, H); } }
+  g.save(); g.beginPath(); g.moveTo(W * .43, vy); g.lineTo(W * .57, vy); g.lineTo(W * 1.08, H); g.lineTo(-W * .08, H); g.closePath(); const fl = g.createLinearGradient(0, vy, 0, H); fl.addColorStop(0, '#3a3036'); fl.addColorStop(1, '#6b5a5e'); g.fillStyle = fl; g.fill(); g.clip();
+  const shn = g.createLinearGradient(W * .35, 0, W * .65, 0); shn.addColorStop(0, 'rgba(255,255,255,0)'); shn.addColorStop(.5, 'rgba(255,240,225,.22)'); shn.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = shn; g.fillRect(0, vy, W, H); g.restore();
+  const sp = g.createRadialGradient(W * .5, H * .86, 10, W * .5, H * .86, W * .42); sp.addColorStop(0, 'rgba(255,246,230,.55)'); sp.addColorStop(1, 'rgba(255,246,230,0)'); g.save(); g.translate(W * .5, H * .86); g.scale(1, .32); g.translate(-W * .5, -H * .86); g.fillStyle = sp; g.beginPath(); g.arc(W * .5, H * .86, W * .42, 0, 7); g.fill(); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; const cone = g.createLinearGradient(0, 0, 0, H * .9); cone.addColorStop(0, 'rgba(255,240,220,.16)'); cone.addColorStop(1, 'rgba(255,240,220,0)'); g.fillStyle = cone; g.beginPath(); g.moveTo(W * .46, 0); g.lineTo(W * .54, 0); g.lineTo(W * .78, H * .92); g.lineTo(W * .22, H * .92); g.fill();
+  for (let i = 0; i < 26; i++) { const x = R() * W, y = H * (.05 + R() * .4), rr = W * (.008 + R() * .03), b = g.createRadialGradient(x, y, 0, x, y, rr); b.addColorStop(0, 'rgba(255,200,140,.35)'); b.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = b; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+  for (let i = 0; i < 16; i++) { const side = i % 2, t = R(), y = vy + H * t * .3, x = side ? W * (.68 + t * .12 + R() * .2) : W * (.32 - t * .12 - R() * .2), rr = W * (.02 + R() * .04), q = g.createRadialGradient(x, y, 0, x, y, rr);
+    q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.18, 'rgba(235,245,255,.8)'); q.addColorStop(1, 'rgba(200,220,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1, rr * .05); g.beginPath(); g.moveTo(x - rr * 1.6, y); g.lineTo(x + rr * 1.6, y); g.moveTo(x, y - rr * 1.2); g.lineTo(x, y + rr * 1.2); g.stroke(); }
+  g.restore(); const vg = g.createRadialGradient(W * .5, H * .55, W * .3, W * .5, H * .55, W * .85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
 function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : idx], p = player.group.position, f = player.face, A = camera.aspect, W_ = 720, H_ = 960;
   const r = C.r || [0, 0, W_, H_], t = r[2] / r[3], fv = C.fv * Math.PI / 180, cm = new THREE.PerspectiveCamera((A > t ? fv : 2 * Math.atan(Math.tan(fv / 2) * t / A)) * 180 / Math.PI, A, 0.1, 1500);
   const a = f + (C.ang || 0), sx = -(C.mx || 0), ox = Math.cos(a) * sx, oz = -Math.sin(a) * sx;
@@ -443,7 +474,7 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
   const keep = player.group.rotation.y; player.group.rotation.y = C.walk ? f : Math.atan2(cm.position.x - p.x, cm.position.z - p.z) - 0.18; for (const o of [sky, stars]) if (o) o.position.copy(cm.position);
   const P = { ll: 0, lr: 0, alx: 0, arx: 0, alz: -0.18, arz: 0.18, hz: 0, ...COVER_POSE[C.pose] }, c = player.cur, hk = player.head.rotation.z; player.waveT = 0;
   Object.assign(c, { ll: P.ll, lr: P.lr, alx: P.alx, arx: P.arx, alz: P.alz, arz: P.arz }); player.legL.rotation.x = P.ll; player.legR.rotation.x = P.lr; player.armL.rotation.set(P.alx, 0, P.alz); player.armR.rotation.set(P.arx, 0, P.arz); player.head.rotation.z = P.hz;
-  const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = ex * 1.35; player.group.updateMatrixWorld(true); renderer.render(scene, cm); renderer.toneMappingExposure = ex; player.group.rotation.y = keep; player.head.rotation.z = hk; for (const o of hid) o.visible = true;
+  const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = ex * 1.35; player.group.updateMatrixWorld(true); renderer.render(scene, cm); renderer.toneMappingExposure = ex; const cut = coverCut(cm, C, r); player.group.rotation.y = keep; player.head.rotation.z = hk; for (const o of hid) o.visible = true;
   const cw = canvas.width, ch = canvas.height, sw = A > t ? Math.round(ch * t) : cw, sh = A > t ? ch : Math.round(cw / t), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W_; cv.height = H_;
   const name = $('meName') ? $('meName').textContent : '나', worn = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).slice(0, 3), THEME = '겨울 모자', ISSUE = 'DECEMBER 2026';
   const photo = () => g.drawImage(canvas, (cw - sw) / 2, (ch - sh) / 2, sw, sh, r[0], r[1], r[2], r[3]);
@@ -454,45 +485,40 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
   const sp = s => s.split('').join(' '), soft = on => { g.shadowColor = on ? 'rgba(0,0,0,.45)' : 'transparent'; g.shadowBlur = on ? 14 : 0; };
   const YEL = '#FFE08A', PINK = '#FF9A8A', DG = '#22362A', GR = '#3E6B48', CREAM = '#F3F1EA';
   const list = (x, y, font, col, al, gap, pre = '— ') => worn.forEach((s, i) => T(pre + s, x, y + i * gap, font, col, al));
+  // 표지 모델만 따로 찍은 그림(배경 없음) — 잡지처럼 단색 스튜디오·쇼장 위에 올리고, 머리가 제호를 살짝 가리게 (2026-12-12 대표)
+  const av = () => g.drawImage(cut.cv, r[0], r[1], r[2], r[3]);
+  const foot = (a = .34) => { const fx = r[0] + cut.fx * r[2] / cut.cv.width, fy = r[1] + cut.fy * r[3] / cut.cv.height, rw = r[2] * .2; g.save(); g.translate(fx, fy); g.scale(1, .2); const gr = g.createRadialGradient(0, 0, 2, 0, 0, rw); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rw, 0, 7); g.fill(); g.restore(); };
+  const studio = (col, hx = .5, hy = .42, R = r) => { g.fillStyle = col; g.fillRect(R[0], R[1], R[2], R[3]); const gr = g.createRadialGradient(R[0] + R[2] * hx, R[1] + R[3] * hy, 20, R[0] + R[2] / 2, R[1] + R[3] / 2, Math.max(R[2], R[3]) * .8); gr.addColorStop(0, 'rgba(255,255,255,.24)'); gr.addColorStop(1, 'rgba(0,0,0,.2)'); g.fillStyle = gr; g.fillRect(R[0], R[1], R[2], R[3]); };
+  const town = () => { const sm = document.createElement('canvas'); sm.width = 72; sm.height = 96; sm.getContext('2d').drawImage(canvas, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, 72, 96); g.imageSmoothingEnabled = true; g.drawImage(sm, r[0], r[1], r[2], r[3]); g.fillStyle = 'rgba(14,18,30,.35)'; g.fillRect(r[0], r[1], r[2], r[3]); };
+  const DID = '"Didot","Bodoni 72","Bodoni MT",Georgia,"Times New Roman",serif';
+  const mast = (x, y, size, col, al = 'center', maxW = W_ * .9) => { g.font = `700 ${size}px ${DID}`; const m = g.measureText('knitup').width; if (m > maxW) size = size * maxW / m; T('knitup', x, y, `700 ${size}px ${DID}`, col, al); };
   const D = {
-    classic() { photo(); shade(0, 260, .7, 0); shade(H_ - 250, H_, 0, .9); frame();   // 전신은 위쪽에, 글은 발 아래에
-      T('knitup', W_ / 2, 170, `italic 700 140px ${SF}`, '#fff', 'center'); T(sp('TOWN · ' + ISSUE), W_ / 2, 208, `600 18px ${SF}`, '#fff', 'center');
-      T('COVER MODEL', 54, H_ - 150, `700 18px ${KF}`, YEL); T(name, 54, H_ - 98, `800 50px ${KF}`); T('이번 주 런웨이 · ' + THEME, 54, H_ - 58, `700 24px ${KF}`);
-      T('♥ ' + hearts, W_ - 54, H_ - 98, `800 34px ${KF}`, PINK, 'right'); T(worn.join(' · '), W_ - 54, H_ - 58, `600 19px ${KF}`, 'rgba(255,255,255,.9)', 'right'); },
-    bust() { photo(); shade(0, 230, .6, 0); shade(H_ - 330, H_, 0, .88); frame();   // 상반신 — 옷의 무늬가 크게
-      T('knitup', 50, 150, `italic 700 120px ${SF}`); T(sp('TOWN'), W_ - 54, 96, `600 20px ${SF}`, '#fff', 'right'); T(ISSUE, W_ - 54, 124, `600 16px ${SF}`, '#fff', 'right');
-      T('손으로 뜬 겨울', 54, H_ - 232, `700 22px ${KF}`, YEL); T(name, 54, H_ - 168, `800 62px ${KF}`); T('이번 주 런웨이 · ' + THEME, 54, H_ - 120, `700 26px ${KF}`);
-      list(54, H_ - 82, `600 21px ${KF}`, 'rgba(255,255,255,.92)', 'left', 28); T('♥ ' + hearts, W_ - 54, H_ - 168, `800 36px ${KF}`, PINK, 'right'); },
-    right() { photo(); shadeX(0, 420, .62, 0); frame();   // 모델은 오른쪽, 글은 왼쪽 기둥
-      T('knitup', 50, 138, `italic 700 104px ${SF}`); T(sp('TOWN'), 54, 172, `600 17px ${SF}`); soft(1);
-      T(ISSUE, 54, 330, `600 16px ${SF}`, YEL); T('이번 주', 54, 388, `700 30px ${KF}`); T('런웨이', 54, 446, `800 54px ${KF}`); T(THEME, 54, 504, `800 54px ${KF}`, YEL);
-      g.fillStyle = '#fff'; g.fillRect(54, 540, 60, 4); T('COVER MODEL', 54, 592, `700 17px ${KF}`, YEL); T(name, 54, 640, `800 44px ${KF}`);
-      list(54, 690, `600 20px ${KF}`, 'rgba(255,255,255,.94)', 'left', 30); T('♥ ' + hearts, 54, H_ - 70, `800 36px ${KF}`, PINK); soft(0); },
-    low() { photo(); shadeX(W_, W_ - 430, .6, 0); shade(0, 200, .45, 0); frame(YEL);   // 아래에서 올려다본 만세
-      T('knitup', W_ - 50, 150, `italic 700 118px ${SF}`, '#fff', 'right'); T(sp('TOWN · ' + ISSUE), W_ - 54, 186, `600 15px ${SF}`, '#fff', 'right'); soft(1);
-      T('완성!', W_ - 54, 400, `800 76px ${KF}`, YEL, 'right'); T('손으로 뜬 겨울', W_ - 54, 446, `700 26px ${KF}`, '#fff', 'right');
-      T('COVER MODEL', W_ - 54, 560, `700 17px ${KF}`, YEL, 'right'); T(name, W_ - 54, 608, `800 44px ${KF}`, '#fff', 'right'); T('런웨이 · ' + THEME, W_ - 54, 648, `700 22px ${KF}`, '#fff', 'right');
-      list(W_ - 54, 700, `600 20px ${KF}`, 'rgba(255,255,255,.94)', 'right', 30, ''); T('♥ ' + hearts, W_ - 54, H_ - 70, `800 36px ${KF}`, PINK, 'right'); soft(0); },
-    polaroid() { g.fillStyle = '#FBF9F3'; g.fillRect(0, 0, W_, H_); photo(); g.strokeStyle = 'rgba(34,54,42,.12)'; g.lineWidth = 2; g.strokeRect(r[0], r[1], r[2], r[3]);   // 즉석 사진 — 글은 흰 여백에
-      T('knitup', 84, 132, `italic 700 62px ${SF}`, '#fff'); T(name + '의 런웨이', 64, 780, `400 50px ${JF}`, DG); T(`${THEME} 주간 · ${worn.join(' · ')}`, 64, 826, `500 21px ${KF}`, '#55604F');
+    classic() { coverRunway(g, W_, H_); mast(W_ / 2, 196, 220, '#F3E6CC'); T(sp(ISSUE), 54, 240, `600 15px ${SF}`, '#F3E6CC'); foot(.5); av();   // 런웨이 쇼장 — 객석 플래시가 터지는 순간
+      soft(1); T('RUNWAY', 54, H_ - 150, `700 74px ${DID}`, '#fff'); T(THEME, 54, H_ - 104, `italic 400 34px ${SF}`, '#F3E6CC'); T(worn.join(' · '), 54, H_ - 66, `600 19px ${KF}`, 'rgba(255,255,255,.88)');
+      T('COVER MODEL', W_ - 54, H_ - 148, `700 16px ${KF}`, YEL, 'right'); T(name, W_ - 54, H_ - 100, `800 46px ${KF}`, '#fff', 'right'); T('♥ ' + hearts, W_ - 54, H_ - 60, `800 30px ${KF}`, PINK, 'right'); soft(0); },
+    bust() { studio('#F1D3D8'); mast(W_ / 2, 200, 230, '#C2185B'); T(sp(ISSUE), 54, 244, `700 15px ${SF}`, '#C2185B'); av();   // 한 색 모노톤 — 상반신, 옷의 무늬가 크게
+      soft(1); T('손으로 뜬 겨울', 54, H_ - 200, `700 22px ${KF}`, '#fff'); T(name, 54, H_ - 138, `800 62px ${KF}`, '#fff'); T('이번 주 런웨이 · ' + THEME, 54, H_ - 92, `700 25px ${KF}`, '#fff'); list(54, H_ - 56, `600 20px ${KF}`, 'rgba(255,255,255,.95)', 'left', 28); T('♥ ' + hearts, W_ - 54, H_ - 138, `800 34px ${KF}`, '#fff', 'right'); soft(0); },
+    right() { studio('#E9E3DA', .62); mast(54, 168, 170, '#1d1d1d', 'left', W_ * .62); T(sp('TOWN'), 58, 204, `600 16px ${SF}`, '#1d1d1d'); foot(); av();   // 모델은 오른쪽, 글은 왼쪽 기둥
+      T(ISSUE, 54, 330, `700 15px ${SF}`, '#8A6A3A'); T('이번 주', 54, 386, `italic 400 34px ${SF}`, '#1d1d1d'); T('런웨이', 54, 444, `800 54px ${KF}`, '#1d1d1d'); T(THEME, 54, 502, `800 54px ${KF}`, '#B5443A');
+      g.fillStyle = '#1d1d1d'; g.fillRect(54, 536, 60, 4); T('COVER MODEL', 54, 588, `700 16px ${KF}`, '#8A6A3A'); T(name, 54, 636, `800 44px ${KF}`, '#1d1d1d');
+      list(54, 684, `600 19px ${KF}`, '#3a3a3a', 'left', 30); T('♥ ' + hearts, 54, H_ - 70, `800 34px ${KF}`, '#E0705E'); },
+    low() { studio('#2F6FD6'); g.fillStyle = '#fff'; g.textAlign = 'center'; let fs = 260; g.font = `400 ${fs}px "Anton","Impact","Noto Sans KR",sans-serif`; const mw = g.measureText('KNITUP').width; fs = fs * Math.min(1, W_ * .92 / mw); T('KNITUP', W_ / 2, 236, `900 ${fs}px "Impact","Anton","Noto Sans KR",sans-serif`, '#fff', 'center'); T(ISSUE, 40, 268, `700 15px ${KF}`, '#fff'); foot(.28); av();   // 굵은 고딕 + 아래서 올려다본 만세
+      soft(1); T('완성!', W_ - 54, 420, `800 76px ${KF}`, YEL, 'right'); T('손으로 뜬 겨울', W_ - 54, 466, `700 26px ${KF}`, '#fff', 'right');
+      T('COVER MODEL', 54, H_ - 140, `700 16px ${KF}`, YEL); T(name, 54, H_ - 92, `800 46px ${KF}`); T('런웨이 · ' + THEME, 54, H_ - 54, `700 22px ${KF}`); T('♥ ' + hearts, W_ - 54, H_ - 60, `800 34px ${KF}`, PINK, 'right'); soft(0); },
+    polaroid() { g.fillStyle = '#FBF9F3'; g.fillRect(0, 0, W_, H_); studio('#B9C6D2'); mast(r[0] + 30, r[1] + 92, 84, '#fff', 'left', 300); foot(.25); av(); g.strokeStyle = 'rgba(34,54,42,.12)'; g.lineWidth = 2; g.strokeRect(r[0], r[1], r[2], r[3]);   // 즉석 사진 — 글은 흰 여백에
+      T(name + '의 런웨이', 64, 780, `400 50px ${JF}`, DG); T(`${THEME} 주간 · ${worn.join(' · ')}`, 64, 826, `500 21px ${KF}`, '#55604F');
       T('knitup town · 2026. 12', 64, 900, `600 18px ${SF}`, GR); T('♥ ' + hearts, W_ - 64, 900, `800 30px ${KF}`, '#E0705E', 'right'); },
-    face() { photo(); shade(0, 250, .62, 0); shade(H_ - 300, H_, 0, .9); frame();   // 얼굴 가까이 — 모자 특집
-      T('knitup', W_ / 2, 176, `italic 700 150px ${SF}`, '#fff', 'center'); T(sp('TOWN · ' + ISSUE), W_ / 2, 216, `600 18px ${SF}`, '#fff', 'center');
-      T('모자 특집', 54, H_ - 196, `700 24px ${KF}`, YEL); T('올겨울, ' + THEME, 54, H_ - 124, `800 64px ${KF}`); T(`${name} · ${worn.join(' · ')}`, 54, H_ - 70, `600 22px ${KF}`, 'rgba(255,255,255,.92)');
-      T('♥ ' + hearts, W_ - 54, H_ - 196, `800 34px ${KF}`, PINK, 'right'); },
-    side() { photo(); shadeX(0, 250, .7, 0); shade(H_ - 210, H_, 0, .88); frame();   // 걷는 옆모습 — 제호는 세로로
-      g.save(); g.translate(150, H_ - 250); g.rotate(-Math.PI / 2); T('knitup', 0, 0, `italic 700 150px ${SF}`); T(sp('TOWN · ' + ISSUE), 8, 36, `600 16px ${SF}`); g.restore();
-      T('RUNWAY', W_ - 54, 86, `700 20px ${SF}`, YEL, 'right'); T('이번 주 · ' + THEME, W_ - 54, 120, `700 22px ${KF}`, '#fff', 'right');
-      T(name, 54, H_ - 110, `800 50px ${KF}`); T(worn.join(' · '), 54, H_ - 66, `600 21px ${KF}`, 'rgba(255,255,255,.92)'); T('♥ ' + hearts, W_ - 54, H_ - 110, `800 34px ${KF}`, PINK, 'right'); },
-    band() { photo(); shade(0, 190, .5, 0); g.fillStyle = DG; g.fillRect(0, 690, W_, 270); g.fillStyle = YEL; g.fillRect(0, 690, W_, 6);   // 아래 녹색 띠 — 글은 띠 안에만
-      T('knitup', 44, 128, `italic 700 100px ${SF}`); T(sp('TOWN · ' + ISSUE), W_ - 44, 70, `600 15px ${SF}`, '#fff', 'right');
-      T('COVER MODEL', 54, 750, `700 17px ${KF}`, YEL); T(name, 54, 808, `800 54px ${KF}`); T('이번 주 런웨이 · ' + THEME, 54, 852, `700 24px ${KF}`); T(worn.join(' · '), 54, 900, `600 20px ${KF}`, 'rgba(255,255,255,.85)');
-      T('♥ ' + hearts, W_ - 54, 808, `800 38px ${KF}`, PINK, 'right'); },
-    snap() { g.fillStyle = '#141a16'; g.fillRect(0, 0, W_, H_); photo();   // 거리 사진 — 위아래 검은 띠에 글
-      T('knitup', 44, 104, `italic 700 84px ${SF}`); T('STREET SNAP', W_ - 44, 70, `700 20px ${SF}`, YEL, 'right'); T(sp('TOWN · ' + ISSUE), W_ - 44, 102, `600 14px ${SF}`, '#fff', 'right');
+    face() { studio('#C7A98B'); mast(W_ / 2, 206, 240, '#1d1d1d'); T(sp('TOWN · ' + ISSUE), W_ / 2, 246, `600 15px ${SF}`, '#1d1d1d', 'center'); av(); shade(H_ - 300, H_, 0, .55, '40,26,14');   // 얼굴 가까이 — 머리가 제호를 가림
+      soft(1); T('모자 특집', 54, H_ - 190, `700 24px ${KF}`, YEL); T('올겨울, ' + THEME, 54, H_ - 120, `800 62px ${KF}`); T(`${name} · ${worn.join(' · ')}`, 54, H_ - 66, `600 21px ${KF}`, 'rgba(255,255,255,.94)'); T('♥ ' + hearts, W_ - 54, H_ - 190, `800 32px ${KF}`, PINK, 'right'); soft(0); },
+    side() { studio('#2D3B33', .6); g.save(); g.translate(150, H_ - 230); g.rotate(-Math.PI / 2); T('knitup', 0, 0, `700 160px ${DID}`, '#E8D9B0'); T(sp('TOWN · ' + ISSUE), 8, 36, `600 15px ${SF}`, '#E8D9B0'); g.restore(); foot(.45); av();   // 걷는 옆모습 — 제호는 세로로
+      T('RUNWAY', W_ - 54, 86, `700 22px ${DID}`, YEL, 'right'); T('이번 주 · ' + THEME, W_ - 54, 120, `700 22px ${KF}`, '#fff', 'right');
+      T(name, 220, H_ - 100, `800 48px ${KF}`, '#fff'); T(worn.join(' · '), 220, H_ - 58, `600 20px ${KF}`, 'rgba(255,255,255,.9)'); T('♥ ' + hearts, W_ - 54, H_ - 100, `800 32px ${KF}`, PINK, 'right'); },
+    band() { studio('#CFD9C4'); mast(W_ / 2, 190, 220, '#22362A'); T(sp('TOWN · ' + ISSUE), W_ / 2, 230, `600 15px ${SF}`, '#22362A', 'center'); av(); g.fillStyle = DG; g.fillRect(0, 690, W_, 270); g.fillStyle = YEL; g.fillRect(0, 690, W_, 6);   // 아래 녹색 띠 — 글은 띠 안에만
+      T('COVER MODEL', 54, 750, `700 17px ${KF}`, YEL); T(name, 54, 808, `800 54px ${KF}`); T('이번 주 런웨이 · ' + THEME, 54, 852, `700 24px ${KF}`); T(worn.join(' · '), 54, 900, `600 20px ${KF}`, 'rgba(255,255,255,.85)'); T('♥ ' + hearts, W_ - 54, 808, `800 38px ${KF}`, PINK, 'right'); },
+    snap() { g.fillStyle = '#141a16'; g.fillRect(0, 0, W_, H_); town(); foot(.4); av();   // 거리 사진 — 뒤 마을은 흐리게, 위아래 검은 띠에 글
+      mast(44, 112, 96, '#fff', 'left', 360); T('STREET SNAP', W_ - 44, 70, `700 20px ${DID}`, YEL, 'right'); T(sp('TOWN · ' + ISSUE), W_ - 44, 102, `600 14px ${SF}`, '#fff', 'right');
       T(name, 44, 880, `800 44px ${KF}`); T(`런웨이 가는 길 · ${THEME} 주간`, 44, 920, `600 21px ${KF}`, 'rgba(255,255,255,.85)'); T('♥ ' + hearts, W_ - 44, 880, `800 34px ${KF}`, PINK, 'right'); T(worn.join(' · '), W_ - 44, 920, `600 18px ${KF}`, 'rgba(255,255,255,.7)', 'right'); },
-    circle() { g.fillStyle = CREAM; g.fillRect(0, 0, W_, H_); g.save(); g.beginPath(); g.arc(360, 480, 280, 0, Math.PI * 2); g.clip(); photo(); g.restore(); g.strokeStyle = GR; g.lineWidth = 6; g.beginPath(); g.arc(360, 480, 286, 0, Math.PI * 2); g.stroke(); frame(GR);   // 동그란 창 — 글은 바탕에
-      T('knitup', W_ / 2, 142, `italic 700 112px ${SF}`, DG, 'center'); T(sp('TOWN · ' + ISSUE), W_ / 2, 176, `600 16px ${SF}`, GR, 'center');
+    circle() { g.fillStyle = CREAM; g.fillRect(0, 0, W_, H_); mast(W_ / 2, 150, 150, DG); T(sp('TOWN · ' + ISSUE), W_ / 2, 184, `600 15px ${SF}`, GR, 'center'); g.save(); g.beginPath(); g.arc(360, 480, 280, 0, Math.PI * 2); g.clip(); studio('#E8C7B5', .5, .4, [80, 200, 560, 560]); av(); g.restore(); g.strokeStyle = GR; g.lineWidth = 6; g.beginPath(); g.arc(360, 480, 286, 0, Math.PI * 2); g.stroke(); frame(GR);   // 동그란 창 — 글은 바탕에
       T('이번 주의 얼굴', W_ / 2, 822, `700 20px ${KF}`, GR, 'center'); T(name, W_ / 2, 874, `800 48px ${KF}`, DG, 'center'); T(`${THEME} · ${worn.join(' · ')}`, W_ / 2, 912, `600 19px ${KF}`, '#55604F', 'center');
       T('♥ ' + hearts, W_ - 70, 250, `800 30px ${KF}`, '#E0705E', 'right'); } };
   D[C.k](); return cv.toDataURL('image/jpeg', 0.9); }
