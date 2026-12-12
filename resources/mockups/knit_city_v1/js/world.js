@@ -365,26 +365,26 @@ export function buildWorld(scene, DATA) {
   { // 내 집: 내 작품과 소품으로 꾸미는 방
     // 내 집(2026-12-12 대표 — 처음부터 다시: 포근하게 쉬는 곳. 탁자 하나 · 소파 하나 · 옷장 · 거울 · 카펫 · 간접 조명 넷. 뜨개 자리가 아니다)
     const I = interior('home', 600, { w: 11, d: 9, wall: '#F3E9E0', floor: '#D9B98C', name: '내 집', lamps: false }), g = I.g, H = W.home = { I, frames: [], props: {} };
-    const mk = () => new THREE.MeshStandardMaterial({ color: '#DDE8D6', roughness: 0.9 }), piece = (m, grp) => H.frames.push({ g: grp || m, m });
+    const mk = () => new THREE.MeshStandardMaterial({ color: '#DDE8D6', roughness: 0.9 }), piece = (m, grp, k = 'frame') => H.frames.push({ g: grp || m, m, k });
     const wood = std('#B8935F', { roughness: 0.7 }), dark = std('#6B5B4A'), SX = -0.9;
     // 카펫(무늬는 내 작품에서 고름)
     H.rug = add(new THREE.PlaneGeometry(6.4, 4.0), std('#DDE8D6'), g, SX, 0.016, -0.7, false); H.rug.rotation.x = -Math.PI / 2;
     // 소파 하나(뒷벽 앞, 셋이 앉는 긴 소파) — 앉으면 쉬는 모습만
     const sf = std('#C9B8A6', { roughness: 1 }); add(box(3.6, 0.46, 1.15), sf, g, SX, 0.31, -3.0); add(box(3.6, 1.0, 0.34), sf, g, SX, 0.78, -3.55); for (const sx of [-1, 1]) add(box(0.34, 0.78, 1.15), sf, g, SX + sx * 1.8, 0.5, -3.0);
     for (const lx of [-1.6, 1.6]) for (const lz of [-3.45, -2.55]) add(box(0.1, 0.08, 0.1), dark, g, SX + lx, 0.04, lz, false);
-    for (const [cx, c] of [[-1.15, '#E9C9B5'], [1.15, '#B9C7B0']]) { const cu = add(box(0.62, 0.62, 0.2), mk(), g, SX + cx, 0.86, -3.3, false); cu.rotation.x = -0.25; piece(cu); }   // 쿠션 = 내 작품
+    for (const [cx, c] of [[-1.15, '#E9C9B5'], [1.15, '#B9C7B0']]) { const cu = add(box(0.62, 0.62, 0.2), mk(), g, SX + cx, 0.86, -3.3, false); cu.rotation.x = -0.25; piece(cu, null, 'soft'); }   // 쿠션 = 내 작품
     W.boxes.push({ x: 600 + SX, z: -3.1, rot: 0, hw: 2.0, hd: 0.75, area: 'home' });
     H.guestSeats = []; for (const sx of [-0.95, 0, 0.95]) { W.seats.push({ area: 'home', x: 600 + SX + sx, z: -2.85, y: 0.2, rot: 0, kind: 'sofa', taken: null }); H.guestSeats.push(W.seats[W.seats.length - 1]); }
     // 탁자 하나(소파 앞 낮은 탁자) — 위에 접어 둔 내 작품과 초
     add(box(2.0, 0.08, 1.0), std('#E6C89A', { roughness: 0.55 }), g, SX, 0.5, -1.1); for (const lx of [-0.85, 0.85]) for (const lz of [-0.38, 0.38]) add(box(0.09, 0.46, 0.09), wood, g, SX + lx, 0.23, -1.1 + lz, false);
-    for (const [tx, ry] of [[-0.55, 0.2], [0.5, -0.25]]) { const m = add(box(0.5, 0.09, 0.38), mk(), g, SX + tx, 0.585, -1.1, false); m.rotation.y = ry; piece(m); }
+    for (const [tx, ry] of [[-0.55, 0.2], [0.5, -0.25]]) { const m = add(box(0.5, 0.09, 0.38), mk(), g, SX + tx, 0.585, -1.1, false); m.rotation.y = ry; piece(m, null, 'soft'); }
     const flame = std('#FFF1CF', { emissive: '#FFD58A', emissiveIntensity: 2.2 }); add(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 10), std('#FBF8F0'), g, SX, 0.62, -1.05, false); add(new THREE.SphereGeometry(0.04, 8, 6), flame, g, SX, 0.74, -1.05, false);
     W.boxes.push({ x: 600 + SX, z: -1.1, rot: 0, hw: 1.05, hd: 0.55, area: 'home' });
     // 옷장(오른쪽 뒤 구석) — 한쪽 문이 열려 뜨개 옷이 보인다. 앞에 서면 옷장 창을 연다
     { const wx = 3.35, wz = -3.75, wd = std('#C9A473', { roughness: 0.75 }); add(box(2.6, 3.1, 0.12), wd, g, wx, 1.55, wz - 0.4); add(box(2.6, 0.12, 0.92), wd, g, wx, 3.05, wz); add(box(2.6, 0.14, 0.92), wd, g, wx, 0.07, wz); for (const sx of [-1, 1]) add(box(0.12, 3.1, 0.92), wd, g, wx + sx * 1.24, 1.55, wz);
       add(box(1.2, 2.86, 0.07), wd, g, wx - 0.62, 1.55, wz + 0.44); add(new THREE.SphereGeometry(0.05, 8, 6), dark, g, wx - 0.1, 1.5, wz + 0.5, false);
       const dr = new THREE.Group(); dr.position.set(wx + 1.24, 0, wz + 0.44); dr.rotation.y = 1.25; g.add(dr); add(box(1.2, 2.86, 0.07), wd, dr, -0.6, 1.55, 0); add(new THREE.SphereGeometry(0.05, 8, 6), dark, dr, -1.08, 1.5, 0.06, false);
-      add(box(1.1, 0.05, 0.05), dark, g, wx + 0.6, 2.6, wz, false); [-0.32, 0, 0.32].forEach((dx, k) => { const c = add(box(0.26, [1.25, 1.05, 1.4][k], 0.5), mk(), g, wx + 0.6 + dx, 2.55 - [1.25, 1.05, 1.4][k] / 2, wz, false); piece(c); });
+      add(box(1.1, 0.05, 0.05), dark, g, wx + 0.6, 2.6, wz, false); [-0.32, 0, 0.32].forEach((dx, k) => { const c = add(box(0.26, [1.25, 1.05, 1.4][k], 0.5), mk(), g, wx + 0.6 + dx, 2.55 - [1.25, 1.05, 1.4][k] / 2, wz, false); piece(c, null, 'cloth'); });
       W.boxes.push({ x: 600 + wx, z: wz, rot: 0, hw: 1.35, hd: 0.55, area: 'home' }); W.zones.push({ id: 'closetIn', x: 600 + wx, z: wz + 1.6, r: 1.5, label: '옷장 열기', area: 'home' }); }
     // 거울(왼쪽 뒤, 살짝 비스듬히 선 전신 거울)
     const mr = new THREE.Group(); mr.position.set(-4.35, 0, -3.6); mr.rotation.y = 0.5; g.add(mr); add(box(1.25, 2.7, 0.1), std('#fff'), mr, 0, 1.45, 0, false); add(new THREE.PlaneGeometry(1.05, 2.5), new THREE.MeshStandardMaterial({ color: '#E6F0F4', roughness: 0.25, emissive: '#BFD6E0', emissiveIntensity: 0.12 }), mr, 0, 1.45, 0.06, false);
