@@ -292,6 +292,29 @@ export function buildWorld(scene, DATA) {
     }
   }
 
+  // ---------- 내 옷장: 걸어 들어가는 드레스룸(2026-12-12 대표 — "건물 안으로 걸어 들어가고 싶다"). 안의 거울 앞에서 옷장 창을 연다
+  {
+    const I = interior('closet', 900, { w: 10, d: 8, wall: '#F3E3EC', floor: '#D9B98C', name: '내 옷장' }), g = I.g;
+    rug(g, 0.6, -0.4, 2.1, { pattern: 'stripe', c1: '#EBD3E2', c2: '#FBF4F8' });
+    // 뒷벽의 옷걸이 봉과 걸린 뜨개 옷
+    const wood = std('#B8935F', { roughness: 0.7 }); add(box(5.6, 0.07, 0.07), wood, g, -1.9, 2.25, -3.45, false); for (const x of [-4.6, 0.8]) add(box(0.09, 2.25, 0.09), wood, g, x, 1.125, -3.45);
+    [[{ pattern: 'cable', c1: '#F3EBDD' }, 1.15], [{ pattern: 'stripe', c1: '#8FBF8A', c2: '#F3F1EA' }, 0.95], [{ pattern: 'fairisle', c1: '#C8372D', c2: '#FBF8F0' }, 1.05], [{ pattern: 'garter', c1: '#F2B8C6' }, 0.9], [{ pattern: 'stripe', c1: '#3D6FA0', c2: '#DDE8F2' }, 1.2], [{ pattern: 'cable', c1: '#D9A441' }, 1.0]].forEach(([spec, h], i) => { const x = -4.1 + i * 0.88, m = knitMat(spec, 2, 2);
+      add(box(0.72, h, 0.16), m, g, x, 2.05 - h / 2, -3.45, false); for (const sx of [-1, 1]) { const sl = add(box(0.2, h * 0.62, 0.14), m, g, x + sx * 0.44, 2.0 - h * 0.31, -3.45, false); sl.rotation.z = sx * 0.16; }
+      add(new THREE.TorusGeometry(0.07, 0.014, 6, 12, Math.PI), std('#8A8A8A'), g, x, 2.2, -3.45, false); });
+    W.boxes.push({ x: 898.1, z: -3.45, rot: 0, hw: 2.9, hd: 0.4, area: 'closet' });
+    // 전신 거울
+    add(box(1.7, 2.9, 0.1), std('#fff'), g, 2.9, 1.5, -3.85, false); add(new THREE.PlaneGeometry(1.46, 2.66), new THREE.MeshStandardMaterial({ color: '#E6F0F4', roughness: 0.25, emissive: '#BFD6E0', emissiveIntensity: 0.35 }), g, 2.9, 1.5, -3.79, false);
+    for (let i = 0; i < 7; i++) { const b = add(new THREE.SphereGeometry(0.07, 10, 8), std('#FFE9B0', { emissive: '#FFD98A', emissiveIntensity: 1.2 }), g, 2.9 - 0.75 + i * 0.25, 3.02, -3.78, false); }
+    // 왼쪽 벽: 모자·목도리 선반
+    const hs = shelf(g, -4.72, 0, 0.9, 3, 3, Math.PI / 2); ['#C8372D', '#F6D58A', '#8FBF8A', '#B9A7C9'].forEach((c, i) => { const hat = add(new THREE.SphereGeometry(0.24, 14, 10, 0, 6.283, 0, 1.6), knitMat({ pattern: 'garter', c1: c }, 2, 1), hs, -1.05 + i * 0.7, 1.52, 0.02, false); add(new THREE.SphereGeometry(0.07, 8, 6), std('#fff'), hs, -1.05 + i * 0.7, 1.8, 0.02, false); });
+    ['#F2B8C6', '#9FD4E3', '#E07B39'].forEach((c, i) => { const r = add(new THREE.CylinderGeometry(0.2, 0.2, 0.34, 16), knitMat({ pattern: 'stripe', c1: c, c2: '#FBF8F0' }, 3, 1), hs, -0.8 + i * 0.8, 0.94, 0.02, false); r.rotation.z = Math.PI / 2; });
+    for (let c = 0; c < 4; c++) add(new THREE.SphereGeometry(0.2, 12, 10), yarnBallMat(['#C98F7B', '#F6D58A', '#8FBF8A', '#B9A7C9'][c]), hs, -1.05 + c * 0.7, 0.28, 0.02, false);
+    W.boxes.push({ x: 895.3, z: 0.9, rot: 0, hw: 0.4, hd: 1.6, area: 'closet' });
+    // 오른쪽: 동그란 의자와 화분
+    stool(g, 3.9, 0.4, '#EBD3E2'); add(new THREE.CylinderGeometry(0.3, 0.24, 0.5, 14), std('#C98F7B'), g, 4.3, 0.25, -2.4); add(new THREE.SphereGeometry(0.5, 14, 12), std('#7FA58C', { roughness: 1 }), g, 4.3, 0.95, -2.4);
+    W.zones.push({ id: 'closetIn', x: 900.9, z: -1.2, r: 2.4, label: '옷장 열기', area: 'closet' });
+  }
+
   // ---------- 도안 서점 앞 진열대(바깥에서도 보이게)
   {
     const b = B.books; const g = new THREE.Group(); g.position.set(b.door.x + b.dir.z * 3.4, 0, b.door.z - b.dir.x * 3.4); g.rotation.y = b.rot; scene.add(g);

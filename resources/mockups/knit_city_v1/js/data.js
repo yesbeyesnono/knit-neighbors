@@ -70,7 +70,7 @@ export const WORLD = {
     { id: 'yarn', name: '털실 상점', sub: '브랜드가 입점하는 자리', ...bp(180), w: 12, wall: '#EEF1E6', roof: '#C98F7B', awn: ['#C98F7B', '#F3F1EA'], sign: '#3E6B48', action: '실 가게 들어가기', desc: '실 · 키트 · 집으로 배송' },
     { id: 'cafe', name: '뜨개 카페', sub: '아무 자리에나 앉아 함께 뜨기', ...bp(232), wall: '#F6E7DC', roof: '#D9A75C', awn: ['#D9A75C', '#fff'], sign: '#8A5A3A', live: '7명 뜨는 중', action: '카페 들어가기', desc: '수다 떨며 함께 뜨기' },
     { id: 'books', name: '도안 서점', sub: '이웃의 작품을 도안으로', ...bp(64), wall: '#E6ECF3', roof: '#8E9CC0', awn: ['#5F6FA0', '#F3F1EA'], sign: '#3A4668', action: '도안 구경하기', desc: '작품 도안 · 실타래로 구매' },
-    { id: 'closet', name: '내 옷장', sub: '인증한 작품을 입어요', ...bp(296), wall: '#F3E3EC', roof: '#B58BB0', awn: ['#B58BB0', '#fff'], sign: '#6A4A6A', action: '옷장 열기', desc: '완성작품 인증 = 내 옷' },
+    { id: 'closet', name: '내 옷장', sub: '인증한 작품을 입어요', ...bp(296), wall: '#F3E3EC', roof: '#B58BB0', awn: ['#B58BB0', '#fff'], sign: '#6A4A6A', action: '옷장 들어가기', desc: '완성작품 인증 = 내 옷' },
   ],
   streets: [   // 광장에서 뻗어 나가는 길. 가게 이름은 모두 지어낸 것
     { id: 'studio', type: 'studio', name: '공방 거리', sub: '작가 공방 8곳', deg: 96, col: '#3E6B48', shops: ['모루 공방', '실타래 작업실', '코바늘 다락', '한코 공방', '물레 공방', '꽈배기 작업실', '단추 공방', '보풀 공방'] },
