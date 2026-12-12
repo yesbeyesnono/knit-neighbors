@@ -325,17 +325,17 @@ function openShop(sh) {
 ACT.shopIn = () => { const sh = S.shop; closeSheet(); enter(sh.type, sh); };
 ACT.shopFollow = () => toast('새 모임이 열리면 알려 드릴게요');
 function leave() { const b = S.back; if (!b) return travel(S.area); standUp(); fade(() => { setArea('city'); player.group.position.set(b.x, 0, b.z); player.face = b.face; cam.yaw = cam.ty = b.face + Math.PI; cam.tp = 0.34; cam.td = D0(); place(b.st, b.name); S.back = null; }); }
-const HOME = { walls: ['#F3E9E0', '#E3EDD9', '#F6DDE4', '#DCE5F2'], floors: ['#FFFFFF', '#E6CFAE', '#BFA98E'], props: { plant: '화분', lamp: '스탠드', basket: '실 바구니', doll: '뜨개 인형' } };
-S.home = { wall: 0, floor: 0, rug: 's9', hang: new Set(ME.mine), props: { plant: 1, lamp: 1, basket: 1, doll: 1 } };
+const HOME = { walls: ['#F3E9E0', '#E3EDD9', '#F6DDE4', '#DCE5F2'], floors: ['#FFFFFF', '#E6CFAE', '#BFA98E'], props: {} };
+S.home = { wall: 0, floor: 0, rug: 's9', hang: new Set(ME.mine), props: {} };
 function applyHome() { const H = W.home; H.I.wallMat.color.set(HOME.walls[S.home.wall]); H.I.floorMat.color.set(HOME.floors[S.home.floor]); H.rug.material = wearMat(I[S.home.rug], 'bag');
   { const all = ME.mine.concat(ITEMS.map(it => it.id).filter(id => !ME.mine.includes(id)));   // 시안: 내 작품이 네 개뿐이라 남는 자리는 다른 작품으로 채워 보임
     H.frames.forEach((f, i) => { const id = all[i % all.length]; f.g.visible = !ME.mine.includes(id) || S.home.hang.has(id); if (!f.set) { f.set = 1; H.setFrame(i, I[id]); } }); } for (const k in H.props) H.props[k].visible = !!S.home.props[k]; }
 function openHome() {
   const hd = t => `<p class="note" style="margin:10px 2px 6px;font-weight:800;color:#22362A">${t}</p>`, dots = (arr, k) => `<div style="display:flex;gap:8px">${arr.map((c, i) => `<button data-a="home" data-v="${k}:${i}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${S.home[k] === i ? '#3E6B48' : '#fff'};background:${c === '#FFFFFF' ? '#D9B98C' : c};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`).join('')}</div>`;
   sheet('집 꾸미기', '내 작품과 소품으로', hd('벽지') + dots(HOME.walls, 'wall') + hd('바닥') + dots(HOME.floors, 'floor')
-    + hd('러그 · 내 작품 무늬로') + `<div class="grid" style="grid-template-columns:repeat(4,1fr)">${ME.mine.map(id => `<div class="cell ${S.home.rug === id ? 'on' : ''}" data-a="home" data-v="rug:${id}" style="padding:4px"><img src="${thumb(I[id])}" alt=""></div>`).join('')}</div>`
+    + hd('카펫 · 내 작품 무늬로') + `<div class="grid" style="grid-template-columns:repeat(4,1fr)">${ME.mine.map(id => `<div class="cell ${S.home.rug === id ? 'on' : ''}" data-a="home" data-v="rug:${id}" style="padding:4px"><img src="${thumb(I[id])}" alt=""></div>`).join('')}</div>`
     + hd('벽에 걸 작품') + `<div style="display:flex;gap:7px;flex-wrap:wrap">${ME.mine.map(id => `<button class="btn ${S.home.hang.has(id) ? 'p' : 'line'}" data-a="home" data-v="hang:${id}">${I[id].name}</button>`).join('')}</div>`
-    + hd('소품') + `<div style="display:flex;gap:7px;flex-wrap:wrap">${Object.entries(HOME.props).map(([k, t]) => `<button class="btn ${S.home.props[k] ? 'p' : 'line'}" data-a="home" data-v="prop:${k}">${t}</button>`).join('')}</div>`
+    + (Object.keys(HOME.props).length ? hd('소품') : '') + `<div style="display:flex;gap:7px;flex-wrap:wrap">${Object.entries(HOME.props).map(([k, t]) => `<button class="btn ${S.home.props[k] ? 'p' : 'line'}" data-a="home" data-v="prop:${k}">${t}</button>`).join('')}</div>`
     + '<p class="note">집에 놓는 것은 <b>내가 떠서 인증한 작품</b>과 내 소품이에요. 담요·쿠션·인형처럼 옷이 아닌 작품도 여기에 놓여요.</p>', { side: true });
 }
 ACT.home = v => { const [k, val] = v.split(':'), h = S.home; if (k === 'wall' || k === 'floor') h[k] = +val; else if (k === 'rug') h.rug = val; else if (k === 'hang') h.hang.has(val) ? h.hang.delete(val) : h.hang.add(val); else if (k === 'prop') h.props[val] = !h.props[val]; applyHome(); openHome(); };
