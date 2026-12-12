@@ -237,6 +237,7 @@ function snapAvatar(src, sig) {
 }
 const camPic = id => { if (id === 'me') return snapAvatar(player, 'me|' + JSON.stringify(S.worn) + JSON.stringify(S.tryOn)); const P = Net.peers.get(id); return P ? snapAvatar(P.av, id + '|' + P.w) : null; };
 function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
+  if (s.area === 'home') { player.mode = 'sit'; toast('소파에 앉아 쉬어요'); return; }   // 집은 쉬는 곳 — 뜨개·카메라 없음(2026-12-12 대표)
   if (s.kind === 'bench') { toast('벤치에 앉아 한 단 떠요'); return; }
   Radio.duck(true);
   Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
@@ -327,7 +328,8 @@ function leave() { const b = S.back; if (!b) return travel(S.area); standUp(); f
 const HOME = { walls: ['#F3E9E0', '#E3EDD9', '#F6DDE4', '#DCE5F2'], floors: ['#FFFFFF', '#E6CFAE', '#BFA98E'], props: { plant: '화분', lamp: '스탠드', basket: '실 바구니', doll: '뜨개 인형' } };
 S.home = { wall: 0, floor: 0, rug: 's9', hang: new Set(ME.mine), props: { plant: 1, lamp: 1, basket: 1, doll: 1 } };
 function applyHome() { const H = W.home; H.I.wallMat.color.set(HOME.walls[S.home.wall]); H.I.floorMat.color.set(HOME.floors[S.home.floor]); H.rug.material = wearMat(I[S.home.rug], 'bag');
-  ME.mine.forEach((id, i) => { const f = H.frames[i]; if (!f) return; f.g.visible = S.home.hang.has(id); if (!f.set) { f.set = 1; H.setFrame(i, I[id]); } }); for (const k in H.props) H.props[k].visible = !!S.home.props[k]; }
+  { const all = ME.mine.concat(ITEMS.map(it => it.id).filter(id => !ME.mine.includes(id)));   // 시안: 내 작품이 네 개뿐이라 남는 자리는 다른 작품으로 채워 보임
+    H.frames.forEach((f, i) => { const id = all[i % all.length]; f.g.visible = !ME.mine.includes(id) || S.home.hang.has(id); if (!f.set) { f.set = 1; H.setFrame(i, I[id]); } }); } for (const k in H.props) H.props[k].visible = !!S.home.props[k]; }
 function openHome() {
   const hd = t => `<p class="note" style="margin:10px 2px 6px;font-weight:800;color:#22362A">${t}</p>`, dots = (arr, k) => `<div style="display:flex;gap:8px">${arr.map((c, i) => `<button data-a="home" data-v="${k}:${i}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${S.home[k] === i ? '#3E6B48' : '#fff'};background:${c === '#FFFFFF' ? '#D9B98C' : c};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`).join('')}</div>`;
   sheet('집 꾸미기', '내 작품과 소품으로', hd('벽지') + dots(HOME.walls, 'wall') + hd('바닥') + dots(HOME.floors, 'floor')
@@ -368,7 +370,7 @@ function findAct() {
   for (const s of W.seats) { if (s.area !== S.area || s.taken || (s.reg && s.reg !== S.region)) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = s; } }
   // 문 앞에 서 있으면 [나가기]가 먼저 — 문 옆 빈자리 때문에 나가는 버튼이 가려지지 않게
   if (best && W.zones.some(z => z.id === 'exit' && z.area === S.area && Math.hypot(p.x - z.x, p.z - z.z) < Math.min(z.r, bd))) best = null;
-  if (best) return { label: best.kind === 'bench' ? '벤치에 앉기' : best.tname ? best.tname + '에 앉아 함께 뜨기' : '앉아서 함께 뜨기', fn: () => sit(best), key: best };
+  if (best) return { label: best.area === 'home' ? '소파에 앉아 쉬기' : best.kind === 'bench' ? '벤치에 앉기' : best.tname ? best.tname + '에 앉아 함께 뜨기' : '앉아서 함께 뜨기', fn: () => sit(best), key: best };
   const xa = X.act(p); if (xa) return xa;
   for (const z of W.zones) { if (z.area !== S.area || Math.hypot(p.x - z.x, p.z - z.z) > z.r) continue; if (!SHOP && (z.id === 'yarn' || z.id === 'books')) continue;
     const fn = z.id === 'exit' ? leave : z.id === 'shop' ? () => openShop(z.shop) : z.id === 'books' ? openBooks : z.id === 'closetIn' ? () => openCloset() : z.id === 'runway' ? runway : () => enter(z.id);
@@ -559,6 +561,7 @@ function frame() {
   night += ((S.night ? 1 : S.xmas ? (DN ? DN.dayK : 0.25) : 0) - night) * Math.min(1, dt * 2.5); const nn = inn ? 0 : night;
   { const d = DN && S.xmas ? DN : null; sun.intensity = 2.1 - nn * (d ? 2.1 - d.sunN : 1.75); sun.color.set(nn > 0.5 ? '#9FB4FF' : d ? d.sunC : '#FFF0D2'); hemi.intensity = 1.15 - nn * (d ? 1.15 - d.hemiN : 0.6); W.poolK = d ? d.pool : 1; } stars.material.opacity = nn;
   W.windowMat.emissiveIntensity = night * 1.5; { const xl = X.light(); W.bulbMat.emissiveIntensity = (0.15 + night * 2.2) * xl; for (const l of W.lamps) l.intensity = night * 60 * (0.3 + 0.7 * xl); }
+  if (S.area === 'home') { sun.intensity = 0.55; hemi.intensity = 0.62; }   // 집 안은 어둑하게 — 간접 조명이 살도록
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
   W.nightK = nn; for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
