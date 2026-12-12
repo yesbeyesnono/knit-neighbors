@@ -423,7 +423,7 @@ const COVER_POSE = {   // 팔·다리 각도(자세) — 찍는 순간에만 잡
   walk: { ll: 0.5, lr: -0.5, alx: -0.45, arx: 0.45 }, step: { ll: -0.32, lr: 0.22, alx: 0.3, arx: -0.3, alz: -0.3, arz: 0.3 }, tilt: { alz: -0.34, arz: 0.34, hz: 0.14 } };
 // 런웨이 쇼장 배경(AI로 한 번 만든 고정 그림 — 회원마다 다시 만들지 않음, 2026-12-12 대표)
 const COVER_BG = new Image(); COVER_BG.src = 'img/cover_runway.jpg';
-['Cinzel Decorative', 'Pinyon Script', 'Cormorant Garamond', 'Bodoni Moda', 'Anton', 'Shrikhand', 'Abril Fatface', 'Italiana'].forEach(f => { try { document.fonts.load(`80px "${f}"`); document.fonts.load(`italic 500 80px "${f}"`); document.fonts.load(`800 80px "${f}"`); document.fonts.load(`700 80px "${f}"`); } catch (e) {} });
+['Gowun Batang', 'Cinzel Decorative', 'Pinyon Script', 'Cormorant Garamond', 'Bodoni Moda', 'Anton', 'Shrikhand', 'Abril Fatface', 'Italiana'].forEach(f => { try { document.fonts.load(`80px "${f}"`); document.fonts.load(`italic 500 80px "${f}"`); document.fonts.load(`800 80px "${f}"`); document.fonts.load(`700 80px "${f}"`); } catch (e) {} });
 const COVER_BGS = Object.fromEntries(['snow', 'red', 'yarn', 'alley', 'award', 'flower', 'hotel', 'limo', 'yacht', 'fansign', 'backstage', 'blossom'].map(k => { const im = new Image(); im.src = `img/cover_${k}.jpg`; return [k, im]; }));
 const COVERS = [   // d 거리 · fv 세로 시야 · ly 바라보는 높이 · h 카메라 높이 · ang 옆으로 돈 각 · mx 모델을 화면에서 옆으로 민 만큼(＋ 오른쪽) · walk 걷던 방향을 봄 · r 사진이 들어갈 칸
   { k: 'gala', d: 5.9, fv: 30, ly: 0.76, h: 0.8, pose: 'stand' },
@@ -532,7 +532,7 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
       if (o.film) { o.film(top, note); return; }
       const bt = g.createLinearGradient(0, H_ - 300, 0, H_); bt.addColorStop(0, 'rgba(8,6,10,0)'); bt.addColorStop(1, 'rgba(8,6,10,.82)'); g.fillStyle = bt; g.fillRect(0, H_ - 300, W_, 300);
       soft(1); T('COVER STAR', 50, 330, `700 15px ${SF}`, o.ac); T(name, 50, 384, `800 50px ${KF}`, '#fff');
-      if (top) { T(top.name, 50, H_ - 186, `italic 700 40px ${DID}`, '#F3E3C3'); T(`도안 ${top.maker} · ${top.yarn}`, 50, H_ - 150, `600 18px ${KF}`, 'rgba(255,255,255,.82)'); }
+      if (top) { T(top.name, 50, H_ - 186, `700 38px "Gowun Batang",${KF}`, '#F3E3C3'); T(`도안 ${top.maker} · ${top.yarn}`, 50, H_ - 150, `600 18px ${KF}`, 'rgba(255,255,255,.82)'); }
       g.font = `500 21px ${KF}`; let ln = '“' + note + '”'; while (g.measureText(ln).width > W_ - 100 && ln.length > 4) ln = ln.slice(0, -2) + '…'; T(ln, 50, H_ - 108, `500 21px ${KF}`, '#fff');
       soft(0); g.fillStyle = o.ac; g.fillRect(50, H_ - 74, W_ - 100, 1.5);
       T('뜨개동네', 50, H_ - 40, `800 20px ${KF}`, o.ac); T('직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr', W_ - 50, H_ - 40, `500 16px ${KF}`, 'rgba(255,255,255,.8)', 'right'); };
@@ -547,7 +547,7 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
       T('knitup', W_ / 2, 76, `italic 400 60px ${DID}`, '#E9D9BC', 'center'); T(sp(ISSUE + ' · No.' + (S.runN || 37)), W_ / 2, 98, `500 11px ${SF}`, 'rgba(233,217,188,.7)', 'center');
       g.font = `500 24px ${KF}`; let ln = note; while (g.measureText(ln).width > W_ - 120 && ln.length > 4) ln = ln.slice(0, -2) + '…'; g.save(); g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6; T(ln, W_ / 2, H_ - 222, `500 24px ${KF}`, '#F6EFC8', 'center'); g.restore();
       T('COVER STAR', 50, H_ - 150, `600 13px ${SF}`, '#C9A56A'); T(name, 50, H_ - 108, `800 38px ${KF}`, '#F3E9D6');
-      if (top) { T(top.name, W_ - 50, H_ - 136, `italic 700 30px ${DID}`, '#E9D9BC', 'right'); T(`도안 ${top.maker} · ${top.yarn}`, W_ - 50, H_ - 106, `500 16px ${KF}`, 'rgba(243,233,214,.75)', 'right'); }
+      if (top) { T(top.name, W_ - 50, H_ - 136, `700 30px "Gowun Batang",${KF}`, '#E9D9BC', 'right'); T(`도안 ${top.maker} · ${top.yarn}`, W_ - 50, H_ - 106, `500 16px ${KF}`, 'rgba(243,233,214,.75)', 'right'); }
       g.fillStyle = 'rgba(201,165,106,.6)'; g.fillRect(50, H_ - 76, W_ - 100, 1);
       T('뜨개동네', 50, H_ - 40, `800 18px ${KF}`, '#C9A56A'); T('직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr', W_ - 50, H_ - 40, `500 15px ${KF}`, 'rgba(243,233,214,.75)', 'right'); } }); },
     award() { PL(COVER_BGS.award, { th: .42, fy: .78, refl: .15, glow: '255,210,120', mf: '"Cinzel Decorative",serif', mw: 700, ms: 150, my: 170, mc: '#FFE7A8', ac: '#F2C760', spk: 8 }); },
