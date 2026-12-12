@@ -25,7 +25,7 @@ addEventListener('resize', resize); resize();
 
 function skyTex(stops) { const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; }
 const SKY = { day: skyTex([[0, '#6FB7E6'], [0.38, '#A9D6EE'], [0.5, '#E4F1F2'], [0.56, '#F3EEDC'], [1, '#F3EEDC']]), night: skyTex([[0, '#131B3A'], [0.36, '#2E3A68'], [0.5, '#8A6C8E'], [0.56, '#E7A27A'], [1, '#3A3550']]) };
-// 산타 마을의 낮·밤 시안(2026-12-12 대표 "이건 낮밤이라 할 수 없다" — 주소 ?dn=a|b|c 로만 켜짐, 확정 전)
+// 산타 마을의 낮·밤(2026-12-12 대표 확정 시안 town_daynight_v1 B안 — 노을 지는 오후 / 깊은 남색 밤. 다른 안은 주소 ?dn=a|c)
 function auroraTex() { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); [[0, '#03061A'], [0.4, '#081030'], [0.52, '#121C48'], [0.57, '#1C2450'], [1, '#141830']].forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, 1024, 256);
   g.globalCompositeOperation = 'lighter'; for (let b = 0; b < 3; b++) for (let x = 0; x < 1024; x += 2) { const a = x / 1024 * 6.283, y = 62 + b * 20 + Math.sin(a * 2 + b * 1.7) * 14 + Math.sin(a * 5 + b) * 6, h = 34 + Math.sin(a * 3 + b * 2) * 14, k = 0.5 + 0.5 * Math.sin(a * 4 + b * 2.3), v = g.createLinearGradient(0, y - h, 0, y + 10); v.addColorStop(0, 'rgba(120,90,255,0)'); v.addColorStop(0.55, `rgba(${b === 1 ? '90,255,190' : '60,240,150'},${0.10 + 0.22 * k})`); v.addColorStop(1, 'rgba(60,240,150,0)'); g.fillStyle = v; g.fillRect(x, y - h, 2, h + 10); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -34,7 +34,7 @@ const DN = ({
   a: () => ({ dayT: skyTex([[0, '#4F9FE0'], [0.36, '#9CCFF0'], [0.5, '#E6F3F8'], [0.56, '#F7F6F0'], [1, '#F7F6F0']]), dayFog: '#DDECF4', dayK: 0, sunC: '#FFF6E4', nightT: skyTex(DEEP), nightFog: '#0C1230', sunN: 0.16, hemiN: 0.2, pool: 0.55 }),
   b: () => ({ dayT: skyTex([[0, '#4E74BE'], [0.28, '#A893C8'], [0.44, '#F2A886'], [0.53, '#FFD6A0'], [0.57, '#FFE9C8'], [1, '#FBE7CF']]), dayFog: '#F3CDB2', dayK: 0.1, sunC: '#FFBE82', nightT: skyTex(DEEP), nightFog: '#0C1230', sunN: 0.16, hemiN: 0.2, pool: 0.55 }),
   c: () => ({ dayT: skyTex([[0, '#BFCEDD'], [0.4, '#DFE7EE'], [0.55, '#F6F7F7'], [1, '#F6F7F7']]), dayFog: '#EAEFF3', dayK: 0.04, sunC: '#FFFFFF', nightT: auroraTex(), nightFog: '#0B1632', sunN: 0.2, hemiN: 0.24, pool: 0.5 }),
-})[new URLSearchParams(location.search).get('dn')]?.() || null;
+})[new URLSearchParams(location.search).get('dn') || 'b']?.() || null;
 const fogC = () => DN && S.xmas ? (S.night ? DN.nightFog : DN.dayFog) : S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3');
 const skyM = () => DN && S.xmas ? (S.night ? DN.nightT : DN.dayT) : S.night ? SKY.night : SKY.day;
 const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), new THREE.MeshBasicMaterial({ map: SKY.day, side: THREE.BackSide, fog: false, depthWrite: false })); scene.add(sky);
