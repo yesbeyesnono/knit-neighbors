@@ -3776,7 +3776,7 @@ begin
     insert into public.messages(room_id, sender_id, body, by_ai, support_seen, card) values (rid, sup,
       case r.step
         when 'd3' then '「'||r.title||E'」 일기, 어디까지 떴어요? 🧶\n\n사진 한 장만 올려도 기록이 돼요. 쌓인 기록은 완성하는 날 그대로 작품 이야기가 돼요.'
-        else E'바쁘셨죠? 「'||r.title||E'」은 잠시 쉬어 가도 괜찮아요.\n\n다시 뜰 때 이어서 기록하거나, 지금은 ''잠시 접어 두기''로 정리해 둘 수 있어요.' end,
+        else E'바쁘셨죠? 「'||r.title||E'」 일기는 잠시 쉬어 가도 괜찮아요.\n\n다시 뜰 때 이어서 기록하거나, 지금은 ''잠시 접어 두기''로 정리해 둘 수 있어요.' end,
       true, true, jsonb_build_object('type','go','view','diary','id',r.id,'label','이어서 기록하기','src','diary_'||r.step||':'||r.id));
     n := n + 1;
   end loop;
