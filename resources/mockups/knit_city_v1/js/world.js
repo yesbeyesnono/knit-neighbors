@@ -412,6 +412,46 @@ export function buildWorld(scene, DATA) {
     // 가로등 사이 줄 전구
     for (let i = 0; i < 8; i++) { const [x0, z0] = lampPos[i], [x1, z1] = lampPos[(i + 1) % 8]; for (let k = 1; k < 14; k++) { const u = k / 14; bulbs.push(add(new THREE.SphereGeometry(0.1, 8, 6), BC[(k + i) % BC.length], g, x0 + (x1 - x0) * u, 3.1 - Math.sin(u * Math.PI) * 0.75, z0 + (z1 - z0) * u, false)); } }
     W.update.push(t => { if (!g.visible) return; const k = W.xOn == null ? 1 : W.xOn; star.rotation.y = t * 0.6; star.material.emissiveIntensity = 3 * k; tl.intensity = 90 * k; BC.forEach((m, i) => { m.emissiveIntensity = (1.5 + Math.sin(t * 2.2 + i * 1.7) * 1.1) * k; }); });   // W.xOn: 크리스마스 이벤트 시안 — 지정시간에만 불이 켜짐
+    // 화사한 빛(2026-12-12 대표 — 금빛 별 · 반짝임 · 트리에서 광장 가장자리로 뻗는 전구 줄 · 따뜻한 바닥 빛). 평소에도 은은하게 켜 두고, 크리스마스 타임(W.xOn)에 가장 밝다
+    { const tex = draw => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+      const dotT = tex(x => { const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, 'rgba(255,236,180,.9)'); gr.addColorStop(0.55, 'rgba(255,196,96,.28)'); gr.addColorStop(1, 'rgba(255,180,80,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); });
+      const flareT = tex(x => { const gr = x.createRadialGradient(64, 64, 0, 64, 64, 40); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,232,170,.7)'); gr.addColorStop(1, 'rgba(255,200,100,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+        x.translate(64, 64); for (let i = 0; i < 8; i++) { const L = i % 2 ? 34 : 62, lg = x.createLinearGradient(0, 0, L, 0); lg.addColorStop(0, 'rgba(255,248,220,.95)'); lg.addColorStop(1, 'rgba(255,220,140,0)'); x.fillStyle = lg; x.beginPath(); x.moveTo(0, -2.6); x.lineTo(L, 0); x.lineTo(0, 2.6); x.fill(); x.rotate(Math.PI / 4); } });
+      const pm = (map, size, color = '#fff') => new THREE.PointsMaterial({ map, size, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, sizeAttenuation: true });
+      const pts = (arr, mat) => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); const p = new THREE.Points(ge, mat); p.frustumCulled = false; g.add(p); return p; };
+      const rnd = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+      // 전구 줄: 트리 꼭대기 → 가로등 여덟 개 + 그 사이 여덟 줄(광장 가장자리 기둥 없이 지붕 높이에서 끝남)
+      const TOP = 13.3, strands = []; for (let i = 0; i < 16; i++) { let x1, z1, y1; if (i % 2 === 0) { [x1, z1] = lampPos[i / 2]; y1 = 3.5; } else { const [ax, az] = lampPos[(i - 1) / 2], [bx, bz] = lampPos[((i + 1) / 2) % 8], a = Math.atan2(ax + bx, az + bz); x1 = Math.sin(a) * 20.5; z1 = Math.cos(a) * 20.5; y1 = 5.2; } strands.push([x1, y1, z1]); }
+      const at = (s, u) => { const [x1, y1, z1] = strands[s]; return [x1 * u, TOP + (y1 - TOP) * u - Math.sin(u * Math.PI) * 1.5, z1 * u]; };
+      const cA = [], cB = []; strands.forEach(([x1, y1, z1], s) => { const n = Math.round(Math.hypot(x1, z1, TOP - y1) / 0.8); for (let k = 2; k <= n; k++) (k % 2 ? cA : cB).push(...at(s, k / n)); });
+      const mA = pm(dotT, 0.62, '#FFE3A6'), mB = pm(dotT, 0.62, '#FFF4DC'); pts(cA, mA); pts(cB, mB);
+      // 트리의 흰 전구 가닥(꼭대기에서 아래로 흘러내림)
+      const tA = [], tB = []; for (let i = 0; i < 18; i++) { const a0 = i / 18 * 6.283; for (let k = 0; k <= 30; k++) { const u = k / 30, y = 13.4 - u * 11.0, r = 0.35 + u * 3.75 + Math.sin(u * 9 + i) * 0.08, a = a0 + u * 0.55; (k % 2 ? tA : tB).push(Math.sin(a) * r, y, Math.cos(a) * r); } }
+      const mT1 = pm(dotT, 0.5, '#FFF6E2'), mT2 = pm(dotT, 0.5, '#FFE9BE'); pts(tA, mT1); pts(tB, mT2);
+      // 트리의 빨간·흰 방울
+      const red = std('#C8362B', { roughness: 0.35, metalness: 0.2, emissive: '#7A1410', emissiveIntensity: 0.5 }), wht = std('#FBF7EE', { roughness: 0.4, emissive: '#FFF1D6', emissiveIntensity: 0.35 }), gold = std('#F3C14B', { roughness: 0.3, metalness: 0.55, emissive: '#FFB52E', emissiveIntensity: 0.9 });
+      for (let i = 0; i < 26; i++) { const u = 0.12 + rnd(i, 1) * 0.82, y = 13.4 - u * 11.0, r = 0.4 + u * 3.8, a = i * 2.39996; add(new THREE.SphereGeometry(0.24 + rnd(i, 2) * 0.14, 14, 10), [red, wht, gold][i % 3], T0, Math.sin(a) * r, y, Math.cos(a) * r, false); }
+      // 금빛 별: 전구 줄에 매달려 천천히 돈다
+      const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, r = i % 2 ? 0.42 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } sh.closePath();
+      const starG = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 2 }); starG.translate(0, 0, -0.08);
+      const stars = [], glow = new THREE.SpriteMaterial({ map: flareT, color: '#FFE2A0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), string = new THREE.LineBasicMaterial({ color: '#E8D9B0', transparent: true, opacity: 0.55 });
+      for (let i = 0; i < 16; i++) { const u = 0.36 + rnd(i, 3) * 0.5, [x, y, z] = at(i, u), drop = 0.9 + rnd(i, 4) * 1.6, s = 0.42 + rnd(i, 5) * 0.42, h = new THREE.Group(); h.position.set(x, y - drop, z); g.add(h);
+        const m = add(starG, gold, h, 0, 0, 0, false); m.scale.setScalar(s); const sp = new THREE.Sprite(glow); sp.scale.setScalar(s * 4.2); h.add(sp);
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x, y - drop + s, z)]), string)); stars.push({ m, sp, s, ph: rnd(i, 6) * 6.283 }); }
+      // 큰 방울 몇 개(빨강·흰색)도 줄에 매단다
+      for (let i = 0; i < 6; i++) { const s = 1 + i * 2.5 | 0, [x, y, z] = at(s % 16, 0.62 + rnd(i, 7) * 0.2), r = 0.42 + rnd(i, 8) * 0.22; add(new THREE.SphereGeometry(r, 18, 14), i % 2 ? wht : red, g, x, y - 1.0 - r, z, false); g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x, y - 1.0, z)]), string)); }
+      // 꼭대기 별의 큰 빛
+      const topGlow = new THREE.Sprite(glow.clone()); topGlow.position.set(0, 14.2, 0); topGlow.scale.setScalar(7); T0.add(topGlow);
+      // 공중의 반짝임: 네 묶음이 서로 엇갈려 깜빡인다
+      const tw = []; for (let q = 0; q < 4; q++) { const arr = []; for (let i = 0; i < 46; i++) { const a = rnd(i, 10 + q) * 6.283, r = 3 + Math.sqrt(rnd(i, 20 + q)) * 21, y = 3.2 + rnd(i, 30 + q) * 10.5 * (1 - r / 40); arr.push(Math.sin(a) * r, y, Math.cos(a) * r); } const m = pm(flareT, 1.15 + q * 0.18, q % 2 ? '#FFF2CF' : '#FFDFA0'); pts(arr, m); tw.push(m); }
+      // 바닥에 번지는 따뜻한 빛
+      const pool = add(new THREE.CircleGeometry(23, 48), new THREE.MeshBasicMaterial({ map: tex(x => { const gr = x.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,140,.95)'); gr.addColorStop(0.5, 'rgba(255,190,110,.45)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), g, 0, 0.13, 0, false); pool.rotation.x = -Math.PI / 2; pool.receiveShadow = false; pool.renderOrder = 2;
+      const warm = new THREE.PointLight('#FFC97A', 0, 60, 1.3); warm.position.set(0, 9, 0); g.add(warm);
+      W.update.push(t => { if (!g.visible) return; const k = W.xOn == null ? 1 : W.xOn, n = W.nightK == null ? 1 : W.nightK, b = (0.62 + 0.38 * k) * (0.3 + 0.7 * n);   // b: 밝기(평소 0.62 · 타임 1, 낮에는 줄어듦)
+        mA.opacity = b * (0.8 + Math.sin(t * 1.7) * 0.2); mB.opacity = b * (0.8 + Math.sin(t * 1.7 + 3.14) * 0.2); mT1.opacity = b * (0.75 + Math.sin(t * 2.3) * 0.25); mT2.opacity = b * (0.75 + Math.sin(t * 2.3 + 2.1) * 0.25);
+        tw.forEach((m, q) => { m.opacity = b * Math.max(0, 0.45 + Math.sin(t * (1.3 + q * 0.37) + q * 1.9) * 0.55); });
+        for (const s of stars) { s.m.rotation.y = t * 0.5 + s.ph; s.sp.material.opacity = b * 0.75; s.sp.scale.setScalar(s.s * (4 + Math.sin(t * 2 + s.ph) * 0.6)); }
+        gold.emissiveIntensity = 0.5 + b * 1.1; topGlow.material.opacity = b; topGlow.scale.setScalar(6.5 + Math.sin(t * 1.4) * 0.8); pool.material.opacity = b * 0.3 * n; warm.intensity = 85 * b * n; }); }
     // 눈 더미 · 눈사람
     for (let i = 0; i < 46; i++) { const a = i * 0.83, r = 22.6 + (i % 5) * 0.5, m = add(new THREE.SphereGeometry(0.7 + (i % 3) * 0.3, 12, 8), snow, g, Math.sin(a) * r, 0, Math.cos(a) * r, false); m.scale.y = 0.45; }
     for (const sx of [-1, 1]) { const m = new THREE.Group(); m.position.set(sx * 5.4, 0, 15.2); m.rotation.y = Math.PI - sx * 0.25; g.add(m);
