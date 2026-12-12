@@ -405,14 +405,23 @@ document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.da
 
 // ---------- 런웨이
 function runway() {
+  Click.arm();
   S.auto = { pts: [[0, 26.2], [0, 17.4]], i: 0, hearts: 0, t: 0 }; fade(() => { player.group.position.set(0, 0.5, 28.6); player.face = Math.PI; cam.ty = cam.yaw = Math.PI; cam.td = 8.5; cam.tp = 0.22; place('이번 주 런웨이', '주제 · 겨울 모자 — 걸으면 이웃들이 하트를 보내요'); });
   people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (2.6 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
 }
 function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; });
   const C = COVERS[coverPick()], t0 = performance.now();
-  Promise.all([coverReady(C), runNo(C.k)]).then(([, no]) => setTimeout(() => { let url = ''; try { url = coverShot(a.hearts, C, no); } catch (e) {}
+  Promise.all([coverReady(C), runNo(C.k)]).then(([, no]) => setTimeout(() => { let url = ''; try { url = coverShot(a.hearts, C, no); } catch (e) {} if (url) Click.go(); setTimeout(() => {
     const names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · '); Cover.url = url; Cover.text = '런웨이를 걸었어요' + (names ? '\n입은 작품 — ' + names : '');
-    sheet('이번 주 표지 모델', '런웨이를 걸으면 표지 한 장이 남아요', (url ? `<div class="hero" style="aspect-ratio:auto;background:none"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div>` : '') + `<div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div>` + (url ? `<div class="buy">${coverCan.post() ? '<button class="btn p" data-a="coverPost">커뮤니티에 올리기</button>' : ''}<button class="btn${coverCan.post() ? '' : ' p'}" data-a="coverSave">${coverCan.share() && !window.KnNative ? '저장 · 공유' : '사진 저장'}</button></div>` : '') + `<p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p><button class="btn big" style="width:100%;margin-top:10px" data-a="close">닫기</button>`); }, Math.max(0, 1500 - (performance.now() - t0)))); cam.td = 9.5; cam.tp = 0.34; }
+    sheet('이번 주 표지 모델', '런웨이를 걸으면 표지 한 장이 남아요', (url ? `<div class="hero" style="aspect-ratio:auto;background:none"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div>` : '') + `<div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div>` + (url ? `<div class="buy">${coverCan.post() ? '<button class="btn p" data-a="coverPost">커뮤니티에 올리기</button>' : ''}<button class="btn${coverCan.post() ? '' : ' p'}" data-a="coverSave">${coverCan.share() && !window.KnNative ? '저장 · 공유' : '사진 저장'}</button></div>` : '') + `<p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p><button class="btn big" style="width:100%;margin-top:10px" data-a="close">닫기</button>`); }, url ? 420 : 0); }, Math.max(0, 1500 - (performance.now() - t0)))); cam.td = 9.5; cam.tp = 0.34; }
+// 찰칵(2026-12-12 대표): 표지가 찍히는 순간 화면이 하얗게 번쩍이고 셔터 소리 — 소리는 런웨이를 시작한 손길에서 미리 깨워 둔다(아이폰은 손길 없이 소리를 못 냄)
+const Click = { ctx: null,
+  arm() { try { Click.ctx = Click.ctx || new (window.AudioContext || window.webkitAudioContext)(); Click.ctx.resume(); } catch (e) {} },
+  go() { let el = $('snapFx'); if (!el) { el = document.createElement('div'); el.id = 'snapFx'; el.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60'; document.body.appendChild(el); }
+    el.style.transition = 'none'; el.style.opacity = '.95'; void el.offsetWidth; el.style.transition = 'opacity .45s ease-out'; el.style.opacity = '0';
+    try { const c = Click.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime;
+      for (const [at, len, vol, hz] of [[0, 0.05, 0.5, 3200], [0.075, 0.07, 0.35, 1800]]) { const n = Math.floor(c.sampleRate * len), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = buf; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 0.8; g.gain.value = vol; src.connect(f); f.connect(g); g.connect(c.destination); src.start(t + at); } } catch (e) {} } };
 // ---------- 런웨이 표지(2026-12-12 대표 확정 — resources/mockups/knit_city_v1/런웨이표지_설계.md)
 // 회원마다 AI 호출 없음: 배경은 미리 만든 고정 그림(img/cover_*.jpg, 글자 없음), 걸은 사람만 따로 찍어 얹고 글은 기기에서 그린다
 const KF = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', SF = 'Georgia,"Times New Roman",serif';
