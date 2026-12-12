@@ -3733,3 +3733,37 @@ begin
     from public.device_tokens d where d.disabled_at is null and d.profile_id in (select profile_id from lg);
   return jsonb_build_object('title', v_title, 'body', v_body, 'kind', 'chat', 'room', m.room_id, 'support', v_sup, 'chan', 'chat', 'tokens', v_tokens);
 end $function$;
+
+-- ============================================================
+-- 214. 뜨개 마을 런웨이 순번(2026-12-12 대표 — 런웨이 표지의 호수 No.)
+--   · 런웨이를 끝까지 걸으면 한 줄, 표지에는 그때까지의 순번(전체 회원 통틀어 몇 번째 런웨이인지)을 적는다
+--   · 테스트 계정은 줄을 남기지 않고 다음 번호만 받는다 · 같은 회원이 20초 안에 다시 부르면 새로 세지 않는다
+--   · 회원은 표를 직접 읽지 못한다(순번은 함수로만)
+-- ============================================================
+create table if not exists public.town_runways (
+  id bigint generated always as identity primary key,
+  profile_id uuid references public.profiles(id) on delete set null,
+  scene text,
+  created_at timestamptz not null default now()
+);
+create index if not exists town_runways_who on public.town_runways(profile_id, created_at desc);
+alter table public.town_runways enable row level security;
+revoke all on public.town_runways from anon, authenticated;
+grant all on public.town_runways to service_role;
+
+create or replace function public.town_runway_add(p_scene text default null)
+returns int
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); n int;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if exists(select 1 from profiles where id = me and is_test) then
+    select count(*) + 1 into n from town_runways; return n;
+  end if;
+  if not exists(select 1 from town_runways where profile_id = me and created_at > now() - interval '20 seconds') then
+    insert into town_runways(profile_id, scene) values (me, left(p_scene, 20));
+  end if;
+  select count(*) into n from town_runways; return n;
+end $$;
+revoke all on function public.town_runway_add(text) from public, anon;
+grant execute on function public.town_runway_add(text) to authenticated, service_role;

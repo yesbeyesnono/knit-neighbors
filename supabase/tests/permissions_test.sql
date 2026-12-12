@@ -419,6 +419,8 @@ begin
   out := pg_temp.must_fail(out, 'town_enter(anon)', 'select public.town_enter(''santa'')');
   out := pg_temp.must_fail(out, 'town_rooms(anon)', 'select public.town_rooms(''santa'')');
   out := pg_temp.must_fail(out, 'town_move(anon)', 'select public.town_move(''santa'', 1)');
+  out := pg_temp.must_fail(out, 'town_runways(anon)', 'select count(*) from public.town_runways');   -- schema 214
+  out := pg_temp.must_fail(out, 'town_runway_add(anon)', 'select public.town_runway_add(''gala'')');
   out := pg_temp.must_fail(out, 'knit_says(anon)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'knit_dates_mine(anon)', 'select public.knit_dates_mine()');   -- schema 195
