@@ -68,7 +68,7 @@ await run(2, '함뜨 카페에 갔다가 → 거리로 나와 → 런웨이', as
   let s = await st(); ok('20초 함께 뜨기 → 스탬프 1', s.stamps === 1 && s.byDay[0].done.includes('knit'));
   await ev(() => { const t = window.__town; if (t.S.seat) document.getElementById('act').click(); }); await w(1200); ok('일어남', await ev(() => !window.__town.S.seat));
   ok('나가기 버튼', await leaveCafe()); ok('거리로', (await area()) === 'city');
-  await tp(0, 15); ok('런웨이 버튼', /런웨이/.test(await actIs(/런웨이/))); await doAct(); ok('런웨이 끝', await until(async () => /런웨이를 걸었어요/.test(await title()), 120));
+  await tp(0, 15); ok('런웨이 버튼', /런웨이/.test(await actIs(/런웨이/))); await doAct(); ok('런웨이 끝', await until(async () => /표지 모델/.test(await title()), 120));
   s = await st(); ok('런웨이는 됐지만 오늘 스탬프는 하나', s.stamps === 1 && s.byDay[0].done.includes('runway')); await closeS();
   await nextDay(); await tp(0, 15); await actIs(/런웨이/); await doAct(); await until(async () => (await st()).stamps === 2, 60); s = await st(); ok('다음 날 런웨이 → 스탬프 2', s.stamps === 2); await w(1800); await closeS(); await inv('끝');
 });

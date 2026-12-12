@@ -397,23 +397,87 @@ function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); if (Object.
   setTimeout(() => { const url = coverShot(a.hearts), names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · ');
     sheet('이번 주 표지 모델', '런웨이를 걸으면 표지 한 장이 남아요', `<div class="hero" style="aspect-ratio:auto;background:none" data-post="런웨이를 걸었어요 · 이번 주 주제 ‘겨울 모자’${names ? '\n입은 작품 — ' + names : ''}"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div><div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div><div class="buy">${X.on ? '<button class="btn p" data-a="x" data-v="post">커뮤니티에 올리기</button>' : ''}<button class="btn${X.on ? '' : ' p'}" data-a="close">좋아요</button></div><p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p>`); }, 1500); cam.td = 9.5; cam.tp = 0.34; }
 // 런웨이 표지: 걸은 사람을 모델처럼 한 장 찍어 잡지 표지로 꾸민다(잡지 이름은 우리 것 — knitup town)
-function coverShot(hearts) { const p = player.group.position, f = player.face, A = camera.aspect, band = A > 3 / 4 ? 1 : A * 4 / 3, cm = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(15 * Math.PI / 180) / band) * 180 / Math.PI, A, 0.1, 1500);
-  cm.position.set(p.x + Math.sin(f) * 4.4 + Math.cos(f) * 0.25, p.y + 0.9, p.z + Math.cos(f) * 4.4 - Math.sin(f) * 0.25); cm.lookAt(p.x, p.y + 1.0, p.z);
+// 표지는 열 가지(2026-12-11 대표 — 런웨이를 걸을 때마다 다른 구도·자세·글 자리. 글이 몸을 가리지 않게 표지마다 글 자리를 따로 잡음)
+// 시안에서 하나만 보려면 주소에 ?cover=1~10
+const KF = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', SF = 'Georgia,"Times New Roman",serif', JF = '"Jua",' + KF;
+const COVER_POSE = {   // 팔·다리 각도(자세) — 찍는 순간에만 잡고, 그 뒤에는 평소 움직임으로 스르르 돌아감
+  stand: { alz: -0.16, arz: 0.16 }, a: { alz: -0.5, arz: 0.5 }, wave: { arz: 2.6 }, hurray: { alz: -2.5, arz: 2.5 }, point: { arz: 1.55, alz: -0.3 },
+  walk: { ll: 0.5, lr: -0.5, alx: -0.45, arx: 0.45 }, step: { ll: -0.32, lr: 0.22, alx: 0.3, arx: -0.3, alz: -0.3, arz: 0.3 }, tilt: { alz: -0.34, arz: 0.34, hz: 0.14 } };
+const COVERS = [   // d 거리 · fv 세로 시야 · ly 바라보는 높이 · h 카메라 높이 · ang 옆으로 돈 각 · mx 모델을 화면에서 옆으로 민 만큼(＋ 오른쪽) · walk 걷던 방향을 봄 · r 사진이 들어갈 칸
+  { k: 'classic', d: 5.9, fv: 30, ly: 0.76, h: 0.8, pose: 'stand' },
+  { k: 'bust', d: 3.1, fv: 30, ly: 0.93, h: 1.0, ang: -0.16, pose: 'tilt' },
+  { k: 'right', d: 4.8, fv: 30, ly: 0.8, h: 0.9, mx: 0.4, ang: 0.2, pose: 'a' },
+  { k: 'low', d: 4.5, fv: 34, ly: 0.95, h: 0.22, mx: -0.36, ang: -0.22, pose: 'hurray' },
+  { k: 'polaroid', d: 3.95, fv: 30, ly: 0.85, h: 0.9, pose: 'wave', r: [60, 60, 600, 640] },
+  { k: 'face', d: 2.25, fv: 30, ly: 1.12, h: 1.15, ang: 0.3, pose: 'stand' },
+  { k: 'side', d: 5.4, fv: 30, ly: 0.72, h: 0.85, ang: 0.72, mx: 0.3, walk: 1, pose: 'walk' },
+  { k: 'band', d: 3.85, fv: 30, ly: 0.85, h: 0.9, ang: 0.12, pose: 'point', r: [0, 0, 720, 690] },
+  { k: 'snap', d: 4.4, fv: 30, ly: 0.8, h: 0.75, ang: -0.6, walk: 1, pose: 'step', r: [0, 150, 720, 660] },
+  { k: 'circle', d: 3.9, fv: 30, ly: 0.8, h: 0.9, pose: 'wave', r: [80, 200, 560, 560] }];
+let coverN = -1;
+function coverPick() { const q = +new URLSearchParams(location.search).get('cover'); if (q >= 1 && q <= COVERS.length) return q - 1;
+  if (coverN < 0) { try { coverN = +localStorage.getItem('kc_cover_n') || 0; } catch (e) { coverN = 0; } } const i = coverN % COVERS.length; coverN++; try { localStorage.setItem('kc_cover_n', coverN); } catch (e) {} return i; }
+function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : idx], p = player.group.position, f = player.face, A = camera.aspect, W_ = 720, H_ = 960;
+  const r = C.r || [0, 0, W_, H_], t = r[2] / r[3], fv = C.fv * Math.PI / 180, cm = new THREE.PerspectiveCamera((A > t ? fv : 2 * Math.atan(Math.tan(fv / 2) * t / A)) * 180 / Math.PI, A, 0.1, 1500);
+  const a = f + (C.ang || 0), sx = -(C.mx || 0), ox = Math.cos(a) * sx, oz = -Math.sin(a) * sx;
+  cm.position.set(p.x + Math.sin(a) * C.d + ox, p.y + C.h, p.z + Math.cos(a) * C.d + oz); cm.lookAt(p.x + ox, p.y + C.ly, p.z + oz);
   const hid = []; for (const n of people) { const g = n.av.group; if (g.visible && g.position.distanceTo(p) < 3.2) { g.visible = false; hid.push(g); } for (const c of Object.values(n.cards || {})) if (c.visible) { c.visible = false; hid.push(c); } } if (player.label && player.label.visible) { player.label.visible = false; hid.push(player.label); } for (const e of fx) if (e.s && e.s.visible) { e.s.visible = false; hid.push(e.s); } const xp = window.KN_XMAS && window.KN_XMAS.pet; if (xp && xp.visible) { xp.visible = false; hid.push(xp); }
-  const keep = player.group.rotation.y; player.group.rotation.y = Math.atan2(cm.position.x - p.x, cm.position.z - p.z) - 0.18; for (const o of [sky, stars]) if (o) o.position.copy(cm.position);
-  const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = ex * 1.35; player.group.updateMatrixWorld(true); renderer.render(scene, cm); renderer.toneMappingExposure = ex; player.group.rotation.y = keep; for (const o of hid) o.visible = true;
-  const cw = canvas.width, ch = canvas.height, sw = A > 3 / 4 ? Math.round(ch * 3 / 4) : cw, sh = A > 3 / 4 ? ch : Math.round(cw * 4 / 3), cv = document.createElement('canvas'), W_ = cv.width = 720, H_ = cv.height = 960, g = cv.getContext('2d');
-  g.drawImage(canvas, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, W_, H_);
-  let gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(20,28,22,.72)'); gr.addColorStop(1, 'rgba(20,28,22,0)'); g.fillStyle = gr; g.fillRect(0, 0, W_, 300);
-  gr = g.createLinearGradient(0, H_ - 380, 0, H_); gr.addColorStop(0, 'rgba(20,28,22,0)'); gr.addColorStop(1, 'rgba(20,28,22,.82)'); g.fillStyle = gr; g.fillRect(0, H_ - 380, W_, 380);
-  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.strokeRect(22, 22, W_ - 44, H_ - 44);
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'italic 700 150px Georgia, "Times New Roman", serif'; g.fillText('knitup', W_ / 2, 178);
-  g.font = '600 22px Georgia, serif'; g.fillText('T O W N   ·   D E C E M B E R   2 0 2 6', W_ / 2, 222);
-  g.textAlign = 'left'; g.font = '700 20px sans-serif'; g.fillStyle = '#FFE08A'; g.fillText('COVER MODEL', 54, H_ - 268); g.fillStyle = '#fff'; g.font = '800 58px sans-serif'; g.fillText($('meName') ? $('meName').textContent : '나', 54, H_ - 206);
-  g.font = '700 30px sans-serif'; g.fillText('이번 주 런웨이 · 겨울 모자', 54, H_ - 150);
-  const worn = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name); g.font = '600 24px sans-serif'; g.fillStyle = 'rgba(255,255,255,.92)'; worn.slice(0, 3).forEach((t, i) => g.fillText('— ' + t, 54, H_ - 106 + i * 32));
-  g.textAlign = 'right'; g.font = '800 34px sans-serif'; g.fillStyle = '#FF9A8A'; g.fillText('♥ ' + hearts, W_ - 54, H_ - 206); g.font = '600 20px sans-serif'; g.fillStyle = '#fff'; g.fillText('손으로 뜬 겨울', W_ - 54, H_ - 268);
-  return cv.toDataURL('image/jpeg', 0.9); }
+  const keep = player.group.rotation.y; player.group.rotation.y = C.walk ? f : Math.atan2(cm.position.x - p.x, cm.position.z - p.z) - 0.18; for (const o of [sky, stars]) if (o) o.position.copy(cm.position);
+  const P = { ll: 0, lr: 0, alx: 0, arx: 0, alz: -0.18, arz: 0.18, hz: 0, ...COVER_POSE[C.pose] }, c = player.cur, hk = player.head.rotation.z; player.waveT = 0;
+  Object.assign(c, { ll: P.ll, lr: P.lr, alx: P.alx, arx: P.arx, alz: P.alz, arz: P.arz }); player.legL.rotation.x = P.ll; player.legR.rotation.x = P.lr; player.armL.rotation.set(P.alx, 0, P.alz); player.armR.rotation.set(P.arx, 0, P.arz); player.head.rotation.z = P.hz;
+  const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = ex * 1.35; player.group.updateMatrixWorld(true); renderer.render(scene, cm); renderer.toneMappingExposure = ex; player.group.rotation.y = keep; player.head.rotation.z = hk; for (const o of hid) o.visible = true;
+  const cw = canvas.width, ch = canvas.height, sw = A > t ? Math.round(ch * t) : cw, sh = A > t ? ch : Math.round(cw / t), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W_; cv.height = H_;
+  const name = $('meName') ? $('meName').textContent : '나', worn = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).slice(0, 3), THEME = '겨울 모자', ISSUE = 'DECEMBER 2026';
+  const photo = () => g.drawImage(canvas, (cw - sw) / 2, (ch - sh) / 2, sw, sh, r[0], r[1], r[2], r[3]);
+  const T = (s, x, y, font, col, al) => { g.font = font; g.fillStyle = col || '#fff'; g.textAlign = al || 'left'; g.fillText(s, x, y); };
+  const shade = (y0, y1, a0, a1, col = '20,28,22') => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, `rgba(${col},${a0})`); gr.addColorStop(1, `rgba(${col},${a1})`); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), W_, Math.abs(y1 - y0)); };
+  const shadeX = (x0, x1, a0, a1) => { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, `rgba(20,28,22,${a0})`); gr.addColorStop(1, `rgba(20,28,22,${a1})`); g.fillStyle = gr; g.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), H_); };
+  const frame = (col = 'rgba(255,255,255,.9)') => { g.strokeStyle = col; g.lineWidth = 3; g.strokeRect(22, 22, W_ - 44, H_ - 44); };
+  const sp = s => s.split('').join(' '), soft = on => { g.shadowColor = on ? 'rgba(0,0,0,.45)' : 'transparent'; g.shadowBlur = on ? 14 : 0; };
+  const YEL = '#FFE08A', PINK = '#FF9A8A', DG = '#22362A', GR = '#3E6B48', CREAM = '#F3F1EA';
+  const list = (x, y, font, col, al, gap, pre = '— ') => worn.forEach((s, i) => T(pre + s, x, y + i * gap, font, col, al));
+  const D = {
+    classic() { photo(); shade(0, 260, .7, 0); shade(H_ - 250, H_, 0, .9); frame();   // 전신은 위쪽에, 글은 발 아래에
+      T('knitup', W_ / 2, 170, `italic 700 140px ${SF}`, '#fff', 'center'); T(sp('TOWN · ' + ISSUE), W_ / 2, 208, `600 18px ${SF}`, '#fff', 'center');
+      T('COVER MODEL', 54, H_ - 150, `700 18px ${KF}`, YEL); T(name, 54, H_ - 98, `800 50px ${KF}`); T('이번 주 런웨이 · ' + THEME, 54, H_ - 58, `700 24px ${KF}`);
+      T('♥ ' + hearts, W_ - 54, H_ - 98, `800 34px ${KF}`, PINK, 'right'); T(worn.join(' · '), W_ - 54, H_ - 58, `600 19px ${KF}`, 'rgba(255,255,255,.9)', 'right'); },
+    bust() { photo(); shade(0, 230, .6, 0); shade(H_ - 330, H_, 0, .88); frame();   // 상반신 — 옷의 무늬가 크게
+      T('knitup', 50, 150, `italic 700 120px ${SF}`); T(sp('TOWN'), W_ - 54, 96, `600 20px ${SF}`, '#fff', 'right'); T(ISSUE, W_ - 54, 124, `600 16px ${SF}`, '#fff', 'right');
+      T('손으로 뜬 겨울', 54, H_ - 232, `700 22px ${KF}`, YEL); T(name, 54, H_ - 168, `800 62px ${KF}`); T('이번 주 런웨이 · ' + THEME, 54, H_ - 120, `700 26px ${KF}`);
+      list(54, H_ - 82, `600 21px ${KF}`, 'rgba(255,255,255,.92)', 'left', 28); T('♥ ' + hearts, W_ - 54, H_ - 168, `800 36px ${KF}`, PINK, 'right'); },
+    right() { photo(); shadeX(0, 420, .62, 0); frame();   // 모델은 오른쪽, 글은 왼쪽 기둥
+      T('knitup', 50, 138, `italic 700 104px ${SF}`); T(sp('TOWN'), 54, 172, `600 17px ${SF}`); soft(1);
+      T(ISSUE, 54, 330, `600 16px ${SF}`, YEL); T('이번 주', 54, 388, `700 30px ${KF}`); T('런웨이', 54, 446, `800 54px ${KF}`); T(THEME, 54, 504, `800 54px ${KF}`, YEL);
+      g.fillStyle = '#fff'; g.fillRect(54, 540, 60, 4); T('COVER MODEL', 54, 592, `700 17px ${KF}`, YEL); T(name, 54, 640, `800 44px ${KF}`);
+      list(54, 690, `600 20px ${KF}`, 'rgba(255,255,255,.94)', 'left', 30); T('♥ ' + hearts, 54, H_ - 70, `800 36px ${KF}`, PINK); soft(0); },
+    low() { photo(); shadeX(W_, W_ - 430, .6, 0); shade(0, 200, .45, 0); frame(YEL);   // 아래에서 올려다본 만세
+      T('knitup', W_ - 50, 150, `italic 700 118px ${SF}`, '#fff', 'right'); T(sp('TOWN · ' + ISSUE), W_ - 54, 186, `600 15px ${SF}`, '#fff', 'right'); soft(1);
+      T('완성!', W_ - 54, 400, `800 76px ${KF}`, YEL, 'right'); T('손으로 뜬 겨울', W_ - 54, 446, `700 26px ${KF}`, '#fff', 'right');
+      T('COVER MODEL', W_ - 54, 560, `700 17px ${KF}`, YEL, 'right'); T(name, W_ - 54, 608, `800 44px ${KF}`, '#fff', 'right'); T('런웨이 · ' + THEME, W_ - 54, 648, `700 22px ${KF}`, '#fff', 'right');
+      list(W_ - 54, 700, `600 20px ${KF}`, 'rgba(255,255,255,.94)', 'right', 30, ''); T('♥ ' + hearts, W_ - 54, H_ - 70, `800 36px ${KF}`, PINK, 'right'); soft(0); },
+    polaroid() { g.fillStyle = '#FBF9F3'; g.fillRect(0, 0, W_, H_); photo(); g.strokeStyle = 'rgba(34,54,42,.12)'; g.lineWidth = 2; g.strokeRect(r[0], r[1], r[2], r[3]);   // 즉석 사진 — 글은 흰 여백에
+      T('knitup', 84, 132, `italic 700 62px ${SF}`, '#fff'); T(name + '의 런웨이', 64, 780, `400 50px ${JF}`, DG); T(`${THEME} 주간 · ${worn.join(' · ')}`, 64, 826, `500 21px ${KF}`, '#55604F');
+      T('knitup town · 2026. 12', 64, 900, `600 18px ${SF}`, GR); T('♥ ' + hearts, W_ - 64, 900, `800 30px ${KF}`, '#E0705E', 'right'); },
+    face() { photo(); shade(0, 250, .62, 0); shade(H_ - 300, H_, 0, .9); frame();   // 얼굴 가까이 — 모자 특집
+      T('knitup', W_ / 2, 176, `italic 700 150px ${SF}`, '#fff', 'center'); T(sp('TOWN · ' + ISSUE), W_ / 2, 216, `600 18px ${SF}`, '#fff', 'center');
+      T('모자 특집', 54, H_ - 196, `700 24px ${KF}`, YEL); T('올겨울, ' + THEME, 54, H_ - 124, `800 64px ${KF}`); T(`${name} · ${worn.join(' · ')}`, 54, H_ - 70, `600 22px ${KF}`, 'rgba(255,255,255,.92)');
+      T('♥ ' + hearts, W_ - 54, H_ - 196, `800 34px ${KF}`, PINK, 'right'); },
+    side() { photo(); shadeX(0, 250, .7, 0); shade(H_ - 210, H_, 0, .88); frame();   // 걷는 옆모습 — 제호는 세로로
+      g.save(); g.translate(150, H_ - 250); g.rotate(-Math.PI / 2); T('knitup', 0, 0, `italic 700 150px ${SF}`); T(sp('TOWN · ' + ISSUE), 8, 36, `600 16px ${SF}`); g.restore();
+      T('RUNWAY', W_ - 54, 86, `700 20px ${SF}`, YEL, 'right'); T('이번 주 · ' + THEME, W_ - 54, 120, `700 22px ${KF}`, '#fff', 'right');
+      T(name, 54, H_ - 110, `800 50px ${KF}`); T(worn.join(' · '), 54, H_ - 66, `600 21px ${KF}`, 'rgba(255,255,255,.92)'); T('♥ ' + hearts, W_ - 54, H_ - 110, `800 34px ${KF}`, PINK, 'right'); },
+    band() { photo(); shade(0, 190, .5, 0); g.fillStyle = DG; g.fillRect(0, 690, W_, 270); g.fillStyle = YEL; g.fillRect(0, 690, W_, 6);   // 아래 녹색 띠 — 글은 띠 안에만
+      T('knitup', 44, 128, `italic 700 100px ${SF}`); T(sp('TOWN · ' + ISSUE), W_ - 44, 70, `600 15px ${SF}`, '#fff', 'right');
+      T('COVER MODEL', 54, 750, `700 17px ${KF}`, YEL); T(name, 54, 808, `800 54px ${KF}`); T('이번 주 런웨이 · ' + THEME, 54, 852, `700 24px ${KF}`); T(worn.join(' · '), 54, 900, `600 20px ${KF}`, 'rgba(255,255,255,.85)');
+      T('♥ ' + hearts, W_ - 54, 808, `800 38px ${KF}`, PINK, 'right'); },
+    snap() { g.fillStyle = '#141a16'; g.fillRect(0, 0, W_, H_); photo();   // 거리 사진 — 위아래 검은 띠에 글
+      T('knitup', 44, 104, `italic 700 84px ${SF}`); T('STREET SNAP', W_ - 44, 70, `700 20px ${SF}`, YEL, 'right'); T(sp('TOWN · ' + ISSUE), W_ - 44, 102, `600 14px ${SF}`, '#fff', 'right');
+      T(name, 44, 880, `800 44px ${KF}`); T(`런웨이 가는 길 · ${THEME} 주간`, 44, 920, `600 21px ${KF}`, 'rgba(255,255,255,.85)'); T('♥ ' + hearts, W_ - 44, 880, `800 34px ${KF}`, PINK, 'right'); T(worn.join(' · '), W_ - 44, 920, `600 18px ${KF}`, 'rgba(255,255,255,.7)', 'right'); },
+    circle() { g.fillStyle = CREAM; g.fillRect(0, 0, W_, H_); g.save(); g.beginPath(); g.arc(360, 480, 280, 0, Math.PI * 2); g.clip(); photo(); g.restore(); g.strokeStyle = GR; g.lineWidth = 6; g.beginPath(); g.arc(360, 480, 286, 0, Math.PI * 2); g.stroke(); frame(GR);   // 동그란 창 — 글은 바탕에
+      T('knitup', W_ / 2, 142, `italic 700 112px ${SF}`, DG, 'center'); T(sp('TOWN · ' + ISSUE), W_ / 2, 176, `600 16px ${SF}`, GR, 'center');
+      T('이번 주의 얼굴', W_ / 2, 822, `700 20px ${KF}`, GR, 'center'); T(name, W_ / 2, 874, `800 48px ${KF}`, DG, 'center'); T(`${THEME} · ${worn.join(' · ')}`, W_ / 2, 912, `600 19px ${KF}`, '#55604F', 'center');
+      T('♥ ' + hearts, W_ - 70, 250, `800 30px ${KF}`, '#E0705E', 'right'); } };
+  D[C.k](); return cv.toDataURL('image/jpeg', 0.9); }
 
 // ---------- 버튼
 $('coin').onclick = () => openCharge(); $('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
@@ -484,7 +548,7 @@ function frame() {
   sun.intensity = 2.1 - nn * 1.75; sun.color.set(nn > 0.5 ? '#9FB4FF' : '#FFF0D2'); hemi.intensity = 1.15 - nn * 0.6; stars.material.opacity = nn;
   W.windowMat.emissiveIntensity = night * 1.5; { const xl = X.light(); W.bulbMat.emissiveIntensity = (0.15 + night * 2.2) * xl; for (const l of W.lamps) l.intensity = night * 60 * (0.3 + 0.7 * xl); }
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
-  for (const f of W.update) f(T);
+  W.nightK = nn; for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
@@ -551,4 +615,4 @@ function authorCafe(A) {
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
-window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT };
+window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT, coverShot, COVERS };

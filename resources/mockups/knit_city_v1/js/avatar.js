@@ -84,9 +84,10 @@ export class Avatar {
     if (st !== 'long') { const b = this._m(G.hairBack, hair, this.hairG, 0, -0.01, 0); b.scale.set(1, st === 'bob' ? 1.12 : 0.98, 1); }
     if (st === 'long') {   // 긴 머리: 뒤통수는 단발처럼 둥글게 두고, 그 아래로 어깨까지 내려오는 머리 자락을 따로 붙인다(공을 위아래로 늘이면 머리가 뾰족하게 솟아 보였음 — 2026-12-10 대표)
       const b = this._m(G.hairBack, hair, this.hairG, 0, -0.01, 0); b.scale.set(1.02, 1.1, 1.03);
-      G.hairLong = G.hairLong || new THREE.CylinderGeometry(0.318, 0.27, 0.4, 24, 1, true, Math.PI - 1.7, 3.4);
-      G.hairTip = G.hairTip || new THREE.SphereGeometry(0.27, 24, 10, Math.PI * 2 - 1.7 - Math.PI / 2, 3.4, Math.PI / 2, 0.5);
-      this._m(G.hairLong, hair, this.hairG, 0, -0.3, -0.005); const tip = this._m(G.hairTip, hair, this.hairG, 0, -0.5, -0.005); tip.scale.y = 0.45; }
+      // 어깨에 닿는 길이, 끝만 바깥으로 살짝 말린 웨이브(2026-12-12 대표 — 보내 주신 머리 사진처럼). 끝자락은 가닥가닥 물결지게
+      if (!G.hairWave) { const g = new THREE.LatheGeometry(new THREE.SplineCurve([[0.318, -0.06], [0.317, -0.24], [0.31, -0.38], [0.304, -0.46], [0.308, -0.51], [0.324, -0.548], [0.348, -0.562], [0.37, -0.552], [0.378, -0.528]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(28), 44, Math.PI - 1.72, 3.44);
+        const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(x, z), k = Math.min(1, Math.max(0, (-y - 0.4) / 0.15)), s = 1 + k * 0.03 * Math.sin(a * 9); P.setXYZ(i, x * s, y + k * 0.014 * Math.sin(a * 9 + 1.3), z * s); } g.computeVertexNormals(); G.hairWave = g; }
+      this._m(G.hairWave, hair, this.hairG, 0, 0, -0.005); }
     if (st === 'bun') { this.bun = this._m(G.ball, hair, this.hairG, 0, 0.31, -0.07); this.bun.scale.setScalar(0.12); }
     if (st === 'pony') { const b = this._m(G.ball, hair, this.hairG, 0, 0.02, -0.34); b.scale.set(0.1, 0.16, 0.1); }
     if (st === 'twin') for (const sx of [-1, 1]) { const b = this._m(G.ball, hair, this.hairG, sx * 0.3, -0.12, -0.04); b.scale.set(0.1, 0.15, 0.1); }
