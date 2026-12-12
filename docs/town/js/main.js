@@ -459,7 +459,7 @@ function frame() {
   sun.intensity = 2.1 - nn * 1.75; sun.color.set(nn > 0.5 ? '#9FB4FF' : '#FFF0D2'); hemi.intensity = 1.15 - nn * 0.6; stars.material.opacity = nn;
   W.windowMat.emissiveIntensity = night * 1.5; W.bulbMat.emissiveIntensity = 0.15 + night * 2.2; for (const l of W.lamps) l.intensity = night * 60; 
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
-  for (const f of W.update) f(T);
+  W.nightK = nn; for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
