@@ -451,7 +451,7 @@ export function buildWorld(scene, DATA) {
         mA.opacity = b * (0.8 + Math.sin(t * 1.7) * 0.2); mB.opacity = b * (0.8 + Math.sin(t * 1.7 + 3.14) * 0.2); mT1.opacity = b * (0.75 + Math.sin(t * 2.3) * 0.25); mT2.opacity = b * (0.75 + Math.sin(t * 2.3 + 2.1) * 0.25);
         tw.forEach((m, q) => { m.opacity = b * Math.max(0, 0.45 + Math.sin(t * (1.3 + q * 0.37) + q * 1.9) * 0.55); });
         for (const s of stars) { s.m.rotation.y = t * 0.5 + s.ph; s.sp.material.opacity = b * 0.75; s.sp.scale.setScalar(s.s * (4 + Math.sin(t * 2 + s.ph) * 0.6)); }
-        gold.emissiveIntensity = 0.5 + b * 1.1; topGlow.material.opacity = b; topGlow.scale.setScalar(6.5 + Math.sin(t * 1.4) * 0.8); pool.material.opacity = b * 0.3 * n; warm.intensity = 85 * b * n; }); }
+        gold.emissiveIntensity = 0.5 + b * 1.1; topGlow.material.opacity = b; topGlow.scale.setScalar(6.5 + Math.sin(t * 1.4) * 0.8); { const pk = W.poolK == null ? 1 : W.poolK; pool.material.opacity = b * 0.3 * n * pk; warm.intensity = 85 * b * n * pk; } }); }
     // 눈 더미 · 눈사람
     for (let i = 0; i < 46; i++) { const a = i * 0.83, r = 22.6 + (i % 5) * 0.5, m = add(new THREE.SphereGeometry(0.7 + (i % 3) * 0.3, 12, 8), snow, g, Math.sin(a) * r, 0, Math.cos(a) * r, false); m.scale.y = 0.45; }
     for (const sx of [-1, 1]) { const m = new THREE.Group(); m.position.set(sx * 5.4, 0, 15.2); m.rotation.y = Math.PI - sx * 0.25; g.add(m);

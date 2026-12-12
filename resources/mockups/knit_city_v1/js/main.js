@@ -25,6 +25,18 @@ addEventListener('resize', resize); resize();
 
 function skyTex(stops) { const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; }
 const SKY = { day: skyTex([[0, '#6FB7E6'], [0.38, '#A9D6EE'], [0.5, '#E4F1F2'], [0.56, '#F3EEDC'], [1, '#F3EEDC']]), night: skyTex([[0, '#131B3A'], [0.36, '#2E3A68'], [0.5, '#8A6C8E'], [0.56, '#E7A27A'], [1, '#3A3550']]) };
+// 산타 마을의 낮·밤 시안(2026-12-12 대표 "이건 낮밤이라 할 수 없다" — 주소 ?dn=a|b|c 로만 켜짐, 확정 전)
+function auroraTex() { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); [[0, '#03061A'], [0.4, '#081030'], [0.52, '#121C48'], [0.57, '#1C2450'], [1, '#141830']].forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, 1024, 256);
+  g.globalCompositeOperation = 'lighter'; for (let b = 0; b < 3; b++) for (let x = 0; x < 1024; x += 2) { const a = x / 1024 * 6.283, y = 62 + b * 20 + Math.sin(a * 2 + b * 1.7) * 14 + Math.sin(a * 5 + b) * 6, h = 34 + Math.sin(a * 3 + b * 2) * 14, k = 0.5 + 0.5 * Math.sin(a * 4 + b * 2.3), v = g.createLinearGradient(0, y - h, 0, y + 10); v.addColorStop(0, 'rgba(120,90,255,0)'); v.addColorStop(0.55, `rgba(${b === 1 ? '90,255,190' : '60,240,150'},${0.10 + 0.22 * k})`); v.addColorStop(1, 'rgba(60,240,150,0)'); g.fillStyle = v; g.fillRect(x, y - h, 2, h + 10); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const DEEP = [[0, '#03061A'], [0.4, '#081030'], [0.52, '#141E4A'], [0.57, '#20285A'], [1, '#141830']];
+const DN = ({
+  a: () => ({ dayT: skyTex([[0, '#4F9FE0'], [0.36, '#9CCFF0'], [0.5, '#E6F3F8'], [0.56, '#F7F6F0'], [1, '#F7F6F0']]), dayFog: '#DDECF4', dayK: 0, sunC: '#FFF6E4', nightT: skyTex(DEEP), nightFog: '#0C1230', sunN: 0.16, hemiN: 0.2, pool: 0.55 }),
+  b: () => ({ dayT: skyTex([[0, '#4E74BE'], [0.28, '#A893C8'], [0.44, '#F2A886'], [0.53, '#FFD6A0'], [0.57, '#FFE9C8'], [1, '#FBE7CF']]), dayFog: '#F3CDB2', dayK: 0.1, sunC: '#FFBE82', nightT: skyTex(DEEP), nightFog: '#0C1230', sunN: 0.16, hemiN: 0.2, pool: 0.55 }),
+  c: () => ({ dayT: skyTex([[0, '#BFCEDD'], [0.4, '#DFE7EE'], [0.55, '#F6F7F7'], [1, '#F6F7F7']]), dayFog: '#EAEFF3', dayK: 0.04, sunC: '#FFFFFF', nightT: auroraTex(), nightFog: '#0B1632', sunN: 0.2, hemiN: 0.24, pool: 0.5 }),
+})[new URLSearchParams(location.search).get('dn')]?.() || null;
+const fogC = () => DN && S.xmas ? (S.night ? DN.nightFog : DN.dayFog) : S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3');
+const skyM = () => DN && S.xmas ? (S.night ? DN.nightT : DN.dayT) : S.night ? SKY.night : SKY.day;
 const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), new THREE.MeshBasicMaterial({ map: SKY.day, side: THREE.BackSide, fog: false, depthWrite: false })); scene.add(sky);
 const stars = (() => { const p = []; for (let i = 0; i < 500; i++) { const a = Math.random() * 6.283, e = Math.random() * 1.2 + 0.15; p.push(Math.cos(a) * Math.cos(e) * 400, Math.sin(e) * 400, Math.sin(a) * Math.cos(e) * 400); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff', size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false })); scene.add(m); return m; })();
 const snowP = (() => { const N = 1400, p = new Float32Array(N * 3); for (let i = 0; i < N; i++) { p[i * 3] = (Math.random() - 0.5) * 70; p[i * 3 + 1] = Math.random() * 34; p[i * 3 + 2] = (Math.random() - 0.5) * 70; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2d'), gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 32, 32); const m = new THREE.Points(g, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(cv), size: 0.34, transparent: true, opacity: 0.95, depthWrite: false, fog: false })); m.visible = false; m.frustumCulled = false; scene.add(m); return m; })();
@@ -260,9 +272,9 @@ function applyRegion(id) {
   { const xm = !!R.xmas; S.xmas = xm; document.body.classList.toggle('xmas', xm); W.fountain.visible = !xm; W.flowers.visible = !xm; W.balloon.visible = !xm; W.clouds.forEach(c => c.visible = !xm); W.allTrees.forEach(t => t.visible = !xm); if (xm) W.ringTrees.forEach(t => t.visible = false); else W.ringTrees.forEach(t => t.visible = !jj);
     if (xm) for (const h of W.houses) { h.wall.material = h.matX; h.roof.visible = true; h.thatch.visible = false; } for (const h of W.houses) h.roof.material = xm ? W.snowRoof : h.rmat0;
     W.hills.forEach(h => { h._c = h._c || '#' + h.material.color.getHexString(); h.material.color.set(xm ? '#E6EDF5' : h._c); }); snowP.visible = xm && S.area === 'city'; W.plaza.material.color.set(xm ? '#C9D6EA' : '#ffffff');
-    if (S.area === 'city') scene.fog.color.set(S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); $('bMusic').style.display = xm ? '' : 'none'; if (!xm) { Radio.stop(); $('musicT').textContent = '음악'; } }
+    if (S.area === 'city') scene.fog.color.set(fogC()); $('bMusic').style.display = xm ? '' : 'none'; if (!xm) { Radio.stop(); $('musicT').textContent = '음악'; } }
   for (const k in W.marks) W.marks[k].visible = k === id; W.sea.visible = !!R.sea; W.hills.forEach(h => h.visible = !R.sea); W.ground.material.color.set(R.ground);
-  SKY.day = SKYD[id]; if (!S.night) sky.material.map = SKY.day;
+  SKY.day = SKYD[id]; sky.material.map = skyM();
   reshuffle(R.names || NAMES0); regUi(); X.region(id);
 }
 const REG_AT = { santa: [56, 7], seoul: [35, 22], gangneung: [71, 21], jeju: [33, 91], '부산 마을': [79, 66], '전주 마을': [37, 58], '대구 마을': [66, 50] };
@@ -483,7 +495,7 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
 $('coin').onclick = () => openCharge(); $('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
 $('bTryOff').onclick = () => { S.tryOn = {}; dress(); toast('원래 옷으로 돌아왔어요'); };
 $('bMusic').onclick = () => { if (Radio.on) { Radio.stop(); $('musicT').textContent = '음악'; } else { Radio.start(); $('musicT').textContent = '끄기'; } };
-$('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.night ? '낮' : '밤'; sky.material.map = S.night ? SKY.night : SKY.day; if (S.area === 'city') scene.fog.color.set(S.night ? '#3A3F63' : (S.xmas ? '#46557E' : '#D5E9F3')); };
+$('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.night ? '낮' : '밤'; sky.material.map = skyM(); if (S.area === 'city') scene.fog.color.set(fogC()); };
 { const h = (new Date().getUTCHours() + 9) % 24; if (h >= 18 || h < 7) $('bNight').click(); }   // 들어온 때가 한국 시간 저녁 6시~아침 7시면 밤 풍경으로 시작(버튼으로 바꿀 수 있음, 2026-12-09 대표)
 $('bShot').onclick = () => { document.body.classList.add('shot'); setTimeout(() => { renderer.render(scene, camera); S.shot = canvas.toDataURL('image/png'); document.body.classList.remove('shot'); sheet('찰칵!', '내 코디를 사진으로', `<div class="hero" style="aspect-ratio:auto"><img src="${S.shot}" alt=""></div><div class="buy"><button class="btn p" data-a="save">사진 저장</button><button class="btn" data-a="close">닫기</button></div>${X.on ? '<button class="btn b big" style="width:100%;margin-top:8px" data-a="x" data-v="post">커뮤니티에 올리기</button>' : ''}<p class="note">찍은 사진은 knitup 앱 커뮤니티에 바로 올릴 수 있게 이어져요.</p>`); }, 280); };
 $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v); X.chat(v);
@@ -544,8 +556,8 @@ function frame() {
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   if (snowP.visible) { snowP.visible = !inn && X.snow(); const a = snowP.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += 34; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.6 + i) * dt * 0.25); } a.needsUpdate = true; snowP.position.set(camera.position.x, 0, camera.position.z); } else if (S.xmas && !inn && X.snow()) snowP.visible = true;
   // 낮밤
-  night += ((S.night ? 1 : S.xmas ? 0.25 : 0) - night) * Math.min(1, dt * 2.5); const nn = inn ? 0 : night;
-  sun.intensity = 2.1 - nn * 1.75; sun.color.set(nn > 0.5 ? '#9FB4FF' : '#FFF0D2'); hemi.intensity = 1.15 - nn * 0.6; stars.material.opacity = nn;
+  night += ((S.night ? 1 : S.xmas ? (DN ? DN.dayK : 0.25) : 0) - night) * Math.min(1, dt * 2.5); const nn = inn ? 0 : night;
+  { const d = DN && S.xmas ? DN : null; sun.intensity = 2.1 - nn * (d ? 2.1 - d.sunN : 1.75); sun.color.set(nn > 0.5 ? '#9FB4FF' : d ? d.sunC : '#FFF0D2'); hemi.intensity = 1.15 - nn * (d ? 1.15 - d.hemiN : 0.6); W.poolK = d ? d.pool : 1; } stars.material.opacity = nn;
   W.windowMat.emissiveIntensity = night * 1.5; { const xl = X.light(); W.bulbMat.emissiveIntensity = (0.15 + night * 2.2) * xl; for (const l of W.lamps) l.intensity = night * 60 * (0.3 + 0.7 * xl); }
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
   W.nightK = nn; for (const f of W.update) f(T);
