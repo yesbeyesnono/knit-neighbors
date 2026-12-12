@@ -365,11 +365,16 @@ export function buildWorld(scene, DATA) {
   { // 내 집: 내 작품과 소품으로 꾸미는 방
     const I = interior('home', 600, { w: 11, d: 9, wall: '#F3E9E0', floor: '#D9B98C', name: '내 집' }), g = I.g, H = W.home = { I, frames: [], props: {} };
     H.rug = add(new THREE.CircleGeometry(2.3, 40), std('#DDE8D6'), g, 0.6, 0.016, 0.2, false); H.rug.rotation.x = -Math.PI / 2;
-    const sf = std('#B9C7B0', { roughness: 1 }); add(box(3.2, 0.5, 1.1), sf, g, -2.9, 0.33, -3.3); add(box(3.2, 1.0, 0.32), sf, g, -2.9, 0.75, -3.75); for (const sx of [-1, 1]) add(box(0.3, 0.75, 1.1), sf, g, -2.9 + sx * 1.6, 0.5, -3.3);
-    W.boxes.push({ x: 597.1, z: -3.4, rot: 0, hw: 1.85, hd: 0.75, area: 'home' });
-    for (const sx of [-0.7, 0.7]) W.seats.push({ area: 'home', x: 597.1 + sx, z: -3.1, y: 0.2, rot: 0, kind: 'sofa', taken: null });
-    H.guestSeats = [W.seats[W.seats.length - 1]];
-    for (const [cx, cz, col] of [[-0.7, 1.3, '#E9C9B5'], [2.0, 1.3, '#DDE8D6']]) { const c = add(new THREE.CylinderGeometry(0.46, 0.5, 0.2, 24), std(col, { roughness: 1 }), g, cx, 0.1, cz); W.seats.push({ area: 'home', x: 600 + cx, z: cz, y: -0.2, rot: Math.atan2(0.6 - cx, -0.6 - cz), kind: 'cushion', taken: null }); H.guestSeats.push(W.seats[W.seats.length - 1]); }
+    // 가운데 낮은 탁자와 1인 소파 네 개(2026-12-12 대표 — 앉아서 함께 뜨기: 나 + 뜨친 세 명)
+    const sf = std('#B9C7B0', { roughness: 1 }), TX = 0.6, TZ = 0.2;
+    add(new THREE.CylinderGeometry(0.78, 0.78, 0.08, 32), std('#E6C89A', { roughness: 0.55 }), g, TX, 0.56, TZ); add(new THREE.CylinderGeometry(0.12, 0.3, 0.52, 14), std('#B8935F'), g, TX, 0.26, TZ);
+    ['#C98F7B', '#8FBF8A', '#F6D58A'].forEach((c, i) => add(new THREE.SphereGeometry(0.13, 14, 10), yarnBallMat(c), g, TX + Math.sin(i * 2.1) * 0.38, 0.73, TZ + Math.cos(i * 2.1) * 0.38, false));
+    W.boxes.push({ x: 600 + TX, z: TZ, rot: 0, hw: 0.7, hd: 0.7, area: 'home' });
+    H.guestSeats = [];
+    for (const [dx, dz, col] of [[-1.55, -1.5, '#B9C7B0'], [1.55, -1.5, '#E9C9B5'], [-1.55, 1.5, '#E9C9B5'], [1.55, 1.5, '#B9C7B0']]) { const x = TX + dx, z = TZ + dz, rot = Math.atan2(-dx, -dz), so = new THREE.Group(), m = std(col, { roughness: 1 }); so.position.set(x, 0, z); so.rotation.y = rot; g.add(so);
+      add(box(1.0, 0.42, 0.9), m, so, 0, 0.27, 0); add(box(1.0, 0.95, 0.24), m, so, 0, 0.6, -0.45); for (const sx of [-1, 1]) add(box(0.2, 0.66, 0.9), m, so, sx * 0.55, 0.39, 0); for (const lx of [-0.42, 0.42]) for (const lz of [-0.36, 0.36]) add(box(0.08, 0.08, 0.08), std('#6B5B4A'), so, lx, 0.04, lz, false);
+      W.boxes.push({ x: 600 + x, z, rot, hw: 0.62, hd: 0.5, area: 'home' });
+      W.seats.push({ area: 'home', x: 600 + x + Math.sin(rot) * 0.08, z: z + Math.cos(rot) * 0.08, y: 0.2, rot, kind: 'sofa', taken: null }); H.guestSeats.push(W.seats[W.seats.length - 1]); }
     [[-2.9, 2.75], [0.5, 2.5], [2.2, 2.5], [3.9, 2.5]].forEach(([x, y]) => { const fg = new THREE.Group(); fg.position.set(x, y, -4.42); g.add(fg); add(box(1.34, 1.34, 0.08), std('#fff'), fg, 0, 0, 0, false); const pm = add(new THREE.PlaneGeometry(1.14, 1.14), new THREE.MeshStandardMaterial({ color: '#DDE8D6', roughness: 0.9 }), fg, 0, 0, 0.05, false); H.frames.push({ g: fg, m: pm }); });
     H.setFrame = (i, item) => { const m = H.frames[i].m.material;
       if (item.photo) new THREE.TextureLoader().setCrossOrigin('anonymous').load(item.photo, t => { t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height; if (ar > 1) { t.repeat.set(1 / ar, 1); t.offset.x = (1 - 1 / ar) / 2; } else { t.repeat.set(1, ar); t.offset.y = (1 - ar) / 2; } m.map = t; m.color.set('#fff'); m.needsUpdate = true; });
@@ -378,7 +383,7 @@ export function buildWorld(scene, DATA) {
     P('plant', 4.5, -3.6, p => { add(new THREE.CylinderGeometry(0.34, 0.26, 0.6, 14), std('#C98F7B'), p, 0, 0.3, 0); for (const [x, y, z, r] of [[0, 1.15, 0, 0.5], [0.3, 0.85, 0.1, 0.36], [-0.28, 0.9, -0.1, 0.38]]) add(new THREE.SphereGeometry(r, 12, 10), std('#6FA774', { roughness: 1 }), p, x, y, z); });
     P('lamp', -4.9, -2.2, p => { add(new THREE.CylinderGeometry(0.03, 0.03, 2.3, 6), std('#6B5B4A'), p, 0, 1.15, 0); add(new THREE.CylinderGeometry(0.25, 0.25, 0.05, 12), std('#6B5B4A'), p, 0, 0.03, 0); add(new THREE.ConeGeometry(0.42, 0.5, 16, 1, true), std('#F6D58A', { side: THREE.DoubleSide, emissive: '#F6D58A', emissiveIntensity: 0.5 }), p, 0, 2.4, 0, false); });
     P('basket', 2.6, 1.6, p => { add(new THREE.CylinderGeometry(0.5, 0.4, 0.45, 16, 1, true), std('#C9A66B', { side: THREE.DoubleSide }), p, 0, 0.23, 0); ['#C98F7B', '#8FBF8A', '#F6D58A', '#B9A7C9'].forEach((c, i) => add(new THREE.SphereGeometry(0.2, 12, 10), yarnBallMat(c), p, Math.sin(i * 1.6) * 0.2, 0.42 + (i % 2) * 0.12, Math.cos(i * 1.6) * 0.2)); });
-    P('doll', -2.2, -3.3, p => { const m = knitMat({ pattern: 'garter', c1: '#F2B8C6' }, 2, 2); add(new THREE.SphereGeometry(0.2, 12, 10), m, p, 0, 0.78, 0); add(new THREE.SphereGeometry(0.16, 12, 10), m, p, 0, 1.06, 0); for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.06, 8, 6), m, p, sx * 0.1, 1.22, 0); });
+    P('doll', 0.6, 0.2, p => { const m = knitMat({ pattern: 'garter', c1: '#F2B8C6' }, 2, 2); add(new THREE.SphereGeometry(0.2, 12, 10), m, p, 0, 0.78, 0); add(new THREE.SphereGeometry(0.16, 12, 10), m, p, 0, 1.06, 0); for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.06, 8, 6), m, p, sx * 0.1, 1.22, 0); });
     const hs = shelf(g, 5.25, 0, 0.6, 3, 3, -Math.PI / 2); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) add(new THREE.SphereGeometry(0.22, 12, 10), yarnBallMat(['#C98F7B', '#F6D58A', '#8FBF8A', '#B9A7C9', '#9FD4E3', '#F3F1EA'][(r * 2 + c) % 6]), hs, -0.95 + c * 0.63, r * 0.72 + 0.27, 0.02, false);
     W.boxes.push({ x: 605.2, z: 0.6, rot: 0, hw: 0.45, hd: 1.6, area: 'home' });
     H.mq = { x: 603.4, z: -2.2, rot: -0.5 };
