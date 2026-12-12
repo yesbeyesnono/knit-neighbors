@@ -421,7 +421,10 @@ const KF = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Goth
 const COVER_POSE = {   // 팔·다리 각도(자세) — 찍는 순간에만 잡고, 그 뒤에는 평소 움직임으로 스르르 돌아감
   stand: { alz: -0.16, arz: 0.16 }, a: { alz: -0.5, arz: 0.5 }, wave: { arz: 2.6 }, hurray: { alz: -2.5, arz: 2.5 }, point: { arz: 1.55, alz: -0.3 },
   walk: { ll: 0.5, lr: -0.5, alx: -0.45, arx: 0.45 }, step: { ll: -0.32, lr: 0.22, alx: 0.3, arx: -0.3, alz: -0.3, arz: 0.3 }, tilt: { alz: -0.34, arz: 0.34, hz: 0.14 } };
+// 런웨이 쇼장 배경(AI로 한 번 만든 고정 그림 — 회원마다 다시 만들지 않음, 2026-12-12 대표)
+const COVER_BG = new Image(); COVER_BG.src = 'img/cover_runway.jpg';
 const COVERS = [   // d 거리 · fv 세로 시야 · ly 바라보는 높이 · h 카메라 높이 · ang 옆으로 돈 각 · mx 모델을 화면에서 옆으로 민 만큼(＋ 오른쪽) · walk 걷던 방향을 봄 · r 사진이 들어갈 칸
+  { k: 'gala', d: 5.9, fv: 30, ly: 0.76, h: 0.8, pose: 'stand' },
   { k: 'classic', d: 5.9, fv: 30, ly: 0.76, h: 0.8, pose: 'stand' },
   { k: 'bust', d: 3.1, fv: 30, ly: 0.93, h: 1.0, ang: -0.16, pose: 'tilt' },
   { k: 'right', d: 4.8, fv: 30, ly: 0.8, h: 0.9, mx: 0.4, ang: 0.2, pose: 'a' },
@@ -493,6 +496,31 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
   const DID = '"Didot","Bodoni 72","Bodoni MT",Georgia,"Times New Roman",serif';
   const mast = (x, y, size, col, al = 'center', maxW = W_ * .9) => { g.font = `700 ${size}px ${DID}`; const m = g.measureText('knitup').width; if (m > maxW) size = size * maxW / m; T('knitup', x, y, `700 ${size}px ${DID}`, col, al); };
   const D = {
+    gala() {   // 쇼장 사진 배경 + 내 캐릭터 + 금빛 반사·반짝이 — 글: 제호 · 날짜·호수 · 닉네임 · 입은 작품 · 작품에 적은 글 · 도안 · 앱 소개
+      if (COVER_BG.complete && COVER_BG.naturalWidth) g.drawImage(COVER_BG, 0, 0, W_, H_); else coverRunway(g, W_, H_);
+      const cc = cut.cv, cw2 = cc.width, ch2 = cc.height, dat = cc.getContext ? null : null; let bx0 = cw2, by0 = ch2, bx1 = 0, by1 = 0;
+      { const tc = document.createElement('canvas'); tc.width = cw2; tc.height = ch2; const tg = tc.getContext('2d'); tg.drawImage(cc, 0, 0); const d = tg.getImageData(0, 0, cw2, ch2).data;
+        for (let y = 0; y < ch2; y += 2) for (let x = 0; x < cw2; x += 2) if (d[(y * cw2 + x) * 4 + 3] > 40) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+        const th = H_ * .53, k = th / Math.max(1, by1 - by0), dw = (bx1 - bx0) * k, dx = W_ / 2 - dw / 2, dy = H_ * .79 - th;
+        const glowA = g.createRadialGradient(W_ / 2, dy + th * .45, 20, W_ / 2, dy + th * .45, th * .75); glowA.addColorStop(0, 'rgba(255,214,150,.35)'); glowA.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = glowA; g.fillRect(0, 0, W_, H_);
+        mast(W_ / 2, 198, 228, '#F3E3C3'); g.save(); g.globalCompositeOperation = 'lighter'; mast(W_ / 2, 198, 228, 'rgba(255,220,160,.18)'); g.restore();
+        T(sp(ISSUE + ' · No.' + (S.runN || 37)), 50, 240, `600 14px ${SF}`, '#F3E3C3');
+        g.save(); g.translate(0, (dy + th) * 2); g.scale(1, -1); g.globalAlpha = .22; g.drawImage(tc, bx0, by0, bx1 - bx0, by1 - by0, dx, dy, dw, th); g.restore();
+        const fade = g.createLinearGradient(0, dy + th, 0, dy + th * 1.45); fade.addColorStop(0, 'rgba(10,8,12,0)'); fade.addColorStop(1, 'rgba(10,8,12,.85)'); g.fillStyle = fade; g.fillRect(0, dy + th, W_, H_);
+        g.save(); g.translate(W_ / 2, dy + th - 4); g.scale(1, .16); const sh = g.createRadialGradient(0, 0, 4, 0, 0, dw * .7); sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.beginPath(); g.arc(0, 0, dw * .7, 0, 7); g.fill(); g.restore();
+        g.save(); g.shadowColor = 'rgba(255,205,130,.55)'; g.shadowBlur = 34; g.drawImage(tc, bx0, by0, bx1 - bx0, by1 - by0, dx, dy, dw, th); g.restore();
+        g.save(); g.globalCompositeOperation = 'lighter'; let sd = 11; const R = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (let i = 0; i < 9; i++) { const x = W_ * (.12 + R() * .76), y = H_ * (.3 + R() * .5), rr = 10 + R() * 22; if (Math.abs(x - W_ / 2) < dw * .62 && y > dy - 20 && y < dy + th + 20) continue;
+          const q = g.createRadialGradient(x, y, 0, x, y, rr); q.addColorStop(0, 'rgba(255,250,235,1)'); q.addColorStop(.25, 'rgba(255,225,170,.6)'); q.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+          g.strokeStyle = 'rgba(255,240,210,.75)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - rr * 1.8, y); g.lineTo(x + rr * 1.8, y); g.moveTo(x, y - rr * 1.8); g.lineTo(x, y + rr * 1.8); g.stroke(); }
+        g.restore(); }
+      const it = Object.values(S.worn).map(id => id && I[id]).filter(Boolean), top = it.find(x => x.kind === 'top') || it[0], note = (top && (top.note || top.say)) || '처음으로 끝까지 뜬 옷이에요. 올겨울 내내 입을래요!';
+      const bt = g.createLinearGradient(0, H_ - 300, 0, H_); bt.addColorStop(0, 'rgba(8,6,10,0)'); bt.addColorStop(1, 'rgba(8,6,10,.82)'); g.fillStyle = bt; g.fillRect(0, H_ - 300, W_, 300);
+      soft(1); T('COVER STAR', 50, 330, `700 15px ${SF}`, '#E8C27A'); T(name, 50, 384, `800 50px ${KF}`, '#fff');
+      if (top) { T(top.name, 50, H_ - 186, `italic 700 40px ${DID}`, '#F3E3C3'); T(`도안 ${top.maker} · ${top.yarn}`, 50, H_ - 150, `600 18px ${KF}`, 'rgba(255,255,255,.82)'); }
+      g.font = `500 21px ${KF}`; let ln = '“' + note + '”'; while (g.measureText(ln).width > W_ - 100 && ln.length > 4) ln = ln.slice(0, -2) + '…'; T(ln, 50, H_ - 108, `500 21px ${KF}`, '#fff');
+      soft(0); g.fillStyle = 'rgba(232,194,122,.8)'; g.fillRect(50, H_ - 74, W_ - 100, 1.5);
+      T('뜨개동네', 50, H_ - 40, `800 20px ${KF}`, '#E8C27A'); T('직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr', W_ - 50, H_ - 40, `500 16px ${KF}`, 'rgba(255,255,255,.8)', 'right'); },
     classic() { coverRunway(g, W_, H_); mast(W_ / 2, 196, 220, '#F3E6CC'); T(sp(ISSUE), 54, 240, `600 15px ${SF}`, '#F3E6CC'); foot(.5); av();   // 런웨이 쇼장 — 객석 플래시가 터지는 순간
       soft(1); T('RUNWAY', 54, H_ - 150, `700 74px ${DID}`, '#fff'); T(THEME, 54, H_ - 104, `italic 400 34px ${SF}`, '#F3E6CC'); T(worn.join(' · '), 54, H_ - 66, `600 19px ${KF}`, 'rgba(255,255,255,.88)');
       T('COVER MODEL', W_ - 54, H_ - 148, `700 16px ${KF}`, YEL, 'right'); T(name, W_ - 54, H_ - 100, `800 46px ${KF}`, '#fff', 'right'); T('♥ ' + hearts, W_ - 54, H_ - 60, `800 30px ${KF}`, PINK, 'right'); soft(0); },
