@@ -3644,3 +3644,27 @@ end $f$;
 revoke all on function public.notice_hamtteu_on() from public, anon, authenticated;
 grant execute on function public.notice_hamtteu_on() to service_role;
 select cron.schedule('notice-hamtteu-on', '0 11 11 12 *', $c$select public.notice_hamtteu_on(); select cron.unschedule('notice-hamtteu-on');$c$);
+
+-- ============================================================
+-- 212. 가입 이틀 뒤 첫 안내를 지기 채팅의 뜨개 일기 소개로(2026-12-11 대표 확정 시안 first_diary_msg_v1 A안)
+--      옛 것: 활동 알림 "첫 작품을 인증하면 Lv.1이 돼요…" → 지기 채팅방의 글 + [뜨개 일기 시작하기] 버튼(card go/diary, 1.0.16~ · 옛 앱은 글만)
+--      받는 분: 가입 이틀 뒤까지 인증도 뜨개 일기도 없는 회원, 한 번만(옛 알림을 받은 분 제외). 활동 알림으로는 보내지 않는다
+-- ============================================================
+create or replace function public.nudge_first_work() returns boolean language plpgsql security definer set search_path to 'public' as $f$
+declare sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e'; uid uuid := auth.uid(); p public.profiles; rid uuid;
+begin
+  if uid is null or uid = sup then return false; end if;
+  select * into p from public.profiles where id = uid;
+  if p.onboarded_at is null or p.onboarded_at > now() - interval '2 days' then return false; end if;
+  if exists (select 1 from public.works where profile_id = uid) then return false; end if;
+  if exists (select 1 from public.knit_logs where profile_id = uid) then return false; end if;
+  if exists (select 1 from public.notifications where recipient_id = uid and link->>'view' = 'cert') then return false; end if;
+  rid := public._support_room(uid);
+  if exists (select 1 from public.messages where room_id = rid and sender_id = sup and card->>'src' = 'first_diary') then return false; end if;
+  insert into public.messages(room_id, sender_id, body, by_ai, support_seen, card) values (rid, sup,
+    E'안녕하세요, 뜨개동네 지기예요 🧶\n\n요즘 뜨고 계신 작품이 있나요?\n\n뜨개 일기에 작품 이름만 적어 두면, 뜨는 동안 사진과 글을 차곡차곡 남길 수 있어요. 다 뜬 날에는 그대로 완성작품 인증으로 이어져요.\n\n아래 ＋ 버튼 › 뜨개 일기에서 시작해요.',
+    true, true, jsonb_build_object('type','go','view','diary','label','뜨개 일기 시작하기','src','first_diary'));
+  return true;
+end $f$;
+revoke all on function public.nudge_first_work() from public, anon;
+grant execute on function public.nudge_first_work() to authenticated, service_role;
