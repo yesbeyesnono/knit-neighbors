@@ -544,7 +544,7 @@ function frame() {
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   if (snowP.visible) { snowP.visible = !inn && X.snow(); const a = snowP.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += 34; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.6 + i) * dt * 0.25); } a.needsUpdate = true; snowP.position.set(camera.position.x, 0, camera.position.z); } else if (S.xmas && !inn && X.snow()) snowP.visible = true;
   // 낮밤
-  night += ((S.night ? 1 : S.xmas ? 0.7 : 0) - night) * Math.min(1, dt * 2.5); const nn = inn ? 0 : night;
+  night += ((S.night ? 1 : S.xmas ? 0.25 : 0) - night) * Math.min(1, dt * 2.5); const nn = inn ? 0 : night;
   sun.intensity = 2.1 - nn * 1.75; sun.color.set(nn > 0.5 ? '#9FB4FF' : '#FFF0D2'); hemi.intensity = 1.15 - nn * 0.6; stars.material.opacity = nn;
   W.windowMat.emissiveIntensity = night * 1.5; { const xl = X.light(); W.bulbMat.emissiveIntensity = (0.15 + night * 2.2) * xl; for (const l of W.lamps) l.intensity = night * 60 * (0.3 + 0.7 * xl); }
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
