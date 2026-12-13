@@ -170,13 +170,38 @@ export function buildWorld(scene, DATA) {
   // ---------- 런웨이 무대
   {
     const g = new THREE.Group(); g.position.set(0, 0, 29); scene.add(g);
-    const fm = std('#F7F2E8', { roughness: 0.6 });
+    // 연말 갈라 런웨이(2026-12-13 대표 — 주제 '올해 내가 뜬 옷', 시안 runway_gala_v1): 와인빛 벽 · 금빛 글자 · 빛 커튼 · 레드카펫 · 전구 아치 · 움직이는 조명
+    const fm = std('#1D1420', { roughness: 0.35, metalness: 0.2 }), gold = std('#E8C36A', { emissive: '#FFB93A', emissiveIntensity: 0.55, metalness: 0.7, roughness: 0.3 });
+    const gA = std('#FFE9A8', { emissive: '#FFC94A', emissiveIntensity: 2.4 }), gB = std('#FFF6E0', { emissive: '#FFF0C0', emissiveIntensity: 1.2 }), gM = [gA, gB];
     add(box(11, 0.5, 5), fm, g, 0, 0.25, 0); add(box(2.6, 0.5, 11), fm, g, 0, 0.25, -7.5);
-    add(box(2.0, 0.02, 10.6), std('#C98F7B', { roughness: 1 }), g, 0, 0.51, -7.4, false);
-    add(box(11, 5.4, 0.4), std('#22362A'), g, 0, 3.2, 2.3);
-    const sgn = add(new THREE.PlaneGeometry(8.4, 8.4 * 220 / 768), new THREE.MeshStandardMaterial({ map: signTexture(DATA.runway.title, DATA.runway.sub, '#F6D58A', '#22362A') }), g, 0, 3.6, 2.08, false); sgn.rotation.y = Math.PI;
-    for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.1, 0.1, 6, 8), std('#3D4A40'), g, sx * 5.2, 3, 0); const sp = add(new THREE.SphereGeometry(0.4, 14, 10), W.bulbMat, g, sx * 5.2, 6.1, -0.2, false); }
-    for (let i = 0; i < 10; i++) for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.13, 10, 8), W.bulbMat, g, sx * 1.42, 0.56, -2.8 - i, false);
+    add(box(11.1, 0.08, 0.1), gold, g, 0, 0.5, -2.5, false); for (const sx of [-1, 1]) add(box(0.08, 0.08, 10.6), gold, g, sx * 1.3, 0.5, -7.7, false);
+    add(box(2.0, 0.02, 10.6), std('#B3121F', { roughness: 1 }), g, 0, 0.51, -7.4, false); for (const sx of [-1, 1]) add(box(0.09, 0.022, 10.6), gold, g, sx * 0.86, 0.512, -7.4, false);
+    add(box(4.2, 0.02, 3.4), std('#B3121F', { roughness: 1 }), g, 0, 0.51, -0.6, false);
+    add(box(11, 5.8, 0.4), std('#4A0E1C', { roughness: 0.8 }), g, 0, 3.4, 2.3);
+    for (const y of [0.62, 6.2]) add(box(11.2, 0.16, 0.5), gold, g, 0, y, 2.3, false); for (const sx of [-1, 1]) add(box(0.16, 5.7, 0.5), gold, g, sx * 5.5, 3.4, 2.3, false);
+    { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 440; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const draw = () => { const c = cv.getContext('2d'), w = 1024, h = 440; const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#6A1226'); bg.addColorStop(1, '#2A0710'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+        const gg = c.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, '#FFF3C4'); gg.addColorStop(0.45, '#F2C75C'); gg.addColorStop(0.6, '#C8922E'); gg.addColorStop(1, '#FFE9A0');
+        c.strokeStyle = gg; c.lineWidth = 7; c.strokeRect(14, 14, w - 28, h - 28); c.lineWidth = 2; c.strokeRect(28, 28, w - 56, h - 56);
+        const star = (x, y, r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.22 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); };
+        c.fillStyle = '#FFE9A0'; [[78, 84, 20], [946, 84, 20], [128, 340, 13], [896, 340, 13], [190, 120, 8], [834, 120, 8], [60, 220, 9], [964, 220, 9], [300, 60, 6], [724, 60, 6]].forEach(s => star(...s));
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = gg; c.font = '700 44px "Cinzel Decorative","Bodoni Moda",Georgia,serif'; c.fillText('YEAR-END GALA  2026', w / 2, 82);
+        c.shadowColor = 'rgba(255,190,70,.9)'; c.shadowBlur = 26; c.font = '700 132px "Gowun Batang","Nanum Myeongjo",serif'; c.fillText('연말 갈라 런웨이', w / 2, 208); c.shadowBlur = 0;
+        c.fillStyle = '#FFF6E0'; c.beginPath(); c.roundRect(w / 2 - 250, 300, 500, 76, 38); c.fill(); c.fillStyle = '#7A1226'; c.font = '700 46px "Gowun Batang","Nanum Myeongjo",serif'; c.fillText('올해 내가 뜬 옷', w / 2, 340); tex.needsUpdate = true; };
+      draw(); try { Promise.all([document.fonts.load('700 132px "Gowun Batang"', '연말 갈라 런웨이 올해 내가 뜬 옷'), document.fonts.load('700 44px "Cinzel Decorative"', 'YEAR-END GALA 2026')]).then(draw, () => {}); } catch (e) {}
+      const sgn = add(new THREE.PlaneGeometry(8.8, 8.8 * 440 / 1024), new THREE.MeshStandardMaterial({ map: tex, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6 }), g, 0, 3.75, 2.08, false); sgn.rotation.y = Math.PI; }
+    // 빛 커튼: 간판 둘레로 흘러내리는 금빛 전구 줄
+    for (let i = 0; i <= 26; i++) { const x = -5.2 + i * 0.4, side = Math.abs(x) > 4.5; for (let k = 0; k < (side ? 13 : 3); k++) { const y = side ? 5.95 - k * 0.4 : (k < 2 ? 5.95 - k * 0.22 : 1.2 - (i % 2) * 0.24); add(new THREE.SphereGeometry(0.06, 6, 5), gM[(i + k) % 2], g, x, y, 2.06, false); } }
+    for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.1, 0.1, 6.6, 8), gold, g, sx * 5.2, 3.3, 0); const st = add(new THREE.OctahedronGeometry(0.5), gA, g, sx * 5.2, 7.0, 0, false); st.scale.y = 1.5;
+      const cone = add(new THREE.ConeGeometry(2.4, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#FFE2A0', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), g, 0, 0, 0, false);
+      const pv = new THREE.Group(); pv.position.set(sx * 5.2, 6.6, 0); g.add(pv); pv.add(cone); cone.position.set(0, -4.5, 0); W.update.push(t => { pv.rotation.z = sx * (0.5 + Math.sin(t * 0.7 + sx) * 0.22); pv.rotation.x = -0.75 + Math.sin(t * 0.5 + sx * 2) * 0.3; st.rotation.y = t; }); }
+    const crown = add(new THREE.OctahedronGeometry(0.62), gA, g, 0, 6.95, 2.3, false); crown.scale.y = 1.5;
+    for (let i = 0; i < 20; i++) for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.11, 10, 8), gM[i % 2], g, sx * 1.42, 0.58, -2.8 - i * 0.5, false);
+    // 전구 아치 넷 · 금빛 기둥과 붉은 줄
+    for (let k = 0; k < 3; k++) { const z = -4.4 - k * 3.3, ar = add(new THREE.TorusGeometry(4.0, 0.07, 8, 44, Math.PI), gold, g, 0, 0.1, z, false); for (let b = 0; b <= 26; b++) { const a = b / 26 * Math.PI; add(new THREE.SphereGeometry(0.09, 8, 6), gM[(b + k) % 2], g, Math.cos(a) * 4.0, 0.1 + Math.sin(a) * 4.0, z - 0.09, false); } }
+    for (const sx of [-1, 1]) for (let k = 0; k < 5; k++) { const z = -2.9 - k * 2.6 + 1.3; if (k) { add(new THREE.CylinderGeometry(0.05, 0.07, 1.0, 8), gold, g, sx * 2.05, 0.5, z, false); add(new THREE.SphereGeometry(0.1, 10, 8), gold, g, sx * 2.05, 1.05, z, false); }
+      if (k && k < 4) { const rp = add(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 6), std('#B3121F', { roughness: 0.9 }), g, sx * 2.05, 0.86, z - 1.3, false); rp.rotation.x = Math.PI / 2; } }
+    W.update.push(t => { const k = 0.5 + 0.5 * Math.sin(t * 3.2); gA.emissiveIntensity = 1.2 + 2.2 * k; gB.emissiveIntensity = 1.2 + 2.2 * (1 - k); });
     W.stage = { x0: -1.3, x1: 1.3, z0: 16, z1: 27, back: { x0: -5.5, x1: 5.5, z0: 26.5, z1: 31.5 }, h: 0.5 };
     W.zones.push({ id: 'runway', x: 0, z: 15.0, r: 3, label: '런웨이 걷기', area: 'city' });
     W.places.push({ id: 'runway', name: '런웨이', sub: DATA.runway.sub, x: 0, z: 13.5, face: 0 });

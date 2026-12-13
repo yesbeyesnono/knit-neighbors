@@ -78,7 +78,7 @@ export const WORLD = {
     { id: 'yarn', type: 'yarn', name: '실 가게 거리', sub: '실 브랜드 8곳', deg: 330, col: '#C0604A', shops: ['포근 털실', '양털 구름', '색실 창고', '메리노 상회', '면사 가게', '타래 상점', '바늘과 실', '모헤어 하우스'] },
     { id: 'home', type: 'home', name: '우리 집 골목', sub: '내 집 · 이웃의 집', deg: 32, col: '#6A4A6A', shops: ['내 집', '솜사탕네', '모과네', '보리차네', '달무리네', '콩떡네', '새벽달네', '라떼네'] },
   ],
-  runway: { title: '이번 주 런웨이', sub: '주제 · 겨울 모자' },
+  runway: { title: '연말 갈라 런웨이', sub: '주제 · 올해 내가 뜬 옷' },
   studio: { name: '숲길 공방', board: '오늘의 모임', boardSub: '대바늘 가디건 · 소매 줍기' },
   yarnShop: { name: '털실 상점', tag: '집어서 담으면 집으로 배송' },
   cafe: { name: '뜨개 카페', tag: '오늘도 한 단씩' },

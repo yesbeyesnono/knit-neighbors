@@ -84,6 +84,19 @@ for (const [spot, name, top] of [[W.npcSpots.keeper, '점원', 's9'], [W.npcSpot
   const m = W.home.mq, n = addNpc({ id: 'hmq', name: '내 작품', lv: 0, look: { skin: '#EFE6D8', hair: '#EFE6D8', hairStyle: 'bob', pants: '#EFE6D8', shoes: '#EFE6D8' }, outfit: outfitOf({ top: 's9', hat: 'h3', scarf: 'c4', bag: 'b4' }), mq: true, note: '내가 떠서 인증한 작품들이에요' }, 'home'); n.fixed = true; n.av.group.position.set(m.x, 0, m.z); n.av.group.rotation.y = m.rot;
 }
 
+{ // 연말 갈라 런웨이의 기본 손님(2026-12-13 대표): 앞줄 금빛 의자에 앉은 셀럽 여덟 · 런웨이 끝의 사진기자 넷 — 모두 꾸민 인물
+  const gold = new THREE.MeshStandardMaterial({ color: '#E8C36A', emissive: '#FFB93A', emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.3 }), vel = new THREE.MeshStandardMaterial({ color: '#8E1626', roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: '#22262B', roughness: 0.5 });
+  const mk = (geo, mat, par, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+  ['루비', '벨벳', '샴페인', '오로라', '캐시미어', '진주', '모헤어', '자수정'].forEach((name, i) => { const sx = i % 2 ? 1 : -1, z = 18.6 + Math.floor(i / 2) * 2.0, x = sx * 2.95, d = NPCS[(i + 2) % NPCS.length], rot = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const ch = new THREE.Group(); ch.position.set(x, 0, z); ch.rotation.y = rot; scene.add(ch); mk(new THREE.BoxGeometry(0.72, 0.12, 0.7), vel, ch, 0, 0.44, 0); mk(new THREE.BoxGeometry(0.72, 0.85, 0.09), vel, ch, 0, 0.9, -0.36); mk(new THREE.BoxGeometry(0.8, 0.07, 0.1), gold, ch, 0, 1.35, -0.36);
+    for (const lx of [-0.3, 0.3]) for (const lz of [-0.3, 0.3]) mk(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 6), gold, ch, lx, 0.2, lz);
+    const n = addNpc({ id: 'gc' + i, name, lv: 5, look: { ...d.look, hairStyle: ['long', 'bun', 'bob', 'twin'][i % 4] }, outfit: rndFit(), gala: 'celeb', lines: ['올해 뜬 옷 중에 뭐가 제일 마음에 들어요?', '런웨이 걸어 보세요, 박수 쳐 드릴게요', '그 옷 직접 뜨신 거죠? 멋져요'] }, 'city'); n.fixed = true; n.av.mode = 'sit'; n.av.group.position.set(x, 0.08, z); n.av.group.rotation.y = rot; });
+  const fl = []; [[-2.2, 15.5], [2.2, 15.5], [-3.5, 16.7], [3.5, 16.7]].forEach(([x, z], i) => { const d = NPCS[i % NPCS.length], n = addNpc({ id: 'gp' + i, name: '사진기자', lv: 3, look: { ...d.look, pants: '#2B2F36' }, outfit: outfitOf({ top: ['s2', 's5', 's8', 's6'][i] }), gala: 'photo', lines: ['이쪽 한 번 봐 주세요!', '오늘의 표지는 누가 될까요', '찰칵, 찰칵'] }, 'city'); n.fixed = true; n.av.group.position.set(x, 0, z); n.av.group.rotation.y = Math.atan2(-x, 21 - z);
+    const c = new THREE.Group(); c.position.set(0, -0.03, 0.34); n.av.head.add(c); mk(new THREE.BoxGeometry(0.36, 0.24, 0.16), dark, c, 0, 0, 0); const ln = mk(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 12), dark, c, 0, 0, 0.14); ln.rotation.x = Math.PI / 2;
+    const fm = new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff', emissiveIntensity: 0 }); mk(new THREE.BoxGeometry(0.16, 0.09, 0.1), fm, c, 0, 0.17, 0); const gl = mk(new THREE.SphereGeometry(0.5, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), c, 0, 0.17, 0.1); gl.castShadow = false; fl.push([fm, gl, i]); });
+  W.update.push(t => { for (const [fm, gl, i] of fl) { const on = Math.sin(t * (S.auto ? 9 : 2.3) + i * 1.9) > (S.auto ? 0.86 : 0.992); fm.emissiveIntensity = on ? 6 : 0; gl.material.opacity = on ? 0.75 : 0; } });
+}
+
 // ---------- 부딪힘
 function blocked(x, z, area) {
   if (area === 'city') { if (x * x + z * z > 41 * 41 && !W.streets.some(s => { const sv = x * s.dx + z * s.dz, l = x * s.rx + z * s.rz; return sv > 20 && sv < 87.6 && Math.abs(l) < 3.4; }) && !(W.xwalk || []).some(f => f(x, z, S.region))) return true; }
@@ -408,12 +421,12 @@ document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.da
 
 // ---------- 런웨이
 function runway() {
-  S.auto = { pts: [[0, 26.2], [0, 17.4]], i: 0, hearts: 0, t: 0 }; fade(() => { player.group.position.set(0, 0.5, 28.6); player.face = Math.PI; cam.ty = cam.yaw = Math.PI; cam.td = 8.5; cam.tp = 0.22; place('이번 주 런웨이', '주제 · 겨울 모자 — 걸으면 이웃들이 하트를 보내요'); });
-  people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (2.6 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
+  S.auto = { pts: [[0, 26.2], [0, 17.4]], i: 0, hearts: 0, t: 0 }; fade(() => { player.group.position.set(0, 0.5, 28.6); player.face = Math.PI; cam.ty = cam.yaw = Math.PI; cam.td = 8.5; cam.tp = 0.22; place('연말 갈라 런웨이', '주제 · 올해 내가 뜬 옷 — 걸으면 이웃들이 하트를 보내요'); });
+  people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (4.1 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
 }
-function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); if (Object.values(S.worn).some(id => id && S.mine.has(id))) X.hit('runway'); else if (X.on) toast('내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; });
+function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); if (Object.values(S.worn).some(id => id && S.mine.has(id))) X.hit('runway'); else if (X.on) toast('내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
   setTimeout(() => { const url = coverShot(a.hearts), names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · ');
-    sheet('이번 주 표지 모델', '런웨이를 걸으면 표지 한 장이 남아요', `<div class="hero" style="aspect-ratio:auto;background:none" data-post="런웨이를 걸었어요 · 이번 주 주제 ‘겨울 모자’${names ? '\n입은 작품 — ' + names : ''}"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div><div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div><div class="buy">${X.on ? '<button class="btn p" data-a="x" data-v="post">커뮤니티에 올리기</button>' : ''}<button class="btn${X.on ? '' : ' p'}" data-a="close">좋아요</button></div><p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p>`); }, 1500); cam.td = 9.5; cam.tp = 0.34; }
+    sheet('연말 갈라 런웨이', '올해 내가 뜬 옷 · 표지 한 장이 남아요', `<div class="hero" style="aspect-ratio:auto;background:none" data-post="런웨이를 걸었어요 · 이번 주 주제 ‘겨울 모자’${names ? '\n입은 작품 — ' + names : ''}"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div><div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div><div class="buy">${X.on ? '<button class="btn p" data-a="x" data-v="post">커뮤니티에 올리기</button>' : ''}<button class="btn${X.on ? '' : ' p'}" data-a="close">좋아요</button></div><p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p>`); }, 1500); cam.td = 9.5; cam.tp = 0.34; }
 // 런웨이 표지: 걸은 사람을 모델처럼 한 장 찍어 잡지 표지로 꾸민다(잡지 이름은 우리 것 — knitup town)
 // 표지는 열 가지(2026-12-11 대표 — 런웨이를 걸을 때마다 다른 구도·자세·글 자리. 글이 몸을 가리지 않게 표지마다 글 자리를 따로 잡음)
 // 시안에서 하나만 보려면 주소에 ?cover=1~10
@@ -615,7 +628,7 @@ function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머�
 }
 function stepNpc(n, dt) {
   stepCard(n, dt);
-  const g = n.av.group; if (n.fixed) { if (n.area === S.area && !n.staff && !n.mq) { n.sayT -= dt; if (n.sayT < 0) { n.sayT = 14 + Math.random() * 16; if (n !== author && Math.random() < 0.5) n.av.say(['한 단만 더…', '여기 무늬 예쁘다', '코 수 세는 중 🧶', '실 색 고민돼요'][Math.floor(Math.random() * 4)], 3.5); } } n.av.update(dt); return; }
+  const g = n.av.group; if (n.fixed) { if (n.area === S.area && !n.staff && !n.mq && !n.gala) { n.sayT -= dt; if (n.sayT < 0) { n.sayT = 14 + Math.random() * 16; if (n !== author && Math.random() < 0.5) n.av.say(['한 단만 더…', '여기 무늬 예쁘다', '코 수 세는 중 🧶', '실 색 고민돼요'][Math.floor(Math.random() * 4)], 3.5); } } n.av.update(dt); return; }
   const tgt = n.rw || n.tgt;
   if (n.wait > 0 && !n.rw) { n.wait -= dt; n.av.mode = 'idle'; if (n.wait <= 0 && n !== S.focus) { if (n.st) { const s = n.st, t = (n.stI++ % 2) ? 27 + Math.random() * 10 : 68 + Math.random() * 16, l = (Math.random() - 0.5) * 4.4; n.tgt = [s.dx * t + s.rx * l, s.dz * t + s.rz * l]; } else for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, r = 2 + Math.random() * 6, x = n.home[0] + Math.sin(a) * r, z = n.home[1] + Math.cos(a) * r; if (!blocked(x, z, 'city') && Math.hypot(x, z) < 20) { n.tgt = [x, z]; break; } } } }
   else if (tgt) { const dx = tgt[0] - g.position.x, dz = tgt[1] - g.position.z, d = Math.hypot(dx, dz), sp = n.rw ? 3 : 1.25;
