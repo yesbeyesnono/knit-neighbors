@@ -405,11 +405,122 @@ document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.da
 
 // ---------- 런웨이
 function runway() {
+  Click.arm();
   S.auto = { pts: [[0, 26.2], [0, 17.4]], i: 0, hearts: 0, t: 0 }; fade(() => { player.group.position.set(0, 0.5, 28.6); player.face = Math.PI; cam.ty = cam.yaw = Math.PI; cam.td = 8.5; cam.tp = 0.22; place('이번 주 런웨이', '주제 · 겨울 모자 — 걸으면 이웃들이 하트를 보내요'); });
   people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (2.6 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
 }
 function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; });
-  setTimeout(() => sheet('런웨이를 걸었어요', '이번 주 주제 · 겨울 모자', `<div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div><p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`), 1500); cam.td = 9.5; cam.tp = 0.34; }
+  const C = COVERS[coverPick()], t0 = performance.now();
+  Promise.all([coverReady(C), runNo(C.k)]).then(([, no]) => setTimeout(() => { let url = ''; try { url = coverShot(a.hearts, C, no); } catch (e) {} if (url) Click.go(); setTimeout(() => {
+    const names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · '); Cover.url = url; Cover.text = '런웨이를 걸었어요' + (names ? '\n입은 작품 — ' + names : '');
+    sheet('이번 주 표지 모델', '런웨이를 걸으면 표지 한 장이 남아요', (url ? `<div class="hero" style="aspect-ratio:auto;background:none"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div>` : '') + `<div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div>` + (url ? `<div class="buy">${coverCan.post() ? '<button class="btn p" data-a="coverPost">커뮤니티에 올리기</button>' : ''}<button class="btn${coverCan.post() ? '' : ' p'}" data-a="coverSave">${coverCan.share() && !window.KnNative ? '저장 · 공유' : '사진 저장'}</button></div>` : '') + `<p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p><button class="btn big" style="width:100%;margin-top:10px" data-a="close">닫기</button>`); }, url ? 420 : 0); }, Math.max(0, 1500 - (performance.now() - t0)))); cam.td = 9.5; cam.tp = 0.34; }
+// 찰칵(2026-12-12 대표): 표지가 찍히는 순간 화면이 하얗게 번쩍이고 셔터 소리 — 소리는 런웨이를 시작한 손길에서 미리 깨워 둔다(아이폰은 손길 없이 소리를 못 냄)
+const Click = { ctx: null,
+  arm() { try { Click.ctx = Click.ctx || new (window.AudioContext || window.webkitAudioContext)(); Click.ctx.resume(); } catch (e) {} },
+  go() { let el = $('snapFx'); if (!el) { el = document.createElement('div'); el.id = 'snapFx'; el.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60'; document.body.appendChild(el); }
+    el.style.transition = 'none'; el.style.opacity = '.95'; void el.offsetWidth; el.style.transition = 'opacity .45s ease-out'; el.style.opacity = '0';
+    try { const c = Click.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime;
+      for (const [at, len, vol, hz] of [[0, 0.05, 0.5, 3200], [0.075, 0.07, 0.35, 1800]]) { const n = Math.floor(c.sampleRate * len), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = buf; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 0.8; g.gain.value = vol; src.connect(f); f.connect(g); g.connect(c.destination); src.start(t + at); } } catch (e) {} } };
+// ---------- 런웨이 표지(2026-12-12 대표 확정 — resources/mockups/knit_city_v1/런웨이표지_설계.md)
+// 회원마다 AI 호출 없음: 배경은 미리 만든 고정 그림(img/cover_*.jpg, 글자 없음), 걸은 사람만 따로 찍어 얹고 글은 기기에서 그린다
+const KF = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', SF = 'Georgia,"Times New Roman",serif';
+const DID = '"Didot","Bodoni 72","Bodoni MT","Bodoni Moda",Georgia,"Times New Roman",serif';
+const COVER_POSE = {   // 팔·다리 각도(자세) — 찍는 순간에만 잡고, 그 뒤에는 평소 움직임으로 스르르 돌아감
+  stand: { alz: -0.16, arz: 0.16 }, a: { alz: -0.5, arz: 0.5 }, wave: { arz: 2.6 }, hurray: { alz: -2.5, arz: 2.5 }, point: { arz: 1.55, alz: -0.3 }, tilt: { alz: -0.34, arz: 0.34, hz: 0.14 } };
+// 장면 열두 가지 — 걸을 때마다 차례로. bg 배경 그림 · font 제호 글꼴(없으면 Didot 계열) · o 합성 옵션(PL)
+const COVERS = [
+  { k: 'gala', bg: 'runway', d: 5.9, pose: 'stand', o: {} },
+  { k: 'award', bg: 'award', d: 5.8, ang: 0, pose: 'hurray', font: '700 80px "Cinzel Decorative"', o: { th: .42, fy: .78, refl: .15, glow: '255,210,120', mf: '"Cinzel Decorative",serif', mw: 700, ms: 150, my: 170, mc: '#FFE7A8', ac: '#F2C760', spk: 8 } },
+  { k: 'flower', bg: 'flower', d: 5.8, ang: -0.25, pose: 'wave', font: '80px "Pinyon Script"', o: { th: .42, fy: .79, refl: 0, glow: '255,220,220', mf: '"Pinyon Script",cursive', ms: 210, my: 200, mc: '#C2477A', ac: '#E07FA4', spk: 3 } },
+  { k: 'hotel', bg: 'hotel', d: 5.8, ang: 0.35, pose: 'a', font: 'italic 500 80px "Cormorant Garamond"', o: { th: .42, fy: .8, refl: .12, glow: '255,235,200', mf: '"Cormorant Garamond",serif', mst: 'italic', mw: 500, ms: 210, my: 190, mc: '#5E4314', ac: '#C9A15A', spk: 2 } },
+  { k: 'limo', bg: 'limo', d: 5.8, ang: -0.3, pose: 'wave', font: '800 80px "Bodoni Moda"', o: { th: .4, fy: .8, refl: 0, glow: '255,210,150', mf: '"Bodoni Moda",serif', mw: 800, ms: 210, my: 190, mc: '#FFFFFF', ac: '#F2C760', spk: 5 } },
+  { k: 'yacht', bg: 'yacht', d: 5.8, ang: 0.25, pose: 'hurray', font: '80px "Anton"', o: { th: .42, fy: .8, refl: .1, glow: '255,245,220', mf: 'Anton,Impact,sans-serif', ms: 230, my: 210, mc: '#FFFFFF', ac: '#7FD3E8', spk: 4 } },
+  { k: 'fansign', bg: 'fansign', d: 5.8, ang: 0, pose: 'point', font: '80px "Shrikhand"', o: { th: .4, fy: .8, refl: 0, glow: '255,230,190', mf: 'Shrikhand,cursive', ms: 180, my: 190, mc: '#FF6F61', ac: '#FF9A7A', spk: 3 } },
+  { k: 'backstage', bg: 'backstage', d: 5.8, ang: -0.2, pose: 'tilt', font: '80px "Abril Fatface"', o: { th: .44, fy: .8, refl: .06, glow: '255,250,240', mf: '"Abril Fatface",serif', ms: 220, my: 200, mc: '#141414', ac: '#C9A15A', spk: 2 } },
+  { k: 'blossom', bg: 'blossom', d: 5.8, ang: 0.3, pose: 'wave', font: '80px "Italiana"', o: { th: .4, fy: .8, refl: 0, glow: '255,225,235', mf: 'Italiana,serif', ms: 220, my: 195, mc: '#B8336A', ac: '#F7A8C4', spk: 3 } },
+  { k: 'snowst', bg: 'snow', d: 5.4, ang: -0.35, pose: 'wave', o: { th: .42, fy: .79, refl: 0, glow: '255,220,170', mc: '#FFF6E6', ac: '#F4C46B', spk: 4, snow: 160 } },
+  { k: 'redcarpet', bg: 'red', d: 5.9, pose: 'a', o: { th: .48, fy: .79, refl: .12, glow: '255,190,150', mc: '#FFF1DC', ac: '#E9B86A', spk: 8 } },
+  { k: 'yarnshop', bg: 'yarn', d: 5.6, ang: 0.3, pose: 'point', o: { th: .43, fy: .79, refl: .08, glow: '255,200,140', mc: '#FFF3DE', ac: '#F0B866', spk: 3 } }];
+const Cover = { bg: {}, r: null, n: -1, url: '', text: '' };
+function coverPick() { const q = +new URLSearchParams(location.search).get('cover'); if (q >= 1 && q <= COVERS.length) return q - 1;   // 하나만 보려면 주소에 ?cover=1~12
+  if (Cover.n < 0) { try { Cover.n = +localStorage.getItem('kc_cover_n') || 0; } catch (e) { Cover.n = 0; } } const i = Cover.n % COVERS.length; Cover.n++; try { localStorage.setItem('kc_cover_n', Cover.n); } catch (e) {} return i; }
+// 그 장면에 쓸 배경 그림 한 장과 글꼴만 받는다(처음부터 다 받지 않음). 3.5초 안에 못 받으면 그대로 그린다 — 배경은 그림으로 그린 쇼장, 글꼴은 기기 글꼴로
+function coverReady(C) { const w = [];
+  w.push(new Promise(res => { const im = Cover.bg[C.bg] || (Cover.bg[C.bg] = Object.assign(new Image(), { src: `img/cover_${C.bg}.jpg` })); if (im.complete) return res(); im.addEventListener('load', res, { once: true }); im.addEventListener('error', () => { delete Cover.bg[C.bg]; res(); }, { once: true }); }));
+  try { for (const f of [C.font || '800 80px "Bodoni Moda"', '700 38px "Gowun Batang"']) w.push(document.fonts.load(f, 'knitup 뜨개').catch(() => {})); } catch (e) {}
+  return Promise.race([Promise.all(w), new Promise(res => setTimeout(res, 3500))]); }
+// 호수 No. = 서버가 세는 런웨이 순번(앱 안에서만). 못 받으면 호수 없이 날짜만 적는다
+function runNo(scene) { let sb = null; try { sb = window.parent !== window && window.parent.KN_TOWN_SB; } catch (e) {} if (!sb) return Promise.resolve(+new URLSearchParams(location.search).get('no') || 0);
+  return Promise.race([Promise.resolve(sb.rpc('town_runway_add', { p_scene: scene })).then(r => (r && !r.error && +r.data) || 0, () => 0), new Promise(res => setTimeout(() => res(0), 3000))]); }
+// 표지 모델 컷: 캐릭터만 배경 없이 따로 그린다(작은 화면 하나를 두고 다시 씀). 정면 위 주광 + 뒤에서 테두리 빛
+function coverCut(cm, w, h) { const p = player.group.position;
+  if (!Cover.r) { const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.outputColorSpace = renderer.outputColorSpace; R.toneMapping = renderer.toneMapping;
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#FFF8F0', '#B9B2A4', 1.25)); const k = new THREE.DirectionalLight('#FFF3E0', 2.5), rim = new THREE.DirectionalLight('#DCE6FF', 1.7); sc.add(k, k.target, rim, rim.target); Object.assign(Cover, { r: R, sc, k, rim }); }
+  const v = new THREE.Vector3().subVectors(cm.position, p).setY(0).normalize(), L = new THREE.Vector3(v.z, 0, -v.x);
+  Cover.k.position.copy(p).addScaledVector(v, 5).addScaledVector(L, 2.4).add(new THREE.Vector3(0, 4.5, 0)); Cover.k.target.position.copy(p);
+  Cover.rim.position.copy(p).addScaledVector(v, -5).addScaledVector(L, -2).add(new THREE.Vector3(0, 3, 0)); Cover.rim.target.position.copy(p);
+  Cover.r.setSize(w, h, false); Cover.r.toneMappingExposure = renderer.toneMappingExposure * 1.25; Cover.r.setClearColor(0x000000, 0);
+  const par = player.group.parent; Cover.sc.add(player.group); player.group.updateMatrixWorld(true); Cover.r.render(Cover.sc, cm); if (par) par.add(player.group);
+  return Cover.r.domElement; }
+// 배경 그림을 못 받았을 때만 쓰는 쇼장(그림으로 그림): 어두운 객석 · 무대 바닥 · 위에서 떨어지는 조명
+function coverRunway(g, W, H) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#09090d'); bg.addColorStop(.5, '#16121b'); bg.addColorStop(1, '#0c0a0e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const wall = g.createRadialGradient(W * .5, H * .36, 10, W * .5, H * .36, W * .55); wall.addColorStop(0, 'rgba(255,214,170,.35)'); wall.addColorStop(1, 'rgba(255,214,170,0)'); g.fillStyle = wall; g.fillRect(0, 0, W, H);
+  const vy = H * .44; g.beginPath(); g.moveTo(W * .43, vy); g.lineTo(W * .57, vy); g.lineTo(W * 1.08, H); g.lineTo(-W * .08, H); g.closePath(); const fl = g.createLinearGradient(0, vy, 0, H); fl.addColorStop(0, '#3a3036'); fl.addColorStop(1, '#6b5a5e'); g.fillStyle = fl; g.fill();
+  g.save(); g.globalCompositeOperation = 'lighter'; const cone = g.createLinearGradient(0, 0, 0, H * .9); cone.addColorStop(0, 'rgba(255,240,220,.16)'); cone.addColorStop(1, 'rgba(255,240,220,0)'); g.fillStyle = cone; g.beginPath(); g.moveTo(W * .46, 0); g.lineTo(W * .54, 0); g.lineTo(W * .78, H * .92); g.lineTo(W * .22, H * .92); g.fill(); g.restore(); }
+function coverShot(hearts, C, no) { C = C || COVERS[coverPick()]; const p = player.group.position, f = player.face, W_ = 720, H_ = 960;
+  const a = f + (C.ang || 0), cm = new THREE.PerspectiveCamera(30, W_ / H_, 0.1, 60); cm.position.set(p.x + Math.sin(a) * C.d, p.y + 0.8, p.z + Math.cos(a) * C.d); cm.lookAt(p.x, p.y + 0.76, p.z); cm.updateMatrixWorld(true);
+  const keep = player.group.rotation.y, hk = player.head.rotation.z, lab = player.label && player.label.visible; if (lab) player.label.visible = false; player.group.rotation.y = Math.atan2(cm.position.x - p.x, cm.position.z - p.z) - 0.18;
+  const P = { ll: 0, lr: 0, alx: 0, arx: 0, alz: -0.18, arz: 0.18, hz: 0, ...COVER_POSE[C.pose] }; player.waveT = 0;
+  Object.assign(player.cur, { ll: P.ll, lr: P.lr, alx: P.alx, arx: P.arx, alz: P.alz, arz: P.arz }); player.legL.rotation.x = P.ll; player.legR.rotation.x = P.lr; player.armL.rotation.set(P.alx, 0, P.alz); player.armR.rotation.set(P.arx, 0, P.arz); player.head.rotation.z = P.hz;
+  const cc = coverCut(cm, W_, H_); player.group.rotation.y = keep; player.head.rotation.z = hk; if (lab) player.label.visible = true;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W_; cv.height = H_;
+  const name = String(new URLSearchParams(location.search).get('name') || ME.name).slice(0, 12), d = new Date(), ISSUE = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][d.getMonth()] + ' ' + d.getFullYear() + (no ? ' · No.' + no : '');
+  const T = (s, x, y, font, col, al) => { g.font = font; g.fillStyle = col || '#fff'; g.textAlign = al || 'left'; g.fillText(s, x, y); };
+  const fit = (s, font, max) => { g.font = font; while (g.measureText(s).width > max && s.length > 4) s = s.slice(0, -2) + '…'; return s; };
+  const sp = s => s.split('').join(' '), soft = on => { g.shadowColor = on ? 'rgba(0,0,0,.45)' : 'transparent'; g.shadowBlur = on ? 14 : 0; };
+  const mast = (x, y, size, col) => { g.font = `700 ${size}px ${DID}`; const m = g.measureText('knitup').width; if (m > W_ * .9) size = size * W_ * .9 / m; T('knitup', x, y, `700 ${size}px ${DID}`, col, 'center'); };
+  // 합성: 배경 → 아바타 둘레 빛 → 제호 → 바닥 반사·그림자 → 아바타 → 반짝이·눈발 → 글
+  const o = { th: .53, fy: .79, refl: .22, glow: '255,214,150', mc: '#F3E3C3', ac: '#E8C27A', spk: 9, snow: 0, ...C.o }, BG = Cover.bg[C.bg];
+  if (BG && BG.complete && BG.naturalWidth) g.drawImage(BG, 0, 0, W_, H_); else coverRunway(g, W_, H_);
+  { const cw2 = cc.width, ch2 = cc.height; let bx0 = cw2, by0 = ch2, bx1 = 0, by1 = 0;
+    const tc = document.createElement('canvas'); tc.width = cw2; tc.height = ch2; const tg = tc.getContext('2d'); tg.drawImage(cc, 0, 0); const dt = tg.getImageData(0, 0, cw2, ch2).data;
+    for (let y = 0; y < ch2; y += 2) for (let x = 0; x < cw2; x += 2) if (dt[(y * cw2 + x) * 4 + 3] > 40) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+    const th = H_ * o.th, k = th / Math.max(1, by1 - by0), dw = (bx1 - bx0) * k, dx = W_ / 2 - dw / 2, dy = H_ * o.fy - th;
+    const glowA = g.createRadialGradient(W_ / 2, dy + th * .45, 20, W_ / 2, dy + th * .45, th * .75); glowA.addColorStop(0, `rgba(${o.glow},.35)`); glowA.addColorStop(1, `rgba(${o.glow},0)`); g.fillStyle = glowA; g.fillRect(0, 0, W_, H_);
+    soft(1); if (o.mf) { let fs = o.ms || 200; const F = sz => `${o.mst || ''} ${o.mw || 400} ${sz}px ${o.mf}`; g.font = F(fs); const mw = g.measureText('knitup').width; if (mw > W_ * .9) fs *= W_ * .9 / mw; T('knitup', W_ / 2, o.my || 198, F(fs), o.mc, 'center'); } else mast(W_ / 2, 198, 228, o.mc); soft(0);
+    if (!o.mf) { g.save(); g.globalCompositeOperation = 'lighter'; mast(W_ / 2, 198, 228, 'rgba(255,220,160,.18)'); g.restore(); }
+    soft(1); T(sp(ISSUE), 50, 240, `600 14px ${SF}`, o.mc); soft(0);
+    if (bx1 > bx0) {
+      g.save(); g.translate(0, (dy + th) * 2); g.scale(1, -1); g.globalAlpha = o.refl; g.drawImage(tc, bx0, by0, bx1 - bx0, by1 - by0, dx, dy, dw, th); g.restore();
+      const fade = g.createLinearGradient(0, dy + th, 0, dy + th * 1.45); fade.addColorStop(0, 'rgba(10,8,12,0)'); fade.addColorStop(1, 'rgba(10,8,12,.85)'); g.fillStyle = fade; g.fillRect(0, dy + th, W_, H_);
+      g.save(); g.translate(W_ / 2, dy + th - 4); g.scale(1, .16); const sh = g.createRadialGradient(0, 0, 4, 0, 0, dw * .7); sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.beginPath(); g.arc(0, 0, dw * .7, 0, 7); g.fill(); g.restore();
+      g.save(); g.shadowColor = 'rgba(255,205,130,.55)'; g.shadowBlur = 34; g.drawImage(tc, bx0, by0, bx1 - bx0, by1 - by0, dx, dy, dw, th); g.restore(); }
+    g.save(); g.globalCompositeOperation = 'lighter'; let sd = 11; const R = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < o.spk; i++) { const x = W_ * (.12 + R() * .76), y = H_ * (.3 + R() * .5), rr = 10 + R() * 22; if (Math.abs(x - W_ / 2) < dw * .62 && y > dy - 20 && y < dy + th + 20) continue;
+      const q = g.createRadialGradient(x, y, 0, x, y, rr); q.addColorStop(0, 'rgba(255,250,235,1)'); q.addColorStop(.25, 'rgba(255,225,170,.6)'); q.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,240,210,.75)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - rr * 1.8, y); g.lineTo(x + rr * 1.8, y); g.moveTo(x, y - rr * 1.8); g.lineTo(x, y + rr * 1.8); g.stroke(); }
+    g.restore(); }
+  if (o.snow) { let sd2 = 5; const R2 = () => (sd2 = (sd2 * 1664525 + 1013904223) >>> 0) / 4294967296; for (let i = 0; i < o.snow; i++) { const x = R2() * W_, y = R2() * H_, rr = .8 + R2() * R2() * 4; g.fillStyle = `rgba(255,255,255,${.35 + R2() * .55})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); } }
+  // 글: COVER STAR + 닉네임 · 입은 작품(상의 먼저) · 도안·실 · 그 작품의 완성작품 인증 글(없으면 그 줄을 비움 — 예시 문장을 넣지 않는다) · 앱 소개. 사는 동네·누적 기록은 넣지 않는다
+  const it = Object.values(S.worn).map(id => id && I[id]).filter(Boolean), top = it.find(x => x.kind === 'top') || it[0], note = top && top.note ? String(top.note).replace(/\s+/g, ' ').trim() : '';
+  const bt = g.createLinearGradient(0, H_ - 300, 0, H_); bt.addColorStop(0, 'rgba(8,6,10,0)'); bt.addColorStop(1, 'rgba(8,6,10,.82)'); g.fillStyle = bt; g.fillRect(0, H_ - 300, W_, 300);
+  soft(1); T('COVER STAR', 50, 330, `700 15px ${SF}`, o.ac); T(name, 50, 384, `800 50px ${KF}`, '#fff');
+  const up = note ? 0 : 36;   // 인증 글이 없으면 작품 이름·도안 줄을 그만큼 내려 빈 줄이 남지 않게
+  if (top) { T(fit(top.name, `700 38px "Gowun Batang",${KF}`, W_ - 100), 50, H_ - 186 + up, `700 38px "Gowun Batang",${KF}`, '#F3E3C3'); const sub = [top.maker ? '도안 ' + top.maker : '', top.yarn || ''].filter(Boolean).join(' · '); if (sub) T(fit(sub, `600 18px ${KF}`, W_ - 100), 50, H_ - 150 + up, `600 18px ${KF}`, 'rgba(255,255,255,.82)'); }
+  if (note) T(fit('“' + note + '”', `500 21px ${KF}`, W_ - 100), 50, H_ - 108, `500 21px ${KF}`, '#fff');
+  soft(0); g.fillStyle = o.ac; g.fillRect(50, H_ - 74, W_ - 100, 1.5);
+  T('뜨개동네', 50, H_ - 40, `800 20px ${KF}`, o.ac); T('직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr', W_ - 50, H_ - 40, `500 16px ${KF}`, 'rgba(255,255,255,.8)', 'right');
+  return cv.toDataURL('image/jpeg', 0.92); }
+// 표지로 할 수 있는 일: 커뮤니티에 올리기(앱 안 — 앱의 글쓰기 화면을 사진·글이 든 채로 엶, 올리기는 회원이 누름) · 저장·공유(기기의 공유 창, 없으면 파일로 받기)
+const coverCan = { post: () => { try { return window.parent !== window && typeof window.parent.townPost === 'function'; } catch (e) { return false; } }, share: () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } } };
+ACT.coverPost = () => { if (!Cover.url || !coverCan.post()) return; closeSheet(); try { window.parent.townPost(Cover.url, Cover.text); } catch (e) { toast('글쓰기를 열지 못했어요'); } };
+ACT.coverSave = async () => { if (!Cover.url) return; try { const blob = await (await fetch(Cover.url)).blob(), file = new File([blob], 'knitup_cover.jpg', { type: 'image/jpeg' });
+    if (window.KnNative && window.KnNative.saveImage) { const r = window.KnNative.saveImage(Cover.url.split(',')[1]); if (r) { if (r === 'saved') toast('사진첩에 저장했어요'); return; } }   // Android 앱: 사진첩에 바로 저장(옛 Android 는 공유 창)
+    if (coverCan.share()) { await navigator.share({ files: [file] }); return; }
+    const u = URL.createObjectURL(blob), el = document.createElement('a'); el.href = u; el.download = 'knitup_cover.jpg'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('사진을 저장했어요');
+  } catch (e) { if (!e || e.name !== 'AbortError') toast('저장하지 못했어요 — 화면을 캡처해 주세요'); } };
 
 // ---------- 버튼
 $('coin').onclick = () => openCharge(); $('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
@@ -545,4 +656,4 @@ function authorCafe(A) {
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
-window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT };
+window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT, coverShot, coverReady, COVERS };

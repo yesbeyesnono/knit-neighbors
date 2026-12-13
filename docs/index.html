@@ -541,6 +541,13 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 .top{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 #v-compose .top{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 #v-comm .subtabs{top:env(safe-area-inset-top,0px)}
+/* 홈: 아래로 내리면 맨 윗줄(제목·검색·마이)이 숨고, 위로 조금만 올리면 바로 다시 나온다(2026-12-12 대표 [이정표 #7], commHead) */
+#v-comm>.top{position:sticky;top:0;z-index:7;transition:transform .22s ease;will-change:transform}
+#v-comm.hup>.top{transform:translateY(-102%)}
+#v-comm.hfix .subtabs{top:calc(var(--commH,0px) + 6px);transition:top .22s ease}
+#v-comm.hfix.hup .subtabs{top:env(safe-area-inset-top,0px)}
+#myTop{transition:transform .22s ease,opacity .22s ease}
+body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-events:none}
 .filters{top:0}   /* 지도는 머리(.top) 아래에 있어 노치 여백을 또 주면 칩 위가 비어 보임 */
 .mapempty{top:70px}
 .slides{padding-top:env(safe-area-inset-top,0px)}
@@ -2112,6 +2119,8 @@ async function wideSide(force){ const el=$('#wideSide'); if(!WIDE || !el || !MQ3
   }catch(e){ el.innerHTML=''; } }
 if(WIDE){ const wc=document.getElementById('wideCss'); if(wc) wc.media='all'; [MQW,MQ2,MQ3].forEach(m=>m.addEventListener('change',()=>{ navApply(); if(view){ show(view); if(view==='comm') wideSide(true); } })); navApply(); }
 async function townWorks(){ try{ if(!me) return; const { data:ps } = await sb.from('posts').select('photos,work_id').eq('author_id', me.id).is('parent_id', null).is('archived_at', null).not('work_id','is',null).order('created_at',{ascending:false}).limit(30); const ids=(ps||[]).map(p=>p.work_id); let ok=new Set(); if(ids.length){ const { data:ws } = await sb.from('works').select('id,review_status').in('id', ids); ok=new Set((ws||[]).filter(w=>!w.review_status||w.review_status==='approved').map(w=>w.id)); } if(window.KN_TOWN_ME) window.KN_TOWN_ME.works=(ps||[]).filter(p=>ok.has(p.work_id)&&(p.photos||[]).length).map(p=>p.photos[0]).slice(0,13); }catch(e){} }   // 뜨개 마을의 내 집 벽에 걸 사진: 승인된 내 인증 작품만(내 화면에만 — 다른 회원에게 보내지 않는다)
+// 뜨개 마을의 런웨이 표지를 커뮤니티 글로: 글쓰기 화면을 사진·글이 든 채로 연다(올리기는 회원이 누름)
+async function townPost(url, text){ try{ if(!me || typeof url!=='string' || !url.startsWith('data:image/')) return; const blob=await (await fetch(url)).blob(); await openCompose('post'); await pickPhotos([new File([blob], 'knitup_cover.jpg', { type:'image/jpeg' })], 's'); const t=$('#sText'); if(t && !t.value) t.value=String(text||'').slice(0,200); }catch(e){ toast('글쓰기를 열지 못했어요'); } }
 function townOpen(){ setTimeout(townWorks, 0); const f=$('#townFrame'); if(!f || f.dataset.on) return; f.dataset.on='1'; window.KN_TOWN_ME={ name:(myProfile&&myProfile.nickname)||'나', level:Math.max((myProfile&&myProfile.level_knit)||0, (myProfile&&myProfile.level_crochet)||0), dong:(myProfile&&myProfile.dong_name)||'', test:!!(myProfile&&myProfile.is_test), author:!!(myProfile&&myProfile.is_author), homeReg:(c=>c==='50'?'jeju':(c==='42'||c==='51')?'gangneung':'seoul')(String((myProfile&&myProfile.dong_code)||'').slice(0,2)) }; window.KN_TOWN_SB=sb; f.src='town/index.html?app=1'; }   // KN_TOWN_SB: 함께 뜨기 카메라의 연결 신호(Realtime)
 
 // ============ 온보딩 ============
@@ -3586,7 +3595,7 @@ async function openLink(l){
     if(l.type==='pattern') return typeof openPattern==='function' ? openPattern(l.id) : go('comm');
     if(l.type==='class'||l.type==='class_manage'){ const { data:p } = await sb.from('shop_posts').select('id,shop_id,author_id').eq('id', l.id).single(); if(!p) return go('comm'); if(p.shop_id) await openShop(p.shop_id); else { myTab='classes'; if(p.author_id===me.id) goMy('thread','classes'); else { await openProfile(p.author_id); const b=document.querySelector('#profTabs [data-t="classes"]'); if(b) b.click(); } } if(l.type==='class_manage') setTimeout(()=>openClassApplicants(l.id), 400); return; }
     if(l.type==='profile'){ if(l.id===me.id){ return goMy(l.tab?'thread':'dash', l.tab); } await openProfile(l.id); if(l.tab){ const b=document.querySelector('#profTabs [data-t=+l.tab+]'); if(b) b.click(); } return; }
-    if(l.type==='view'){ const v=l.view; if(/^[0-9a-f-]{36}$/.test(String(l.room||''))) return openRoom(l.room);   /* 온라인 함뜨 알림: 그 대화방으로(옛 앱은 채팅 목록까지) */ if(v==='skills') return openSkills(); if(v==='supporters') return openSupporters(); if(v==='stash') return openStash(); if(v==='orders') return openMyOrders(); if(v==='settlement') return openSettlement(); if(v==='store') return openStore(); if(v==='cert') return openCert(); if(v==='diary'){ if(/^[0-9a-f-]{36}$/.test(String(l.id||''))) return klGoNext(l.id); return klOpenPick('new'); }   /* 지기의 이어 쓰기 권유(schema 214): 그 일기의 기록 쓰기로 바로 */ if(v==='author') return openAuthorApply(); if(v==='wave'){ await go('my'); return toggleWave(); } if(v==='hub') return openHub('guide'); if(v==='meets') return questMeet(); if(v==='support') return openSupportRoom(); if(v==='author_page') return (myProfile&&myProfile.is_author)?openAuthorPageEdit():openSupportRoom(); if(v==='shop_edit') return myShop?openShopEdit():openSupportRoom(); if(v==='shopclaim') return openShopClaim(); if(v==='events') return go('comm'); if(v==='certguide') return openCertGuide(); if(v==='ddeuchin'){ await loadEvents(); return ddOn()?openDdeuchin():go('comm'); } if(v==='comm' && ['rank','all','meet','work','dong','friends'].includes(l.tab)){ commFilter=l.tab; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===l.tab)); return go('comm'); }   /* 커뮤니티의 탭까지 바로(1.0.13~ — 옛 앱은 커뮤니티까지만) */ if(['map','comm','chats','my'].includes(v)) return go(v); }
+    if(l.type==='view'){ const v=l.view; if(/^[0-9a-f-]{36}$/.test(String(l.room||''))) return openRoom(l.room);   /* 온라인 함뜨 알림: 그 대화방으로(옛 앱은 채팅 목록까지) */ if(v==='skills') return openSkills(); if(v==='supporters') return openSupporters(); if(v==='stash') return openStash(); if(v==='orders') return openMyOrders(); if(v==='settlement') return openSettlement(); if(v==='store') return openStore(); if(v==='cert') return openCert(); if(v==='diary'){ if(/^[0-9a-f-]{36}$/.test(String(l.id||''))) return klGoNext(l.id); return klOpenPick('new'); }   /* 지기의 이어 쓰기 권유(schema 215): 그 일기의 기록 쓰기로 바로 */ if(v==='author') return openAuthorApply(); if(v==='wave'){ await go('my'); return toggleWave(); } if(v==='hub') return openHub('guide'); if(v==='meets') return questMeet(); if(v==='support') return openSupportRoom(); if(v==='author_page') return (myProfile&&myProfile.is_author)?openAuthorPageEdit():openSupportRoom(); if(v==='shop_edit') return myShop?openShopEdit():openSupportRoom(); if(v==='shopclaim') return openShopClaim(); if(v==='events') return go('comm'); if(v==='certguide') return openCertGuide(); if(v==='ddeuchin'){ await loadEvents(); return ddOn()?openDdeuchin():go('comm'); } if(v==='comm' && ['rank','all','meet','work','dong','friends'].includes(l.tab)){ commFilter=l.tab; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===l.tab)); return go('comm'); }   /* 커뮤니티의 탭까지 바로(1.0.13~ — 옛 앱은 커뮤니티까지만) */ if(['map','comm','chats','my'].includes(v)) return go(v); }
   }catch(e){}
   return openSupportRoom();
 }
@@ -4360,6 +4369,13 @@ const AUTHOR_SEL = 'author:profiles!posts_author_id_fkey(id,nickname,avatar_url,
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.min(160, t.scrollHeight)+'px'; }
 function updateCnt(){ const n=$('#cText').value.length; $('#cCnt').textContent = n>400 ? n+'/500' : ''; }
 $('#commTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; commFilter=b.dataset.f; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x===b)); if($('#fnStrip')) $('#fnStrip').hidden=true; if($('#frRec')) $('#frRec').hidden=true; loadFeed(); };
+(function commHead(){ const v=$('#v-comm'), t=v&&v.querySelector(':scope>.top'); if(!t) return; let last=0, up=0;
+  const set=h=>{ if(v.classList.contains('hup')===h) return; v.classList.toggle('hup', h); document.body.classList.toggle('hup', h); };
+  v.addEventListener('scroll', ()=>{ const y=v.scrollTop, H=t.offsetHeight, d=y-last; last=y;
+    v.style.setProperty('--commH', H+'px'); v.classList.toggle('hfix', y>H);   /* 윗줄이 제자리를 벗어난 뒤에만 탭 줄이 그 아래에 붙는다 */
+    if(y<=H){ up=0; return set(false); }
+    if(d>0){ up=0; if(d>2) set(true); } else if(d<0){ up-=d; if(up>=6) set(false); }   /* 위로 6px 만 올려도 */
+  }, { passive:true }); })();
 bindTabSwipe('#v-comm', '#commTabs');   // 커뮤니티 탭도 좌우 스와이프(2026-09-28 대표 지시)
 async function openComm(){ $('#cboxAva').innerHTML = avatar(myProfile||{}); $('#cboxName').textContent = myProfile?.nickname||''; loadTech(); loadFeed(); }
 async function friendIds(){ const rows=await fetchFriendships(); return rows.filter(r=>r.status==='accepted').map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id); }
