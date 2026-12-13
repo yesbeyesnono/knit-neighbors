@@ -192,8 +192,7 @@ export function buildWorld(scene, DATA) {
     // 빛 커튼: 간판 둘레로 흘러내리는 금빛 전구 줄
     for (let i = 0; i <= 26; i++) { const x = -5.2 + i * 0.4, side = Math.abs(x) > 4.5; for (let k = 0; k < (side ? 13 : 3); k++) { const y = side ? 5.95 - k * 0.4 : (k < 2 ? 5.95 - k * 0.22 : 1.2 - (i % 2) * 0.24); add(new THREE.SphereGeometry(0.06, 6, 5), gM[(i + k) % 2], g, x, y, 2.06, false); } }
     for (let i = 0; i < 20; i++) for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.11, 10, 8), gM[i % 2], g, sx * 1.42, 0.58, -2.8 - i * 0.5, false);
-    // 전구 아치 넷 · 금빛 기둥과 붉은 줄
-    for (let k = 0; k < 3; k++) { const z = -4.4 - k * 3.3, ar = add(new THREE.TorusGeometry(4.0, 0.07, 8, 44, Math.PI), gold, g, 0, 0.1, z, false); for (let b = 0; b <= 26; b++) { const a = b / 26 * Math.PI; add(new THREE.SphereGeometry(0.09, 8, 6), gM[(b + k) % 2], g, Math.cos(a) * 4.0, 0.1 + Math.sin(a) * 4.0, z - 0.09, false); } }
+    // 금빛 기둥과 붉은 줄(전구 아치는 뺌 — 2026-12-13 대표)
     for (const sx of [-1, 1]) for (let k = 0; k < 5; k++) { const z = -2.9 - k * 2.6 + 1.3; if (k) { add(new THREE.CylinderGeometry(0.05, 0.07, 1.0, 8), gold, g, sx * 2.05, 0.5, z, false); add(new THREE.SphereGeometry(0.1, 10, 8), gold, g, sx * 2.05, 1.05, z, false); }
       if (k && k < 4) { const rp = add(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 6), std('#B3121F', { roughness: 0.9 }), g, sx * 2.05, 0.86, z - 1.3, false); rp.rotation.x = Math.PI / 2; } }
     W.update.push(t => { const k = 0.5 + 0.5 * Math.sin(t * 3.2); gA.emissiveIntensity = 1.2 + 2.2 * k; gB.emissiveIntensity = 1.2 + 2.2 * (1 - k); });
