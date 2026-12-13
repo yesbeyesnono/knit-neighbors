@@ -1223,6 +1223,15 @@ body.kb #nav{display:none!important}
 #app:has(.view.on.cov:not(.solid))::before{background:transparent}
 .nl,.nvhead,#wideSide,#chatPh{display:none}
 /* 온라인 함뜨(Lab — 시안 friend_knit_v6 · notice_v1 A · report_v1) */
+#invBtn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}#invBtn[hidden]{display:none}#invBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#msgs .sday.inv{font-size:12px;padding:5px 12px;text-align:center;max-width:88%;line-height:1.4;border-radius:14px}
+/* 뜨친 초대하기(시안 group_invite_v2) */
+.invpg{margin:0 -16px;display:flex;flex-direction:column;min-height:100%}.invpg .srin{margin:10px 16px 6px;border-color:transparent;background:var(--chip);border-radius:12px}.invpg .srin input{flex:1;border:0;background:none;box-shadow:none;margin:0;padding:11px 0;font:inherit;font-size:1rem;min-width:0;outline:0}
+.invpk{display:flex;gap:10px;padding:6px 16px 8px;overflow-x:auto}.invpk:empty{display:none}.invpk button{flex:none;width:56px;border:0;background:none;padding:0;font:inherit;font-size:.72rem;font-weight:700;color:var(--color-text);text-align:center;position:relative;cursor:pointer}.invpk button .ava{margin:0 auto 3px}.invpk button i{position:absolute;top:-3px;right:3px;width:18px;height:18px;border-radius:50%;background:var(--color-primary-dark);color:#fff;font-style:normal;font-size:.7rem;display:grid;place-items:center}.invpk button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invlbl{font-size:.75rem;font-weight:800;color:var(--color-text-muted);padding:9px 16px 3px;background:rgba(34,54,42,.04)}
+.invrow{display:flex;align-items:center;gap:11px;padding:9px 16px;background:var(--color-surface);border-bottom:1px solid var(--line);cursor:pointer}.invrow .tx{flex:1;min-width:0;font-weight:700}.invrow .tx span{display:block;font-size:.75rem;color:var(--color-text-muted);font-weight:400}.invrow .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);position:relative}.invrow.on .ck{background:var(--color-primary);border-color:var(--color-primary)}.invrow.on .ck::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.invrow.in{opacity:.5}.invrow.in em{font-style:normal;font-size:.75rem;font-weight:700;color:var(--color-text-muted)}
+.invfoot{position:sticky;bottom:-28px;margin-top:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.invfoot .btn:disabled{opacity:.45}
 #kdBtn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}#kdBtn[hidden]{display:none}#kdBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .kdah{margin:2px 0 2px;font-size:1.05rem;color:var(--color-primary-dark)}.kdas{font-size:.8rem;color:var(--color-text-muted);margin-bottom:12px}
 .kdop{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--color-primary-light);background:var(--color-surface);border-radius:14px;padding:14px 12px;margin-bottom:10px;font:inherit;color:var(--color-primary-dark);cursor:pointer}
@@ -1436,7 +1445,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}
 
   <!-- 채팅방 -->
   <section class="view" id="v-room">
-    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="kdBtn" onclick="kdAsk()" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>온라인 함뜨</button><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
+    <div class="top"><button class="back" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="roomTitle"></h1><span class="mbadge" id="roomBadge" hidden>모임</span><span style="flex:1"></span><button class="btn sm o" id="kdBtn" onclick="kdAsk()" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>온라인 함뜨</button><button class="btn sm o" id="invBtn" onclick="openInvite()" hidden></button><button class="btn sm o" id="meetInfoBtn" onclick="openMeetInfo()" hidden><i class="ico" data-ico="location"><b>📍</b></i> 모임 정보</button></div>
     <div class="roomstrip" id="roomStrip" onclick="openMeetInfo()" hidden></div>
     <div id="kdBar" onclick="kdGuide()" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5.500 8.500c4 1.200 9 1.200 13 0M4.500 13c5 2 10 2 15 0M9 4.600c-1 5-1 10 1 14.800M15 4.600c1 5 1 10-1 14.800"/></svg><div><b>온라인 함뜨가 생겼어요</b>만나기 전에 온라인으로 먼저 떠 보세요</div><button type="button" aria-label="닫기" onclick="kdBarX(event)">✕</button></div>
     <div class="msgs" id="msgs"></div>
@@ -4099,21 +4108,29 @@ async function openRoom(id){
   chatThemeApply(); chatThemeLoad();
   if(['comm','my','profile','map','chats','post'].includes(view)) roomBack=view;
   roomId=id; closeSheet();
-  const { data:r } = await sb.from('rooms').select('id,kind,title,created_by, room_members(profile_id, profiles(id,nickname,avatar_url))').eq('id',id).single();
+  let { data:r } = await sb.from('rooms').select('id,kind,title,created_by,inquiry, room_members(profile_id,joined_at,left_at, profiles(id,nickname,avatar_url))').eq('id',id).single();
+  if(!r) ({ data:r } = await sb.from('rooms').select('id,kind,title,created_by, room_members(profile_id, profiles(id,nickname,avatar_url))').eq('id',id).single());
   if(!r) return toast('방을 열 수 없어요');
   roomInfo=r; const others=r.room_members.map(m=>m.profiles).filter(p=>p&&p.id!==me.id);
   supMode = isSupportRoom(r) && me.id!==SUPPORT_ID; supDay=''; supNewEl=null; supWaitOff(); $('#msgs').classList.toggle('sup', supMode);
   $('#roomTitle').textContent = r.kind==='direct'?(others[0]?.nickname||'채팅'):(r.title||others.map(p=>p.nickname).join(', ')); if(supMode) $('#roomTitle').insertAdjacentHTML('beforeend','<span class="supai">AI</span>');
-  roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true; $('#kdBtn').hidden=true; $('#kdBar').hidden=true; kdInfo=null; clearInterval(kdTimer);
-  if(r.kind==='group') sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(roomMeetup.starts_at))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||r.room_members.length}명`; });
+  roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true; $('#kdBtn').hidden=true; $('#kdBar').hidden=true; kdInfo=null; clearInterval(kdTimer); $('#invBtn').hidden=true; roomPlain=false;
+  let mtP=null; if(r.kind==='group') mtP=sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(roomMeetup.starts_at))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||r.room_members.length}명`; });
   show('room');
   let mq = sb.from('messages').select('*').eq('room_id',id); const leftAt = myRoomState[id]?.left_at; if(leftAt) mq = mq.gt('created_at', leftAt);   // 나갔던 방은 그 뒤의 대화만
+  /* 뜨친 초대(schema 216): 일반 단체방(모임·클래스·문의 방 아님)과 뜨친과의 1:1 방에 [참여자 N]. 나중에 초대받은 분은 들어온 뒤의 대화부터 본다 */
+  if(!r.inquiry && !isSupportRoom(r)){ try{
+    let plain = r.kind==='direct';
+    if(r.kind==='group'){ const [, cls] = await Promise.all([mtP, sb.from('shop_posts').select('id').eq('room_id',id).limit(1)]); plain = !roomMeetup && !cls?.data?.[0]; }
+    if(roomId!==id) return;
+    if(plain){ roomPlain=true; invBtnDraw(); const mj=r.kind==='group' && r.room_members.find(m=>m.profile_id===me.id)?.joined_at; if(mj) mq = mq.gte('created_at', mj); }
+  }catch(e){} }
   const { data:msgs } = await mq.order('created_at').limit(200);
   let supRead=0; if(supMode){ try{ const { data:rm } = await sb.from('room_members').select('last_read_at').eq('room_id',id).eq('profile_id',me.id).maybeSingle(); supRead = rm?.last_read_at ? +new Date(rm.last_read_at) : 0; }catch(e){} }   // 지난번에 어디까지 봤는지(새 메시지 선)
   $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach((m,i)=>{ if(supMode && supRead && !supNewEl && i>0 && m.sender_id!==me.id && +new Date(m.created_at)>supRead){ supNewEl=document.createElement('div'); supNewEl.className='snew'; supNewEl.textContent='여기부터 새 메시지'; $('#msgs').appendChild(supNewEl); } appendMsg(m); }); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
   await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id);
   if(roomChan) sb.removeChannel(roomChan);
-  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ if(supMode){ supNewEl=null; if(p.new.sender_id!==me.id) supWaitOff(); } appendMsg(p.new); if(supMode && p.new.sender_id===me.id) supWait(!!p.new.photo_url); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).on('broadcast',{event:'sup'},()=>supWaitOff()).subscribe();
+  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ if(supMode){ supNewEl=null; if(p.new.sender_id!==me.id) supWaitOff(); } if(p.new.card?.type==='invite') roomMemReload(id); appendMsg(p.new); if(supMode && p.new.sender_id===me.id) supWait(!!p.new.photo_url); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).on('broadcast',{event:'sup'},()=>supWaitOff()).subscribe();
   chatDot(); chatWarns(id);
 }
 // 채팅 안전 점검(schema 96): 기계가 위험 신호를 찾은 메시지 아래에, 받는 사람에게만 주의 문구를 작게 붙인다(보낸 사람에게는 안 보임). 점검이 꺼져 있으면 아무것도 안 옴
@@ -4124,6 +4141,7 @@ const GUIDE_URL=/^https:\/\/app\.knitup\.co\.kr\/[a-z0-9-]+\.html$/;
 function guideCard(el){ const u=el.dataset.u||''; if(!GUIDE_URL.test(u)) return; if(isNative) CAP.Plugins.Browser.open({ url:u }); else window.open(u,'_blank','noopener'); }
 function nameOf(uid){ const m=roomInfo?.room_members.find(m=>m.profile_id===uid); return m?.profiles?.nickname||'알 수 없음'; }
 function appendMsg(m){
+  if(m.card?.type==='invite' && m.body && !supMode){ const s=document.createElement('div'); s.className='sday inv'; s.textContent=m.body; $('#msgs').appendChild(s); return; }   /* 초대 안내 줄(schema 216) */
   const mine=m.sender_id===me.id; const el=document.createElement('div'); el.className='bub'+(mine?' me':''); if(m.id!=null) el.dataset.mid=m.id;
   let body = m.body?(supMode?supText(m.body,!mine):esc(m.body)):''; if(m.place) body += `<div>${ico('location')} ${esc(m.place.name)}${m.place.address?`<div class="muted">${esc(m.place.address)}</div>`:''}</div>`; if(m.photo_url){ body+=`<img class="chatph" alt="" onclick="openPhoto(this.src)">`; if(!m.body) el.classList.add('ph'); }
   if(m.card?.type==='supporters') body += `<div class="card-btns"><button onclick="joinSupporters()">시작하기</button><button class="o" onclick="openSupporterIntro()">자세히 보기</button></div>`; else if(m.card?.type==='supporters_full') body += `<div class="card-btns"><button onclick="joinWaitlist()">2기 알림 신청</button></div>`; else if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')) body += `<div class="card-btns"><button data-u="${esc(m.card.url)}" onclick="guideCard(this)">${esc(m.card.label||'안내 보기')}</button></div>`; else if(m.card?.type==='go' && SUP_GO.includes(m.card.view)) body += `<div class="card-btns"><button data-v="${esc(m.card.view)}" data-id="${esc(m.card.id||'')}" onclick="supGo(this)">${esc(m.card.label||'바로 가기')}</button></div>`;   /* 지기 AI 답의 바로 가기 버튼(1.0.16~) */
@@ -4354,6 +4372,40 @@ async function createGroup(){
   const r2 = await sb.from('room_members').insert(ids.map(id=>({room_id:room.id,profile_id:id})));
   if(r2.error) return toast('초대 실패: '+r2.error.message);
   toast('단체방을 만들었어요'); openRoom(room.id);
+}
+// 대화방에 뜨친 더 초대하기(2026-12-13 대표 확정 시안 group_invite_v2, schema 216 room_invite): 방에 있는 누구나 자기 뜨친을 · 1:1 방에서 초대하면 새 단체방
+let roomPlain=false, invSel=new Set(), invRows=[], invQ='', invBusy=false;
+function roomActive(){ return (roomInfo?.room_members||[]).filter(m=>!m.left_at && m.profiles); }
+function invBtnDraw(){ const b=$('#invBtn'); if(!b || !roomPlain || !roomInfo) return; b.hidden=false; b.innerHTML=`<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M19 8v6M16 11h6"/></svg>참여자 ${roomActive().length}`; }
+async function roomMemReload(id){ try{ const { data } = await sb.from('room_members').select('profile_id,joined_at,left_at, profiles(id,nickname,avatar_url)').eq('room_id', id); if(data && roomId===id && roomInfo){ roomInfo.room_members=data; invBtnDraw(); } }catch(e){} }
+async function openInvite(){
+  if(!roomInfo || !roomPlain) return; const rid=roomId; invSel=new Set(); invQ=''; invRows=[];
+  openSub('뜨친 초대하기', `<div class="invpg"><div class="srin">${SVG_SEARCH}<input id="invQ" maxlength="20" placeholder="뜨친 닉네임 검색" autocomplete="off" autocorrect="off" enterkeyhint="search" oninput="invQ=this.value.trim();invDraw()"></div><div class="invpk" id="invPk"></div><div id="invList"><div class="empty">불러오는 중…</div></div><div class="invfoot"><button class="btn" id="invGo" onclick="invSend()" disabled>초대할 뜨친을 골라 주세요</button></div></div>`);
+  const [fr, rooms] = await Promise.all([fetchFriendships(), fetchRooms(true).catch(()=>[])]); if(roomId!==rid || !$('#invList')) return;
+  const last={}; (rooms||[]).forEach(r=>{ if(r.kind==='direct' && r.others?.[0] && r.messages?.[0]) last[r.others[0].id]=r.messages[0].created_at; });
+  invRows=fr.filter(f=>f.status==='accepted').map(f=>f.requester_id===me.id?f.addressee:f.requester).filter(p=>p && p.id!==SUPPORT_ID).map(p=>({ id:p.id, nickname:p.nickname||'', avatar_url:p.avatar_url, last:last[p.id]||null }));
+  if(roomInfo.kind==='direct' && !roomInfo.room_members.some(m=>m.profile_id!==me.id && invRows.some(p=>p.id===m.profile_id))){ closeSub(); return toast('뜨친과의 대화방에서만 초대할 수 있어요'); }
+  invDraw();
+}
+function invDraw(){ const box=$('#invList'); if(!box) return; const inIds=new Set(roomActive().map(m=>m.profile_id)), q=invQ.toLowerCase();
+  const can=invRows.filter(p=>!inIds.has(p.id) && (!q || p.nickname.toLowerCase().includes(q)));
+  const rec=can.filter(p=>p.last).sort((a,b)=>new Date(b.last)-new Date(a.last)), etc=can.filter(p=>!p.last).sort((a,b)=>a.nickname.localeCompare(b.nickname,'ko'));
+  const row=p=>`<div class="invrow${invSel.has(p.id)?' on':''}" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname)}${p.last?`<span>${ago(p.last)} 대화</span>`:''}</div><i class="ck"></i></div>`;
+  const ins=roomActive().map(m=>m.profiles).filter(p=>!q || (p.nickname||'').toLowerCase().includes(q));
+  box.innerHTML=(rec.length?`<div class="invlbl">최근 대화한 뜨친</div>`+rec.map(row).join(''):'')+(etc.length?`<div class="invlbl">${rec.length?'다른 뜨친 (가나다 순)':'뜨친 (가나다 순)'}</div>`+etc.map(row).join(''):'')
+    +(!can.length?`<div class="empty">${q?'찾는 뜨친이 없어요':invRows.length?'초대할 수 있는 뜨친이 모두 참여 중이에요':'뜨친이 생기면 초대할 수 있어요'}</div>`:'')
+    +(ins.length?`<div class="invlbl">참여 중 ${roomActive().length}명</div>`+ins.map(p=>`<div class="invrow in" data-id="${p.id}" onclick="invWho(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname||'')}${p.id===me.id?' (나)':''}</div><em>참여 중</em></div>`).join(''):'');
+  const pk=$('#invPk'); if(pk) pk.innerHTML=[...invSel].map(id=>invRows.find(p=>p.id===id)).filter(Boolean).map(p=>`<button type="button" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<i>✕</i><span>${esc(p.nickname)}</span></button>`).join('');
+  const b=$('#invGo'); if(b){ b.disabled=!invSel.size || invBusy; b.textContent=invSel.size?`${invSel.size}명 초대하기`:'초대할 뜨친을 골라 주세요'; }
+}
+function invTap(id){ if(invSel.has(id)) invSel.delete(id); else { if(invSel.size>=10) return toast('한 번에 10명까지 초대할 수 있어요'); invSel.add(id); } invDraw(); }
+function invWho(id){ if(id===me.id) return; closeSub(); openProfile(id); }
+async function invSend(){ if(!invSel.size || invBusy || !roomId) return; const rid=roomId; invBusy=true; invDraw();
+  const { data, error } = await sb.rpc('room_invite', { p_room:rid, p_ids:[...invSel] }); invBusy=false;
+  if(error){ invDraw(); return toast(error.code==='42501'?'이 대화방에서는 초대할 수 없어요':error.message.replace(/^.*?: /,'')); }
+  closeSub();
+  if(data && data!==rid){ toast('새 단체방을 만들었어요'); await loadMyRooms(); return openRoom(data); }
+  toast('초대했어요'); roomMemReload(rid);
 }
 // 모임 채팅방: 모임 정보 시트 (방에서 모임을 새로 만드는 기능은 2026-09-20 대표 지시로 삭제 — DB 함수는 남아 있음)
 let roomMeetup=null;

@@ -449,6 +449,7 @@ begin
   out := pg_temp.must_fail(out, 'notice_hamtteu_on(anon)', 'select public.notice_hamtteu_on()');   -- schema 211
   out := pg_temp.must_fail(out, 'radar_items(anon select)', 'select 1 from public.radar_items limit 1');   -- schema 210
   out := pg_temp.must_fail(out, 'radar_sources(anon select)', 'select 1 from public.radar_sources limit 1');   -- schema 210
+  out := pg_temp.must_fail(out, 'room_invite(anon)', $q$select public.room_invite(gen_random_uuid(), array[gen_random_uuid()])$q$);   -- schema 216
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
