@@ -546,7 +546,7 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 #v-comm.hup>.top{transform:translateY(-102%)}
 #v-comm.hfix .subtabs{top:calc(var(--commH,0px) + 6px);transition:top .22s ease}
 #v-comm.hfix.hup .subtabs{top:env(safe-area-inset-top,0px)}
-#myTop{transition:transform .22s ease,opacity .22s ease}
+#myTop{z-index:8;transition:transform .22s ease,opacity .22s ease}   /* 홈 윗줄(z 7)이 마이 버튼을 덮지 않게 */
 body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-events:none}
 .filters{top:0}   /* 지도는 머리(.top) 아래에 있어 노치 여백을 또 주면 칩 위가 비어 보임 */
 .mapempty{top:70px}
