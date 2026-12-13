@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기본 지도 보기 (map_basic_v1)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--color-primary-dark)}
+.wrap{max-width:420px;margin:0 auto;padding:16px 14px 28px}
+h1{font-size:19px;margin:4px 0 6px}
+p{font-size:13.5px;line-height:1.55;color:var(--color-text-muted);margin:0 0 12px}
+h2{font-size:15px;margin:20px 0 8px}
+.phone{background:var(--color-surface);border-radius:22px;overflow:hidden;border:1px solid #d9d6cb}
+.bar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700;font-size:16px}
+.bar span{font-size:12px;font-weight:500;color:var(--color-text-muted)}
+.map{height:430px}
+.upin{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);white-space:nowrap}
+.upin .lbl{background:var(--color-surface);border:1px solid var(--color-primary);color:var(--color-primary-dark);font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;margin-bottom:3px}
+.upin .face{width:34px;height:34px;border-radius:50%;background:var(--color-primary-light);border:2.5px solid var(--color-primary);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--color-primary)}
+.upin .tail{width:0;height:0;border:5px solid transparent;border-top-color:var(--color-primary);margin-top:-1px}
+.leaflet-div-icon{background:none;border:0}
+ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:var(--color-primary-dark)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>기본 지도는 이렇게 보여요</h1>
+  <p>평소 지도(구글 · 선으로 그린 모양)를 못 불러올 때 앱이 대신 띄우는 지도예요. 누구나 쓰는 공개 지도(OpenStreetMap)를 그대로 보여 줍니다. 아래는 실제로 움직이는 지도예요 — 밀고 벌려 보세요. 핀은 예시입니다.</p>
+
+  <h2>① 동네 크기 (앱을 열었을 때)</h2>
+  <div class="phone">
+    <div class="bar">뜨개동네 <span>기본 지도</span></div>
+    <div id="m1" class="map"></div>
+  </div>
+
+  <h2>② 넓게 본 모습</h2>
+  <div class="phone">
+    <div class="bar">뜨개동네 <span>기본 지도</span></div>
+    <div id="m2" class="map"></div>
+  </div>
+
+  <h2>평소 지도와 다른 점</h2>
+  <ul>
+    <li>색이 많아요 — 도로는 노랑·주황, 공원은 초록, 건물은 회색·갈색</li>
+    <li>가게·건물 이름이 지도에 그대로 적혀 있어 우리 핀이 덜 눈에 띄어요</li>
+    <li>우리 숲 그린 색과 선으로 그린 모양은 적용되지 않아요</li>
+    <li>핀·모임 카드·누르는 동작은 똑같이 돼요</li>
+  </ul>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+function pin(label){
+  return L.divIcon({className:'', iconSize:[0,0], html:'<div class="upin"><div class="lbl">'+label+'</div><div class="face">&#9679;</div><div class="tail"></div></div>'});
+}
+function make(id, zoom){
+  var c=[37.5663,126.9779];   // 서울시청 (예시 위치)
+  var m=L.map(id,{zoomControl:false,attributionControl:true,minZoom:5,maxZoom:18}).setView(c,zoom);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+  [['예시 이웃 1',0.004,0.006],['예시 이웃 2',-0.005,-0.004],['예시 공방',0.001,-0.009]].forEach(function(p){
+    L.marker([c[0]+p[1],c[1]+p[2]],{icon:pin(p[0])}).addTo(m);
+  });
+}
+make('m1',14); make('m2',11);
+</script>
+</body>
+</html>
