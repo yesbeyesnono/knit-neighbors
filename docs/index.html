@@ -541,6 +541,13 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 .top{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 #v-compose .top{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 #v-comm .subtabs{top:env(safe-area-inset-top,0px)}
+/* 홈: 아래로 내리면 맨 윗줄(제목·검색·마이)이 숨고, 위로 조금만 올리면 바로 다시 나온다(2026-12-12 대표 [이정표 #7], commHead) */
+#v-comm>.top{position:sticky;top:0;z-index:7;transition:transform .22s ease;will-change:transform}
+#v-comm.hup>.top{transform:translateY(-102%)}
+#v-comm.hfix .subtabs{top:calc(var(--commH,0px) + 6px);transition:top .22s ease}
+#v-comm.hfix.hup .subtabs{top:env(safe-area-inset-top,0px)}
+#myTop{z-index:8;transition:transform .22s ease,opacity .22s ease}   /* 홈 윗줄(z 7)이 마이 버튼을 덮지 않게 */
+body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-events:none}
 .filters{top:0}   /* 지도는 머리(.top) 아래에 있어 노치 여백을 또 주면 칩 위가 비어 보임 */
 .mapempty{top:70px}
 .slides{padding-top:env(safe-area-inset-top,0px)}
@@ -940,7 +947,7 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 .bub .card-btns{display:flex;flex-direction:column;gap:6px;margin-top:8px}.bub .card-btns button{font:inherit;font-size:.88rem;padding:9px;border-radius:10px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:600;cursor:pointer}.bub .card-btns button.o{background:var(--chip);color:var(--olive)}
 .supbadge{display:inline-block;white-space:nowrap;flex:none;font-size:.66rem;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--yarn-soft);color:var(--color-primary-dark);vertical-align:middle;margin-left:4px}
 .evstrip{display:flex;gap:10px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}.evstrip::-webkit-scrollbar{display:none}.evstrip:empty{display:none}
-.hnotice{position:relative;margin:10px 16px 4px;background:var(--chip);color:var(--chip-ink);border-radius:16px;padding:15px 16px}.hnotice b{display:block;margin:0 26px 6px 0;font-size:1rem;font-weight:700;line-height:1.42;letter-spacing:-.01em;word-break:keep-all;text-wrap:balance}.hnotice p{margin:0;font-size:.875rem;line-height:1.62;color:var(--color-text-muted);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}.hnotice p+p{margin-top:6px}.hnotice .x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:none;color:inherit;opacity:.5;font-size:.95rem;line-height:1;cursor:pointer}.hnotice[hidden]{display:none}
+#homeNotice.multi{background:none;padding:0;margin:0;border-radius:0}.hnotice.go{cursor:pointer}.hnotice{position:relative;margin:10px 16px 4px;background:var(--chip);color:var(--chip-ink);border-radius:16px;padding:15px 16px}.hnotice b{display:block;margin:0 26px 6px 0;font-size:1rem;font-weight:700;line-height:1.42;letter-spacing:-.01em;word-break:keep-all;text-wrap:balance}.hnotice p{margin:0;font-size:.875rem;line-height:1.62;color:var(--color-text-muted);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}.hnotice p+p{margin-top:6px}.hnotice .x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:none;color:inherit;opacity:.5;font-size:.95rem;line-height:1;cursor:pointer}.hnotice[hidden]{display:none}
 .evcard{flex:0 0 auto;width:min(78vw,300px);border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg,#fff);cursor:pointer}
 .evcard .ek{font-size:.72rem;font-weight:700;color:var(--acc)}.evcard b{display:block;margin:3px 0 4px;font-size:.98rem}.evcard .em{font-size:.8rem;color:var(--ink2,#6A6E73)}.evcard .es{margin-top:6px;font-size:.8rem;font-weight:600}
 .evcard.lock{opacity:.62}
@@ -1725,7 +1732,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}
 // ============ 설정 ============
 const SB_URL = 'https://api.knitup.co.kr';
 const SB_KEY = 'sb_publishable_lOC6sE1BIpj5JZPnpwPCpg_DxvVvT2y';
-const GOOGLE_MAPS_KEY = 'AIzaSyDKtumtEPLqAj25Nw5vaG0Kq_MF2wWLGNs';   // Google Cloud 콘솔 Maps JavaScript API 키. 비우면 OpenStreetMap으로 표시.
+const GOOGLE_MAPS_KEY = 'AIzaSyBKaXMfoeHvdMoKLIJc_cwgouO-qKAwRME';   // Google Cloud 콘솔 Maps JavaScript API 키. 비우면 OpenStreetMap으로 표시.
 const RADIUS_M = 5000;
 
 if(typeof supabase==='undefined'){ document.body.innerHTML='<div style="padding:40px 24px;text-align:center;font-family:sans-serif"><b>연결에 문제가 있어요</b><br><br>네트워크를 확인하고 다시 열어 주세요.<br><span style="color:#999;font-size:13px">(필수 스크립트를 불러오지 못했어요)</span></div>'; throw new Error('supabase-js not loaded'); }
@@ -1735,7 +1742,7 @@ const isNative = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 function metaEvent(name, params){ try{ const M = isNative && CAP.Plugins && CAP.Plugins.MetaEvents; if(M) M.logEvent({ name, params: params||{} }).catch(()=>{}); }catch(e){} }
 // ===== 아이콘 =====
 // 키 → 이모지(기본 표시). 디자인 이미지가 docs/icons/<key>.svg 로 들어오면 ICON_IMAGES=true 로 바꿔 일괄 교체
-const APP_VERSION = '1.0.17';
+const APP_VERSION = '1.0.18';
 const ICON_IMAGES = true;
 const EMOJI = { wave:'🙋', location:'📍', yarn:'🧶', cert:'🏅', check:'✓', close:'✕', handshake:'🤝', report:'🚩', camera:'📷', heart:'♥', reply:'💬', party:'🎉', review:'📝', group:'👥', learn:'📚', teach:'🧑‍🏫', at:'@', signal:'📶', tap:'👆', ruler:'📏' };
 function ico(k){ return `<i class="ico" data-ico="${k}"><b>${EMOJI[k]||''}</b></i>`; }
@@ -2171,6 +2178,9 @@ async function pickAvatar(file){
 }
 // Google Maps 스크립트 로더 (지도·역지오코딩 공용, 1회만 주입)
 window.gm_authFailure = ()=>{ MapAdapter.fallback('gm_authFailure'); };
+// 결제 끊김·API 꺼짐 같은 오류는 gm_authFailure 로 오지 않고 콘솔과 지도 위 경고 창으로만 온다 → 그때도 기본 지도로 넘어간다(2026-12-13 대표 — 지도 키 사고 뒤)
+(function gmErrWatch(){ const ce=console.error; console.error=function(...a){ try{ const m=/Google Maps JavaScript API error: (\w+MapError)/.exec(String(a[0]||'')); if(m) setTimeout(()=>MapAdapter.fallback(m[1]), 0); }catch(e){} return ce.apply(console, a); }; })();
+function gmErrPoll(){ [1500, 4000, 9000].forEach(t=>setTimeout(()=>{ try{ if(MapAdapter.impl!==LMap && MapAdapter.el && MapAdapter.el.querySelector('.gm-err-container,.dismissButton')) MapAdapter.fallback('gm-err-box'); }catch(e){} }, t)); }
 function loadGoogleMaps(){
   if(!GOOGLE_MAPS_KEY) return Promise.reject(new Error('no key'));
   if(window.google?.maps?.Map) return Promise.resolve();
@@ -2349,7 +2359,7 @@ const MapAdapter = {
     if(this.pending) return this.pending;   // 로그인 이벤트가 두 번 와도 지도는 한 번만 생성
     this.el = el;
     this.impl = GOOGLE_MAPS_KEY ? GMap : LMap;
-    this.pending = Promise.resolve(this.impl.init(el, center)).then(()=>{ this.ready=true; }).catch(err=>{
+    this.pending = Promise.resolve(this.impl.init(el, center)).then(()=>{ this.ready=true; if(this.impl!==LMap) gmErrPoll(); }).catch(err=>{
       console.warn('Google Maps 로드 실패, OSM으로 전환', err);
       this.impl = LMap; el.innerHTML='';
       return Promise.resolve(LMap.init(el, center)).then(()=>{ this.ready=true; });
@@ -2359,9 +2369,11 @@ const MapAdapter = {
   // Google이 키 인증 실패(허용되지 않은 referrer 등)를 알리면 같은 자리에 OSM 지도를 다시 그림
   async fallback(reason){
     if(this.impl===LMap || !this.el) return;
-    console.warn('Google Maps 인증 실패, OSM으로 전환', reason);
-    const c = (this.ready && this.impl.center()) || myProfile?._c || {lat:37.5665,lng:126.9780};
-    this.impl = LMap; this.ready=false; this.el.innerHTML='';
+    this.impl = LMap;   // 같은 오류가 겹쳐 와도 한 번만
+    try{ await this.pending; }catch(e){}   // 구글 지도를 만드는 중이면 끝난 뒤에 갈아 끼운다
+    console.warn('Google Maps 오류, 기본 지도로 전환', reason);
+    let c=null; try{ c = this.ready && GMap.center(); }catch(e){} c = c || myProfile?._c || {lat:37.5665,lng:126.9780};
+    this.ready=false; this.el.innerHTML='';
     this.pending = Promise.resolve(LMap.init(this.el, c)).then(()=>{ this.ready=true; });
     await this.pending;
     initMap.moveBound=false; if(typeof initMap==='function') initMap();
@@ -3588,7 +3600,7 @@ async function openLink(l){
     if(l.type==='pattern') return typeof openPattern==='function' ? openPattern(l.id) : go('comm');
     if(l.type==='class'||l.type==='class_manage'){ const { data:p } = await sb.from('shop_posts').select('id,shop_id,author_id').eq('id', l.id).single(); if(!p) return go('comm'); if(p.shop_id) await openShop(p.shop_id); else { myTab='classes'; if(p.author_id===me.id) goMy('thread','classes'); else { await openProfile(p.author_id); const b=document.querySelector('#profTabs [data-t="classes"]'); if(b) b.click(); } } if(l.type==='class_manage') setTimeout(()=>openClassApplicants(l.id), 400); return; }
     if(l.type==='profile'){ if(l.id===me.id){ return goMy(l.tab?'thread':'dash', l.tab); } await openProfile(l.id); if(l.tab){ const b=document.querySelector('#profTabs [data-t=+l.tab+]'); if(b) b.click(); } return; }
-    if(l.type==='view'){ const v=l.view; if(/^[0-9a-f-]{36}$/.test(String(l.room||''))) return openRoom(l.room);   /* 온라인 함뜨 알림: 그 대화방으로(옛 앱은 채팅 목록까지) */ if(v==='skills') return openSkills(); if(v==='supporters') return openSupporters(); if(v==='stash') return openStash(); if(v==='orders') return openMyOrders(); if(v==='settlement') return openSettlement(); if(v==='store') return openStore(); if(v==='cert') return openCert(); if(v==='diary') return klOpenPick('new'); if(v==='author') return openAuthorApply(); if(v==='wave'){ await go('my'); return toggleWave(); } if(v==='hub') return openHub('guide'); if(v==='meets') return questMeet(); if(v==='support') return openSupportRoom(); if(v==='author_page') return (myProfile&&myProfile.is_author)?openAuthorPageEdit():openSupportRoom(); if(v==='shop_edit') return myShop?openShopEdit():openSupportRoom(); if(v==='shopclaim') return openShopClaim(); if(v==='events') return go('comm'); if(v==='certguide') return openCertGuide(); if(v==='ddeuchin'){ await loadEvents(); return ddOn()?openDdeuchin():go('comm'); } if(v==='comm' && ['rank','all','meet','work','dong','friends'].includes(l.tab)){ commFilter=l.tab; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===l.tab)); return go('comm'); }   /* 커뮤니티의 탭까지 바로(1.0.13~ — 옛 앱은 커뮤니티까지만) */ if(['map','comm','chats','my'].includes(v)) return go(v); }
+    if(l.type==='view'){ const v=l.view; if(/^[0-9a-f-]{36}$/.test(String(l.room||''))) return openRoom(l.room);   /* 온라인 함뜨 알림: 그 대화방으로(옛 앱은 채팅 목록까지) */ if(v==='skills') return openSkills(); if(v==='supporters') return openSupporters(); if(v==='stash') return openStash(); if(v==='orders') return openMyOrders(); if(v==='settlement') return openSettlement(); if(v==='store') return openStore(); if(v==='cert') return openCert(); if(v==='diary'){ if(/^[0-9a-f-]{36}$/.test(String(l.id||''))) return klGoNext(l.id); return klOpenPick('new'); }   /* 지기의 이어 쓰기 권유(schema 215): 그 일기의 기록 쓰기로 바로 */ if(v==='author') return openAuthorApply(); if(v==='wave'){ await go('my'); return toggleWave(); } if(v==='hub') return openHub('guide'); if(v==='meets') return questMeet(); if(v==='support') return openSupportRoom(); if(v==='author_page') return (myProfile&&myProfile.is_author)?openAuthorPageEdit():openSupportRoom(); if(v==='shop_edit') return myShop?openShopEdit():openSupportRoom(); if(v==='shopclaim') return openShopClaim(); if(v==='events') return go('comm'); if(v==='certguide') return openCertGuide(); if(v==='ddeuchin'){ await loadEvents(); return ddOn()?openDdeuchin():go('comm'); } if(v==='comm' && ['rank','all','meet','work','dong','friends'].includes(l.tab)){ commFilter=l.tab; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===l.tab)); return go('comm'); }   /* 커뮤니티의 탭까지 바로(1.0.13~ — 옛 앱은 커뮤니티까지만) */ if(['map','comm','chats','my'].includes(v)) return go(v); }
   }catch(e){}
   return openSupportRoom();
 }
@@ -3655,14 +3667,23 @@ async function loadHomeNotice(pop){   // pop = 앱을 연 직후 한 번만 true
   if(pop){ const g=goTake(); if(g){ pop=false; setTimeout(()=>openMeetup(g), 300); } }   // 링크로 들어온 날은 시작 공지를 띄우지 않는다
   try{ const [cfg, sw] = await hnData(); startWorks=sw; const n=(cfg||[]).find(r=>r.key==='home_notice')?.value;
     const ls=(cfg||[]).find(r=>r.key==='home_notices_v2')?.value || (cfg||[]).find(r=>r.key==='home_notices')?.value; homeNotices=(Array.isArray(ls)?ls:[]).filter(x=>x && x.active && x.id && x.title);
-    if(homeNotices.length || startWorks.length){ homeNoticeCur=n&&n.active?n:null; box.hidden=true; if(pop) homeNoticePop(); return; }   // 공지 여러 개(schema 134): 넘겨 보는 팝업만 쓰고 옛 카드·시트는 띄우지 않는다
+    const strips=(Array.isArray(ls)?ls:[]).filter(x=>x && x.strip && x.id && x.title && !hnStripX().includes(String(x.id))).slice(0,2);   // strip:true = 카드가 몇 장이든 홈 맨 위 공지 줄로도 보인다(두 개까지, 2026-12-13 대표)
+    if(homeNotices.length || startWorks.length || strips.length){ homeNoticeCur=n&&n.active?n:null; hnStrip(strips); if(pop) homeNoticePop(); return; }   // 공지 여러 개(schema 134): 넘겨 보는 팝업만 쓰고 옛 카드·시트는 띄우지 않는다
     if(!n || !n.active || !n.body){ homeNoticeCur=null; box.hidden=true; return; }
-    homeNoticeCur=n; const id=String(n.id);
+    homeNoticeCur=n; const id=String(n.id); box.className='hnotice';
     if(n.card===false || hnSeen('kn_notice_x', id)) box.hidden=true;   // card:false = 팝업(시트)만 띄우고 카드는 남기지 않음(이벤트 줄과 겹치지 않게)
     else { box.innerHTML=`${n.title?`<b>${esc(n.title)}</b>`:''}${String(n.body).split(/\n\s*\n/).map(t=>`<p>${esc(t.replace(/\s*\n\s*/g,' ').trim())}</p>`).join('')}<button type="button" class="x" aria-label="공지 닫기" onclick="closeHomeNotice('${esc(id)}')">✕</button>`; box.hidden=false; }
     homeNoticeSheet();
   }catch(e){ box.hidden=true; }
 }
+function hnStripX(){ try{ const a=JSON.parse(localStorage.getItem('kn_strip_x')||'[]'); return Array.isArray(a)?a.map(String):[]; }catch(e){ return []; } }
+function hnStrip(ls){ const box=$('#homeNotice'); if(!box) return; if(!ls.length){ box.hidden=true; return; }
+  ls=ls.map(n=>(n.btn3 && n.link3 && typeof n.link3==='object') ? {...n, link:n.link3} : (n.btn2 && n.link2 && typeof n.link2==='object') ? {...n, link:n.link2} : n);
+  box.className='hnotice multi'; box._ls=ls;
+  box.innerHTML=ls.map((n,i)=>`<div class="hnotice${n.link && typeof n.link==='object'?' go':''}" onclick="hnStripGo(${i})"><b>${esc(n.title)}</b>${n.body?`<p>${esc(String(n.body).replace(/\s*\n\s*/g,' ').trim())}</p>`:''}<button type="button" class="x" aria-label="공지 닫기" onclick="event.stopPropagation();hnStripClose(${i})">✕</button></div>`).join('');
+  box.hidden=false; }
+function hnStripGo(i){ const n=($('#homeNotice')?._ls||[])[i]; if(n && n.link && typeof n.link==='object') openLink(n.link); }
+function hnStripClose(i){ const box=$('#homeNotice'), n=(box?._ls||[])[i]; if(!n) return; try{ const a=hnStripX(); a.push(String(n.id)); localStorage.setItem('kn_strip_x', JSON.stringify(a.slice(-30))); }catch(e){} hnStrip((box._ls||[]).filter((_,j)=>j!==i)); }
 function closeHomeNotice(id){ try{ localStorage.setItem('kn_notice_x', id); }catch(e){} const b=$('#homeNotice'); if(b) b.hidden=true; }
 // 시트는 공지 하나에 한 번만. 다른 시트가 떠 있거나 지도·커뮤니티 화면이 아니면 이번엔 건너뛰고 다음 기회에 띄운다
 function homeNoticeSheet(){
@@ -4105,7 +4126,7 @@ function nameOf(uid){ const m=roomInfo?.room_members.find(m=>m.profile_id===uid)
 function appendMsg(m){
   const mine=m.sender_id===me.id; const el=document.createElement('div'); el.className='bub'+(mine?' me':''); if(m.id!=null) el.dataset.mid=m.id;
   let body = m.body?(supMode?supText(m.body,!mine):esc(m.body)):''; if(m.place) body += `<div>${ico('location')} ${esc(m.place.name)}${m.place.address?`<div class="muted">${esc(m.place.address)}</div>`:''}</div>`; if(m.photo_url){ body+=`<img class="chatph" alt="" onclick="openPhoto(this.src)">`; if(!m.body) el.classList.add('ph'); }
-  if(m.card?.type==='supporters') body += `<div class="card-btns"><button onclick="joinSupporters()">시작하기</button><button class="o" onclick="openSupporterIntro()">자세히 보기</button></div>`; else if(m.card?.type==='supporters_full') body += `<div class="card-btns"><button onclick="joinWaitlist()">2기 알림 신청</button></div>`; else if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')) body += `<div class="card-btns"><button data-u="${esc(m.card.url)}" onclick="guideCard(this)">${esc(m.card.label||'안내 보기')}</button></div>`; else if(m.card?.type==='go' && SUP_GO.includes(m.card.view)) body += `<div class="card-btns"><button data-v="${esc(m.card.view)}" onclick="supGo(this)">${esc(m.card.label||'바로 가기')}</button></div>`;   /* 지기 AI 답의 바로 가기 버튼(1.0.16~) */
+  if(m.card?.type==='supporters') body += `<div class="card-btns"><button onclick="joinSupporters()">시작하기</button><button class="o" onclick="openSupporterIntro()">자세히 보기</button></div>`; else if(m.card?.type==='supporters_full') body += `<div class="card-btns"><button onclick="joinWaitlist()">2기 알림 신청</button></div>`; else if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')) body += `<div class="card-btns"><button data-u="${esc(m.card.url)}" onclick="guideCard(this)">${esc(m.card.label||'안내 보기')}</button></div>`; else if(m.card?.type==='go' && SUP_GO.includes(m.card.view)) body += `<div class="card-btns"><button data-v="${esc(m.card.view)}" data-id="${esc(m.card.id||'')}" onclick="supGo(this)">${esc(m.card.label||'바로 가기')}</button></div>`;   /* 지기 AI 답의 바로 가기 버튼(1.0.16~) */
   if(KD && m.card?.type==='kdate' && /^[0-9a-f-]{36}$/.test(m.card.id||'')){ el.dataset.kd=m.card.id; body=`<span class="kdtx">${body}</span><div class="kdslot"></div>`; clearTimeout(kdT); kdT=setTimeout(()=>kdLoad(roomId), 150); }   // 온라인 함뜨 약속 카드(공개 앱에서는 글만 보임)
   el.innerHTML = `${!mine&&roomInfo?.kind==='group'?`<span class="who">${esc(nameOf(m.sender_id))}</span>`:''}${!mine&&m.sender_id===SUPPORT_ID?`<span class="who">${m.by_ai?'지기 AI':'뜨개동네 지기'}</span>`:''}${body}<time>${hhmm(m.created_at)}</time>`;
   if(m.photo_url){ const img=el.querySelector('img.chatph'); resolveChatPhoto(img, m.photo_url).then(()=>{ img.onload=scrollMsgs; }); if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')){ img.dataset.u=m.card.url; img.onclick=()=>guideCard(img); } }   /* 안내 카드의 그림을 눌러도 그 안내 화면이 열림 */
@@ -4119,7 +4140,7 @@ function appendMsg(m){
 // 지기 채팅 화면(시안 jigi_chat_v1): 다른 대화방은 그대로, 지기와의 방만 이 모양으로 그린다
 let supMode=false, supDay='', supNewEl=null, supWaitT=null;
 const SUP_GO=['cert','diary','skills','map','meets','stash','author','shopclaim','wave'];
-function supGo(el){ openLink({ type:'view', view:el.dataset.v }); }
+function supGo(el){ openLink({ type:'view', view:el.dataset.v, id:el.dataset.id||undefined }); }
 function supText(t, hl){ return String(t).split(/\n{2,}/).map(p=>'<p>'+(hl ? p.split(/['‘]([^'‘’\n]{1,24}(?: › [^'‘’\n]{1,24})+)['’]/).map((x,i)=>i%2?`<span class="spath">${esc(x)}</span>`:esc(x)).join('') : esc(p))+'</p>').join(''); }
 function supWrap(el, m, mine){
   const box=$('#msgs'), d=new Date(m.created_at||Date.now()), day=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
@@ -4362,6 +4383,13 @@ const AUTHOR_SEL = 'author:profiles!posts_author_id_fkey(id,nickname,avatar_url,
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.min(160, t.scrollHeight)+'px'; }
 function updateCnt(){ const n=$('#cText').value.length; $('#cCnt').textContent = n>400 ? n+'/500' : ''; }
 $('#commTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; commFilter=b.dataset.f; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x===b)); if($('#fnStrip')) $('#fnStrip').hidden=true; if($('#frRec')) $('#frRec').hidden=true; loadFeed(); };
+(function commHead(){ const v=$('#v-comm'), t=v&&v.querySelector(':scope>.top'); if(!t) return; let last=0, up=0;
+  const set=h=>{ if(v.classList.contains('hup')===h) return; v.classList.toggle('hup', h); document.body.classList.toggle('hup', h); };
+  v.addEventListener('scroll', ()=>{ const y=v.scrollTop, H=t.offsetHeight, d=y-last; last=y;
+    v.style.setProperty('--commH', H+'px'); v.classList.toggle('hfix', y>H);   /* 윗줄이 제자리를 벗어난 뒤에만 탭 줄이 그 아래에 붙는다 */
+    if(y<=H){ up=0; return set(false); }
+    if(d>0){ up=0; if(d>2) set(true); } else if(d<0){ up-=d; if(up>=6) set(false); }   /* 위로 6px 만 올려도 */
+  }, { passive:true }); })();
 bindTabSwipe('#v-comm', '#commTabs');   // 커뮤니티 탭도 좌우 스와이프(2026-09-28 대표 지시)
 async function openComm(){ $('#cboxAva').innerHTML = avatar(myProfile||{}); $('#cboxName').textContent = myProfile?.nickname||''; loadTech(); loadFeed(); }
 async function friendIds(){ const rows=await fetchFriendships(); return rows.filter(r=>r.status==='accepted').map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id); }
@@ -5471,6 +5499,11 @@ function klAskPick(id){ const ta=$('#sText'); let v=ta.value; const a=id ? (klAu
   if(a) setTimeout(()=>{ ta.focus(); try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }, 150); }
 async function toggleAsk(v){ const { error }=await sb.from('profiles').update({ ask_off:!v }).eq('id', me.id); if(error) return toast('실패: '+error.message); myProfile.ask_off=!v; toast(v?'질문을 받아요':'작가에게 물어보기 목록에서 뺐어요'); }
 // 일기 화면: 날짜순으로 큰 사진
+async function klGoNext(id){   // 지기 채팅 [이어서 기록하기]: 뜨는 중인 내 일기면 기록 쓰기로, 아니면(완성·지움) 일기 화면이나 고르기 창으로
+  const { data:k }=await sb.from('knit_logs').select('id,profile_id,work_id').eq('id', id).maybeSingle();
+  if(!k || k.profile_id!==me.id) return klOpenPick('new');
+  if(k.work_id) return klOpen(id);
+  composeLogNext=id; openCompose('post'); }
 async function klOpen(id){
   const [r1, r2]=await Promise.all([sb.from('knit_logs').select('*').eq('id', id).maybeSingle(), sb.from('posts').select('id,body,photos,created_at,like_count,reply_count').eq('log_id', id).is('parent_id', null).eq('hidden', false).is('archived_at', null).order('created_at').limit(100)]);
   const k=r1.data; if(!k) return toast('일기를 찾을 수 없어요'); KLOGS[k.id]=k; const ps=r2.data||[], mine=k.profile_id===me.id;
