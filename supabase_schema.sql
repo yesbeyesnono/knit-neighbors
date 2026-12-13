@@ -3767,3 +3767,54 @@ begin
 end $$;
 revoke all on function public.town_runway_add(text) from public, anon;
 grant execute on function public.town_runway_add(text) to authenticated, service_role;
+-- 215. 뜨개 일기 이어 쓰기 권유(2026-12-12 대표 — 시작한 일기 52개 중 기록 2개 이상이 2개뿐)
+--      기록이 1개 이하에서 멈춘 일기에 지기 채팅으로 글 + [이어서 기록하기] 버튼. 활동 알림은 보내지 않는다
+--      · 3일째 한 번(멈춘 지 3일 이상 7일 미만) · 7일째 한 번(7일 이상 — 3일째 글 뒤에 기록이 생겼으면 보내지 않음, 3일째 글과는 3일 이상 띄움)
+--      · 인증한 일기 · 접어 둔 일기 · 30일 넘게 멈춘 일기 · 테스트·탈퇴·정지 회원 제외
+--      · 한 회원에게 하루 1건(가장 오래 멈춘 일기 하나) · 한국 시간 08~22시에만
+--      · 보냈는지는 지기 방 messages.card->>'src' = 'diary_d3:<일기 id>' / 'diary_d7:<일기 id>'
+--      · 버튼: card {type:go, view:diary, id} — 지금 앱은 뜨개 일기 고르기 창, 다음 판부터 그 일기의 기록 쓰기로 바로
+--      크론 diary-next-nudge 매일 10:30 KST
+-- ============================================================
+create or replace function public.nudge_diary_next() returns integer language plpgsql security definer set search_path to 'public' as $f$
+declare sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e'; r record; rid uuid; n integer := 0; h integer;
+begin
+  h := extract(hour from now() at time zone 'Asia/Seoul');
+  if h < 8 or h >= 22 then return 0; end if;
+  for r in
+    with k as (
+      select l.id, l.profile_id, l.title,
+             coalesce((select max(p.created_at) from public.posts p where p.log_id = l.id and p.parent_id is null), l.created_at) as last_at
+      from public.knit_logs l join public.profiles pr on pr.id = l.profile_id
+      where l.work_id is null and l.folded_at is null
+        and coalesce(pr.is_test, false) = false and pr.deleted_at is null and pr.suspended_at is null and l.profile_id <> sup
+        and (select count(*) from public.posts p where p.log_id = l.id and p.parent_id is null) <= 1
+    ), s as (
+      select k.*,
+        (select max(m.created_at) from public.messages m where m.sender_id = sup and m.card->>'src' = 'diary_d3:'||k.id) as d3_at,
+        exists (select 1 from public.messages m where m.sender_id = sup and m.card->>'src' = 'diary_d7:'||k.id) as d7
+      from k where k.last_at <= now() - interval '3 days' and k.last_at > now() - interval '30 days'
+    ), c as (
+      select s.*, case
+          when s.d7 then null
+          when s.last_at <= now() - interval '7 days' and (s.d3_at is null or (s.d3_at <= now() - interval '3 days' and s.last_at < s.d3_at)) then 'd7'
+          when s.last_at > now() - interval '7 days' and s.d3_at is null then 'd3' end as step
+      from s
+    )
+    select distinct on (profile_id) id, profile_id, title, step from c where step is not null order by profile_id, last_at
+  loop
+    rid := public._support_room(r.profile_id);
+    continue when exists (select 1 from public.messages m where m.room_id = rid and m.sender_id = sup and m.card->>'src' like 'diary_d%' and m.created_at > now() - interval '20 hours');
+    insert into public.messages(room_id, sender_id, body, by_ai, support_seen, card) values (rid, sup,
+      case r.step
+        when 'd3' then '「'||r.title||E'」 일기, 어디까지 떴어요? 🧶\n\n사진 한 장만 올려도 기록이 돼요. 쌓인 기록은 완성하는 날 그대로 작품 이야기가 돼요.'
+        else E'바쁘셨죠? 「'||r.title||E'」 일기는 잠시 쉬어 가도 괜찮아요.\n\n다시 뜰 때 이어서 기록하거나, 지금은 ''잠시 접어 두기''로 정리해 둘 수 있어요.' end,
+      true, true, jsonb_build_object('type','go','view','diary','id',r.id,'label','이어서 기록하기','src','diary_'||r.step||':'||r.id));
+    n := n + 1;
+  end loop;
+  return n;
+end $f$;
+revoke all on function public.nudge_diary_next() from public, anon, authenticated;
+grant execute on function public.nudge_diary_next() to service_role;
+
+select cron.schedule('diary-next-nudge', '30 1 * * *', $$select public.nudge_diary_next()$$);
