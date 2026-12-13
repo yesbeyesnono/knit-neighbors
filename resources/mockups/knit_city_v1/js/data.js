@@ -100,7 +100,7 @@ export const CHARGE = [{ n: 100, won: 1200 }, { n: 500, won: 5900, bonus: 25 }, 
 
 // 지역 마을(이름은 모두 지어낸 것). rooms = [지금 인원, 한마디] — 인원 한도는 없고, 붐비면 방이 늘어난다
 export const REGIONS = [
-  { id: 'santa', xmas: true, name: '산타 마을', short: '산타 마을', plaza: '큰 트리 광장', sub: '성탄절 타운 · 12월 21일~25일', online: 64, studios: 0, cafes: 12, meets: 2, live: [['cafe', '눈꽃 마을', '눈 덮인 천막 네 곳', 9], ['cafe', '산타 공방', '선물 상자 천막 네 곳', 12], ['cafe', '오로라 언덕', '별빛 천막 네 곳', 7]], col: '#B8402F', join: 1, rooms: [[64, '']], ground: '#F2F6FA',
+  { id: 'santa', xmas: true, name: '산타 마을', short: '산타 마을', plaza: '큰 트리 광장', sub: '성탄절 타운 · 12월 21일~25일', online: 64, studios: 0, cafes: 12, meets: 2, live: [['cafe', '천막 카페', '트리 둘레 천막 열두 곳 · 여덟 명 탁자', 28]], col: '#B8402F', join: 1, rooms: [[64, '']], ground: '#F2F6FA',
     sky: [[0, '#0B1230'], [0.3, '#1B2A5C'], [0.46, '#3F4E86'], [0.53, '#C9869A'], [0.57, '#F3C9A8'], [1, '#DDE6F0']],
     b: { studio: ['작가의 오두막', '초청 작가와 함께 뜨기'], yarn: ['knitup 매거진 상점', '레벨업 쿠션 성탄 특별 할인'], cafe: ['벽난로 카페', '수다 떨며 함께 뜨기'], books: ['선물 우체국', '소소한 선물과 이벤트'] },
     names: ['루돌프', '눈송이', '순록', '오로라', '전나무', '방울', '썰매', '북극성'] },
