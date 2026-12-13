@@ -128,7 +128,7 @@ export function buildWorld(scene, DATA) {
   {
     const pos = [], col = [], cols = ['#C98F7B', '#F6D58A', '#8FBF8A', '#B9A7C9', '#F3F1EA', '#3E6B48'].map(c => new THREE.Color(c));
     const lp = []; let fi = 0;
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 7; i++) {   // 마지막 줄(런웨이 앞)은 달지 않는다 — 간판을 가림(2026-12-13 대표)
       const [x0, z0] = lampPos[i], [x1, z1] = lampPos[(i + 1) % 8];
       for (let k = 0; k <= 12; k++) {
         const u = k / 12, x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u, y = 3.7 - Math.sin(u * Math.PI) * 0.75; lp.push(x, y, z);
@@ -474,7 +474,7 @@ export function buildWorld(scene, DATA) {
     const GC = [['#B8402F', '#F6E3A1'], ['#3E6B48', '#F3F1EA'], ['#F3F1EA', '#B8402F'], ['#3F5B73', '#F6E3A1'], ['#D9A441', '#3E6B48']];
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + 0.2, r = 5.4 + (i % 3) * 0.35, s = 0.55 + (i % 4) * 0.14, [c1, c2] = GC[i % GC.length], bx = add(box(s, s, s), std(c1), T0, Math.sin(a) * r, 0.5 + s / 2, Math.cos(a) * r); bx.rotation.y = a; add(box(s + 0.02, s + 0.02, s * 0.2), std(c2), bx, 0, 0, 0, false); add(box(s * 0.2, s + 0.02, s + 0.02), std(c2), bx, 0, 0, 0, false); }
     // 가로등 사이 줄 전구
-    for (let i = 0; i < 8; i++) { const [x0, z0] = lampPos[i], [x1, z1] = lampPos[(i + 1) % 8]; for (let k = 1; k < 14; k++) { const u = k / 14; bulbs.push(add(new THREE.SphereGeometry(0.1, 8, 6), BC[(k + i) % BC.length], g, x0 + (x1 - x0) * u, 3.1 - Math.sin(u * Math.PI) * 0.75, z0 + (z1 - z0) * u, false)); } }
+    for (let i = 0; i < 7; i++) { const [x0, z0] = lampPos[i], [x1, z1] = lampPos[(i + 1) % 8]; for (let k = 1; k < 14; k++) { const u = k / 14; bulbs.push(add(new THREE.SphereGeometry(0.1, 8, 6), BC[(k + i) % BC.length], g, x0 + (x1 - x0) * u, 3.1 - Math.sin(u * Math.PI) * 0.75, z0 + (z1 - z0) * u, false)); } }
     W.update.push(t => { if (!g.visible) return; const k = W.xOn == null ? 1 : W.xOn; star.rotation.y = t * 0.6; star.material.emissiveIntensity = 3 * k; tl.intensity = 90 * k; BC.forEach((m, i) => { m.emissiveIntensity = (1.5 + Math.sin(t * 2.2 + i * 1.7) * 1.1) * k; }); });   // W.xOn: 크리스마스 이벤트 시안 — 지정시간에만 불이 켜짐
     // 화사한 빛(2026-12-12 대표 — 금빛 별 · 반짝임 · 트리에서 광장 가장자리로 뻗는 전구 줄 · 따뜻한 바닥 빛). 평소에도 은은하게 켜 두고, 크리스마스 타임(W.xOn)에 가장 밝다
     { const tex = draw => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
