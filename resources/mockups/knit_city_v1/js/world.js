@@ -506,8 +506,8 @@ export function buildWorld(scene, DATA) {
       add(new THREE.CylinderGeometry(0.3, 0.42, 0.42, 14), knitMat({ pattern: 'rib', c1: sx > 0 ? '#3E6B48' : '#B8402F' }, 4, 1), m, 0, 2.95, 0); add(new THREE.SphereGeometry(0.13, 10, 8), snow, m, 0, 3.24, 0);
       W.colliders.push({ x: sx * 5.4, z: 15.2, r: 0.95, reg: 'santa' }); }
     // 천막 카페 거리(2026-12-10 대표 손그림): 광장 가장자리에 초승달처럼 붙은 휘는 길 — 한쪽 문으로 나가 걷다 보면 다른 문으로 광장에 돌아온다. 길 안쪽·바깥쪽 양편에 천막. 천막 하나 = 탁자 하나 = 한 방
-    { const D = Math.PI / 180, A0 = 153, A1 = 246, wood = std('#6B4329'), pm = std('#E4E8EE', { roughness: 1 });
-      const rc = u => 41 + 17 * Math.sin(Math.PI * u), pt = (u, dr = 0) => { const a = (A0 + (A1 - A0) * u) * D, r = rc(u) + dr; return [Math.sin(a) * r, Math.cos(a) * r]; };
+    { const D = Math.PI / 180, A0 = 164, A1 = 235, wood = std('#6B4329'), pm = std('#E4E8EE', { roughness: 1 });
+      const rc = u => 41 + 14 * Math.sin(Math.PI * u), pt = (u, dr = 0) => { const a = (A0 + (A1 - A0) * u) * D, r = rc(u) + dr; return [Math.sin(a) * r, Math.cos(a) * r]; };
       for (let k = 0; k <= 90; k++) { const [x, z] = pt(k / 90), c = add(new THREE.CircleGeometry(4.4, 20), pm, g, x, 0.026, z, false); c.rotation.x = -Math.PI / 2; }
       [A0, A1].forEach((deg, li) => { const la = deg * D, tg = new THREE.Group(); tg.rotation.y = la; g.add(tg); const at = (s, l) => [Math.sin(la) * s + Math.cos(la) * l, Math.cos(la) * s - Math.sin(la) * l];
         const pv = add(new THREE.PlaneGeometry(6.0, 22), pm, tg, 0, 0.027, 31, false); pv.rotation.x = -Math.PI / 2;
@@ -556,7 +556,7 @@ export function buildWorld(scene, DATA) {
           else add(box(0.3, 0.16, 0.3), std(['#E9C48A', '#C98F5B', '#F3E6D0'][k % 3]), t, x, 1.05, 0.1 + (k % 2) * 0.2, false); }
         const lb = makeLabel(name, { bg: col, fg: '#fff', h: 0.42 }); lb.position.set(0, 3.2, 0.9); t.add(lb);
         W.colliders.push({ x: sx, z: sz, r: 1.35, reg: 'santa' }); });
-      for (let k = 0; k <= 12; k++) { const u = 0.05 + k * 0.075; for (const side of [-1, 1]) { if (Math.abs((u * 10) % 1 - 0.5) > 0.3) continue; const [x, z] = pt(u, side * 5.0), s = 0.42 + (k % 3) * 0.06; firAt(x, z, s);
+      for (let k = 0; k <= 9; k++) { const u = 0.05 + k * 0.1; for (const side of [-1, 1]) { const [x, z] = pt(u, side * 5.2), s = 0.4 + (k % 3) * 0.05; firAt(x, z, s);
           for (let b = 0; b < 9; b++) { const a = b * 2.4, h = 0.5 + b * 0.19, r = (1.05 - b * 0.1) * s * 1.35; bulbs.push(add(new THREE.SphereGeometry(0.055, 6, 5), BC[b % BC.length], g, x + Math.cos(a) * r, h * s * 2.2, z + Math.sin(a) * r, false)); }
           W.colliders.push({ x, z, r: 0.35, reg: 'santa' }); } }
       // 길 양옆 가로등과 길 위를 건너는 줄 전구
