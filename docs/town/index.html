@@ -32,6 +32,8 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 #coin.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.14)}}
 #side{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 60px);display:flex;flex-direction:column;gap:9px}
 .rb{width:52px;height:52px;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:var(--sh);border:0;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--gd);cursor:pointer;position:relative;line-height:1.05;padding:0;font-family:inherit}
+#bMore{order:-1}#side.fold .rb:not(#bMore){display:none!important}#side.fold #bMore .c,#side:not(.fold) #bMore .o{display:none}#side:not(.fold) .rb:not(#bMore){animation:sideIn .18s ease-out both}@keyframes sideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+#side.fold:has(#bEv:not([style*="none"]) .n:not(:empty)) #bMore::after{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:#C8362B;border:2px solid #fff}
 .rb svg{width:22px;height:22px;display:block;margin:0 auto 1px;stroke:var(--g);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rb:active,.act:active,.em:active,.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(34,54,42,.16)}
 .rb .n{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:#E5604A;color:#fff;font-size:11px;display:none;place-items:center;padding:0 5px}
@@ -129,7 +131,8 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
   <div id="homeB"><button class="btn p" id="bDecor">집 꾸미기</button><button class="btn b" id="bInvite" style="display:none">뜨친 초대하기 (3명까지)</button></div>
   <div id="coin" class="pill"><div class="ball"></div><b class="j" id="coinN">120</b><div class="plus j">+</div></div>
   <div id="walk"><h4 class="j">오늘의 산책 <span id="walkN">0/6</span></h4><ul id="walkL"></ul></div>
-  <div id="side">
+  <div id="side" class="fold">
+    <button class="rb" id="bMore"><span><svg class="o" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><svg class="c" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span class="o">메뉴</span><span class="c">접기</span></span></button>
     <button class="rb" id="bMap"><span><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>지도</span></button>
     <button class="rb" id="bCloset"><span><svg viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 1 2-2M12 7v2l9 6v2H3v-2l9-6"/></svg>옷장</span></button>
     <button class="rb" id="bCart"><span><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.5 11h-11L5 8zM9 8a3 3 0 0 1 6 0"/></svg>바구니</span><i class="n" id="cartN">0</i></button>

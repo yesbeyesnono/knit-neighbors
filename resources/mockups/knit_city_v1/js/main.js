@@ -590,7 +590,8 @@ function coverShot(hearts, idx) { const C = COVERS[idx == null ? coverPick() : i
   D[C.k](); return cv.toDataURL('image/jpeg', 0.9); }
 
 // ---------- 버튼
-$('coin').onclick = () => openCharge(); $('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
+$('coin').onclick = () => openCharge(); $('side').onclick = e => { const b = e.target.closest('.rb'); if (!b) return; if (b.id === 'bMore') $('side').classList.toggle('fold'); else if (b.id !== 'bNight' && b.id !== 'bMusic') $('side').classList.add('fold'); };
+$('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
 $('bTryOff').onclick = () => { S.tryOn = {}; dress(); toast('원래 옷으로 돌아왔어요'); };
 $('bMusic').onclick = () => { if (Radio.on) { Radio.stop(); $('musicT').textContent = '음악'; } else { Radio.start(); $('musicT').textContent = '끄기'; } };
 $('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.night ? '낮' : '밤'; sky.material.map = skyM(); if (S.area === 'city') scene.fog.color.set(fogC()); };

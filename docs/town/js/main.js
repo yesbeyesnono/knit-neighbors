@@ -524,7 +524,8 @@ ACT.coverSave = async () => { if (!Cover.url) return; try { const blob = await (
   } catch (e) { if (!e || e.name !== 'AbortError') toast('저장하지 못했어요 — 화면을 캡처해 주세요'); } };
 
 // ---------- 버튼
-$('coin').onclick = () => openCharge(); $('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
+$('coin').onclick = () => openCharge(); $('side').onclick = e => { const b = e.target.closest('.rb'); if (!b) return; if (b.id === 'bMore') $('side').classList.toggle('fold'); else if (b.id !== 'bNight' && b.id !== 'bMusic') $('side').classList.add('fold'); };
+$('bMap').onclick = openMap; $('bCloset').onclick = () => openCloset(); $('bCart').onclick = openCart;
 $('bTryOff').onclick = () => { S.tryOn = {}; dress(); toast('원래 옷으로 돌아왔어요'); };
 $('bMusic').onclick = () => { if (Radio.on) { Radio.stop(); $('musicT').textContent = '음악'; } else { Radio.start(); $('musicT').textContent = '끄기'; } };
 $('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.night ? '낮' : '밤'; sky.material.map = skyM(); if (S.area === 'city') scene.fog.color.set(fogC()); };
