@@ -1,7 +1,8 @@
 // 뜨개마을 오픈 기념 크리스마스 이벤트 — 시안(2026-12-11, 기획안 '뜨개마을 크리스마스 이벤트 기획안' 그대로)
 // 스탬프 5개 · 선물박스 줍줍 · 칭찬쪽지 · 지정시간 이벤트(눈·불·트리 앞 사진·스페셜 박스·산타 게임) · 쿠폰 · 완주 보상
 // 시안이라 모두 이 기기(localStorage)에만 적는다 — 서버 저장·추첨·푸시·실제 지급은 없다.
-// 켜는 법: 시안 서버(8771)에서는 늘 켜짐, 그 밖에서는 주소에 ?ev=1. docs/town 에는 아직 복사하지 않는다(값이 확정된 뒤).
+// 켜는 법: 시안 서버(8771)에서는 늘 켜짐, 내 컴퓨터(localhost)에서는 주소에 ?ev=1.
+// 앱 마을(docs/town)에서는 내부 테스터에게만(2026-12-13 대표 — 앱이 넘겨 준 KN_TOWN_ME.ev, 서버 town_gate 의 tester). 값이 확정되기 전에는 일반 회원에게 켜지 않는다.
 import * as THREE from 'three';
 import * as FX from './xmas_fx.js';
 
@@ -52,7 +53,8 @@ const mesh = (geo, mat, par, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(
 
 export function initXmas(C) {
   const q = new URLSearchParams(location.search);
-  if (!(q.has('ev') || location.port === '8771')) return null;
+  let appEv = false; try { appEv = !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.ev); } catch (e) {}
+  if (!(appEv || location.port === '8771' || (q.has('ev') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))) return null;
   const { scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst } = C;
   const KEY = 'xmasEv_v1', blank = () => ({ day: 0, stamps: 0, done: {}, byDay: {}, items: {}, wear: [], coupons: [], wishes: [], wishDay: {}, liked: {}, hide: {}, box: {}, santa: {}, gave: {}, complete: false, m: { visit: 1, mission: {}, boxOpen: 0, boxWin: 0, santaPlay: 0, santaWin: 0, got: {}, used: {}, again: {}, shotIn: 0, slot: 0, wishLike: 0, wishShot: 0 } });
   // 저장된 값이 깨졌거나 옛 모양이어도 이벤트가 멈추지 않게, 읽을 때 한 번 바로잡는다
@@ -349,7 +351,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     // 커뮤니티에 올리기 = 앱 커뮤니티의 일반 글(2026-12-11 대표). 올리기 전에 글 모양을 한 번 보여 준다. 시안에서는 실제로 올라가지 않음
     else if (k === 'post') { const im = document.querySelector('#sheet .hero img'), cap = document.querySelector('#sheet .xpol .cap span'); if (!im) return; const hp2 = document.querySelector('#sheet .hero[data-post]'); postDraft = { img: im.src, text: hp2 ? hp2.dataset.post : cap ? `트리에 칭찬쪽지를 걸었어요\n“${cap.textContent}”` : '뜨개 마을 산타 마을에 다녀왔어요' };
       sheet('커뮤니티에 올리기', '커뮤니티 › 최신에 일반 글로 올라가요', `<div class="xpost"><div class="who"><i>나</i><b>나</b><small>방금 · 뜨개 마을에서</small></div><p>${esc(postDraft.text).replace(/\n/g, '<br>')}</p><img src="${postDraft.img}" alt=""></div><div class="buy"><button class="btn" data-a="close">취소</button><button class="btn p" data-a="x" data-v="postok">올리기</button></div><p class="note">올리면 [스샷 인증] 미션도 함께 돼요.</p>`); }
-    else if (k === 'postok') { if (!postDraft) return; try { if (window.parent !== window) window.parent.postMessage({ type: 'town-post', text: postDraft.text, img: postDraft.img }, location.origin); } catch (e) { /* 앱 밖(시안) */ } postDraft = null; closeSheet(); toast('커뮤니티 › 최신에 올렸어요 (시안)'); hit('shot'); }
+    else if (k === 'postok') { if (!postDraft) return; let app = false; try { app = window.parent !== window && typeof window.parent.townPost === 'function'; if (app) window.parent.townPost(postDraft.img, postDraft.text); } catch (e) { /* 앱 밖(시안) */ } postDraft = null; closeSheet(); if (!app) toast('커뮤니티 › 최신에 올렸어요 (시안)'); hit('shot'); }   // 앱 안: 앱의 글쓰기 화면을 사진·글이 든 채로 연다(올리기는 회원이 누름)
     else if (k === 'next') { st.day = Math.min(CFG.days.length - 1, st.day + 1); save(); slotEnd(); layBoxes(); open('stamp'); }
     else if (k === 'slot') { closeSheet(); if (slot) slotEnd(); else { banner(`알림 · ${CFG.pushBefore}분 뒤 큰 트리 광장에 눈이 내려요`, 3.5); setTimeout(() => slotStart(true), 3800); } }
     else if (k === 'reset') { st = blank(); save(); slotEnd(); layBoxes(); nbShown = Math.min(8, NB.length); layTags(); dressMe(); applyHomeProps(); pet.visible = false; greet = null; badge(); open('stamp'); }
