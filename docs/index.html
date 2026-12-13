@@ -947,7 +947,7 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 .bub .card-btns{display:flex;flex-direction:column;gap:6px;margin-top:8px}.bub .card-btns button{font:inherit;font-size:.88rem;padding:9px;border-radius:10px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:600;cursor:pointer}.bub .card-btns button.o{background:var(--chip);color:var(--olive)}
 .supbadge{display:inline-block;white-space:nowrap;flex:none;font-size:.66rem;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--yarn-soft);color:var(--color-primary-dark);vertical-align:middle;margin-left:4px}
 .evstrip{display:flex;gap:10px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}.evstrip::-webkit-scrollbar{display:none}.evstrip:empty{display:none}
-.hnotice{position:relative;margin:10px 16px 4px;background:var(--chip);color:var(--chip-ink);border-radius:16px;padding:15px 16px}.hnotice b{display:block;margin:0 26px 6px 0;font-size:1rem;font-weight:700;line-height:1.42;letter-spacing:-.01em;word-break:keep-all;text-wrap:balance}.hnotice p{margin:0;font-size:.875rem;line-height:1.62;color:var(--color-text-muted);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}.hnotice p+p{margin-top:6px}.hnotice .x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:none;color:inherit;opacity:.5;font-size:.95rem;line-height:1;cursor:pointer}.hnotice[hidden]{display:none}
+#homeNotice.multi{background:none;padding:0;margin:0;border-radius:0}.hnotice.go{cursor:pointer}.hnotice{position:relative;margin:10px 16px 4px;background:var(--chip);color:var(--chip-ink);border-radius:16px;padding:15px 16px}.hnotice b{display:block;margin:0 26px 6px 0;font-size:1rem;font-weight:700;line-height:1.42;letter-spacing:-.01em;word-break:keep-all;text-wrap:balance}.hnotice p{margin:0;font-size:.875rem;line-height:1.62;color:var(--color-text-muted);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}.hnotice p+p{margin-top:6px}.hnotice .x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:none;color:inherit;opacity:.5;font-size:.95rem;line-height:1;cursor:pointer}.hnotice[hidden]{display:none}
 .evcard{flex:0 0 auto;width:min(78vw,300px);border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg,#fff);cursor:pointer}
 .evcard .ek{font-size:.72rem;font-weight:700;color:var(--acc)}.evcard b{display:block;margin:3px 0 4px;font-size:.98rem}.evcard .em{font-size:.8rem;color:var(--ink2,#6A6E73)}.evcard .es{margin-top:6px;font-size:.8rem;font-weight:600}
 .evcard.lock{opacity:.62}
@@ -3662,14 +3662,23 @@ async function loadHomeNotice(pop){   // pop = 앱을 연 직후 한 번만 true
   if(pop){ const g=goTake(); if(g){ pop=false; setTimeout(()=>openMeetup(g), 300); } }   // 링크로 들어온 날은 시작 공지를 띄우지 않는다
   try{ const [cfg, sw] = await hnData(); startWorks=sw; const n=(cfg||[]).find(r=>r.key==='home_notice')?.value;
     const ls=(cfg||[]).find(r=>r.key==='home_notices_v2')?.value || (cfg||[]).find(r=>r.key==='home_notices')?.value; homeNotices=(Array.isArray(ls)?ls:[]).filter(x=>x && x.active && x.id && x.title);
-    if(homeNotices.length || startWorks.length){ homeNoticeCur=n&&n.active?n:null; box.hidden=true; if(pop) homeNoticePop(); return; }   // 공지 여러 개(schema 134): 넘겨 보는 팝업만 쓰고 옛 카드·시트는 띄우지 않는다
+    const strips=(Array.isArray(ls)?ls:[]).filter(x=>x && x.strip && x.id && x.title && !hnStripX().includes(String(x.id))).slice(0,2);   // strip:true = 카드가 몇 장이든 홈 맨 위 공지 줄로도 보인다(두 개까지, 2026-12-13 대표)
+    if(homeNotices.length || startWorks.length || strips.length){ homeNoticeCur=n&&n.active?n:null; hnStrip(strips); if(pop) homeNoticePop(); return; }   // 공지 여러 개(schema 134): 넘겨 보는 팝업만 쓰고 옛 카드·시트는 띄우지 않는다
     if(!n || !n.active || !n.body){ homeNoticeCur=null; box.hidden=true; return; }
-    homeNoticeCur=n; const id=String(n.id);
+    homeNoticeCur=n; const id=String(n.id); box.className='hnotice';
     if(n.card===false || hnSeen('kn_notice_x', id)) box.hidden=true;   // card:false = 팝업(시트)만 띄우고 카드는 남기지 않음(이벤트 줄과 겹치지 않게)
     else { box.innerHTML=`${n.title?`<b>${esc(n.title)}</b>`:''}${String(n.body).split(/\n\s*\n/).map(t=>`<p>${esc(t.replace(/\s*\n\s*/g,' ').trim())}</p>`).join('')}<button type="button" class="x" aria-label="공지 닫기" onclick="closeHomeNotice('${esc(id)}')">✕</button>`; box.hidden=false; }
     homeNoticeSheet();
   }catch(e){ box.hidden=true; }
 }
+function hnStripX(){ try{ const a=JSON.parse(localStorage.getItem('kn_strip_x')||'[]'); return Array.isArray(a)?a.map(String):[]; }catch(e){ return []; } }
+function hnStrip(ls){ const box=$('#homeNotice'); if(!box) return; if(!ls.length){ box.hidden=true; return; }
+  ls=ls.map(n=>(n.btn3 && n.link3 && typeof n.link3==='object') ? {...n, link:n.link3} : (n.btn2 && n.link2 && typeof n.link2==='object') ? {...n, link:n.link2} : n);
+  box.className='hnotice multi'; box._ls=ls;
+  box.innerHTML=ls.map((n,i)=>`<div class="hnotice${n.link && typeof n.link==='object'?' go':''}" onclick="hnStripGo(${i})"><b>${esc(n.title)}</b>${n.body?`<p>${esc(String(n.body).replace(/\s*\n\s*/g,' ').trim())}</p>`:''}<button type="button" class="x" aria-label="공지 닫기" onclick="event.stopPropagation();hnStripClose(${i})">✕</button></div>`).join('');
+  box.hidden=false; }
+function hnStripGo(i){ const n=($('#homeNotice')?._ls||[])[i]; if(n && n.link && typeof n.link==='object') openLink(n.link); }
+function hnStripClose(i){ const box=$('#homeNotice'), n=(box?._ls||[])[i]; if(!n) return; try{ const a=hnStripX(); a.push(String(n.id)); localStorage.setItem('kn_strip_x', JSON.stringify(a.slice(-30))); }catch(e){} hnStrip((box._ls||[]).filter((_,j)=>j!==i)); }
 function closeHomeNotice(id){ try{ localStorage.setItem('kn_notice_x', id); }catch(e){} const b=$('#homeNotice'); if(b) b.hidden=true; }
 // 시트는 공지 하나에 한 번만. 다른 시트가 떠 있거나 지도·커뮤니티 화면이 아니면 이번엔 건너뛰고 다음 기회에 띄운다
 function homeNoticeSheet(){
