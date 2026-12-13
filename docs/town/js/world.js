@@ -184,7 +184,6 @@ export function buildWorld(scene, DATA) {
         const gg = c.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, '#FFF3C4'); gg.addColorStop(0.45, '#F2C75C'); gg.addColorStop(0.6, '#C8922E'); gg.addColorStop(1, '#FFE9A0');
         c.strokeStyle = gg; c.lineWidth = 7; c.strokeRect(14, 14, w - 28, h - 28); c.lineWidth = 2; c.strokeRect(28, 28, w - 56, h - 56);
         const star = (x, y, r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.22 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); };
-        c.fillStyle = '#FFE9A0'; [[78, 84, 20], [946, 84, 20], [128, 340, 13], [896, 340, 13], [190, 120, 8], [834, 120, 8], [60, 220, 9], [964, 220, 9], [300, 60, 6], [724, 60, 6]].forEach(s => star(...s));
         c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = gg; c.font = '700 44px "Cinzel Decorative","Bodoni Moda",Georgia,serif'; c.fillText('YEAR-END GALA  2026', w / 2, 82);
         c.shadowColor = 'rgba(255,190,70,.9)'; c.shadowBlur = 26; c.font = '700 132px "Gowun Batang","Nanum Myeongjo",serif'; c.fillText('연말 갈라 런웨이', w / 2, 208); c.shadowBlur = 0;
         c.fillStyle = '#FFF6E0'; c.beginPath(); c.roundRect(w / 2 - 250, 300, 500, 76, 38); c.fill(); c.fillStyle = '#7A1226'; c.font = '700 46px "Gowun Batang","Nanum Myeongjo",serif'; c.fillText('올해 내가 뜬 옷', w / 2, 340); tex.needsUpdate = true; };
@@ -192,10 +191,6 @@ export function buildWorld(scene, DATA) {
       const sgn = add(new THREE.PlaneGeometry(8.8, 8.8 * 440 / 1024), new THREE.MeshStandardMaterial({ map: tex, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6 }), g, 0, 3.75, 2.08, false); sgn.rotation.y = Math.PI; }
     // 빛 커튼: 간판 둘레로 흘러내리는 금빛 전구 줄
     for (let i = 0; i <= 26; i++) { const x = -5.2 + i * 0.4, side = Math.abs(x) > 4.5; for (let k = 0; k < (side ? 13 : 3); k++) { const y = side ? 5.95 - k * 0.4 : (k < 2 ? 5.95 - k * 0.22 : 1.2 - (i % 2) * 0.24); add(new THREE.SphereGeometry(0.06, 6, 5), gM[(i + k) % 2], g, x, y, 2.06, false); } }
-    for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.1, 0.1, 6.6, 8), gold, g, sx * 5.2, 3.3, 0); const st = add(new THREE.OctahedronGeometry(0.5), gA, g, sx * 5.2, 7.0, 0, false); st.scale.y = 1.5;
-      const cone = add(new THREE.ConeGeometry(2.4, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#FFE2A0', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), g, 0, 0, 0, false);
-      const pv = new THREE.Group(); pv.position.set(sx * 5.2, 6.6, 0); g.add(pv); pv.add(cone); cone.position.set(0, -4.5, 0); W.update.push(t => { pv.rotation.z = sx * (0.5 + Math.sin(t * 0.7 + sx) * 0.22); pv.rotation.x = -0.75 + Math.sin(t * 0.5 + sx * 2) * 0.3; st.rotation.y = t; }); }
-    const crown = add(new THREE.OctahedronGeometry(0.62), gA, g, 0, 6.95, 2.3, false); crown.scale.y = 1.5;
     for (let i = 0; i < 20; i++) for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.11, 10, 8), gM[i % 2], g, sx * 1.42, 0.58, -2.8 - i * 0.5, false);
     // 전구 아치 넷 · 금빛 기둥과 붉은 줄
     for (let k = 0; k < 3; k++) { const z = -4.4 - k * 3.3, ar = add(new THREE.TorusGeometry(4.0, 0.07, 8, 44, Math.PI), gold, g, 0, 0.1, z, false); for (let b = 0; b <= 26; b++) { const a = b / 26 * Math.PI; add(new THREE.SphereGeometry(0.09, 8, 6), gM[(b + k) % 2], g, Math.cos(a) * 4.0, 0.1 + Math.sin(a) * 4.0, z - 0.09, false); } }
@@ -505,7 +500,8 @@ export function buildWorld(scene, DATA) {
       const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, r = i % 2 ? 0.42 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } sh.closePath();
       const starG = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 2 }); starG.translate(0, 0, -0.08);
       const stars = [], glow = new THREE.SpriteMaterial({ map: flareT, color: '#FFE2A0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), string = new THREE.LineBasicMaterial({ color: '#E8D9B0', transparent: true, opacity: 0.55 });
-      for (let i = 0; i < 16; i++) { const u = 0.36 + rnd(i, 3) * 0.5, [x, y, z] = at(i, u), drop = 0.9 + rnd(i, 4) * 1.6, s = 0.42 + rnd(i, 5) * 0.42, h = new THREE.Group(); h.position.set(x, y - drop, z); g.add(h);
+      for (let i = 0; i < 16; i++) { const u = 0.36 + rnd(i, 3) * 0.5, [x, y, z] = at(i, u), drop = 0.9 + rnd(i, 4) * 1.6, s = 0.42 + rnd(i, 5) * 0.42, h = new THREE.Group(); h.position.set(x, y - drop, z); g.add(h); if (z > 6 && Math.abs(x) < 13) h.scale.setScalar(0);   // 런웨이 앞쪽 하늘에는 별을 달지 않는다(2026-12-13 대표)
+       
         const m = add(starG, gold, h, 0, 0, 0, false); m.scale.setScalar(s); const sp = new THREE.Sprite(glow); sp.scale.setScalar(s * 4.2); h.add(sp);
         g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x, y - drop + s, z)]), string)); stars.push({ m, sp, s, ph: rnd(i, 6) * 6.283 }); }
       // 큰 방울 몇 개(빨강·흰색)도 줄에 매단다

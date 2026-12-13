@@ -84,16 +84,21 @@ for (const [spot, name, top] of [[W.npcSpots.keeper, '점원', 's9'], [W.npcSpot
   const m = W.home.mq, n = addNpc({ id: 'hmq', name: '내 작품', lv: 0, look: { skin: '#EFE6D8', hair: '#EFE6D8', hairStyle: 'bob', pants: '#EFE6D8', shoes: '#EFE6D8' }, outfit: outfitOf({ top: 's9', hat: 'h3', scarf: 'c4', bag: 'b4' }), mq: true, note: '내가 떠서 인증한 작품들이에요' }, 'home'); n.fixed = true; n.av.group.position.set(m.x, 0, m.z); n.av.group.rotation.y = m.rot;
 }
 
-{ // 연말 갈라 런웨이의 기본 손님(2026-12-13 대표): 앞줄 금빛 의자에 앉은 셀럽 여덟 · 런웨이 끝의 사진기자 넷 — 모두 꾸민 인물
-  const gold = new THREE.MeshStandardMaterial({ color: '#E8C36A', emissive: '#FFB93A', emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.3 }), vel = new THREE.MeshStandardMaterial({ color: '#8E1626', roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: '#22262B', roughness: 0.5 });
+{ // 연말 갈라 런웨이의 기본 손님(2026-12-13 대표): 런웨이 양옆 한 줄씩 금빛 의자에 앉은 셀럽(선글라스) 여덟 · 사진기자 넷 — 모두 꾸민 인물
+  const gold = new THREE.MeshStandardMaterial({ color: '#E8C36A', emissive: '#FFB93A', emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.3 }), vel = new THREE.MeshStandardMaterial({ color: '#8E1626', roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: '#16181C', roughness: 0.25, metalness: 0.3 });
   const mk = (geo, mat, par, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
-  ['루비', '벨벳', '샴페인', '오로라', '캐시미어', '진주', '모헤어', '자수정'].forEach((name, i) => { const sx = i % 2 ? 1 : -1, z = 18.6 + Math.floor(i / 2) * 2.0, x = sx * 2.95, d = NPCS[(i + 2) % NPCS.length], rot = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+  const CN = ['루비', '벨벳', '샴페인', '오로라', '캐시미어', '진주', '모헤어', '자수정'], fl = []; let ci = 0, pi = 0;
+  for (let r = 0; r < 6; r++) for (const sx of [-1, 1]) { const z = 17.3 + r * 1.55, x = sx * 2.95, rot = sx > 0 ? -Math.PI / 2 : Math.PI / 2, photo = r < 2;
     const ch = new THREE.Group(); ch.position.set(x, 0, z); ch.rotation.y = rot; scene.add(ch); mk(new THREE.BoxGeometry(0.72, 0.12, 0.7), vel, ch, 0, 0.44, 0); mk(new THREE.BoxGeometry(0.72, 0.85, 0.09), vel, ch, 0, 0.9, -0.36); mk(new THREE.BoxGeometry(0.8, 0.07, 0.1), gold, ch, 0, 1.35, -0.36);
     for (const lx of [-0.3, 0.3]) for (const lz of [-0.3, 0.3]) mk(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 6), gold, ch, lx, 0.2, lz);
-    const n = addNpc({ id: 'gc' + i, name, lv: 5, look: { ...d.look, hairStyle: ['long', 'bun', 'bob', 'twin'][i % 4] }, outfit: rndFit(), gala: 'celeb', lines: ['올해 뜬 옷 중에 뭐가 제일 마음에 들어요?', '런웨이 걸어 보세요, 박수 쳐 드릴게요', '그 옷 직접 뜨신 거죠? 멋져요'] }, 'city'); n.fixed = true; n.av.mode = 'sit'; n.av.group.position.set(x, 0.08, z); n.av.group.rotation.y = rot; });
-  const fl = []; [[-2.2, 15.5], [2.2, 15.5], [-3.5, 16.7], [3.5, 16.7]].forEach(([x, z], i) => { const d = NPCS[i % NPCS.length], n = addNpc({ id: 'gp' + i, name: '사진기자', lv: 3, look: { ...d.look, pants: '#2B2F36' }, outfit: outfitOf({ top: ['s2', 's5', 's8', 's6'][i] }), gala: 'photo', lines: ['이쪽 한 번 봐 주세요!', '오늘의 표지는 누가 될까요', '찰칵, 찰칵'] }, 'city'); n.fixed = true; n.av.group.position.set(x, 0, z); n.av.group.rotation.y = Math.atan2(-x, 21 - z);
-    const c = new THREE.Group(); c.position.set(0, -0.03, 0.34); n.av.head.add(c); mk(new THREE.BoxGeometry(0.36, 0.24, 0.16), dark, c, 0, 0, 0); const ln = mk(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 12), dark, c, 0, 0, 0.14); ln.rotation.x = Math.PI / 2;
-    const fm = new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff', emissiveIntensity: 0 }); mk(new THREE.BoxGeometry(0.16, 0.09, 0.1), fm, c, 0, 0.17, 0); const gl = mk(new THREE.SphereGeometry(0.5, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), c, 0, 0.17, 0.1); gl.castShadow = false; fl.push([fm, gl, i]); });
+    const d = NPCS[(r * 2 + (sx > 0 ? 1 : 0)) % NPCS.length];
+    const n = photo ? addNpc({ id: 'gp' + pi, name: '사진기자', lv: 3, look: { ...d.look, pants: '#2B2F36' }, outfit: outfitOf({ top: ['s2', 's5', 's8', 's6'][pi++] }), gala: 'photo', lines: ['이쪽 한 번 봐 주세요!', '오늘의 표지는 누가 될까요', '찰칵, 찰칵'] }, 'city')
+      : addNpc({ id: 'gc' + ci, name: CN[ci], lv: 5, look: { ...d.look, hairStyle: ['long', 'bun', 'bob', 'twin'][ci++ % 4] }, outfit: rndFit(), gala: 'celeb', lines: ['올해 뜬 옷 중에 뭐가 제일 마음에 들어요?', '런웨이 걸어 보세요, 박수 쳐 드릴게요', '그 옷 직접 뜨신 거죠? 멋져요'] }, 'city');
+    n.fixed = true; n.av.mode = 'sit'; n.av.group.position.set(x, 0.08, z); n.av.group.rotation.y = rot;
+    if (photo) { const c = new THREE.Group(); c.position.set(0, -0.03, 0.34); n.av.head.add(c); mk(new THREE.BoxGeometry(0.36, 0.24, 0.16), dark, c, 0, 0, 0); const ln = mk(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 12), dark, c, 0, 0, 0.14); ln.rotation.x = Math.PI / 2;
+      const fm = new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff', emissiveIntensity: 0 }); mk(new THREE.BoxGeometry(0.16, 0.09, 0.1), fm, c, 0, 0.17, 0); const gl = mk(new THREE.SphereGeometry(0.5, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), c, 0, 0.17, 0.1); gl.castShadow = false; fl.push([fm, gl, fl.length]); }
+    else { for (const ex of [-1, 1]) { const l = mk(new THREE.SphereGeometry(0.085, 14, 10), dark, n.av.head, ex * 0.108, -0.015, 0.262); l.scale.set(1.05, 0.8, 0.4); l.castShadow = false; } const br = mk(new THREE.BoxGeometry(0.07, 0.016, 0.016), dark, n.av.head, 0, 0.0, 0.292); br.castShadow = false;
+      for (const ex of [-1, 1]) { const tp = mk(new THREE.BoxGeometry(0.014, 0.016, 0.26), dark, n.av.head, ex * 0.2, 0.0, 0.16); tp.rotation.y = ex * 0.42; tp.castShadow = false; } } }
   W.update.push(t => { for (const [fm, gl, i] of fl) { const on = Math.sin(t * (S.auto ? 9 : 2.3) + i * 1.9) > (S.auto ? 0.86 : 0.992); fm.emissiveIntensity = on ? 6 : 0; gl.material.opacity = on ? 0.75 : 0; } });
 }
 
@@ -552,7 +557,7 @@ $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !==
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(); let T = 0, night = 0;
 const angLerp = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머리 위에 뜬다(여러 개면 번갈아) — 거리에서만(2026-12-10 대표: 건물 안에서는 산만함)
-  if (n.staff) return; const its = Object.values(n.av.outfit).filter(Boolean); if (!its.length) return;
+  if (n.staff || n.gala === 'photo') return; const its = Object.values(n.av.outfit).filter(Boolean); if (!its.length) return;
   const g = n.av.group, near = S.area === 'city' && n.area === S.area && !S.auto && !n.av.bubble && g.position.distanceTo(player.group.position) < 6.5;
   n.cT = (n.cT || 0) + dt; if (n.cT > 3 && its.length > 1) { n.cT = 0; n.cI = ((n.cI || 0) + 1) % its.length; n.cA = Math.min(n.cA || 0, 0.5); }
   const it = its[(n.cI || 0) % its.length]; n.cards = n.cards || {};
