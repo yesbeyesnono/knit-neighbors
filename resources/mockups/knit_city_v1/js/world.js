@@ -517,7 +517,7 @@ export function buildWorld(scene, DATA) {
         for (let k = 0; k <= 16; k++) { const u = k / 16 * Math.PI; bulbs.push(add(new THREE.SphereGeometry(0.1, 8, 6), BC[k % BC.length], tg, Math.cos(u) * 3.4, 5.6 + Math.sin(u) * 0.9, 24.5, false)); } });
       const TC = [['#C8372D', '빨강 탁자', 0.1, 1], ['#2F6B4A', '초록 탁자', 0.3, -1], ['#D9A441', '노랑 탁자', 0.3, 1], ['#3D6FA0', '파랑 탁자', 0.5, -1], ['#B4578A', '분홍 탁자', 0.5, 1], ['#E07B39', '주황 탁자', 0.7, -1], ['#7A5BA8', '보라 탁자', 0.7, 1], ['#4FA3B8', '하늘 탁자', 0.9, 1]];
       W.tents = [];
-      TC.forEach(([col, name, u, side], i) => { const [tx, tz] = pt(u, side * 8.6), [px, pz] = pt(u), t = new THREE.Group(); t.position.set(tx, 0, tz); t.rotation.y = Math.atan2(px - tx, pz - tz); g.add(t);
+      TC.forEach(([col, name, u, side], i) => { const [tx, tz] = pt(u, side * 7.6), [px, pz] = pt(u), t = new THREE.Group(); t.position.set(tx, 0, tz); t.rotation.y = Math.atan2(px - tx, pz - tz); g.add(t);
         const c0 = Math.cos(t.rotation.y), s0 = Math.sin(t.rotation.y), at = (lx, lz) => [tx + lx * c0 + lz * s0, tz - lx * s0 + lz * c0];
         const st = stripeTexture(col, '#FFF6EC'); st.repeat.set(3, 1); const cm = std('#fff', { map: st, roughness: 0.9, side: THREE.DoubleSide });
         for (const [qx, qz] of [[-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1], [2.1, 2.1]]) { add(new THREE.CylinderGeometry(0.07, 0.07, 2.7, 8), wood, t, qx, 1.35, qz); const [cx, cz] = at(qx, qz); W.colliders.push({ x: cx, z: cz, r: 0.12, reg: 'santa' }); }
@@ -542,9 +542,26 @@ export function buildWorld(scene, DATA) {
           W.colliders.push({ x: dx0, z: dz0, r: 0.9, reg: 'santa' }); }
         else if (i % 3 === 1) { [[0, 0, 0.9, 0], [0.9, 0.3, 0.6, 0], [-0.75, 0.5, 0.55, 0], [0.05, 0, 0.5, 0.9]].forEach(([ox, oz, s, y], k) => { const [c1, c2] = GC[(k + i) % GC.length], bx = add(box(s, s, s), std(c1), g, dx0 + ox, y + s / 2, dz0 + oz); add(box(s + 0.02, s + 0.02, s * 0.2), std(c2), bx, 0, 0, 0, false); add(box(s * 0.2, s + 0.02, s + 0.02), std(c2), bx, 0, 0, 0, false); }); W.colliders.push({ x: dx0, z: dz0, r: 1.1, reg: 'santa' }); }
         else { firAt(dx0, dz0, 1.0); W.colliders.push({ x: dx0, z: dz0, r: 0.6, reg: 'santa' }); } });
+      // 활기(2026-12-13 대표 "띄엄띄엄 · 스산하다"): 천막 사이를 작은 가판대로 채우고, 길 위에 깃발 줄, 길가에 전구 두른 작은 전나무 — 가판대는 풍경(앉는 자리·판매 없음)
+      const SH = [['핫초코', '#B8402F'], ['군고구마', '#D9A441'], ['털실 수레', '#3E6B48'], ['붕어빵', '#E07B39'], ['쿠키', '#B4578A'], ['귤', '#E0902E'], ['어묵', '#3D6FA0'], ['호두과자', '#7A5BA8'], ['코코아', '#4FA3B8'], ['군밤', '#8A5A33']];
+      [[0.1, -1], [0.2, -1], [0.4, -1], [0.6, -1], [0.8, -1], [0.9, -1], [0.2, 1], [0.4, 1], [0.6, 1], [0.8, 1]].forEach(([u, side], i) => { const [name, col] = SH[i], [sx, sz] = pt(u, side * 6.3), [px, pz] = pt(u), t = new THREE.Group(); t.position.set(sx, 0, sz); t.rotation.y = Math.atan2(px - sx, pz - sz); g.add(t);
+        const st = stripeTexture(col, '#FFF6EC'); st.repeat.set(3, 1); const cm = std('#fff', { map: st, roughness: 0.9, side: THREE.DoubleSide });
+        add(box(2.4, 0.9, 0.9), wood, t, 0, 0.45, 0); add(box(2.56, 0.07, 1.04), std(col, { roughness: 0.9 }), t, 0, 0.93, 0);
+        for (const qx of [-1.15, 1.15]) for (const qz of [-0.4, 0.4]) add(new THREE.CylinderGeometry(0.045, 0.045, 2.5, 6), wood, t, qx, 1.25, qz, false);
+        const rf = add(box(3.0, 0.1, 1.9), cm, t, 0, 2.56, 0.1); rf.rotation.x = 0.2; const rs = add(box(2.7, 0.1, 1.2), snow, t, 0, 2.7, -0.15, false); rs.rotation.x = 0.2;
+        for (let k = 0; k < 7; k++) { const off = -1.26 + k * 0.42; add(new THREE.CircleGeometry(0.22, 10, Math.PI, Math.PI), std(k % 2 ? col : '#FFF6EC', { side: THREE.DoubleSide }), t, off, 2.36, 1.04, false); bulbs.push(add(new THREE.SphereGeometry(0.06, 8, 6), BC[(k + i) % BC.length], t, off, 2.12, 1.06, false)); }
+        for (const lx of [-1.0, 1.0]) add(new THREE.SphereGeometry(0.17, 10, 8), W.bulbMat, t, lx, 1.95, 0.55, false);
+        for (let k = 0; k < 5; k++) { const x = -0.92 + k * 0.46; if (i % 3 === 2) add(new THREE.SphereGeometry(0.17, 12, 10), yarnBallMat(['#F3E6D0', col, '#DDE8D6', '#E7B9B0', '#F6E3A1'][k]), t, x, 1.13, 0.05 + (k % 2) * 0.2, false);
+          else if (i % 3 === 0) { add(new THREE.CylinderGeometry(0.11, 0.08, 0.24, 12), std('#FFF6EC'), t, x, 1.08, 0.1 + (k % 2) * 0.2, false); add(new THREE.CylinderGeometry(0.115, 0.1, 0.08, 12), std(col), t, x, 1.08, 0.1 + (k % 2) * 0.2, false); }
+          else add(box(0.3, 0.16, 0.3), std(['#E9C48A', '#C98F5B', '#F3E6D0'][k % 3]), t, x, 1.05, 0.1 + (k % 2) * 0.2, false); }
+        const lb = makeLabel(name, { bg: col, fg: '#fff', h: 0.42 }); lb.position.set(0, 3.2, 0.9); t.add(lb);
+        W.colliders.push({ x: sx, z: sz, r: 1.35, reg: 'santa' }); });
+      for (let k = 0; k <= 12; k++) { const u = 0.05 + k * 0.075; for (const side of [-1, 1]) { if (Math.abs((u * 10) % 1 - 0.5) > 0.3) continue; const [x, z] = pt(u, side * 5.0), s = 0.42 + (k % 3) * 0.06; firAt(x, z, s);
+          for (let b = 0; b < 9; b++) { const a = b * 2.4, h = 0.5 + b * 0.19, r = (1.05 - b * 0.1) * s * 1.35; bulbs.push(add(new THREE.SphereGeometry(0.055, 6, 5), BC[b % BC.length], g, x + Math.cos(a) * r, h * s * 2.2, z + Math.sin(a) * r, false)); }
+          W.colliders.push({ x, z, r: 0.35, reg: 'santa' }); } }
       // 길 양옆 가로등과 길 위를 건너는 줄 전구
       const LP = []; for (let k = 0; k <= 8; k++) { const u = 0.04 + k * 0.115, sd = k % 2 ? 1 : -1, [x, z] = pt(u, sd * 3.6); add(new THREE.CylinderGeometry(0.07, 0.1, 3.2, 8), std('#3D4A40'), g, x, 1.6, z); add(new THREE.SphereGeometry(0.28, 12, 10), W.bulbMat, g, x, 3.35, z, false); W.colliders.push({ x, z, r: 0.2, reg: 'santa' }); LP.push([x, z]); }
-      for (let i = 0; i + 1 < LP.length; i++) { const [x0, z0] = LP[i], [x1, z1] = LP[i + 1]; for (let k = 1; k < 14; k++) { const v = k / 14; bulbs.push(add(new THREE.SphereGeometry(0.09, 8, 6), BC[(k + i) % BC.length], g, x0 + (x1 - x0) * v, 3.2 - Math.sin(v * Math.PI) * 0.6, z0 + (z1 - z0) * v, false)); } }
+      for (let i = 0; i + 1 < LP.length; i++) { const [x0, z0] = LP[i], [x1, z1] = LP[i + 1]; for (let k = 1; k < 14; k++) { const v = k / 14; bulbs.push(add(new THREE.SphereGeometry(0.09, 8, 6), BC[(k + i) % BC.length], g, x0 + (x1 - x0) * v, 3.2 - Math.sin(v * Math.PI) * 0.6, z0 + (z1 - z0) * v, false)); if (k % 2) { const fl = add(new THREE.CircleGeometry(0.3, 3), std(['#B8402F', '#F6E3A1', '#3E6B48', '#FFF6EC'][(k >> 1) % 4], { side: THREE.DoubleSide, roughness: 0.9 }), g, x0 + (x1 - x0) * v, 2.86 - Math.sin(v * Math.PI) * 0.6, z0 + (z1 - z0) * v, false); fl.rotation.set(0, Math.atan2(-(z1 - z0), x1 - x0), -Math.PI / 2); } } }
       W.xwalk = [(x, z, reg) => { if (reg !== 'santa') return false; const r = Math.hypot(x, z), a = (Math.atan2(x, z) / D + 360) % 360, u = (a - A0) / (A1 - A0);
         if (u > -0.08 && u < 1.08 && r > 37.5 && Math.abs(r - rc(Math.max(0, Math.min(1, u)))) < 12.5) return true;
         return [A0, A1].some(deg => { const la = deg * D, sv = x * Math.sin(la) + z * Math.cos(la), l = x * Math.cos(la) - z * Math.sin(la); return sv > 20 && sv < 44 && Math.abs(l) < 2.9; }); }];
