@@ -41,7 +41,7 @@ const GROUPS = [['wear', '선물박스 · 캐릭터 꾸미기'], ['room', '산�
 // 미션에서 '인사 나누기'는 뺌(2026-12-14 대표 [이정표 #1-13] — 다시 넣지 말 것). 옛 기록의 greet 는 fix 가 걸러 냄
 // 스샷 인증 · 내 작품 한 벌 골라 입기 · 친구 초대하기도 뺌(2026-12-14 대표 [이정표 #1-18] — 다시 넣지 말 것). 옛 기록의 shot·closet·invite 도 fix 가 걸러 냄. 옷장 열기와 런웨이의 '내 작품을 입고' 조건은 그대로
 const MISSIONS = [
-  ['friend', '뜨친 맺기', '12월 21일부터 새로 맺은 뜨친 — 상대가 받은 날 인정 (탁자에서 이웃 이름을 눌러 [뜨친 신청])'],   // 서버가 확인(2026-12-14 대표 [이정표 #1-40] — 앱 어디서 맺어도, 기존 뜨친은 빼고, schema 228)
+  ['friend', '뜨친 맺기', '12월 21일부터 새로 맺은 뜨친이면 돼요. 마을 안이든 앱 어디서든 상관없고, 상대가 받은 날로 쳐요.'],   // 서버가 확인(2026-12-14 대표 [이정표 #1-40] — 앱 어디서 맺어도, 기존 뜨친은 빼고, schema 228)
   ['wish', '트리에 칭찬쪽지', '큰 트리 앞에서 [칭찬쪽지 달기]'],
   ['runway', '런웨이', '내 작품을 입고 [런웨이 걷기] → 찍힌 표지를 [커뮤니티에 올리기]'],
   ['knit', '온라인 함뜨', '카페·공방 자리나 뜨친과의 함뜨 방에서 10분 함께 뜨기'],
@@ -348,7 +348,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
       cd = (no, t, line, vis, more = '') => `<div class="cd"><div class="hd"><em>${no}</em><b>${t}</b></div><div class="vis">${vis}</div><p>${line}</p>${more}</div>`, tip = t => `<p class="tip">${t}</p>`;
     return '<div class="xi">' + [
       cd(1, '언제 하나요', '12월 21일부터 25일까지가 본 행사예요. 놓친 날은 26~28일에 채울 수 있어요.', `<div class="tl"><div class="bar m"><b>12.21~25</b><small>본 행사</small></div><div class="bar u"><b>26~28</b><small>보충</small></div><div class="bar k"><b>~31</b><small>함뜨만</small></div></div><div class="tl2"><span>${ic('chat')}${CFG.announce.replace(/\(.\)/, '')} 당첨 발표</span><span>${ic('gift')}${CFG.ship} 발송</span></div>`),
-      cd(2, '미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div><div class="arrow">↓</div><div class="cen">${sts(3)}</div>`),
+      cd(2, '미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div><div class="arrow">↓</div><div class="cen">${sts(3)}</div>`, tip('뜨친 맺기는 마을 밖에서 맺어도 돼요. 12월 21일부터 새로 맺은 뜨친만 쳐요.')),
       cd(3, '마을 곳곳의 선물박스', `하루 <b>${CFG.boxTries}번</b> 열 수 있고 그중 <b>${CFG.boxWins}번</b> 입는 아이템이 나와요. 다섯 가지를 다 모으면 미션 하나 완료!`, `<div class="flow">${ch('box', '선물박스', 1)}${arw}<div class="row5 sm">${NORMAL.map(i => ch(i.id, i.name)).join('')}</div></div>`, tip('같은 아이템이 또 나오면 뜨친에게 선물할 수 있어요.')),
       cd(4, `크리스마스 타임 · 매 정각 ${CFG.slotMin}분`, `정각이 되면 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. <b>산타</b>가 광장을 돌아다니고 <b>금빛 선물박스</b>가 나타나요.`, `<div class="flow">${ch('clock', '매 정각', 1)}${arw}${ch('snow', '눈 · 트리 불빛')}${ch('santa', '산타')}${ch('gold', '금빛 선물박스')}</div>`, tip(`마을에 있으면 정각 ${CFG.soonMin}분 전에 화면 위에 알려 드려요. 휴대폰 알림은 가지 않아요.`)),
       cd(5, '산타와 가위바위보', `산타에게 다가가 가위바위보! <b>이기면 내 집 꾸미기</b>를 하나씩 받아요. 하루 ${CFG.santaTries}판.`, `<div class="flow">${ch('santa', '산타', 1)}<div class="rps">✊ ✌️ ✋</div>${arw}${DECO.map(i => ch(i.id, i.name)).join('')}</div>`, tip('아직 없는 것부터 나와요. 가랜드·줄 전구는 내 집 문 앞에, 벽난로·미니 트리는 집 안에 놓여요.')),
