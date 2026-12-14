@@ -53,7 +53,7 @@ function recv(m) {
   const P = peer(m); if (!P) return; P.seen = performance.now();
   if (m.t === 'p') {
     P.a = clean(m.a, 12); P.tx = num(m.x); P.ty = Math.max(-2, Math.min(30, num(m.y))); P.tz = num(m.z); P.tr = num(m.r); P.av.mode = ['idle', 'walk', 'knit', 'sit'].includes(m.m) ? m.m : 'idle';
-    const w = JSON.stringify(m.w || {}).slice(0, 120); if (w !== P.w) { P.w = w; try { P.av.setOutfit(o.outfit(m.w || {})); } catch (e) {} }
+    const w = JSON.stringify(m.w || {}).slice(0, 400); if (w !== P.w) { P.w = w; try { P.av.setOutfit(o.outfit(m.w || {})); } catch (e) {} }
     if (m.l) look(P, m.l);
     const s = Number.isInteger(m.s) ? o.seats[m.s] : null;
     if (s !== P.seat) { if (P.seat && P.seat.taken === P) P.seat.taken = null; P.seat = s || null; if (s && !s.taken) s.taken = P; }

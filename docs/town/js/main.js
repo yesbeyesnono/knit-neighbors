@@ -5,6 +5,7 @@ import { buildWorld } from './world.js';
 import { Cam } from './cam.js';
 import { Net } from './net.js';
 import { itemThumb, knitThumb, makeCard, CARD_R, signTexture, wearMat } from './knit.js';
+import { myWear, peerWear, basicKnits, basicPick } from './wear.js';
 import { ITEMS, I, ME, NPCS, STUDIO_NPCS, CAFE_NPCS, QNA, CHAT_REPLY, WORLD, CHARGE, REGIONS, REGIONS_SOON, CAFE_STYLES } from './data.js';
 
 try { await Promise.race([document.fonts.load('40px Jua', '뜨개 마을'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
@@ -12,10 +13,26 @@ try { const m = await import('./works.local.js'); for (const it of ITEMS) if (m.
 // [이정표 #1-33] 시험(2026-12-14 대표): 회원이 인증한 옷·모자·목도리·가방을 서버에서 읽어 옷장에 넣는다 — 서버 표 town_wear_trial 에 든 계정만(지금 대표 계정), 빼면 꺼짐. 사진은 서버 주소만(저장소에 두지 않음). 다른 기기는 이 번호를 몰라 그리지 않는다
 const TRIAL = [];
 try { const sb = window.parent !== window && window.parent.KN_TOWN_SB; if (sb) { const { data } = await sb.rpc('town_wear_trial'); for (const r of (Array.isArray(data) ? data : [])) { if (!r || !r.id || !r.photo || !['top', 'hat', 'scarf', 'bag'].includes(r.kind)) continue; const nm = String(r.name || '회원 작품'), it = { id: 'w_' + r.id, kind: r.kind, name: nm, maker: '회원', took: '', yarn: '', lv: 3, pat: 0, kit: 0, likes: 0, tex: { pattern: 'plain', c1: '#D8D2C8' }, crop: [0.2, 0.2, 0.6, 0.6], photo: r.photo, trial: 1 }; if (r.kind === 'top') it.type = /가디건|카디건|cardigan/i.test(nm) ? 'cardigan' : 'sweater'; if (r.kind === 'hat' && /버킷/.test(nm)) it.fit = { hat: 'bucket' }; I[it.id] = it; TRIAL.push(it); } } } catch (e) { /* 시험 작품 없이도 돈다 */ }
+// [이정표 #13] 앱(2026-12-14 대표 "바로 넣어" · "기본 니트로"): 인증해 승인된 내 작품이 저절로 옷이 되어 옷장에 들어온다 — 만드는 법은 서버 town_wear(새 작품은 서버가 사진을 보고 만듦), 옷감 그림은 wear.js 가 인증 사진을 잘라 기기에서 만든다
+// 인증 작품이 없으면 기본 니트(빨강·초록·크림)를 입고 시작 · 꾸민 예시 옷은 앱에서 기본으로 주지 않는다(시안에서만)
+const SB = (() => { try { return (window.parent !== window && window.parent.KN_TOWN_SB) || null; } catch (e) { return null; } })();
+const APPW = { items: [], wait: 0, more: null };
+if (SB) {
+  for (const b of basicKnits()) I[b.id] = b;
+  try { const r = await myWear(SB, nw => APPW.more && APPW.more(nw)); APPW.wait = r.ai ? r.wait : 0; for (const it of r.items) { I[it.id] = it; APPW.items.push(it); } } catch (e) { /* 옷 없이도 돈다 */ }
+  const got = new Set(APPW.items.map(i => i.id)); for (let i = TRIAL.length - 1; i >= 0; i--) if (got.has(TRIAL[i].id)) TRIAL.splice(i, 1);   // 시험 목록과 겹치면 새 방식 옷으로
+}
 
 const $ = id => document.getElementById(id), won = n => n.toLocaleString('ko-KR') + '원';
-const S = { coins: ME.coins, area: 'city', mine: new Set(ME.mine), pats: new Set(), cart: [], worn: { ...ME.outfit }, tryOn: {}, night: false, seat: null, voice: false, region: 'seoul', room: 2, rows: 0, sessT: 0, auto: null, walk: new Set(), lock: false };
+const S = { coins: ME.coins, area: 'city', mine: new Set(SB ? [] : ME.mine), pats: new Set(), cart: [], worn: SB ? {} : { ...ME.outfit }, tryOn: {}, night: false, seat: null, voice: false, region: 'seoul', room: 2, rows: 0, sessT: 0, auto: null, walk: new Set(), lock: false };
 for (const it of TRIAL) S.mine.add(it.id);
+const BASIC_ID = SB ? basicPick(new URLSearchParams(location.search).get('name') || ME.name) : null;
+if (SB) {   // 처음 입는 옷: 가장 최근 인증한 윗옷, 없으면 기본 니트 + 최근 모자·목도리·가방
+  for (const it of APPW.items) S.mine.add(it.id); S.mine.add(BASIC_ID);
+  const by = k => APPW.items.concat(TRIAL).find(i => i.kind === k), top = by('top');
+  S.worn.top = top ? top.id : BASIC_ID; if (!top) for (const k of ['hat', 'scarf', 'bag']) { const x = by(k); if (x) S.worn[k] = x.id; }
+}
+const myCount = () => [...S.mine].filter(id => I[id] && !I[id].basic).length;
 
 // ---------- 화면
 const canvas = $('c');
@@ -64,7 +81,7 @@ Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, n
 const W = buildWorld(scene, WORLD);
 
 // ---------- 사람들
-const outfitOf = ids => { const o = {}; for (const k of ['top', 'hat', 'scarf', 'bag']) if (ids[k]) o[k] = typeof ids[k] === 'string' ? I[ids[k]] : ids[k]; return o; };
+const outfitOf = ids => { const o = {}; for (const k of ['top', 'hat', 'scarf', 'bag', 'legs']) if (ids[k]) o[k] = typeof ids[k] === 'string' ? I[ids[k]] : ids[k]; return o; };
 const player = new Avatar({ ...ME.look, name: ME.name, tag: 'me' }); scene.add(player.group); player.group.position.set(0, 0, 11); player.face = Math.PI;
 function dress() { const ids = { ...S.worn, ...S.tryOn }; for (const k in ids) if (!ids[k]) delete ids[k]; player.setOutfit(outfitOf(ids)); $('try').classList.toggle('on', Object.values(S.tryOn).some(Boolean)); }
 dress();
@@ -85,7 +102,7 @@ for (const [spot, name, top] of [[W.npcSpots.keeper, '점원', 's9'], [W.npcSpot
 { // 거리를 오가는 이웃 · 내 집의 마네킹
   const WN = ['도토리', '호두', '살구', '모카번', '단추', '보리', '누룽지', '앙금'];
   W.streets.forEach((s, i) => { for (let j = 0; j < 2; j++) { const d = NPCS[(i * 2 + j) % NPCS.length], n = addNpc({ id: 'w' + i + j, name: WN[i * 2 + j], lv: 2 + (i + j) % 4, look: d.look, outfit: rndFit(), lines: ['이 거리 가게 구경 중이에요', '저 가게 모임이 좋대요', '오늘은 실 사러 나왔어요'] }, 'city'); n.st = n.stX = s; n.stI = j; const t = 32 + j * 34 + i * 3, l = j ? 1.6 : -1.6; n.av.group.position.set(s.dx * t + s.rx * l, 0, s.dz * t + s.rz * l); } });
-  const m = W.home.mq, n = addNpc({ id: 'hmq', name: '내 작품', lv: 0, look: { skin: '#EFE6D8', hair: '#EFE6D8', hairStyle: 'bob', pants: '#EFE6D8', shoes: '#EFE6D8' }, outfit: outfitOf({ top: 's9', hat: 'h3', scarf: 'c4', bag: 'b4' }), mq: true, note: '내가 떠서 인증한 작품들이에요' }, 'home'); n.fixed = true; n.av.group.position.set(m.x, 0, m.z); n.av.group.rotation.y = m.rot;
+  const m = W.home.mq, n = addNpc({ id: 'hmq', name: '내 작품', lv: 0, look: { skin: '#EFE6D8', hair: '#EFE6D8', hairStyle: 'bob', pants: '#EFE6D8', shoes: '#EFE6D8' }, outfit: outfitOf(SB ? { ...S.worn } : { top: 's9', hat: 'h3', scarf: 'c4', bag: 'b4' }), mq: true, note: '내가 떠서 인증한 작품들이에요' }, 'home'); n.fixed = true; n.av.group.position.set(m.x, 0, m.z); n.av.group.rotation.y = m.rot;
 }
 
 { // 연말 갈라 런웨이의 기본 손님(2026-12-13 대표): 런웨이 양옆 한 줄씩 금빛 의자 — 광장 쪽 두 자리씩은 취재진(매체 이름), 무대 쪽 네 자리씩은 셀럽. 모두 꾸민 인물이고 이름은 실제 매체·인물을 살짝 비튼 장난 이름
@@ -165,7 +182,7 @@ function walk(k) { if (k) S.walk.add(k); $('walkN').textContent = `${S.walk.size
 walk(); $('walk').querySelector('h4').onclick = () => $('walk').classList.toggle('fold'); if (innerWidth < 640) $('walk').classList.add('fold');
 
 // ---------- 작품 · 구매
-const thumb = it => itemThumb(it), kindKo = { top: '옷', hat: '모자', scarf: '목도리', bag: '가방' };
+const thumb = it => it.thumbSrc || itemThumb(it), kindKo = { top: '옷', hat: '모자', scarf: '목도리', bag: '가방', legs: '레그워머' };
 const itRow = (it, sub) => `<div class="it" data-a="item" data-v="${it.id}"><img src="${thumb(it)}" alt=""><div><b>${it.name}</b><small>${sub || `${it.maker}님이 뜬 ${kindKo[it.kind]} · ${it.took}`}</small>${SHOP ? `<span class="tg">도안 🧶 ${it.pat}</span>` : ''}</div><span class="go">›</span></div>`;
 function focusOn(n) { const g = n.av.group; S.focus = n; n.wait = 99; const p = player.group.position; g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z); n.av.wave(); }
 S.friends = new Set(); S.asked = new Set();
@@ -240,13 +257,13 @@ function openCloset(tab = 'mine') {
   const cur = { ...S.worn, ...S.tryOn }, slot = k => `<div>${kindKo[k]}<b>${cur[k] && I[cur[k]] ? I[cur[k]].name : '—'}</b></div>`;
   const cell = (it, cls = '') => `<div class="cell ${cur[it.kind] === it.id ? 'on' : ''} ${cls}" data-a="${S.mine.has(it.id) ? 'wear' : 'item'}" data-v="${it.id}"><img src="${thumb(it)}" alt="" loading="lazy"><b>${it.name}</b>${S.mine.has(it.id) || !SHOP ? '' : `<small>${S.pats.has(it.id) ? '도안 보유' : '🧶 ' + it.pat}</small>`}</div>`;
   let body;
-  if (tab === 'mine') body = `<div class="grid">${ITEMS.concat(TRIAL).filter(i => S.mine.has(i.id)).map(i => cell(i)).join('')}</div><p class="note">옷장에는 <b>내가 떠서 인증한 작품</b>만 들어와요. 인증할 때 올린 사진의 무늬·색이 그대로 옷이 돼요.</p>`;
+  if (tab === 'mine') body = `<div class="grid">${ITEMS.concat(TRIAL, APPW.items, BASIC_ID ? [I[BASIC_ID]] : []).filter(i => S.mine.has(i.id)).map(i => cell(i)).join('')}</div>` + (SB && !myCount() ? '<p class="note"><b>인증하면 내가 뜬 작품이 옷이 돼요.</b> 그때까지는 기본 니트를 입어요.</p>' : '<p class="note">옷장에는 <b>내가 떠서 인증한 작품</b>만 들어와요. 인증할 때 올린 사진의 무늬·색이 그대로 옷이 돼요.</p>') + (APPW.wait ? '<p class="note">새로 인증한 작품을 옷으로 만들고 있어요. 다 되면 옷장에 저절로 들어와요.</p>' : '');
   else if (tab === 'pat') body = S.pats.size ? `<div class="grid">${[...S.pats].map(id => cell(I[id], 'lock')).join('')}</div><p class="note">도안을 가진 작품이에요. 다 뜨고 인증하면 '내 작품'으로 옮겨져요.</p>` : `<p class="note" style="text-align:center;padding:26px 0">아직 산 도안이 없어요.<br>이웃이 입은 작품을 눌러 도안을 구해 보세요.</p>`;
   else if (tab === 'look') { const L = player.look, row = (t, k, arr, f) => `<p class="note" style="margin:10px 2px 6px;font-weight:800;color:#22362A">${t}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${arr.map(v => f(v, L[k] === v[0])).join('')}</div>`;
     const chip = k => (v, on) => `<button class="btn ${on ? 'p' : 'line'}" data-a="look" data-v="${k}:${v[0]}">${v[1]}</button>`, dot = k => (v, on) => `<button data-a="look" data-v="${k}:${v[0]}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${on ? '#3E6B48' : '#fff'};background:${v[0]};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`;
     body = row('머리 모양', 'hairStyle', [['bob', '단발'], ['long', '긴 머리'], ['bun', '똥머리'], ['pony', '묶음'], ['twin', '양갈래']], chip('hairStyle')) + row('머리 색', 'hair', ['#2E2A28', '#4A3A30', '#6B4A3A', '#8A6A4A', '#B98B5A', '#A85A4A', '#7A6A9A'].map(c => [c]), dot('hair')) + row('피부', 'skin', ['#FBE3D0', '#F4D3B8', '#E3B894', '#B98566'].map(c => [c]), dot('skin')) + row('바지', 'pants', ['#59657A', '#3F4756', '#7A6A5A', '#4E5A4A', '#B9A7C9', '#E9DFCB'].map(c => [c]), dot('pants')) + '<p class="note">얼굴·머리는 자유롭게, 옷은 <b>내가 뜬 작품</b>으로. 그래서 마을의 모든 옷에는 이야기가 있어요.</p>'; }
   else body = people.filter(p => p.home).map(n => `<div class="it" data-a="tryAll" data-v="${n.id}">${Object.values(n.av.outfit).filter(Boolean).slice(0, 2).map(it => `<img src="${thumb(it)}" style="width:58px;height:58px" alt="">`).join('')}<div><b>${n.name}님 코디</b><small>${Object.values(n.av.outfit).filter(Boolean).map(i => i.name).join(' + ')}</small><span class="tg">통째로 입어 보기</span></div></div>`).join('');
-  sheet('내 옷장', SHOP ? `인증 작품 ${S.mine.size}개 · 도안 ${S.pats.size}개` : `인증 작품 ${S.mine.size}개`, `<div class="slots">${['top', 'hat', 'scarf', 'bag'].map(slot).join('')}</div><div class="tabs"><button class="${tab === 'mine' ? 'on' : ''}" data-a="tab" data-v="mine">내 작품</button>${SHOP ? `<button class="${tab === 'pat' ? 'on' : ''}" data-a="tab" data-v="pat">뜨는 중·도안</button>` : ''}<button class="${tab === 'fit' ? 'on' : ''}" data-a="tab" data-v="fit">이웃 코디</button><button class="${tab === 'look' ? 'on' : ''}" data-a="tab" data-v="look">모습</button></div>${body}`, { side: true, onClose: () => { S.closet = null; cam.td = D0(); cam.tp = 0.34; } });
+  sheet('내 옷장', SHOP ? `인증 작품 ${myCount()}개 · 도안 ${S.pats.size}개` : `인증 작품 ${myCount()}개`, `<div class="slots">${['top', 'hat', 'scarf', 'bag'].concat([...S.mine].some(id => I[id] && I[id].kind === 'legs') ? ['legs'] : []).map(slot).join('')}</div><div class="tabs"><button class="${tab === 'mine' ? 'on' : ''}" data-a="tab" data-v="mine">내 작품</button>${SHOP ? `<button class="${tab === 'pat' ? 'on' : ''}" data-a="tab" data-v="pat">뜨는 중·도안</button>` : ''}<button class="${tab === 'fit' ? 'on' : ''}" data-a="tab" data-v="fit">이웃 코디</button><button class="${tab === 'look' ? 'on' : ''}" data-a="tab" data-v="look">모습</button></div>${body}`, { side: true, onClose: () => { S.closet = null; cam.td = D0(); cam.tp = 0.34; } });
 }
 ACT.look = v => { const [k, val] = v.split(':'); player.restyle({ [k]: val }); openCloset('look'); };
 ACT.newWork = () => toast('knitup 앱의 완성작품 인증으로 이어져요');
@@ -507,7 +524,7 @@ function runway() {
   people.forEach(n => { const q = n.av.group.position; if (n.home && !n.fixed && onRw(q.x, q.z)) { q.x = (q.x < 0 ? -1 : 1) * 4.4; n.tgt = null; n.wait = 1 + Math.random() * 2; } });
 }
 function onRw(x, z) { const s = W.stage; if (!s) return false; return (Math.abs(x) < 3.7 && z > s.z0 - 0.6 && z < s.z1) || (x > s.back.x0 - 0.3 && x < s.back.x1 + 0.3 && z > s.back.z0 - 0.3 && z < s.back.z1); }   // 런웨이 + 앞줄 의자 + 무대
-function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); const rwOk = Object.values(S.worn).some(id => id && S.mine.has(id)); if (X.on) toast(rwOk ? '표지를 커뮤니티에 올리면 런웨이 미션이 돼요' : '내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
+function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); const rwOk = Object.values(S.worn).some(id => id && S.mine.has(id) && !(I[id] && I[id].basic)); if (X.on) toast(rwOk ? '표지를 커뮤니티에 올리면 런웨이 미션이 돼요' : '내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
   const C = COVERS[coverPick()], t0 = performance.now();
   Promise.all([coverReady(C), runNo(C.k)]).then(([, no]) => setTimeout(() => { let url = ''; try { url = coverShot(a.hearts, C, no); } catch (e) {} if (url) Click.go(); setTimeout(() => {
     const names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · '); Cover.url = url; Cover.ok = rwOk; Cover.text = '런웨이를 걸었어요' + (names ? '\n입은 작품 — ' + names : '');
@@ -711,10 +728,13 @@ setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '�
 if (location.hash === '#go') { $('load').classList.add('off'); }
 // 실제 이웃이 서로 보이기: 같은 마을에 있는 사람끼리 위치·자세·말풍선을 주고받는다(js/net.js)
 // 이웃에게 보이는 내 모습(2026-12-14 [이정표 #1-29]): 입어 보는 옷까지 · 머리 모양·색·피부·바지 · 성탄 장식·친구(이벤트가 켜진 사람만)
+APPW.more = nw => { let top = null; for (const it of nw) { I[it.id] = it; APPW.items.unshift(it); S.mine.add(it.id); if (it.kind === 'top' && !top) top = it; } APPW.wait = 0;
+  if (top && S.worn.top === BASIC_ID && !S.tryOn.top) { S.worn.top = top.id; dress(); }
+  toast(`새로 인증한 작품 ${nw.length}개가 옷장에 들어왔어요`); if (S.closet) openCloset(S.closet); };
 const wornNow = () => { const w = { ...S.worn, ...S.tryOn }; for (const k in w) if (!w[k]) delete w[k]; return w; };
 const lookNow = () => { const L = player.look, x = X.look ? X.look() : null; return { h: L.hairStyle || 'bob', hc: L.hair || '', sk: L.skin || '', pa: L.pants || '', x: x ? x.wear : [], p: x ? x.pet : '' }; };
 Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n; regUi(); }, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t),
-  outfit: w => { const ids = {}; for (const k of ['top', 'hat', 'scarf', 'bag']) if (typeof w[k] === 'string' && I[w[k]]) ids[k] = w[k]; return outfitOf(ids); },
+  outfit: w => { const ids = {}, miss = []; for (const k of ['top', 'hat', 'scarf', 'bag', 'legs']) { const v = w[k]; if (typeof v !== 'string') continue; if (I[v]) ids[k] = v; else if (SB && v.startsWith('w_')) miss.push(v); } if (miss.length) peerWear(SB, miss).then(its => { if (!its.length) return; for (const it of its) if (!I[it.id]) I[it.id] = it; for (const P of Net.peers.values()) P.w = ''; }).catch(() => {}); return outfitOf(ids); },
   me: () => { const p = player.group.position; return { n: new URLSearchParams(location.search).get('name') || ME.name, a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: wornNow(), l: lookNow() }; },
   burst, xpeer: (P, x) => X.peer && X.peer(P, x), xstep: (P, dt, T) => X.peerStep && X.peerStep(P, dt, T) });
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작

@@ -52,7 +52,7 @@ export class Avatar {
     this.legL = new THREE.Group(); this.legR = new THREE.Group();
     for (const [lg, sx] of [[this.legL, -1], [this.legR, 1]]) {
       lg.position.set(sx * 0.1, 0.42, 0); this.root.add(lg);
-      this._m(G.leg, pants, lg, 0, -0.185, 0);
+      (this.legMeshes = this.legMeshes || []).push(this._m(G.leg, pants, lg, 0, -0.185, 0)); this.pantsMat = pants;
       const s = this._m(G.shoe, shoe, lg, 0, -0.375, 0.04); s.scale.set(1, 0.62, 1.4);
     }
     this.torso = new THREE.Group(); this.torso.position.y = 0.38; this.root.add(this.torso);
@@ -105,30 +105,45 @@ export class Avatar {
     this.outfit = o;
     for (const g of [this.wear, this.hatG]) while (g.children.length) g.remove(g.children[0]);
     for (const m of this.armWear) m.parent && m.parent.remove(m); this.armWear = [];
+    for (const m of this.xtra || []) m.parent && m.parent.remove(m); this.xtra = []; for (const l of this.legMeshes) l.material = this.pantsMat;
     const PLAIN = { tex: { pattern: 'plain', c1: '#F7F3EA' } };
     const top = o.top || PLAIN, base = top.tex, f = top.fit || {};
     const ribMat = wearMat(top, 'rib'), sleeveMat = wearMat(top, 'sleeve');
     // 옷 모양: 길이(crop·reg·long·dress) · 품(wide) · 목(crew·turtle·v·collar) · 소매(long·short·none·puff·bell)
     const len = f.len || 'reg', k = f.wide ? 1.15 : 1.05, neck = f.neck || 'crew', slv = top.type === 'vest' ? 'none' : (f.sleeve || 'long');
-    const y0 = len === 'crop' ? 0.17 : len === 'long' ? -0.14 : len === 'dress' ? -0.3 : 0, flare = len === 'dress' ? 0.5 : 0.3;
+    const yTop = f.tube ? 0.37 : 9, y0 = f.y0 != null ? f.y0 : len === 'crop' ? 0.17 : len === 'long' ? -0.14 : len === 'dress' ? -0.3 : 0, flare = len === 'dress' ? 0.5 : 0.3;
     const rAt = y => { if (y <= 0) return 0.2 - y * flare; for (let i = 1; i < PROF.length; i++) if (y <= PROF[i][1]) { const a = PROF[i - 1], b = PROF[i]; return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return 0.104; };
-    this.torsoMesh.material = INNER; this.hem.visible = this.collar.visible = false;
+    this.torsoMesh.material = f.tube ? this.skin : INNER; this.hem.visible = this.collar.visible = false;
     const pts = [new THREE.Vector2(rAt(y0) * k, y0)]; if (y0 < 0) pts.push(new THREE.Vector2(0.2 * k, 0));
-    for (const p of PROF) if (p[1] > Math.max(y0, 0) + 0.01) pts.push(new THREE.Vector2(p[0] * k, p[1]));
+    for (const p of PROF) if (p[1] > Math.max(y0, 0) + 0.01 && p[1] < yTop) pts.push(new THREE.Vector2(p[0] * k, p[1]));
+    if (f.tube) pts.push(new THREE.Vector2(rAt(yTop) * k, yTop));
     const bodyMat = wearMat(top, 'body'); bodyMat.side = THREE.DoubleSide; this._m(new THREE.LatheGeometry(pts, 36), bodyMat, this.wear);
     const hem = this._m(G.hem, ribMat, this.wear, 0, y0 + 0.03, 0); hem.rotation.x = Math.PI / 2; hem.scale.setScalar(rAt(y0) * k / 0.222 * 0.97);
     // 몸판 위에 덧대는 조각(브이넥 · 앞단)
     const patch = (yA, yB, wFn, off, mat) => { const n = 8, c = 4, pos = [], idx = []; for (let i = 0; i <= n; i++) { const y = yA + (yB - yA) * i / n, r = rAt(y) * k + off, w = Math.min(wFn(y), r * 0.95); for (let j = 0; j <= c; j++) { const x = -w + 2 * w * j / c; pos.push(x, y, Math.sqrt(r * r - x * x)); } } for (let i = 0; i < n; i++) for (let j = 0; j < c; j++) { const a = i * (c + 1) + j, b = a + c + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = this._m(g, mat, this.wear); m.castShadow = false; return m; };
     const trim = std(tone(base.c1, -0.12), { roughness: 0.95, side: THREE.DoubleSide });
-    if (neck === 'v') { patch(0.33, 0.492, y => 0.012 + 0.095 * (y - 0.33) / 0.16, 0.004, top.photo ? wearMat(top, 'trim') : trim); const sk = this.skin.clone(); sk.side = THREE.DoubleSide; patch(0.36, 0.494, y => 0.078 * (y - 0.36) / 0.134, 0.008, sk); }
-    else if (neck === 'turtle') { const c = this._m(new THREE.TorusGeometry(0.108, 0.058, 12, 26), ribMat, this.wear, 0, 0.5, 0); c.rotation.x = Math.PI / 2; }
-    else { const c = this._m(G.collar, ribMat, this.wear, 0, 0.485, 0); c.rotation.x = Math.PI / 2; if (k > 1.1) c.scale.setScalar(1.08); }
-    if (neck === 'collar') for (const sx of [-1, 1]) { const w = this._m(new THREE.BoxGeometry(0.12, 0.018, 0.075), ribMat, this.wear, sx * 0.07, 0.468, 0.128); w.rotation.set(0.95, 0, -sx * 0.55); }
+    const colM = c => std(c, { roughness: 0.95 }), neckMat = top.neckC ? colM(top.neckC) : ribMat, cuffMat = top.cuffC ? colM(top.cuffC) : ribMat;
+    const trimM = () => top.photo ? wearMat(top, 'trim') : trim, skinM = () => { const sk = this.skin.clone(); sk.side = THREE.DoubleSide; return sk; };
+    if (f.tube) {   // 뷔스티에: 가슴 아래만 감싸고 어깨끈 두 줄
+      const t = this._m(G.hem, ribMat, this.wear, 0, yTop, 0); t.rotation.x = Math.PI / 2; t.scale.setScalar(rAt(yTop) * k / 0.222 * 0.9);
+      for (const sx of [-1, 1]) for (const zs of [-1, 1]) { const n = 8, pos = [], idx = []; for (let i = 0; i <= n; i++) { const y = yTop + (0.492 - yTop) * i / n, r = rAt(y) + 0.008, cx = sx * (0.085 - 0.03 * i / n); for (const dx of [-0.02, 0.02]) { const x = cx + dx; pos.push(x, y, zs * Math.sqrt(Math.max(0.0004, r * r - x * x))); } } for (let i = 0; i < n; i++) { const p = i * 2; idx.push(p, p + 1, p + 2, p + 2, p + 1, p + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const sm = colM(top.strapC || '#F1E9D8'); sm.side = THREE.DoubleSide; this._m(g, sm, this.wear); }
+    }
+    else if (neck === 'v') { patch(0.33, 0.492, y => 0.012 + 0.095 * (y - 0.33) / 0.16, 0.004, trimM()); patch(0.36, 0.494, y => 0.078 * (y - 0.36) / 0.134, 0.008, skinM()); }
+    else if (neck === 'uv') { const w = (y, a, m) => m * Math.min(1, Math.max(0, (y - a) / 0.11)); patch(0.27, 0.492, y => 0.012 + w(y, 0.27, 0.085), 0.004, trimM()); patch(0.3, 0.494, y => w(y, 0.3, 0.07), 0.008, skinM()); }
+    else if (neck === 'round') { const u = (y, a, m) => m * Math.sqrt(Math.max(0, (y - a) / (0.494 - a))); patch(0.385, 0.492, y => 0.014 + u(y, 0.385, 0.098), 0.004, top.neckC ? neckMat : trimM()); patch(0.405, 0.494, y => u(y, 0.405, 0.092), 0.008, skinM()); }
+    else if (neck === 'turtle') { const c = this._m(new THREE.TorusGeometry(0.108, 0.058, 12, 26), neckMat, this.wear, 0, 0.5, 0); c.rotation.x = Math.PI / 2; }
+    else { const c = this._m(G.collar, neckMat, this.wear, 0, 0.485, 0); c.rotation.x = Math.PI / 2; if (k > 1.1) c.scale.setScalar(1.08); }
+    if (neck === 'collar') for (const sx of [-1, 1]) { const w = this._m(new THREE.BoxGeometry(0.12, 0.018, 0.075), neckMat, this.wear, sx * 0.07, 0.468, 0.128); w.rotation.set(0.95, 0, -sx * 0.55); }
+    if (f.btn && !window.NOBTN) { const B = f.btn, n = B.n || 3, bm = std(B.c || '#3A3A3A', { roughness: 0.35 }); if (B.band) patch((B.ys ? y0 + 0.02 : B.y0 - 0.035), (B.ys ? 0.47 : B.y1 + 0.035), () => 0.03, 0.005, top.photo ? wearMat(top, 'trim') : trim);
+      const YS = B.ys ? B.ys.map(t => 0.455 - t * (0.455 - (y0 + 0.045))) : null; for (let i = 0; i < (YS ? YS.length : n); i++) { const y = YS ? YS[i] : B.y0 + (B.y1 - B.y0) * (n > 1 ? i / (n - 1) : 0.5); const s = this._m(new THREE.SphereGeometry(0.019, 12, 8), bm, this.wear, 0, y, rAt(y) * k + 0.012); s.scale.z = 0.5; } }
+    if (f.hood) { const hm = wearMat(top, 'sleeve'); hm.side = THREE.DoubleSide; const hd = this._m(new THREE.SphereGeometry(1, 20, 14), hm, this.wear, 0, 0.455, -0.13); hd.scale.set(0.19, 0.12, 0.13); hd.rotation.x = 0.5;
+      const rm = this._m(new THREE.TorusGeometry(0.135, 0.03, 8, 24), neckMat, this.wear, 0, 0.485, -0.02); rm.rotation.x = Math.PI / 2 - 0.25; }
+    if (f.pants) for (const l of this.legMeshes) l.material = sleeveMat;
     // 소매
     const aw = (geom, mat, ar, y) => { const m = this._m(geom, mat, ar, 0, y, 0); this.armWear.push(m); return m; };
     [this.armL, this.armR].forEach((ar, i) => {
       const s = this.sleeves[i], c = this.cuffs[i], bare = slv === 'short' || slv === 'none', sk = f.wide && !bare ? 1.3 : 1;
-      s.material = bare ? this.skin : sleeveMat; s.scale.set(sk, 1, sk); c.material = ribMat; c.visible = slv !== 'none' && slv !== 'bell'; c.position.y = slv === 'short' ? -0.15 : -0.3; c.scale.setScalar(slv === 'short' ? 1.25 : sk);
+      s.material = bare ? this.skin : sleeveMat; s.scale.set(sk, 1, sk); c.material = cuffMat; c.visible = slv !== 'none' && slv !== 'bell'; c.position.y = slv === 'short' ? -0.15 : -0.3; c.scale.setScalar(slv === 'short' ? 1.25 : sk);
       if (slv === 'short') aw(new THREE.CapsuleGeometry(0.088, 0.07, 6, 16), sleeveMat, ar, -0.07);
       if (slv === 'puff') { const p = aw(G.ball, sleeveMat, ar, -0.07); p.scale.set(0.125, 0.115, 0.125); }
       if (slv === 'bell') { const m = wearMat(top, 'sleeve'); m.side = THREE.DoubleSide; aw(new THREE.CylinderGeometry(0.078, 0.14, 0.18, 18, 1, true), m, ar, -0.27); }
@@ -149,18 +164,44 @@ export class Avatar {
       const h = new THREE.Group(); h.position.y = 0.3; h.rotation.z = -0.9; this.wear.add(h);
       const st = this._m(G.strap, wearMat(o.bag, 'trim'), h); st.rotation.x = Math.PI / 2; st.scale.set(1, 0.86, 1);
       const bg = new THREE.Group(); bg.position.set(0.25, 0.08, 0.07); bg.rotation.y = -0.35; this.wear.add(bg);
-      const body = this._m(new THREE.BoxGeometry(0.26, 0.24, 0.1, 4, 4, 2), wearMat(o.bag, 'bag'), bg);
-      const pa = body.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = 1 - Math.max(0, y) * 1.1; pa.setX(i, pa.getX(i) * (y < 0 ? 1 - y * y * 4 : k)); } body.geometry.computeVertexNormals();
-      const top2 = this._m(new THREE.TorusGeometry(0.1, 0.012, 6, 20), wearMat(o.bag, 'trim'), bg, 0, 0.12, 0); top2.rotation.x = Math.PI / 2; top2.scale.set(1.05, 0.42, 1);
+      const bs = (o.bag.fit || {}).bag, body = this._m(bs ? new THREE.SphereGeometry(0.5, 24, 18) : new THREE.BoxGeometry(0.26, 0.24, 0.1, 4, 4, 2), wearMat(o.bag, 'bag'), bg); if (bs) { body.scale.set(0.3, 0.27, 0.22); body.rotation.y = -Math.PI / 2; }
+      const pa = body.geometry.attributes.position; if (!bs) for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = 1 - Math.max(0, y) * 1.1; pa.setX(i, pa.getX(i) * (y < 0 ? 1 - y * y * 4 : k)); } body.geometry.computeVertexNormals();
+      if (bs === 'pouch') { const mm = wearMat(o.bag, 'trim'); mm.side = THREE.DoubleSide; this._m(new THREE.CylinderGeometry(0.085, 0.045, 0.07, 14, 1, true), mm, bg, 0, 0.145, 0); const cd = this._m(new THREE.TorusGeometry(0.05, 0.008, 6, 16), std(o.bag.cordC || '#B5352B'), bg, 0, 0.115, 0); cd.rotation.x = Math.PI / 2; }
+      const top2 = this._m(new THREE.TorusGeometry(0.1, 0.012, 6, 20), wearMat(o.bag, 'trim'), bg, 0, 0.12, 0); top2.rotation.x = Math.PI / 2; top2.scale.set(1.05, 0.42, 1); if (bs) top2.visible = false;
     }
     if (o.hat) {
       const hg = new THREE.Group(); hg.rotation.x = -0.2; hg.position.y = 0.02; this.hatG.add(hg);
       const hs = (o.hat.fit || {}).hat || 'beanie';   // 모자 모양: beanie · bucket · pixie
+      const hf = o.hat.fit || {};
+      if (hs === 'bala') {   // 바라클라바: 머리·귀·목을 감싸고 얼굴만 열림
+        hg.rotation.x = 0; hg.position.y = 0; const hm = wearMat(o.hat, 'hat'); hm.side = THREE.DoubleSide;
+        this._m(new THREE.SphereGeometry(0.337, 30, 12, 0, Math.PI * 2, 0, Math.PI * 0.36), hm, hg);
+        this._m(new THREE.SphereGeometry(0.337, 30, 14, Math.PI / 2 + 0.62, Math.PI * 2 - 1.24, Math.PI * 0.36, Math.PI * 0.46), hm, hg);
+        if (o.hat.ring) { const fr = this._m(new THREE.TorusGeometry(0.2, 0.034, 10, 28), wearMat(o.hat, 'brim'), hg, 0, -0.035, 0.245); fr.scale.set(1, 1.08, 0.7); }
+        const nk = wearMat(o.hat, 'hat'); nk.side = THREE.DoubleSide; this._m(new THREE.CylinderGeometry(0.2, 0.235, 0.2, 24, 1, true), nk, hg, 0, -0.33, 0);
+        if (hf.tails) for (const sx of [-1, 1]) { const t = this._m(new THREE.BoxGeometry(0.13, 0.5, 0.045), wearMat(o.hat, 'tail'), hg, sx * 0.12, -0.6, 0.325); t.rotation.set(0.1, 0, sx * 0.05); }
+      } else {
       this._m(G.beanie, wearMat(o.hat, 'hat'), hg);
       if (hs === 'bucket') { const m = wearMat(o.hat, 'brim'); m.side = THREE.DoubleSide; this._m(new THREE.CylinderGeometry(0.325, 0.5, 0.13, 30, 1, true), m, hg, 0, -0.045, 0); }
       else { const br = this._m(G.brim, wearMat(o.hat, 'brim'), hg); br.rotation.x = Math.PI / 2; }
       if (hs === 'pixie') { const c = this._m(new THREE.ConeGeometry(0.22, 0.46, 22), wearMat(o.hat, 'hat'), hg, 0, 0.4, -0.06); c.rotation.x = -0.4; const pp = this._m(G.ball, wearMat(o.hat, 'pom'), hg, 0, 0.6, -0.16); pp.scale.setScalar(0.065); }
       else if (!o.hat.noPom) { const pp = this._m(G.ball, wearMat(o.hat, 'pom'), hg, 0, 0.35, 0); pp.scale.setScalar(0.1); }
+      if (hf.strap) {   // 보넷: 귀 옆에서 내려와 턱 아래에서 묶는 끈
+        const sm = wearMat(o.hat, 'trim'), line = (a, b) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = this._m(new THREE.CylinderGeometry(0.011, 0.011, A.distanceTo(B), 6), sm, this.hatG); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); };
+        const C = [0, -0.315, 0.17]; for (const sx of [-1, 1]) { { const fl = this._m(G.ball, wearMat(o.hat, 'hat'), this.hatG, sx * 0.292, -0.13, 0.02); fl.scale.set(0.022, 0.1, 0.1); } line([sx * 0.275, -0.12, 0.06], C); line(C, [sx * 0.07, -0.43, 0.2]); const lp = this._m(new THREE.TorusGeometry(0.03, 0.009, 6, 12), sm, this.hatG, sx * 0.04, -0.325, 0.185); lp.rotation.z = sx * 0.5; }
+        const kn = this._m(G.ball, sm, this.hatG, ...C); kn.scale.setScalar(0.018);
+      }
+      }
+    }
+    if (o.legs) for (const lg of [this.legL, this.legR]) {   // 레그워머: 무릎 아래에서 발목까지
+      const m = wearMat(o.legs, 'bag'); m.side = THREE.DoubleSide; const w = this._m(new THREE.CylinderGeometry(0.097, 0.108, 0.2, 20, 1, true), m, lg, 0, -0.215, 0); this.xtra.push(w);
+      for (const y of [-0.115, -0.315]) { const r = this._m(new THREE.TorusGeometry(y > -0.2 ? 0.095 : 0.106, 0.018, 8, 20), wearMat(o.legs, 'rib'), lg, 0, y, 0); r.rotation.x = Math.PI / 2; this.xtra.push(r); }
+    }
+    if (o.prop) {   // 입히지 않는 작품: 옆 탁자 위에 올려 둔다
+      const g = new THREE.Group(); g.position.set(0.62, 0, 0.1); this.root.add(g); this.xtra.push(g); const wd = std('#C9A77C', { roughness: 0.7 });
+      this._m(new THREE.CylinderGeometry(0.3, 0.3, 0.035, 28), wd, g, 0, 0.5, 0); this._m(new THREE.CylinderGeometry(0.035, 0.05, 0.5, 12), wd, g, 0, 0.25, 0); this._m(new THREE.CylinderGeometry(0.17, 0.19, 0.03, 20), wd, g, 0, 0.015, 0);
+      const ar = o.prop.ar || 1, H = ar >= 1 ? 0.46 / ar : 0.46, Wd = H * ar, tx = new THREE.TextureLoader().load(o.prop.cut); tx.colorSpace = THREE.SRGBColorSpace;
+      const pl = this._m(new THREE.PlaneGeometry(Wd, H), new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, toneMapped: false }), g, 0, 0.518 + H / 2, 0); pl.castShadow = false;
     }
     if (this.bun) this.bun.visible = !o.hat;
     this.swatch.material = wearMat(top, 'swatch'); this.swatch.material.side = THREE.DoubleSide; this.lapBall.material = yarnBallMat(base.c1);

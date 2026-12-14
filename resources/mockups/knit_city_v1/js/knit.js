@@ -224,6 +224,13 @@ function getImg(url) {
   return imgCache.get(url);
 }
 // rect = [x, y, w, h] — 사진 가운데 정사각형 기준 0~1
+// 이어 붙여도 이음매가 안 보이게: 가장자리를 맞은편과 섞어 겹친다(뒤집지 않음)
+function seamless(cv, g) {
+  const W = cv.width, H = cv.height, bx = Math.round(W * 0.16), by = Math.round(H * 0.16), s = g.getImageData(0, 0, W, H).data, W2 = W - bx, H2 = H - by, o = new ImageData(W2, H2), d = o.data;
+  const px = (x, y, c) => { let v = s[(y * W + x) * 4 + c]; if (x < bx) { const t = x / bx; v = t * v + (1 - t) * s[(y * W + x + W2) * 4 + c]; } return v; };
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) for (let c = 0; c < 3; c++) { let v = px(x, y, c); if (y < by) { const t = y / by; v = t * v + (1 - t) * px(x, y + H2, c); } d[(y * W2 + x) * 4 + c] = v; }
+  for (let i = 3; i < d.length; i += 4) d[i] = 255; cv.width = W2; cv.height = H2; cv.getContext('2d').putImageData(o, 0, 0);
+}
 function cropTex(item, rect, key) {
   const k = item.id + ':' + key; if (cropCache.has(k)) return cropCache.get(k);
   const p = getImg(item.photo).then(im => {
@@ -231,10 +238,11 @@ function cropTex(item, rect, key) {
     const cw = 512, ch = Math.max(128, Math.min(1024, Math.round(512 * rect[3] / rect[2])));
     const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d');
     g.drawImage(im, ox + rect[0] * side, oy + rect[1] * side, rect[2] * side, rect[3] * side, 0, 0, cw, ch);
-    const d = g.getImageData(0, 0, cw, ch).data; let r = 0, gg = 0, b = 0, n = 0;
+    if (key === 'mainp') seamless(cv, g);
+    const d = g.getImageData(0, 0, cv.width, cv.height).data; let r = 0, gg = 0, b = 0, n = 0;
     for (let i = 0; i < d.length; i += 4 * 97) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
     const avg = new THREE.Color(r / n / 255, gg / n / 255, b / n / 255); avg.convertSRGBToLinear();
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping; tex.anisotropy = 8;
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = key === 'mainp' ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping; tex.anisotropy = 8;
     return { tex, avg, canvas: cv };
   });
   cropCache.set(k, p); return p;
@@ -243,14 +251,14 @@ const sub = (r, fx, fy, fw, fh) => [r[0] + r[2] * fx, r[1] + r[3] * fy, r[2] * f
 function photoMat(item, part) {
   const m = new THREE.MeshStandardMaterial({ color: item.base || '#D8CFC0', roughness: 0.97 });
   const crop = item.crop || [0.2, 0.2, 0.6, 0.6];
-  const use = (rect, key, rx, ry, ox = 0, bump = 1.6) => cropTex(item, rect, key).then(({ tex }) => {
-    const t = tex.clone(); t.repeat.set(rx, ry); t.offset.set(ox, 0); t.needsUpdate = true;
+  const use = (rect, key, rx, ry, ox = 0, bump = 1.6, oy = 0) => cropTex(item, rect, key).then(({ tex }) => {
+    const t = tex.clone(); t.repeat.set(rx, ry); t.offset.set(ox, oy); t.needsUpdate = true;
     m.map = t; m.bumpMap = t; m.bumpScale = bump; m.color.set('#ffffff'); m.needsUpdate = true;
   }).catch(() => {});
   const tint = (dl = 0) => cropTex(item, item.ribCrop || sub(crop, 0.2, 0.86, 0.6, 0.12), 'rib').then(({ avg }) => { m.color.copy(avg); if (dl) m.color.offsetHSL(0, 0, dl); }).catch(() => {});
-  if (part === 'body') use(crop, 'main', 2, 1, 0.5);
-  else if (part === 'hat') use(crop, 'main', 2, 1, 0);
-  else if (part === 'sleeve' || part === 'swatch') use(item.crop2 || sub(crop, 0.25, 0.3, 0.5, 0.45), 'sl', 1, 1);
+  if (part === 'body') { const ps = item.ps || 1; if (ps === 1) use(crop, 'main', 2, 1, 0.5); else { const rx = ps >= 3 ? 8 : ps >= 2 ? 6 : 4, w = 2 * ps / rx, hh = 0.6, ry = ps / hh; use(sub(crop, (1 - w) / 2, 0.22, w, hh), 'mainp', rx, ry, 0.5, 1.6, 1 - ry); } }
+  else if (part === 'hat') use(crop, 'main', (item.rep || [2, 1])[0], (item.rep || [2, 1])[1], 0);
+  else if (part === 'sleeve' || part === 'swatch') use(item.crop2 || sub(crop, 0.25, 0.3, 0.5, 0.45), 'sl', item.ps || 1, item.ps || 1, 0, item.redo ? 0.4 : 1.6);
   else if (part === 'scarf') use(item.crop2 || crop, 'sc', 3, 1);
   else if (part === 'tail' || part === 'bag') use(crop, 'main', 1, 1);
   else if (part === 'brim' && item.brim) use(item.brim, 'brim', 4, 1);
