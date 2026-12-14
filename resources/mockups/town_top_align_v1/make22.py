@@ -14,12 +14,13 @@ blur = bg.filter(ImageFilter.GaussianBlur(18)); blur.paste(src.crop((0, 0, src.s
 def F(px): return ImageFont.truetype(FONT, int(px))
 def px(v): return int(round(v * S))
 
+ALL5 = ['트리에 칭찬쪽지', '런웨이', '온라인 함뜨', '동네 친구맺기', '크리스마스 아이템 다 모으기']   # 미션 5개 — 바꾼 모습은 펼치면 다 보임(2026-12-14 대표 "'미션5개 모두 보기'는 삭제, 5개를 그냥 보여주는 걸로")
 def box(new, done, stamps, open_):
     W = MS[2] - MS[0]; pad = px(11); col = GREEN if done else RED
     if new:                                      # 바꾼 모습: 칸 너비를 글자·동그라미에 맞춤(2026-12-14 대표 "테두리는 글자와 동그라미에 맞춰서")
         ms = ImageDraw.Draw(Image.new('L', (1, 1)))
         ws = [ms.textlength('스탬프 미션', font=F(px(14.5))) + 6, 5 * px(11) + 4 * px(3)]
-        if open_: ws += [ms.textlength('하나만 해도 스탬프 1개', font=F(px(12))) + 4, ms.textlength('미션 5개 모두 보기 >', font=F(px(11.5))) + 4] + [px(16) + px(7) + ms.textlength(t, font=F(px(12.5))) + 6 for t in ['트리에 칭찬쪽지', '온라인 함뜨', '동네 친구맺기']]
+        if open_: ws += [ms.textlength('하나만 해도 스탬프 1개', font=F(px(12))) + 4] + [px(16) + px(7) + ms.textlength(t, font=F(px(12.5))) + 6 for t in ALL5]
         W = int(2 * pad + 8 + max(ws))
     H = 2000; im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     y = pad; tf = F(px(14.5))
@@ -46,13 +47,14 @@ def box(new, done, stamps, open_):
             d.text((pad + 4, y + px(3)), head, font=F(px(12)), fill=MUTE, stroke_width=1, stroke_fill=MUTE); y += px(19)
     if open_:
         y += px(5)
-        for k, t in enumerate(['트리에 칭찬쪽지', '런웨이', '온라인 함뜨', '동네 친구맺기']):
+        for k, t in enumerate(ALL5 if new else ['트리에 칭찬쪽지', '런웨이', '온라인 함뜨', '동네 친구맺기']):
             ok = k == 0; cy = y + px(13); r = px(8); cx = pad + r + 2
             if ok: d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=GREEN); d.ellipse([cx - r + px(2), cy - r + px(2), cx + r - px(2), cy + r - px(2)], outline='white', width=px(2))
             else: d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(185, 196, 180), width=px(2))
             c = GREEN if ok else INK; d.text((cx + r + px(7), cy), t, font=F(px(12.5)), fill=c, anchor='lm', stroke_width=1, stroke_fill=c); y += px(26)
-        y += px(4); d.line([(pad, y), (W - pad, y)], fill=(238, 230, 218), width=3); y += px(7)
-        d.text((pad + 2, y), '미션 5개 모두 보기 >', font=F(px(11.5)), fill=MUTE, stroke_width=1, stroke_fill=MUTE); y += px(14)
+        if not new:                              # 지금만: 아래 '미션 5개 모두 보기' 줄(바꾼 모습에서는 뺌)
+            y += px(4); d.line([(pad, y), (W - pad, y)], fill=(238, 230, 218), width=3); y += px(7)
+            d.text((pad + 2, y), '미션 5개 모두 보기 >', font=F(px(11.5)), fill=MUTE, stroke_width=1, stroke_fill=MUTE); y += px(14)
     H = y + pad
     card = Image.new('RGBA', (W, H), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
     cd.rounded_rectangle([0, 0, W - 1, H - 1], px(18), fill=(255, 255, 255, 242), outline=col, width=px(2))
