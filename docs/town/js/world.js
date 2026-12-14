@@ -597,6 +597,7 @@ export function buildWorld(scene, DATA) {
         if (i % 2 === 0) { const pl = new THREE.PointLight('#FFC27A', 12, 10, 1.6); pl.position.set(0, 2.5, 0); t.add(pl); }
         const lb = makeLabel(name + ' 탁자', { bg: '#FBF7EF', fg: '#22362A', h: 0.54 }); lb.position.set(0, E + 0.45, RE + 0.25); t.add(lb);
         W.colliders.push({ x: tx, z: tz, r: 1.75, reg: 'santa' }); W.tents.push({ name: name + ' 탁자', col: rc.hex, shape, x: tx, z: tz });
+        { const [px, pz] = at(0, RE + 1.3); W.places.push({ id: 'tent' + i, name: name + ' 탁자', sub: '천막 탁자 · 여덟 자리', x: px, z: pz, face: Math.atan2(tx - px, tz - pz), reg: 'santa', col: rc.hex }); }   // 마을 지도에서 바로 가는 자리(천막 앞, 광장 쪽)
         for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + 0.39, ca = Math.cos(a), sa = Math.sin(a), [x, z] = at(ca * 2.45, sa * 2.45), col = k % 2 ? '#D9CBB5' : '#C9B89D';
           stoolTop(x, 0.5, z, 1, 0, col); stoolLeg(x, 0.23, z);
           W.seats.push({ area: 'city', x, z, y: 0.08, rot: Math.atan2(tx - x, tz - z), kind: 'table', table: 'tent' + i, tname: name + ' 탁자', tcol: rc.hex, reg: 'santa', taken: null });
