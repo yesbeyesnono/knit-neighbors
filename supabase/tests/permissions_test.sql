@@ -488,7 +488,7 @@ begin
   out := pg_temp.must_fail(out, 'xmas_ev_get(anon)', 'select public.xmas_ev_get()');
   out := pg_temp.must_fail(out, 'town_wear_trial(anon)', 'select public.town_wear_trial()');   -- schema 224
   out := pg_temp.must_fail(out, 'town_seat_peek(anon)', $q$select public.town_seat_peek('santa:cafe:1')$q$);   -- schema 225
-  out := pg_temp.must_fail(out, 'town_seat_invites(anon select)', 'select 1 from public.town_seat_invites limit 1');   -- schema 226
+  out := pg_temp.must_fail(out, 'town_seat_invites(anon select)', 'select 1 from public.town_seat_invites limit 1');   -- schema 227
   out := pg_temp.must_fail(out, 'town_seat_invite(anon)', $q$select public.town_seat_invite('santa:city:tent0', 'x', array[]::uuid[])$q$);
   out := pg_temp.must_fail(out, 'town_seat_invited(anon)', 'select public.town_seat_invited()');
   out := pg_temp.must_fail(out, 'town_seat_inv_state(anon)', 'select public.town_seat_inv_state(gen_random_uuid())');
