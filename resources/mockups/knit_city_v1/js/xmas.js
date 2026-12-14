@@ -32,9 +32,9 @@ const ITEMS = [
   { id: 'cape', name: '산타 망토', kind: 'wear', c: '#A82A22', special: true },
 ];
 const IT = Object.fromEntries(ITEMS.map(i => [i.id, i])), NORMAL = ITEMS.filter(i => !i.special);
+// 미션에서 '인사 나누기'는 뺌(2026-12-14 대표 [이정표 #1-13] — 다시 넣지 말 것). 옛 기록의 greet 는 fix 가 걸러 냄
 const MISSIONS = [
   ['friend', '동네 친구맺기', '이웃을 눌러 [뜨친 신청] — 상대가 받으면 인정'],
-  ['greet', '인사 나누기', '이웃 곁에서 [인사]로 손을 흔들고 한마디 건네기'],
   ['shot', '스샷 인증', '[사진]으로 찍고 [커뮤니티에 올리기]'],
   ['wish', '트리에 칭찬쪽지', '큰 트리 앞에서 [칭찬쪽지 달기]'],
   ['closet', '내 작품 한 벌 골라 입기', '[옷장]을 열어 내가 뜬 인증 작품을 하나 눌러 입기'],
@@ -134,7 +134,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
   const badge = () => { document.getElementById('evN').textContent = st.stamps || ''; panel(); };
   // ───────── 오늘의 미션(왼쪽 위 칸 — '오늘의 산책' 자리) : 하나만 해도 오늘 스탬프 1개
   const mis = document.createElement('div'); mis.id = 'xmis'; document.getElementById('walk').after(mis); let misFold = false, misKey = '';
-  const EASY = ['greet', 'wish', 'closet', 'shot', 'runway', 'knit', 'friend', 'invite', 'collect'];
+  const EASY = ['wish', 'closet', 'shot', 'runway', 'knit', 'friend', 'invite', 'collect'];
   function panel() { const ph = phase(), d = today(), need = CFG.stampNeed, fin = st.stamps >= need, cap = capOf(ph), left = !fin && ph !== 'end' && d.got < cap;
     document.body.classList.toggle('xmison', city && ph !== 'end');
     const list = ph === 'knit' ? ['knit'] : EASY, done = list.filter(id => d.done.includes(id)), todo = list.filter(id => !d.done.includes(id)), rows = [...done.slice(0, 2), ...todo].slice(0, ph === 'knit' ? 1 : 4);
@@ -152,7 +152,8 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
   const stampRow = fresh => `<div class="xst">${Array.from({ length: CFG.stampNeed }, (_, i) => i < st.stamps ? `<i class="ok${fresh && i === st.stamps - 1 ? ' new' : ''}" style="--r:${SR[i % 5]}deg">${FX.stampSvg(i)}</i>` : `<i class="${i === st.stamps && phase() !== 'end' ? 'next' : ''}">${i + 1}</i>`).join('')}</div>`;
   function hit(id) {
     const ph = phase(); if (ph === 'end') return;   // 끝난 뒤에는 세지 않는다
-    const d = today(), first = !d.done.includes(id), name = MISSIONS.find(m => m[0] === id)[1];
+    const mi = MISSIONS.find(m => m[0] === id); if (!mi) return;   // 없는 미션(뺀 것)은 세지 않는다
+    const d = today(), first = !d.done.includes(id), name = mi[1];
     st.m.mission[id] = (st.m.mission[id] || 0) + 1; st.done[id] = (st.done[id] || 0) + 1; if (first) d.done.push(id);
     if (st.stamps < CFG.stampNeed && d.got < capOf(ph, id)) { d.got++; st.stamps++; stampNew = true; save(); badge(); burst(player.group.position, 10); FX.confetti(st.stamps >= CFG.stampNeed ? 140 : 70); amb.spark(player.group.position.x, player.group.position.y + 1.6, player.group.position.z, 40, ['#FFE27A', '#FFFFFF', '#FF8A7A'], 3.2, 1.1, 1.5, 1.5); banner(`스탬프 ${st.stamps}개째 · ${name}`, 4);
       if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
@@ -368,7 +369,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     knit(on) { dateOn = !!on; if (on) knitT = 0; },   // 뜨친과의 온라인 함뜨 방(앱의 대화방에서 들어온 것)
     wave() { const p = player.group.position, n = people.filter(n => !n.staff && !n.mq && n.area === S.area && n.av.group.visible).map(n => [n, n.av.group.position.distanceTo(p)]).filter(x => x[1] < CFG.greetNear).sort((a, b) => a[1] - b[1])[0]; if (!n) return;
       greet = { t: performance.now() }; setTimeout(() => { n[0].av.wave(); }, 500); },
-    chat() { if (greet && performance.now() - greet.t < CFG.greetSec * 1000) { greet = null; hit('greet'); } },
+    chat() { if (greet && performance.now() - greet.t < CFG.greetSec * 1000) { greet = null; } },
     region(id) { city = !!(C.regions.find(r => r.id === id) || {}).xmas; panel(); if (!city) { peek.classList.remove('on'); peekKey = ''; } G.visible = city; bEv.style.display = city ? '' : 'none'; if (!city) { santa.group.visible = false; } else { W.xOn = slot ? 1 : 0.06; santa.group.visible = !!slot; layBoxes(); laySp(); if (slot) sp.g.visible = !boxDay().sp; } },
     seat(s) { knitT = 0; knitOk = !!s && s.kind !== 'bench' && s.area !== 'home'; },
     act(p) { if (!city || S.area !== 'city') return null;

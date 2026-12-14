@@ -21,7 +21,7 @@ const act = () => ev(() => { const b = document.getElementById('act'); return b.
 const actIs = async re => { let a = ''; for (let i = 0; i < 30; i++) { a = await act(); if (re.test(a)) return a; await w(300); } return a; };
 const toastT = () => ev(() => document.getElementById('toast').textContent);
 
-// ── 1일째: 처음 상태 + 인사 나누기(손 흔들기 → 한마디)
+// ── 1일째: 처음 상태 + 인사는 미션이 아님(2026-12-14 대표 — 인사 나누기 뺌) → 옷장으로 첫 스탬프
 await go('?ev=reset&at=n2#go');
 ok('이벤트 버튼 보임', await ev(() => document.getElementById('bEv').offsetParent !== null));
 ok('평소에는 눈 안 내림 · 불 꺼짐', await ev(() => !window.KN_XMAS.api.snow() && window.KN_XMAS.W.xOn < 0.1 && window.KN_XMAS.api.light() < 0.2));
@@ -29,7 +29,8 @@ ok('선물박스 8개', await ev(() => window.KN_XMAS.boxes.length) === 8);
 await ev(() => document.querySelector('.em[data-e="wave"]').click()); await w(300);
 ok('손만 흔들면 아직 스탬프 없음', (await st()).stamps === 0);
 await p.focus('#chatI'); await p.keyboard.type('안녕하세요 반가워요'); await p.keyboard.press('Enter'); await w(500);
-let s = await st(); ok('인사 + 한마디 → 스탬프 1', s.stamps === 1 && s.byDay[0].done.includes('greet'), JSON.stringify(s.byDay));
+let s = await st(); ok('인사 + 한마디 → 스탬프 없음(미션 아님)', s.stamps === 0, JSON.stringify(s.byDay));
+await ev(() => window.KN_XMAS.api.hit('closet')); await w(300); s = await st(); ok('옷장 → 스탬프 1', s.stamps === 1 && s.byDay[0].done.includes('closet'), JSON.stringify(s.byDay));
 // 같은 날 칭찬쪽지: 미션은 되지만 스탬프는 그대로
 await p.goto('about:blank'); await go('?ev=1#go');
 await tp(0, 6); ok('트리 앞 버튼', (await actIs(/칭찬쪽지/)) === '칭찬쪽지 달기', await act());
