@@ -283,19 +283,19 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
 
   // ───────── 집 꾸미기 아이템
   const H = W.home, hg = H.I.g, hp = FX.homeProps(H.I.w, H.I.d); for (const k of ['garland', 'bulbs', 'fire', 'tree']) { ((k === 'garland' || k === 'bulbs') && H.door ? H.door : hg).add(hp[k]); hp[k].visible = false; }   // 가랜드·줄 전구는 내 집 문 앞(오두막 바깥), 벽난로·트리는 집 안
-  const fireBox = { x: H.I.cx + 2.2, z: -H.I.d / 2 + 0.45, rot: 0, hw: 1.15, hd: 0.45, area: 'home' }, treeCol = { x: H.I.cx - 4.3, z: 2.2, r: 0.45, area: 'home' };
+  const fireBox = { x: H.I.cx + H.I.w / 2 - 0.45, z: 0.6, rot: 0, hw: 0.45, hd: 1.15, area: 'home' }, treeCol = { x: H.I.cx - 4.3, z: 2.2, r: 0.45, area: 'home' };
   const setIn = (arr, o, on) => { const i = arr.indexOf(o); if (on && i < 0) arr.push(o); else if (!on && i >= 0) arr.splice(i, 1); };
   function applyHomeProps() { hp.garland.visible = !!st.items.garland && !rvHold.has('garland'); hp.bulbs.visible = !!st.items.bulbs && !rvHold.has('bulbs'); hp.fire.visible = !!st.items.fire && !rvHold.has('fire'); hp.tree.visible = !!st.items.tree && !rvHold.has('tree'); setIn(W.boxes, fireBox, hp.fire.visible); setIn(W.colliders, treeCol, hp.tree.visible); }
   // ───────── 내 집 장식이 달리는 모습(2026-12-14 대표 [이정표 #1-19]): 처음 받은 순간 화면이 내 집 문 앞(벽난로·미니 트리는 집 안)으로 가서 다가가고,
   // 금빛 반짝임과 함께 장식이 한 조각씩 달린 뒤 원래 화면으로 돌아온다. 그 자리를 지금 보여 줄 수 없으면(다른 마을·집 밖·앉아 있음) 감춰 두었다가 그곳에 가면 보여 준다
   const rvHold = new Set(); let rv = null;
-  const RVCFG = { garland: { at: [0, 1.75, 2.4], d: 6.2 }, bulbs: { at: [0, 1.75, 2.4], d: 6.2 }, fire: { d: 4.6 }, tree: { d: 5 } };
+  const RVCFG = { garland: { at: [0, 1.75, 2.4], d: 6.2 }, bulbs: { at: [0, 1.75, 2.4], d: 6.2 }, fire: { d: 4.6, yaw: -Math.PI / 2 }, tree: { d: 5 } };
   const rvHere = k => !!C.cam && !rv && !S.seat && !S.auto && !S.closet && !S.lock && (k === 'garland' || k === 'bulbs' ? city && S.area === 'city' && !!H.door : S.area === 'home');
   function rvChime() { try { const A = rvChime.a = rvChime.a || new (window.AudioContext || window.webkitAudioContext)(), t0 = A.currentTime + 0.02; [1568, 1976, 2349, 2637, 3136, 3951].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = t0 + i * 0.085; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9); o.connect(g).connect(A.destination); o.start(t); o.stop(t + 0.95); }); } catch (e) {} }
   // 받자마자: 지금 보여 줄 수 있으면 연출 뒤에 then(창), 아니면 감춰 두고 then 을 바로
   function reveal(k, then) { if (!rvHere(k)) { rvHold.add(k); applyHomeProps(); return then && then(); } rvStart(k, then); }
   function rvStart(k, then) { const c = C.cam, o = hp[k], cf = RVCFG[k], V = THREE.Vector3; rvHold.delete(k); applyHomeProps(); o.visible = true; o.updateWorldMatrix(true, true);
-    let pt, yaw = 0; if (cf.at) { pt = H.door.localToWorld(new V(...cf.at)); const n = H.door.localToWorld(new V(cf.at[0], cf.at[1], cf.at[2] + 1)).sub(pt); yaw = Math.atan2(n.x, n.z); } else { const b = new THREE.Box3().setFromObject(o); pt = b.getCenter(new V()); pt.y = Math.max(0.9, pt.y); }
+    let pt, yaw = 0; if (cf.at) { pt = H.door.localToWorld(new V(...cf.at)); const n = H.door.localToWorld(new V(cf.at[0], cf.at[1], cf.at[2] + 1)).sub(pt); yaw = Math.atan2(n.x, n.z); } else { const b = new THREE.Box3().setFromObject(o); pt = b.getCenter(new V()); pt.y = Math.max(0.9, pt.y); yaw = cf.yaw || 0; }   // 벽난로는 오른쪽 벽 — 방 안쪽에서 본다
     yaw = c.yaw + Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw));   // 가까운 쪽으로 돈다
     const many = o.children.length > 12, parts = many ? o.children.map(m => ({ m, s: m.scale.clone() })) : [{ m: o, s: o.scale.clone() }];
     for (const q of parts) q.m.scale.setScalar(0.0001);
