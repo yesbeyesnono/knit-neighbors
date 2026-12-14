@@ -186,6 +186,15 @@ function openItem(id) {
     ${buyHtml}`}`);
 }
 const ACT = {
+  seatGo() { const P = S.peek; if (!P) return closeSheet(); closeSheet(); S.peek = P; sit(P.s); },
+  seatWho(v) { const P = S.peek, x = P && P.list[+v]; if (!x) return; const lv = lvTx(x);
+    sheet('', '', `<div class="sjp"><i>${hx([...String(x.n)][0] || '')}</i><b>${hx(x.n)}</b>${lv ? `<small>${lv}</small>` : ''}<div class="sjc"><span>완성작품 ${+x.w || 0}</span><span>뜨는 중 ${+x.k || 0}</span></div></div>`
+      + (x.f ? '<p class="note sjh">내 뜨친이에요</p>' : appFn('requestFriend') ? `<button class="btn b big sjb" data-a="seatFr" data-v="${+v}">뜨친 신청</button>` : '')
+      + (appFn('openProfile') ? `<button class="btn line big sjb" data-a="seatProf" data-v="${+v}">프로필 전체 보기</button>` : '')
+      + `<button class="btn big sjb" data-a="seatBack">‹ ${hx(P.s.tname || '탁자')}로 돌아가기</button>`); },
+  seatFr(v) { const P = S.peek, x = P && P.list[+v], f = appFn('requestFriend'); if (!x || !f) return; try { f(String(x.id)); } catch (e) { toast('뜨친 신청을 열지 못했어요'); } },
+  seatProf(v) { const P = S.peek, x = P && P.list[+v], f = appFn('openProfile'); if (!x || !f) return; closeSheet(); try { f(String(x.id)); } catch (e) { toast('프로필을 열지 못했어요'); } },
+  seatBack() { seatSheet(); },
   close: closeSheet, item: openItem,
   hi(id) { const n = people.find(p => p.id === id); closeSheet(); player.wave(); player.say('안녕하세요!'); log('나', '안녕하세요!'); setTimeout(() => { n.av.wave(); const l = n.lines[Math.floor(Math.random() * n.lines.length)]; n.av.say(l); log(n.name, l); X.hit('greet'); }, 700); },
   try(id) { const it = I[id]; S.tryOn[it.kind] = S.tryOn[it.kind] === id ? null : id; dress(); walk('try'); spinShow(); toast(S.tryOn[it.kind] ? `${it.name} 입어 봤어요` : '원래 옷으로 돌아왔어요'); openItem(id); },
@@ -284,11 +293,30 @@ function snapAvatar(src, sig) {
   } catch (e) { console.warn('[snap]', e); return null; }
 }
 const camPic = id => { if (id === 'me') return snapAvatar(player, 'me|' + JSON.stringify(S.worn) + JSON.stringify(S.tryOn)); const P = Net.peers.get(id); return P ? snapAvatar(P.av, id + '|' + P.w) : null; };
+// [이정표 #1-36] 탁자를 누르면 앉기 전에 누가 앉아 있는지 보는 창(2026-12-14 대표 "화면만 시안대로" — 시안 town_seat_join_v1). 들어가는 조건은 그대로 — 뜨친이 없어도 누구나 함께 뜬다
+//   서버 town_seat_peek(schema 225)는 보기만 하고 나를 앉히지 않는다. 이름을 누르면 프로필 요약 + [뜨친 신청](앱의 신청 창) · [프로필 전체 보기](앱의 프로필 화면)
+const seatId = s => S.region + ':' + s.area + (s.table != null ? ':' + s.table : '');
+const hx = t => String(t == null ? '' : t).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]);
+const lvTx = x => x.kn >= x.cr && x.kn > 0 ? '대바늘 ' + x.kn + '단계' : x.cr > 0 ? '코바늘 ' + x.cr + '단계' : '';
+const appFn = f => { try { return window.parent !== window && typeof window.parent[f] === 'function' ? window.parent[f] : null; } catch (e) { return null; } };
+async function seatPeek(s) {
+  let sb = null; try { sb = window.parent !== window && window.parent.KN_TOWN_SB; } catch (e) { /* 시안 */ }
+  if (!sb || s.area === 'studio') return sit(s);   // 시안(앱 밖)·작가 자리는 그대로 바로 앉는다
+  let list = []; try { const r = await sb.rpc('town_seat_peek', { p_seat: seatId(s) }); if (!r.error && Array.isArray(r.data)) list = r.data.filter(x => x && x.n).slice(0, 30); } catch (e) { /* 끊겨 있으면 빈 탁자처럼 */ }
+  S.peek = { s, list }; seatSheet();
+}
+function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
+  const rows = list.map((x, i) => `<div class="sjr" data-a="seatWho" data-v="${i}"><i>${hx([...String(x.n)][0] || '')}</i><div><b>${hx(x.n)}</b>${lvTx(x) ? `<small>${lvTx(x)}</small>` : ''}</div>${x.f ? '<em>내 뜨친</em>' : ''}<u>›</u></div>`).join('');
+  sheet(hx(s.tname || '함께 뜨는 자리'), list.length ? `지금 ${list.length}명이 함께 뜨고 있어요` : '아직 아무도 없어요',
+    list.length ? `<div class="sjl">${rows}</div><button class="btn p big sjb" data-a="seatGo">함께 뜨기</button><p class="note sjh">카메라와 마이크는 꺼진 채로 시작해요</p>`
+      : `<div class="sjn">먼저 앉아 계시면 이웃이 찾아와 함께 뜰 수 있어요.</div><button class="btn p big sjb" data-a="seatGo">앉아서 뜨기</button>`);
+}
 function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (s.area === 'home') { player.mode = 'sit'; toast('소파에 앉아 쉬어요'); return; }   // 집은 쉬는 곳 — 뜨개·카메라 없음(2026-12-12 대표)
   if (s.kind === 'bench') { toast('벤치에 앉아 한 단 떠요'); return; }
   Radio.duck(true);
-  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { seat: true, chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
+  const pk = S.peek && S.peek.s === s ? S.peek : null; S.peek = null;
+  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { seat: true, quick: s.area !== 'studio' && !!pk, now: !!(pk && pk.list.length), chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
   walk('knit'); const st = s.area === 'studio', ppl = st ? studioPpl : cafePpl.filter(n => cafeSeats[n.seat].table === s.table);
   $('sessT').textContent = st ? '숲길 작가의 모임' : ppl.length ? '함께 뜨는 자리' : '혼자 뜨는 자리'; $('bAsk').style.display = st ? '' : 'none';
   $('sessP').innerHTML = ppl.map(n => `<span class="${n.tag === 'author' ? 'host' : ''}"><i></i>${n.name}</span>`).join('') + '<span><i></i>나</span>'; $('sess').classList.add('on'); $('sess').classList.toggle('voice', S.voice);
@@ -422,7 +450,7 @@ function findAct() {
   if (S.auto) return null; if (S.seat) return { label: '일어나기', fn: standUp, g: true };
   const p = player.group.position; let best = null, bd = 1.5;
   for (const s of W.seats) { if (s.area !== S.area || s.taken || (s.reg && s.reg !== S.region)) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = s; } }
-  if (best) return { label: best.area === 'home' ? '소파에 앉아 쉬기' : best.kind === 'bench' ? '벤치에 앉기' : best.tname ? best.tname + '에 앉아 함께 뜨기' : '앉아서 함께 뜨기', fn: () => sit(best), key: best };
+  if (best) return { label: best.area === 'home' ? '소파에 앉아 쉬기' : best.kind === 'bench' ? '벤치에 앉기' : best.tname ? best.tname + '에 앉아 함께 뜨기' : '앉아서 함께 뜨기', fn: () => best.area === 'home' || best.kind === 'bench' ? sit(best) : seatPeek(best), key: best };
   const xa = X.act(p); if (xa) return xa;
   for (const z of W.zones) { if (z.area !== S.area || Math.hypot(p.x - z.x, p.z - z.z) > z.r) continue; if ((z.noX && S.xmas) || (z.reg && z.reg !== S.region)) continue; if (!SHOP && (z.id === 'yarn' || z.id === 'books')) continue;
     const fn = z.id === 'exit' ? leave : z.id === 'shop' ? () => openShop(z.shop) : z.id === 'books' ? openBooks : z.id === 'closet' || z.id === 'closetIn' ? () => openCloset() : z.id === 'runway' ? runway : () => enter(z.id);

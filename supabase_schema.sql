@@ -4702,3 +4702,32 @@ as $$
 $$;
 revoke all on function public.town_wear_trial() from public, anon;
 grant execute on function public.town_wear_trial() to authenticated, service_role;
+
+-- 225. 뜨개 마을 탁자 — 앉기 전에 누가 앉아 있는지 보는 창 (2026-12-14 대표 [이정표 #1-36] "화면만 시안대로" — 시안 town_seat_join_v1)
+--   · 탁자를 누르면 같은 자리에 앉은 사람 목록(닉네임 · 단계 · 내 뜨친인지 · 완성작품·뜨는 중 수)을 본다 — 나를 자리에 앉히지 않는다(보기만)
+--   · 이름을 누르면 그 자리에서 프로필 요약과 [뜨친 신청] — 그래서 회원 번호(id)도 돌려준다(앱의 프로필 화면을 열 때 쓰는 것과 같은 값)
+--   · 들어가는 조건은 바꾸지 않는다 — 뜨친이 없어도 누구나 함께 뜰 수 있다(대표)
+--   · 테스트 계정은 테스트 계정끼리 · 서로 차단한 사이 제외 · 90초 안에 소식이 있는 사람만(town_seat 과 같은 기준)
+create or replace function public.town_seat_peek(p_seat text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); tst boolean;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if p_seat is null or p_seat !~ '^[a-z]{2,12}(:[a-z0-9_]{1,16}){1,3}$' then raise exception 'seat' using errcode = 'P0001'; end if;
+  select coalesce(is_test, false) into tst from profiles where id = me;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', q.id, 'n', q.nickname, 'f', q.fr, 'kn', q.kn, 'cr', q.cr, 'w', q.w, 'k', q.k) order by q.fr desc, q.seat_at) from (
+    select p.id, p.nickname, h.seat_at, coalesce(p.level_knit, 0) kn, coalesce(p.level_crochet, 0) cr,
+           exists (select 1 from friendships f where f.status = 'accepted'
+             and ((f.requester_id = me and f.addressee_id = h.profile_id) or (f.addressee_id = me and f.requester_id = h.profile_id))) fr,
+           (select count(*) from works w where w.profile_id = p.id and w.review_status = 'approved') w,
+           (select count(*) from knit_logs l where l.profile_id = p.id and l.work_id is null and l.folded_at is null) k
+      from town_here h join profiles p on p.id = h.profile_id
+     where h.seat = p_seat and h.profile_id <> me and h.is_test = coalesce(tst, false)
+       and h.seen_at > now() - interval '90 seconds'
+       and p.deleted_at is null and p.suspended_at is null and p.nickname is not null
+       and not public.is_blocked(me, h.profile_id)
+     limit 30) q), '[]'::jsonb);
+end $$;
+revoke all on function public.town_seat_peek(text) from public, anon;
+grant execute on function public.town_seat_peek(text) to authenticated, service_role;
