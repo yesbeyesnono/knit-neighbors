@@ -272,7 +272,7 @@ function openMap() { if (S.xmas) return openXmasMap(); const live = { studio: '�
 function fade(fn) { S.lock = true; $('fade').classList.add('on'); setTimeout(() => { fn(); setTimeout(() => { $('fade').classList.remove('on'); S.lock = false; }, 120); }, 300); }
 function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; Cam.leave(); Radio.duck(false); player.mode = 'idle'; for (const [f, r] of [[-1.05, 0], [1.05, 0], [0, 1.05], [0, -1.05]]) { const x = s.x + Math.sin(s.rot) * f + Math.cos(s.rot) * r, z = s.z + Math.cos(s.rot) * f - Math.sin(s.rot) * r; if (!blocked(x, z, S.area)) { p.set(x, 0, z); break; } } p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
 function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); document.body.classList.toggle('atcafe', a === 'cafe'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : fogC()); }
-function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); if (id === 'home') applyHome(); player.group.position.set(it.spawn.x, 0, it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = 0.46; cam.td = 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
+function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); if (id === 'home') applyHome(); player.group.position.set(it.spawn.x, 0, id === 'home' ? 1.4 : it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = id === 'home' ? 0.3 : 0.46; cam.td = id === 'home' ? 6 : 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
 function travel(id) { standUp(); fade(() => { setArea('city'); const p = id === 'plaza' ? { x: 0, z: 11, face: Math.PI } : W.places.find(p => p.id === id); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place(id === 'plaza' ? RG().plaza : p.name, p.sub); }); }
 // 함께 뜨기 화면에서 카메라를 끈 칸에 넣을 캐릭터 전신(멈춘 그림). 작은 화면을 따로 두고 한 번 그려 그림으로 돌려준다(같은 옷이면 다시 그리지 않음)
 const Snap = { r: null, sc: null, cm: null, memo: new Map() };
@@ -725,6 +725,26 @@ function stepNpc(n, dt) {
 // 크리스마스 이벤트 시안(js/xmas.js) — 파일이 없거나 꺼져 있으면 아무 일도 하지 않는다
 let X = { on: false, hit() {}, seat() {}, knit() {}, wave() {}, chat() {}, act() { return null; }, step() {}, snow() { return true; }, light() { return 1; }, region() {} };
 try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, sky, stars, regions: REGIONS, spin: spinShow, pickables, cam }) || X; } catch (e) { console.warn('[xmas]', e); }
+// [이정표 #1-41] 내 집 창밖: 내 집 문 앞에서 트리 쪽을 비춘 그림을 창문 뒤 판에 붙인다(2.5초마다, 바깥의 낮·밤 그대로)
+const HV = { rt: null, cam: new THREE.PerspectiveCamera(58, 5.4 / 5, 0.5, 600), t: -99 };
+function homeView(T) {
+  const H = W.home; if (!H || !H.viewM) return;
+  if (!HV.rt) { HV.rt = new THREE.WebGLRenderTarget(720, 666, { type: THREE.HalfFloatType }); H.viewM.map = HV.rt.texture; H.viewM.color.set('#fff'); H.viewM.needsUpdate = true; }
+  if (T - HV.t < 2.5) return; HV.t = T;
+  const p = (S.region === 'santa' && W.places.find(q => q.id === 'xhome')) || W.places.find(q => q.id === 'home'); if (!p) return;
+  const fa = p.face + Math.PI, c = HV.cam; c.position.set(p.x + Math.sin(fa) * 0.6, 1.7, p.z + Math.cos(fa) * 0.6);
+  if (S.region === 'santa') c.lookAt(0, 5.2, 0); else c.lookAt(p.x + Math.sin(fa) * 20, 2.4, p.z + Math.cos(fa) * 20);
+  const f = scene.fog, sv = { sk: sky.visible, st: stars.visible, so: stars.material.opacity, bg: scene.background, fn: f.near, ff: f.far, fc: f.color.getHex(), si: sun.intensity, hi: hemi.intensity, sc: sun.color.getHex(), sp: sun.position.clone(), tp: sun.target.position.clone(), kp: sky.position.clone(), rp: stars.position.clone(), nv: snowP.visible, np: snowP.position.clone(), nk: W.nightK };
+  const nn = night, d = DN && S.xmas ? DN : null;
+  sky.visible = stars.visible = true; stars.material.opacity = nn; scene.background = null; f.near = 55; f.far = 170; f.color.set(fogC());
+  sun.intensity = 2.1 - nn * (d ? 2.1 - d.sunN : 1.75); sun.color.set(nn > 0.5 ? '#9FB4FF' : d ? d.sunC : '#FFF0D2'); hemi.intensity = 1.15 - nn * (d ? 1.15 - d.hemiN : 0.6);
+  sun.position.set(c.position.x + 14, 26, c.position.z + 11); sun.target.position.copy(c.position); sun.target.updateMatrixWorld();
+  sky.position.copy(c.position); stars.position.copy(c.position); W.nightK = nn; for (const u of W.update) u(T);
+  if (S.xmas && X.snow()) { snowP.visible = true; snowP.position.set(c.position.x, 0, c.position.z); }
+  renderer.setRenderTarget(HV.rt); renderer.render(scene, c); renderer.setRenderTarget(null);
+  sky.visible = sv.sk; stars.visible = sv.st; stars.material.opacity = sv.so; scene.background = sv.bg; f.near = sv.fn; f.far = sv.ff; f.color.setHex(sv.fc); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.setHex(sv.sc);
+  sun.position.copy(sv.sp); sun.target.position.copy(sv.tp); sun.target.updateMatrixWorld(); sky.position.copy(sv.kp); stars.position.copy(sv.rp); snowP.visible = sv.nv; snowP.position.copy(sv.np); W.nightK = sv.nk; for (const u of W.update) u(T);
+}
 function frame() {
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임
@@ -743,16 +763,19 @@ function frame() {
   // 버튼
   const a = findAct(), key = a && (a.key || a.label); if (key !== (curAct && (curAct.key || curAct.label))) { const b = $('act'); b.classList.remove('on'); if (a) { b.textContent = a.label; b.classList.toggle('g', !!a.g); void b.offsetWidth; b.classList.add('on'); } } curAct = a;
   // 카메라
-  const inn = S.area !== 'city'; if (inn) { cam.ty = Math.max(-0.75, Math.min(0.75, cam.ty)); }
+  const inn = S.area !== 'city'; if (inn && S.area !== 'home') { cam.ty = Math.max(-0.75, Math.min(0.75, cam.ty)); }   // [이정표 #1-41] 집은 한 바퀴 돌며 네 벽을 다 본다
   // 산타 마을 바깥에서는 시선을 높인다(2026-12-14 대표 [이정표 #1-12] — 트리 꼭대기·하늘이 보이게): 평소에도 조금 위를 보고, 화면을 더 끌어내리면 고개를 들어 하늘까지 본다
-  const xsU = S.xmas && !inn && !S.seat && !S.closet && !S.auto && !cam.show;
-  cam.tp = Math.max(xsU ? -0.45 : 0.1, Math.min(1.2, cam.tp)); cam.td = Math.max(3.2, Math.min(inn ? 11 : 17, cam.td));
+  const homeV = S.area === 'home' && !S.seat && !S.closet && !S.auto && !cam.show, xsU = (S.xmas && !inn && !S.seat && !S.closet && !S.auto && !cam.show) || homeV;
+  cam.tp = Math.max(xsU ? (homeV ? -0.3 : -0.45) : 0.1, Math.min(1.2, cam.tp)); cam.td = Math.max(3.2, Math.min(inn ? 11 : 17, cam.td));
   if (S.intro > 0) S.intro -= dt; // cam.show: 잠깐 다른 곳(내 집 장식이 달리는 문 앞 등)을 비춘다 — 그동안은 천천히 옮겨 가고 걷지 않는다(2026-12-14 [이정표 #1-19])
   if (cam.show) cam.sv = cam.show; cam.sb = (cam.sb || 0) + ((cam.show ? 1 : 0) - (cam.sb || 0)) * (1 - Math.exp(-dt * 2.6)); if (!cam.show && cam.sb < 0.002) cam.sb = 0;
   const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : cam.show || cam.sb > 0.02 ? 2.6 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
-  cam.lu = (cam.lu || 0) + ((xsU ? 0.26 + Math.max(0, 0.06 - cam.pitch) * 1.2 : 0) - (cam.lu || 0)) * k; const pc = Math.max(0.06, cam.pitch);
+  cam.lu = (cam.lu || 0) + ((xsU ? (homeV ? 0.08 : 0.26) + Math.max(0, 0.06 - cam.pitch) * 1.2 : 0) - (cam.lu || 0)) * k; const pc = Math.max(0.06, cam.pitch);
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
-  v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); camera.position.set(v3.x + Math.sin(cam.yaw) * Math.cos(pc) * cam.dist, v3.y + Math.sin(pc) * cam.dist, v3.z + Math.cos(cam.yaw) * Math.cos(pc) * cam.dist); camera.lookAt(v3.x, v3.y + Math.sin(pc) * cam.dist + Math.cos(pc) * cam.dist * Math.tan(cam.lu - pc), v3.z);
+  v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); const ux = Math.sin(cam.yaw) * Math.cos(pc), uy = Math.sin(pc), uz = Math.cos(cam.yaw) * Math.cos(pc); let cd = cam.dist;
+  if (S.area === 'home') { const I = W.interiors.home, m = 0.3, lim = (v, u, lo, hi) => u > 1e-4 ? (hi - v) / u : u < -1e-4 ? (lo - v) / u : 1e9; cd = Math.max(0.35, Math.min(cd, lim(v3.x, ux, I.cx - I.w / 2 + m, I.cx + I.w / 2 - m), lim(v3.z, uz, -I.d / 2 + m, I.d / 2 - m), lim(v3.y, uy, 0.2, (I.ceil || 4) - m))); }   // [이정표 #1-41]
+  { const hid = S.area === 'home' && cd < 0.95; if (hid !== !!S.meHid) { S.meHid = hid; player.group.visible = !hid; } }
+  camera.position.set(v3.x + ux * cd, v3.y + uy * cd, v3.z + uz * cd); camera.lookAt(v3.x, v3.y + uy * cd + Math.cos(pc) * cd * Math.tan(cam.lu - pc), v3.z);
   fadeStep(dt, inn);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   if (snowP.visible) { snowP.visible = !inn && X.snow(); const a = snowP.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += 34; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.6 + i) * dt * 0.25); } a.needsUpdate = true; snowP.position.set(camera.position.x, 0, camera.position.z); } else if (S.xmas && !inn && X.snow()) snowP.visible = true;
@@ -764,6 +787,7 @@ function frame() {
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
   W.nightK = nn; for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
+  if (S.area === 'home') homeView(T);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 frame();

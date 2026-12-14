@@ -127,6 +127,8 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 /* 화면을 덜 가리게(town_slim_v1): '나' 카드 없음 · 말하기는 버튼 */
 #me{display:none}#reg{top:max(12px,env(safe-area-inset-top))}#walk,#xmis{top:calc(max(12px,env(safe-area-inset-top)) + 48px)!important}
 #side{top:max(12px,env(safe-area-inset-top))}
+/* [이정표 #1-42] 집 꾸미기는 메뉴 버튼 바로 왼쪽(집 안에서만) */
+#bDecor{position:absolute;right:73px;top:max(12px,env(safe-area-inset-top));width:60px;display:none;font-size:10.5px;white-space:nowrap}body.athome #bDecor{display:grid}
 #joy{width:92px;height:92px;left:16px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);backdrop-filter:none;-webkit-backdrop-filter:none;opacity:.6;transition:opacity .15s}#joy i{width:38px;height:38px;margin:-19px;opacity:.85}#joy.on{opacity:1}
 #chat{display:none}#chat.on{display:flex}
 @media(max-width:640px){#chat.on{left:12px;right:14px;width:auto}#chat.on input{height:44px;font-size:14px}}
@@ -141,7 +143,7 @@ body.xmas #reg{display:none!important}
   <div id="me" class="pill"><div class="face j">나</div><div><b class="j" id="meName">나</b><small id="meSub">3단계 · 인증 작품 4개</small></div></div>
   <div id="reg" class="pill"><i></i><b id="regT"></b><span>▾</span></div>
   <div id="cafeB"><button class="btn p" id="bCafe">카페 컨셉 바꾸기</button></div>
-  <div id="homeB"><button class="btn p" id="bDecor">집 꾸미기</button><button class="btn b" id="bInvite" style="display:none">뜨친 초대하기 (3명까지)</button></div>
+  <button class="rb" id="bDecor"><svg viewBox="0 0 24 24"><path d="M4 18v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M3 18h18M6 11V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M7 18v2M17 18v2"/></svg>집 꾸미기</button><div id="homeB"><button class="btn b" id="bInvite" style="display:none">뜨친 초대하기 (3명까지)</button></div>
   <div id="coin" class="pill"><div class="ball"></div><b class="j" id="coinN">120</b><div class="plus j">+</div></div>
   <div id="walk"><h4 class="j">오늘의 산책 <span id="walkN">0/6</span></h4><ul id="walkL"></ul></div>
   <div id="side" class="fold">

@@ -426,6 +426,44 @@ export function buildWorld(scene, DATA) {
     { const sl = new THREE.Group(); sl.position.set(SX + 2.5, 0, -3.3);   /* [이정표 #1-37] 갓이 옷장 옆판에 파묻혀 소파 쪽으로 조금 */ g.add(sl); add(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), dark, sl, 0, 0.8, 0); add(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), dark, sl, 0, 0.02, 0); add(new THREE.CylinderGeometry(0.2, 0.34, 0.46, 18, 1, true), std('#FFE9C4', { emissive: '#FFC982', emissiveIntensity: 1.2, side: THREE.DoubleSide }), sl, 0, 1.75, 0, false); lamp(SX + 2.75, 1.8, -3.0, 16); }
     add(box(2.3, 0.06, 0.06), glowM, g, 3.35, 3.2, -4.3, false); lamp(3.35, 3.5, -3.3, 7);
     const mg = std('#FFE2B0', { emissive: '#FFC982', emissiveIntensity: 0.9 }); for (const sx of [-1, 1]) add(box(0.04, 2.6, 0.04), mg, mr, sx * 0.66, 1.45, 0.02, false); add(box(1.3, 0.04, 0.04), mg, mr, 0, 2.78, 0.02, false); lamp(-3.6, 1.5, -2.2, 5);
+    // [이정표 #1-41] 앞벽(문 하나 · 창문 둘) · 천장 · 샹들리에 · 창밖 풍경(2026-12-14 대표 — 한 바퀴 돌며 네 벽을 다 보고, 창으로 거리와 트리가 보이게)
+    { const w = I.w, d = I.d, Hh = 4, zf = d / 2 + 0.15, zi = d / 2, wm = I.wallMat, trim = std('#FBF6EE', { roughness: 0.6 }), DW = 0.65, DH = 2.45, WX0 = 1.95, WX1 = 4.05, WY0 = 0.85, WY1 = 2.85;
+      const seg = (x0, x1, y0, y1) => add(box(x1 - x0, y1 - y0, 0.3), wm, g, (x0 + x1) / 2, (y0 + y1) / 2, zf);
+      const L = -w / 2 - 0.3, R = w / 2 + 0.3;
+      seg(L, -WX1, 0, Hh); seg(-WX0, -DW, 0, Hh); seg(DW, WX0, 0, Hh); seg(WX1, R, 0, Hh);   // 기둥
+      for (const sx of [-1, 1]) { const a = sx < 0 ? -WX1 : WX0, b = sx < 0 ? -WX0 : WX1; seg(a, b, 0, WY0); seg(a, b, WY1, Hh); }   // 창 아래·위
+      seg(-DW, DW, DH, Hh);   // 문 위
+      add(box(w, 0.25, 0.08), std('#fff'), g, 0, 0.125, zi - 0.04, false);   // 걸레받이
+      // 창문: 흰 틀 · 십자 창살 · 넓은 창턱 · 묶어 둔 커튼
+      const cur = std('#EFE3D0', { roughness: 1 }), rod = std('#B08A50', { roughness: 0.4, metalness: 0.5 });
+      for (const sx of [-1, 1]) { const cx = sx * (WX0 + WX1) / 2, ww = WX1 - WX0, wh = WY1 - WY0, cy = (WY0 + WY1) / 2, z = zi - 0.02;
+        add(box(ww + 0.24, 0.12, 0.12), trim, g, cx, WY1 + 0.06, z, false); add(box(ww + 0.4, 0.1, 0.34), trim, g, cx, WY0 - 0.05, z - 0.1, false);
+        for (const e of [-1, 1]) add(box(0.12, wh + 0.24, 0.12), trim, g, cx + e * (ww / 2 + 0.06), cy, z, false);
+        add(box(0.06, wh, 0.06), trim, g, cx, cy, zf, false); add(box(ww, 0.06, 0.06), trim, g, cx, cy + 0.15, zf, false);
+        add(new THREE.CylinderGeometry(0.025, 0.025, ww + 1.3, 8), rod, g, cx, WY1 + 0.42, z - 0.12, false).rotation.z = Math.PI / 2;
+        for (const e of [-1, 1]) { const c = add(new THREE.CylinderGeometry(0.13, 0.3, WY1 + 0.4 - 0.25, 10), cur, g, cx + e * (ww / 2 + 0.38), (WY1 + 0.4 + 0.25) / 2, z - 0.16, false); c.scale.z = 0.45; add(new THREE.TorusGeometry(0.15, 0.03, 6, 14), rod, g, cx + e * (ww / 2 + 0.38), 1.25, z - 0.16, false).rotation.x = Math.PI / 2; } }
+      // 문: 문틀 · 네 칸 판넬 · 놋쇠 손잡이
+      const dw = std('#8A5A3A', { roughness: 0.55 }), dp = std('#7A4C30', { roughness: 0.6 }), brass = std('#D4A84B', { roughness: 0.3, metalness: 0.7 });
+      add(box(0.16, DH + 0.12, 0.16), trim, g, -DW - 0.06, (DH + 0.12) / 2, zi - 0.04, false); add(box(0.16, DH + 0.12, 0.16), trim, g, DW + 0.06, (DH + 0.12) / 2, zi - 0.04, false); add(box(DW * 2 + 0.44, 0.16, 0.16), trim, g, 0, DH + 0.06, zi - 0.04, false);
+      add(box(DW * 2, DH, 0.08), dw, g, 0, DH / 2, zf - 0.08);
+      for (const px of [-0.3, 0.3]) for (const [py, ph] of [[0.75, 1.0], [1.85, 0.75]]) add(box(0.44, ph, 0.04), dp, g, px, py, zf - 0.14, false);
+      add(new THREE.SphereGeometry(0.06, 10, 8), brass, g, 0.48, 1.05, zf - 0.17, false); add(box(0.08, 0.22, 0.02), brass, g, 0.48, 1.05, zf - 0.13, false);
+      // 천장(나무 들보 셋)
+      const ce = add(new THREE.PlaneGeometry(w + 0.6, d + 0.6), std('#FBF3E6', { roughness: 1 }), g, 0, Hh, 0, false); ce.rotation.x = Math.PI / 2; ce.receiveShadow = false;
+      for (const bz of [-2.6, 0.2, 3.0]) add(box(w, 0.22, 0.28), std('#B8935F', { roughness: 0.8 }), g, 0, Hh - 0.11, bz, false);
+      // 샹들리에(탁자 위) — 놋쇠 둥근 틀 · 촛불 전구 여섯 · 유리 방울
+      { const ch = new THREE.Group(); ch.position.set(SX, 0, -1.1); g.add(ch); const bulb = std('#FFF4DA', { emissive: '#FFD38A', emissiveIntensity: 2.4 }), glass = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.05, metalness: 0.1, emissive: '#FFE7BE', emissiveIntensity: 0.5 });
+        add(new THREE.CylinderGeometry(0.012, 0.012, 0.55, 6), brass, ch, 0, Hh - 0.3, 0, false); add(new THREE.CylinderGeometry(0.16, 0.05, 0.08, 14), brass, ch, 0, Hh - 0.04, 0, false);
+        add(new THREE.CylinderGeometry(0.05, 0.09, 0.5, 12), brass, ch, 0, Hh - 0.8, 0, false); add(new THREE.SphereGeometry(0.1, 12, 10), brass, ch, 0, Hh - 1.08, 0, false);
+        const ring = add(new THREE.TorusGeometry(0.62, 0.025, 8, 36), brass, ch, 0, Hh - 0.92, 0, false); ring.rotation.x = Math.PI / 2;
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, x = Math.cos(a) * 0.62, z = Math.sin(a) * 0.62, arm = add(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 6), brass, ch, x / 2, Hh - 0.92, z / 2, false); arm.rotation.z = Math.PI / 2; arm.rotation.y = -a;
+          add(new THREE.CylinderGeometry(0.05, 0.035, 0.07, 10), brass, ch, x, Hh - 0.88, z, false); add(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 8), std('#FBF8F0'), ch, x, Hh - 0.79, z, false); add(new THREE.SphereGeometry(0.055, 10, 8), bulb, ch, x, Hh - 0.68, z, false);
+          add(new THREE.OctahedronGeometry(0.045), glass, ch, Math.cos(a + 0.52) * 0.55, Hh - 1.05, Math.sin(a + 0.52) * 0.55, false); }
+        I.light.position.set(SX, Hh - 1.2, -1.1); H.chand = ch; }
+      // 창밖 풍경: 창문 뒤 큰 판에 바깥(내 집 앞에서 트리 쪽)을 비춘 그림을 붙인다 — 그림은 main.js 가 몇 초마다 새로 그림
+      //   창마다 판 하나 — 두 창 모두 트리가 가운데 오게(문 바로 앞이 트리라 실제 각도로는 창에 안 보여서)
+      H.viewM = new THREE.MeshBasicMaterial({ color: '#BFD3E6', fog: false }); for (const sx of [-1, 1]) { const vw = add(new THREE.PlaneGeometry(5.4, 5), H.viewM, g, sx * 3.5, 1.9, zf + 0.8, false); vw.rotation.y = Math.PI; }
+      I.ceil = Hh; }
     I.light.intensity = 7; I.light.color.set('#FFCF9A');
     H.setFrame = (i, item) => { const m = H.frames[i].m.material;
       if (item.photo) new THREE.TextureLoader().setCrossOrigin('anonymous').load(item.photo, t => { t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height; if (ar > 1) { t.repeat.set(1 / ar, 1); t.offset.x = (1 - 1 / ar) / 2; } else { t.repeat.set(1, ar); t.offset.y = (1 - ar) / 2; } m.map = t; m.color.set('#fff'); m.needsUpdate = true; });
