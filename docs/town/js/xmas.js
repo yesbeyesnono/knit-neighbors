@@ -41,7 +41,7 @@ const GROUPS = [['wear', '선물박스 · 캐릭터 꾸미기'], ['room', '산�
 // 미션에서 '인사 나누기'는 뺌(2026-12-14 대표 [이정표 #1-13] — 다시 넣지 말 것). 옛 기록의 greet 는 fix 가 걸러 냄
 // 스샷 인증 · 내 작품 한 벌 골라 입기 · 친구 초대하기도 뺌(2026-12-14 대표 [이정표 #1-18] — 다시 넣지 말 것). 옛 기록의 shot·closet·invite 도 fix 가 걸러 냄. 옷장 열기와 런웨이의 '내 작품을 입고' 조건은 그대로
 const MISSIONS = [
-  ['friend', '뜨친 맺기', '이웃을 눌러 [뜨친 신청] — 상대가 받으면 인정'],
+  ['friend', '뜨친 맺기', '12월 21일부터 새로 맺은 뜨친이면 돼요. 마을 안이든 앱 어디서든 상관없고, 상대가 받은 날로 쳐요.'],   // 서버가 확인(2026-12-14 대표 [이정표 #1-40] — 앱 어디서 맺어도, 기존 뜨친은 빼고, schema 228)
   ['wish', '트리에 칭찬쪽지', '큰 트리 앞에서 [칭찬쪽지 달기]'],
   ['runway', '런웨이', '내 작품을 입고 [런웨이 걷기] → 찍힌 표지를 [커뮤니티에 올리기]'],
   ['knit', '온라인 함뜨', '카페·공방 자리나 뜨친과의 함뜨 방에서 10분 함께 뜨기'],
@@ -49,7 +49,7 @@ const MISSIONS = [
 ];
 const COUPON = { knit30: ['함뜨 30분 연장', '온라인 함뜨 하루 30분에 30분을 더해요'] };   // 벽난로 쿠폰은 없앰 — 벽난로는 산타 게임의 집 꾸미기로([이정표 #1-26])
 const DAYS_KO = { main: '12.21(월)~25(금)', makeup: '12.26(토)~28(월)', knit: '~12.31(목)' };
-const PRIZES = [['스탬프 5개 (완주)', '추첨 2명', '대바늘 세트'], ['스탬프 4개', '추첨 3명', '레벨업 쿠션'], ['스탬프 3개', '추첨 10명', '실 구매 1만원 이용권'], ['완주한 분 모두', '전원', '함뜨 30분 연장 쿠폰 1장']];
+const PRIZES = [['스탬프 5개 (완주)', '추첨 2명', '대바늘 세트'], ['스탬프 4개', '추첨 3명', '레벨업 쿠션'], ['스탬프 3개', '추첨 10명', '실 구매 5천원 이용권'], ['완주한 분 모두', '전원', '함뜨 30분 연장 쿠폰 1장']];
 const WISHES = [['솜사탕', '첫 스웨터를 끝까지 뜬 나, 정말 장해'], ['모과', '풀고 또 풀어도 포기 안 한 나 칭찬해'], ['보리차', '올해 뜨친을 사귄 용기에 박수'], ['달무리', '아픈 손목 달래 가며 여기까지 왔어'], ['콩떡', '문어발 하나를 드디어 끝냈다, 잘했어'], ['도토리', '엄마 목도리 선물한 나, 기특해'], ['유자', '코 빠뜨려도 웃어넘긴 나 멋져'], ['호두', '바쁜 중에도 매일 몇 단씩 뜬 나'], ['단풍', '처음 배운 꽈배기, 해냈다'], ['모카', '서랍 속 실을 세 볼이나 썼어, 대단해'], ['하루', '도안 없이 모자 하나 완성한 나'], ['여름', '서툴러도 올해 뜨개를 시작한 나 칭찬해'], ['구름', '올 한 해 손이 참 부지런했어, 수고했어']];
 const esc = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
@@ -174,20 +174,28 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     else { const m = MISSIONS.find(x => x[0] === k); toast(`${m[1]} · ${m[2].replace(/[\[\]]/g, '')}`); } });
 
   // ───────── 스탬프
-  const phase = () => st.day < CFG.mainDays ? 'main' : st.day < CFG.mainDays + CFG.makeupDays ? 'makeup' : st.day <= CFG.knitUntilDay ? 'knit' : 'end';
+  const phaseAt = d => d < CFG.mainDays ? 'main' : d < CFG.mainDays + CFG.makeupDays ? 'makeup' : d <= CFG.knitUntilDay ? 'knit' : 'end', phase = () => phaseAt(st.day);
   const today = () => (st.byDay[st.day] = st.byDay[st.day] || { got: 0, done: [] });
   const capOf = (ph, id) => ph === 'main' ? 1 : ph === 'makeup' ? CFG.makeupPerDay : ph === 'knit' && (!id || id === 'knit') ? 1 : 0;
   let stampNew = false; const SR = [-8, 6, -4, 9, -6];
   const stampRow = fresh => `<div class="xst">${Array.from({ length: CFG.stampNeed }, (_, i) => i < st.stamps ? `<i class="ok${fresh && i === st.stamps - 1 ? ' new' : ''}" style="--r:${SR[i % 5]}deg">${FX.stampSvg(i)}</i>` : `<i class="${i === st.stamps && phase() !== 'end' ? 'next' : ''}">${i + 1}</i>`).join('')}</div>`;
-  function hit(id) {
+  function hit(id, srvOk) {
     const ph = phase(); if (ph === 'end') return;   // 끝난 뒤에는 세지 않는다
     const mi = MISSIONS.find(m => m[0] === id); if (!mi) return;   // 없는 미션(뺀 것)은 세지 않는다
+    if (id === 'friend' && !srvOk) return;   // 뜨친 맺기는 서버 기록(xmas_friend_days)으로만 — 꾸민 이웃의 자동 수락으로는 세지 않는다([이정표 #1-40])
     const d = today(), first = !d.done.includes(id), name = mi[1];
     st.m.mission[id] = (st.m.mission[id] || 0) + 1; st.done[id] = (st.done[id] || 0) + 1; if (first) d.done.push(id); evLog('mission', { id, first: first ? 1 : 0 });
     if (st.stamps < CFG.stampNeed && d.got < capOf(ph, id)) { d.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id }); save(); badge(); burst(player.group.position, 10); FX.confetti(st.stamps >= CFG.stampNeed ? 140 : 70); amb.spark(player.group.position.x, player.group.position.y + 1.6, player.group.position.z, 40, ['#FFE27A', '#FFFFFF', '#FF8A7A'], 3.2, 1.1, 1.5, 1.5); banner(`스탬프 ${st.stamps}개째 · ${name}`, 4);
       if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
     else { save(); if (first && st.stamps < CFG.stampNeed) toast(ph === 'knit' ? `${name} 완료 · 지금은 온라인 함뜨만 스탬프가 돼요` : `${name} 완료 · 오늘 스탬프는 다 받았어요, 내일 또 만나요`); }
   }
+  // 서버가 '그날 새 뜨친이 맺어졌다'고 알려 준 날을 인정 — 오늘이면 보통 미션처럼, 지난날(마을에 없을 때 상대가 받은 날)이면 그날 칸에
+  function friendOn(dd) { if (dd === st.day) { hit('friend', 1); return; }
+    const ph = phaseAt(dd); if (ph === 'end' || dd > st.day) return;
+    const b = st.byDay[dd] = st.byDay[dd] || { got: 0, done: [] }; if (b.done.includes('friend')) return;
+    b.done.push('friend'); st.m.mission.friend = (st.m.mission.friend || 0) + 1; st.done.friend = (st.done.friend || 0) + 1; evLog('mission', { id: 'friend', first: 1, day: dd });
+    if (st.stamps < CFG.stampNeed && b.got < capOf(ph, 'friend')) { b.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id: 'friend' }); banner(`스탬프 ${st.stamps}개째 · 뜨친 맺기`, 4); if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
+    save(); badge(); }
   function complete() { st.complete = true; evLog('complete', {}); grantCoupon('knit30', '완주 선물'); save();   // 완주 선물은 함뜨 30분 연장 쿠폰 1장뿐([이정표 #1-26] — 5개를 모으면 이미 경품 추첨 기회가 있으니까)
     sheet('스탬프 5개 완주!', '완주한 분 모두에게 드리는 선물', `${stampRow(false)}<div class="xrew"><div class="ic">${FX.ICON.coupon}</div></div><div class="xw me"><b>함뜨 30분 연장 쿠폰 1장</b><small>${COUPON.knit30[1]}</small></div><p class="note">경품 추첨 결과는 <b>${CFG.announce}</b>에 지기 채팅으로 알려 드려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`); burst(player.group.position, 16); FX.confetti(160); const pp = player.group.position; amb.firework(pp.x, pp.y + 5, pp.z); amb.after(0.5, () => amb.firework(pp.x + 2, pp.y + 6.5, pp.z - 1)); }
 
@@ -340,7 +348,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
       cd = (no, t, line, vis, more = '') => `<div class="cd"><div class="hd"><em>${no}</em><b>${t}</b></div><div class="vis">${vis}</div><p>${line}</p>${more}</div>`, tip = t => `<p class="tip">${t}</p>`;
     return '<div class="xi">' + [
       cd(1, '언제 하나요', '12월 21일부터 25일까지가 본 행사예요. 놓친 날은 26~28일에 채울 수 있어요.', `<div class="tl"><div class="bar m"><b>12.21~25</b><small>본 행사</small></div><div class="bar u"><b>26~28</b><small>보충</small></div><div class="bar k"><b>~31</b><small>함뜨만</small></div></div><div class="tl2"><span>${ic('chat')}${CFG.announce.replace(/\(.\)/, '')} 당첨 발표</span><span>${ic('gift')}${CFG.ship} 발송</span></div>`),
-      cd(2, '미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div><div class="arrow">↓</div><div class="cen">${sts(3)}</div>`),
+      cd(2, '미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div><div class="arrow">↓</div><div class="cen">${sts(3)}</div>`, tip('뜨친 맺기는 마을 밖에서 맺어도 돼요. 12월 21일부터 새로 맺은 뜨친만 쳐요.')),
       cd(3, '마을 곳곳의 선물박스', `하루 <b>${CFG.boxTries}번</b> 열 수 있고 그중 <b>${CFG.boxWins}번</b> 입는 아이템이 나와요. 다섯 가지를 다 모으면 미션 하나 완료!`, `<div class="flow">${ch('box', '선물박스', 1)}${arw}<div class="row5 sm">${NORMAL.map(i => ch(i.id, i.name)).join('')}</div></div>`, tip('같은 아이템이 또 나오면 뜨친에게 선물할 수 있어요.')),
       cd(4, `크리스마스 타임 · 매 정각 ${CFG.slotMin}분`, `정각이 되면 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. <b>산타</b>가 광장을 돌아다니고 <b>금빛 선물박스</b>가 나타나요.`, `<div class="flow">${ch('clock', '매 정각', 1)}${arw}${ch('snow', '눈 · 트리 불빛')}${ch('santa', '산타')}${ch('gold', '금빛 선물박스')}</div>`, tip(`마을에 있으면 정각 ${CFG.soonMin}분 전에 화면 위에 알려 드려요. 휴대폰 알림은 가지 않아요.`)),
       cd(5, '산타와 가위바위보', `산타에게 다가가 가위바위보! <b>이기면 내 집 꾸미기</b>를 하나씩 받아요. 하루 ${CFG.santaTries}판.`, `<div class="flow">${ch('santa', '산타', 1)}<div class="rps">✊ ✌️ ✋</div>${arw}${DECO.map(i => ch(i.id, i.name)).join('')}</div>`, tip('아직 없는 것부터 나와요. 가랜드·줄 전구는 내 집 문 앞에, 벽난로·미니 트리는 집 안에 놓여요.')),
@@ -593,7 +601,11 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     window.addEventListener('online', () => { evFlush(); if (st.at > evSy.at) evPush(); });
     setInterval(dayFix, 60000);
     if (evQ.length) evFlushT = setTimeout(evFlush, 5000);
-    dayFix(); evPull();
+    // 뜨친 맺기: 서버가 기록한 날(12-21 부터 새로 맺은 뜨친, 상대가 받은 날)만 — 들어올 때 · 돌아올 때 · 2분마다 묻는다([이정표 #1-40])
+    const evFriend = async () => { const ds = await rpcW('xmas_friend_days'); if (!Array.isArray(ds)) return; for (const dd of ds) if (dd >= 0 && dd <= st.day && !(st.byDay[dd] || { done: [] }).done.includes('friend')) friendOn(dd); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(evFriend, 3000); });
+    setInterval(() => { if (!document.hidden) evFriend(); }, 120000);
+    dayFix(); evPull().then(evFriend);
   }
   window.KN_XMAS = { api, get st() { return st; }, boxes, sp, santa, player, W, S, hp, pet, amb };   // 시안 확인용
   if (q.get('evtab')) setTimeout(() => open(q.get('evtab')), 400);

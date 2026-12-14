@@ -4756,3 +4756,343 @@ create trigger trg_msg_group_seen before insert on public.messages
 -- 이미 들어와 있는, 아직 안 본 단체방 글도 집지 않게 표시(지우거나 고치는 것은 이 표시 하나뿐)
 update public.messages m set support_seen = true
   where m.support_seen = false and exists (select 1 from public.rooms r where r.id = m.room_id and r.kind = 'group');
+
+-- 227. 마을 함께 뜨는 자리에서 혼자 기다릴 때 뜨친 초대하기 (2026-12-14 대표 [이정표 #1-39] "시안대로 만들어" — 시안 town_seat_invite_v1)
+--   · 서버의 마이그레이션 이름은 s226_town_seat_invite · s226b_town_seat_invite_body 그대로(main 합치기에서 226 이 #12 로 먼저 쓰여 227 로)
+--   · 기다리는 화면의 [뜨친 초대하기] → 내 뜨친을 골라(한 번에 5명) 두 사람의 1:1 대화방에 초대 카드 한 장(card.type='tseat') — 푸시는 채팅 푸시 그대로
+--   · 보내는 사람이 지금 그 자리에 앉아 있어야 함(town_here, 90초 안) · 같은 뜨친에게는 10분에 한 번 · 하루 30명까지
+--   · 뜨친 아님·차단·테스트 벽·정지/탈퇴는 조용히 빠짐 · 카드 [함께 뜨러 가기]는 town_seat_inv_state 로 초대한 분이 아직 앉아 있는지 본다
+--   · 옛 앱에서는 카드가 글 한 줄로 보임
+--   · 카드·푸시 글에 "다른 이웃도 함께 앉을 수 있어요"(12-14 대표 "ㅇㅇ" — 천막 탁자는 누구나 앉는 열린 자리)
+-- ============================================================
+create table if not exists public.town_seat_invites (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references public.profiles(id) on delete cascade,
+  to_id uuid not null references public.profiles(id) on delete cascade,
+  seat text not null,
+  tname text,
+  room_id uuid,
+  created_at timestamptz not null default now()
+);
+create index if not exists town_seat_invites_from on public.town_seat_invites(from_id, created_at desc);
+alter table public.town_seat_invites enable row level security;
+revoke all on public.town_seat_invites from anon, authenticated;
+grant all on public.town_seat_invites to service_role;
+
+create or replace function public.town_seat_invite(p_seat text, p_tname text, p_ids uuid[])
+returns jsonb language plpgsql security definer set search_path = public as $f$
+declare v_me uuid := auth.uid(); v_t text; v_where text; v_names text[] := '{}'; v_skip int := 0; x uuid; v_room uuid; v_id uuid; v_body text;
+  sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e';
+begin
+  if v_me is null or not public.is_active_user() then raise exception 'forbidden' using errcode = '42501'; end if;
+  if p_seat is null or p_seat !~ '^[a-z]{2,12}(:[a-z0-9_]{1,16}){1,3}$' then raise exception 'seat' using errcode = 'P0001'; end if;
+  if coalesce(array_length(p_ids, 1), 0) = 0 then raise exception '초대할 뜨친을 골라 주세요' using errcode = 'P0001'; end if;
+  if array_length(p_ids, 1) > 5 then raise exception '한 번에 5명까지 초대할 수 있어요' using errcode = 'P0001'; end if;
+  if not exists (select 1 from town_here where profile_id = v_me and seat = p_seat and seen_at > now() - interval '90 seconds') then
+    raise exception '자리에 앉아 있을 때만 초대할 수 있어요' using errcode = 'P0001';
+  end if;
+  if (select count(*) from town_seat_invites where from_id = v_me and created_at > now() - interval '1 day') >= 30 then
+    raise exception '오늘은 초대를 많이 보냈어요. 내일 다시 보내 주세요' using errcode = 'P0001';
+  end if;
+  v_t := nullif(left(regexp_replace(coalesce(p_tname, ''), '[^가-힣A-Za-z0-9 ·]', '', 'g'), 20), '');
+  v_where := case split_part(p_seat, ':', 1) when 'santa' then '산타마을 ' else '뜨개 마을 ' end || coalesce(v_t, '함께 뜨는 자리');
+  v_body := v_where || '에서 함께 뜨자고 초대했어요 · 다른 이웃도 함께 앉을 수 있어요';   -- 12-14 대표 "ㅇㅇ"
+  foreach x in array (select array_agg(distinct u) from unnest(p_ids) u) loop
+    if x = v_me or x = sup or public.test_wall(v_me, x) or public.is_blocked(v_me, x)
+       or not exists (select 1 from profiles where id = x and suspended_at is null and deleted_at is null)
+       or not exists (select 1 from friendships f where f.status = 'accepted'
+                      and ((f.requester_id = v_me and f.addressee_id = x) or (f.requester_id = x and f.addressee_id = v_me)))
+       or exists (select 1 from town_seat_invites where from_id = v_me and to_id = x and created_at > now() - interval '10 minutes') then
+      v_skip := v_skip + 1; continue;
+    end if;
+    v_room := null;
+    select r.id into v_room from rooms r
+      join room_members a on a.room_id = r.id and a.profile_id = v_me
+      join room_members b on b.room_id = r.id and b.profile_id = x
+     where r.kind = 'direct' limit 1;
+    if v_room is null then
+      insert into rooms(kind, created_by) values ('direct', v_me) returning id into v_room;
+      insert into room_members(room_id, profile_id) values (v_room, v_me), (v_room, x);
+    end if;
+    insert into town_seat_invites(from_id, to_id, seat, tname, room_id) values (v_me, x, p_seat, v_t, v_room) returning id into v_id;
+    insert into messages(room_id, sender_id, body, card)
+      values (v_room, v_me, v_body, jsonb_build_object('type', 'tseat', 'id', v_id, 'seat', p_seat, 'where', v_where));
+    v_names := v_names || (select nickname from profiles where id = x);
+  end loop;
+  if coalesce(array_length(v_names, 1), 0) = 0 then raise exception '초대할 수 있는 뜨친이 없어요' using errcode = 'P0001'; end if;
+  return jsonb_build_object('sent', to_jsonb(v_names), 'skip', v_skip);
+end $f$;
+revoke all on function public.town_seat_invite(text, text, uuid[]) from public, anon;
+grant execute on function public.town_seat_invite(text, text, uuid[]) to authenticated, service_role;
+
+-- 10분 안에 내가 초대한 뜨친(고르기 화면에서 '조금 전에 초대했어요')
+create or replace function public.town_seat_invited()
+returns uuid[] language sql stable security definer set search_path = public as $f$
+  select coalesce(array_agg(distinct to_id), '{}') from town_seat_invites where from_id = auth.uid() and created_at > now() - interval '10 minutes';
+$f$;
+revoke all on function public.town_seat_invited() from public, anon;
+grant execute on function public.town_seat_invited() to authenticated, service_role;
+
+-- 초대 카드를 눌렀을 때: 초대한 분이 아직 그 자리에 있는지(받은 사람·보낸 사람만)
+create or replace function public.town_seat_inv_state(p_id uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $f$
+declare v_me uuid := auth.uid(); i town_seat_invites;
+begin
+  if v_me is null then raise exception 'forbidden' using errcode = '42501'; end if;
+  select * into i from town_seat_invites where id = p_id;
+  if i.id is null or v_me not in (i.from_id, i.to_id) then raise exception 'forbidden' using errcode = '42501'; end if;
+  return jsonb_build_object('seat', i.seat, 'mine', i.from_id = v_me,
+    'live', exists (select 1 from town_here where profile_id = i.from_id and seat = i.seat and seen_at > now() - interval '90 seconds'));
+end $f$;
+revoke all on function public.town_seat_inv_state(uuid) from public, anon;
+grant execute on function public.town_seat_inv_state(uuid) to authenticated, service_role;
+
+-- 228. 크리스마스 이벤트 '뜨친 맺기' 미션은 12-21 부터 새로 맺은 뜨친만 (2026-12-14 대표 [이정표 #1-40] "그렇게 고쳐")
+--   · 상대가 받은 날(이벤트 몇째 날)로 인정 · 앱 어디서 맺어도(탁자 창·프로필·추천 뜨친 모두) · 서버가 확인
+--   · 이벤트 전부터 뜨친이던 두 사람은 빼고(지금 뜨친인 모든 짝을 day null 로 적어 둠 — 끊었다 다시 맺어도 세지 않음)
+--   · 한 짝은 처음 맺은 날 한 번만 · 테스트 계정과 실제 회원은 test_wall 이 뜨친 신청을 막으므로 섞이지 않음
+--   · 앱: 마을에 들어올 때 · 돌아올 때 · 2분마다 xmas_friend_days 를 묻고 그날 칸에 미션 표시. 꾸민 이웃의 자동 수락은 뺌
+--   · xmas_ev_put 은 뜨친 맺기를 한 날이 서버 기록에 없으면 받지 않음(why 'friend' → 앱은 서버 기록으로 돌아감)
+-- ============================================================
+create table if not exists public.xmas_friend_made (
+  a uuid not null references public.profiles(id) on delete cascade,
+  b uuid not null references public.profiles(id) on delete cascade,
+  day smallint,                                 -- 이벤트 몇째 날(0 = 12-21) · null = 이벤트 전에 이미 뜨친이던 두 사람
+  at timestamptz not null default now(),
+  primary key (a, b),
+  check (a < b)
+);
+create index if not exists xmas_friend_made_b on public.xmas_friend_made(b);
+alter table public.xmas_friend_made enable row level security;
+revoke all on public.xmas_friend_made from anon, authenticated;
+grant all on public.xmas_friend_made to service_role;
+
+-- 지금 뜨친인 두 사람은 모두 '이벤트 전'으로 적어 둔다(나중에 끊었다 다시 맺어도 세지 않음)
+insert into public.xmas_friend_made(a, b, day, at)
+select least(requester_id, addressee_id), greatest(requester_id, addressee_id), null, coalesce(responded_at, created_at)
+  from public.friendships where status = 'accepted' and requester_id <> addressee_id
+on conflict do nothing;
+
+-- 뜨친이 맺어지는 순간 기록: 이벤트 전이면 day null, 이벤트 중이면 그날. 처음 맺은 때만 남음(다시 맺어도 바뀌지 않음)
+create or replace function public._xf_made()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'accepted' and (tg_op = 'INSERT' or old.status is distinct from 'accepted') and new.requester_id <> new.addressee_id then
+    insert into xmas_friend_made(a, b, day) values (least(new.requester_id, new.addressee_id), greatest(new.requester_id, new.addressee_id), public._xe_day())
+    on conflict do nothing;
+  end if;
+  return null;
+exception when others then return null;   -- 기록이 안 돼도 뜨친 맺기는 그대로
+end $$;
+revoke all on function public._xf_made() from public, anon, authenticated;
+drop trigger if exists friendships_xmas_made on public.friendships;
+create trigger friendships_xmas_made after insert or update of status on public.friendships
+  for each row execute function public._xf_made();
+
+-- 내가 새 뜨친을 맺은 이벤트 날들
+create or replace function public.xmas_friend_days()
+returns int[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(distinct day::int order by day::int), '{}'::int[])
+    from xmas_friend_made where (a = auth.uid() or b = auth.uid()) and day is not null and auth.uid() is not null
+$$;
+revoke all on function public.xmas_friend_days() from public, anon;
+grant execute on function public.xmas_friend_days() to authenticated, service_role;
+
+-- 기록 올리기: 뜨친 맺기를 한 날은 서버 기록에 있어야 받음
+create or replace function public.xmas_ev_put(p_st jsonb, p_at bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r record; bad text; n int; k text; v jsonb; fd int[];
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if not public._xw_can() then return jsonb_build_object('ok', false, 'why', 'closed'); end if;
+  if p_st is null or pg_column_size(p_st) > 60000 then return jsonb_build_object('ok', false, 'why', 'size'); end if;
+  perform public._xe_fresh(me);
+  select * into r from xmas_ev where profile_id = me;
+  if found and r.at > coalesce(p_at, 0) then return jsonb_build_object('ok', false, 'why', 'old', 'st', nullif(r.st, '{}'::jsonb), 'at', r.at); end if;
+  bad := public._xe_bad(p_st);
+  if bad is null and public._xe_day() is not null then
+    select coalesce(array_agg(day::int), '{}') into fd from xmas_friend_made where (a = me or b = me) and day is not null;
+    for k, v in select * from jsonb_each(coalesce(p_st->'byDay', '{}'::jsonb)) loop
+      if jsonb_typeof(v->'done') = 'array' and (v->'done') ? 'friend' and not (k::int = any(fd)) then bad := 'friend'; exit; end if;
+    end loop;
+  end if;
+  if bad is not null then return jsonb_build_object('ok', false, 'why', bad, 'st', case when found then nullif(r.st, '{}'::jsonb) end, 'at', coalesce(r.at, 0)); end if;
+  n := least(5, greatest(0, coalesce((p_st->>'stamps')::int, 0)));
+  insert into xmas_ev(profile_id, st, at, stamps, complete_at, is_test)
+  values (me, p_st - 'wishes', p_at, n, case when n >= 5 then now() end, coalesce((select is_test from profiles where id = me), false))
+  on conflict (profile_id) do update set st = excluded.st, at = excluded.at, stamps = excluded.stamps,
+    complete_at = coalesce(xmas_ev.complete_at, excluded.complete_at), updated_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.xmas_ev_put(jsonb, bigint) from public, anon;
+grant execute on function public.xmas_ev_put(jsonb, bigint) to authenticated, service_role;
+
+-- ============================================================
+-- 229. 뜨개 마을 옷장 — 인증한 작품이 저절로 옷이 된다 (2026-12-14 대표 [이정표 #13])
+--   대표: "회원이 산타마을 입장하면, 자동으로 옷이 생성되고 입혀질 것 같다. ... 새로 인증하여 올린 옷도 있을 거잖어.
+--          그런 것들은 마을 입장할 때에 자동으로 생성되어 그 회원의 옷장으로 들어가야 한다" · "바로 넣어" · "기본 니트로"
+--   · town_wear(작품 하나 = 한 줄): 옷 만드는 법(recipe — 종류·모양·사진의 어느 부분을 몸판·소매·고무단으로 쓸지)만 적는다.
+--     옷감 그림은 서버가 만들지 않고 앱이 사진에서 그때그때 잘라 붙인다(서버 그림 변환을 쓰지 않음 — 사용량 한도)
+--   · 마을에 들어오면 town_wear_mine(): 내 승인된 인증 작품 가운데 아직 줄이 없는 것을 'wait' 로 적고,
+--     AI 가 볼 것이 있으면 Edge town-wear 를 부른다(30초에 한 번까지). 다 되면 대표 확인 없이 바로 옷장에(대표 "바로 넣어")
+--   · 입힐 수 없는 종류(인형·수세미·블랭킷·소품)는 AI 를 부르지 않고 'skip'
+--   · 이웃이 입은 내 작품은 town_wear_of(작품 번호들)로 — 승인된 작품의 만드는 법·사진 주소·이름만(닉네임·회원 번호 없음)
+--   · 스위치 jigi_config.town_wear: on 일 때만 AI 를 부름(처음에는 off — 대표 확인 뒤 켬). 꺼져 있어도 이미 만든 옷은 보임
+--   · 지금 입혀 본 409벌은 비공개 저장소 knitup-town-wear 의 recipes.json 에서 따로 넣는다(source 'wear2' — 작품 번호가 들어 있어 이 저장소에 두지 않음)
+-- ============================================================
+create table if not exists public.town_wear (
+  work_id uuid primary key references public.works(id) on delete cascade,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'wait' check (status in ('wait', 'ok', 'skip', 'err')),
+  recipe jsonb,
+  source text not null default 'ai',           -- ai | wear2(대표가 본 입혀 보기 결과를 옮긴 것)
+  model text,
+  why text,
+  tries smallint not null default 0,
+  picked_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists town_wear_profile on public.town_wear(profile_id);
+create index if not exists town_wear_wait on public.town_wear(created_at) where status = 'wait';
+alter table public.town_wear enable row level security;
+revoke all on public.town_wear from anon, authenticated;
+grant all on public.town_wear to service_role;
+
+insert into public.jigi_config(key, value) values ('town_wear', 'off') on conflict (key) do nothing;
+
+-- 작품 사진: 입혀 보기(wear2)와 같은 순서(photo_url → photos 첫 장) · 우리 보관함 주소만
+create or replace function public._tw_photo(p_url text, p_photos text[])
+returns text language sql immutable set search_path = public as $$
+  select case when u ~ '^https://(api\.knitup\.co\.kr|thfcrodfaitzrzlrxyir\.supabase\.co)/storage/v1/object/public/' then u end
+    from (select coalesce(nullif(btrim(p_url), ''), nullif(btrim(p_photos[1]), '')) u) s
+$$;
+revoke all on function public._tw_photo(text, text[]) from public, anon, authenticated;
+
+-- AI 가 볼 종류인지(입힐 수 없는 종류는 바로 skip)
+create or replace function public._tw_kind_ok(p_type text)
+returns boolean language sql immutable set search_path = public as $$
+  select coalesce(p_type, '') in ('', '의류', '모자', '목도리·숄', '가방·파우치', '기타')
+$$;
+revoke all on function public._tw_kind_ok(text) from public, anon, authenticated;
+
+-- Edge town-wear 부르기(볼 것이 있고, 스위치가 켜져 있고, 30초 안에 부르지 않았을 때만)
+create or replace function public._tw_poke()
+returns void language plpgsql security definer set search_path = public as $$
+declare v_secret text; v_last timestamptz;
+begin
+  if coalesce((select value from jigi_config where key = 'town_wear'), 'off') <> 'on' then return; end if;
+  if not exists (select 1 from town_wear where status = 'wait' and tries < 3 and (picked_at is null or picked_at < now() - interval '5 minutes')) then return; end if;
+  select nullif(value, '')::timestamptz into v_last from jigi_config where key = 'town_wear_poke';
+  if v_last is not null and v_last > now() - interval '30 seconds' then return; end if;
+  insert into jigi_config(key, value) values ('town_wear_poke', now()::text) on conflict (key) do update set value = excluded.value;
+  select value into v_secret from jigi_config where key = 'hook_secret';
+  perform net.http_post(url := 'https://thfcrodfaitzrzlrxyir.supabase.co/functions/v1/town-wear', body := '{}'::jsonb,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-jigi-secret', v_secret), timeout_milliseconds := 5000);
+exception when others then null;   -- 못 불러도 마을 입장은 그대로
+end $$;
+revoke all on function public._tw_poke() from public, anon, authenticated;
+
+-- 한 줄 모양(앱에 넘기는 것): 작품 번호 · 이름 · 사진 주소 · 만드는 법
+create or replace function public._tw_row(w public.works, t public.town_wear)
+returns jsonb language sql stable set search_path = public as $$
+  select jsonb_build_object('id', w.id,
+    'name', left(regexp_replace(coalesce(nullif(btrim(w.title), ''), w.item_type, '내 작품'), '\s+', ' ', 'g'), 24),
+    'photo', public._tw_photo(w.photo_url, w.photos), 'r', t.recipe)
+$$;
+revoke all on function public._tw_row(public.works, public.town_wear) from public, anon, authenticated;
+
+-- 마을에 들어올 때: 내 옷장(만든 옷) + 아직 만드는 중인 수
+create or replace function public.town_wear_mine()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r jsonb; n int;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  insert into town_wear(work_id, profile_id, status, why)
+  select w.id, me, case when public._tw_kind_ok(w.item_type) and public._tw_photo(w.photo_url, w.photos) is not null then 'wait' else 'skip' end,
+         case when not public._tw_kind_ok(w.item_type) then 'kind' when public._tw_photo(w.photo_url, w.photos) is null then 'photo' end
+    from works w
+   where w.profile_id = me and w.review_status = 'approved'
+     and not exists (select 1 from town_wear t where t.work_id = w.id)
+  on conflict (work_id) do nothing;
+  select coalesce(jsonb_agg(public._tw_row(w, t) order by w.created_at desc), '[]'::jsonb) into r
+    from town_wear t join works w on w.id = t.work_id
+   where t.profile_id = me and t.status = 'ok' and w.review_status = 'approved' and public._tw_photo(w.photo_url, w.photos) is not null;
+  select count(*) into n from town_wear where profile_id = me and status = 'wait' and tries < 3;
+  if n > 0 then perform public._tw_poke(); end if;
+  return jsonb_build_object('items', r, 'wait', n, 'ai', coalesce((select value from jigi_config where key = 'town_wear'), 'off') = 'on');
+end $$;
+revoke all on function public.town_wear_mine() from public, anon;
+grant execute on function public.town_wear_mine() to authenticated, service_role;
+
+-- 이웃이 입은 작품(마을에서 받은 작품 번호로) — 한 번에 12개까지. 테스트 계정의 작품은 테스트 계정·관리자에게만
+create or replace function public.town_wear_of(p_ids uuid[])
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(public._tw_row(w, t)), '[]'::jsonb)
+    from town_wear t join works w on w.id = t.work_id join profiles p on p.id = w.profile_id
+   where auth.uid() is not null
+     and t.work_id = any((coalesce(p_ids, '{}'::uuid[]))[1:12])
+     and t.status = 'ok' and w.review_status = 'approved' and p.deleted_at is null
+     and public._tw_photo(w.photo_url, w.photos) is not null
+     and (not coalesce(p.is_test, false)
+          or coalesce((select is_test from profiles where id = auth.uid()), false)
+          or exists (select 1 from admins a where a.profile_id = auth.uid()))
+$$;
+revoke all on function public.town_wear_of(uuid[]) from public, anon;
+grant execute on function public.town_wear_of(uuid[]) to authenticated, service_role;
+
+-- Edge town-wear 가 볼 것(서버만): 한 번에 몇 개, 집으면 5분 동안 다른 호출이 다시 집지 않음, 세 번까지
+create or replace function public.town_wear_pending(p_limit int default 3)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r jsonb;
+begin
+  with pick as (
+    select t.work_id from town_wear t
+     where t.status = 'wait' and t.tries < 3 and (t.picked_at is null or t.picked_at < now() - interval '5 minutes')
+     order by t.created_at limit greatest(1, least(coalesce(p_limit, 3), 6)) for update skip locked
+  ), up as (
+    update town_wear t set picked_at = now(), tries = t.tries + 1, updated_at = now() from pick where t.work_id = pick.work_id returning t.work_id
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('id', w.id, 'title', left(coalesce(w.title, ''), 60), 'type', coalesce(w.item_type, ''),
+           'photo', public._tw_photo(w.photo_url, w.photos))), '[]'::jsonb) into r
+    from up join works w on w.id = up.work_id;
+  return r;
+end $$;
+revoke all on function public.town_wear_pending(int) from public, anon, authenticated;
+grant execute on function public.town_wear_pending(int) to service_role;
+
+-- AI 판단 받아 적기(서버만): 모양을 검사해서 ok / skip, 못 받았으면 세 번째에 err
+create or replace function public.town_wear_apply(p_id uuid, p_recipe jsonb, p_model text default null, p_why text default null)
+returns text language plpgsql security definer set search_path = public as $$
+declare k text; ok boolean;
+begin
+  if p_recipe is null then
+    update town_wear set status = case when tries >= 3 then 'err' else 'wait' end, why = left(coalesce(p_why, 'ai'), 120), picked_at = null, updated_at = now()
+     where work_id = p_id and status = 'wait';
+    return 'retry';
+  end if;
+  k := p_recipe->>'kind';
+  if k is null then
+    update town_wear set status = 'skip', recipe = null, why = left(coalesce(p_recipe->>'skip', p_why, ''), 120), model = p_model, updated_at = now() where work_id = p_id and status = 'wait';
+    return 'skip';
+  end if;
+  ok := k in ('top', 'hat', 'scarf', 'bag', 'legs')
+        and jsonb_typeof(p_recipe->'body') = 'array' and jsonb_array_length(p_recipe->'body') = 4
+        and pg_column_size(p_recipe) < 4000;
+  if not ok then
+    update town_wear set status = case when tries >= 3 then 'err' else 'wait' end, why = 'shape', picked_at = null, updated_at = now() where work_id = p_id and status = 'wait';
+    return 'bad';
+  end if;
+  update town_wear set status = 'ok', recipe = p_recipe, model = p_model, why = null, updated_at = now() where work_id = p_id and status = 'wait';
+  return 'ok';
+end $$;
+revoke all on function public.town_wear_apply(uuid, jsonb, text, text) from public, anon, authenticated;
+grant execute on function public.town_wear_apply(uuid, jsonb, text, text) to service_role;
+
+-- 놓친 것 다시 부르기(크론 10분마다, 볼 것이 있고 스위치가 켜져 있을 때만)
+create or replace function public.town_wear_tick()
+returns void language plpgsql security definer set search_path = public as $$
+begin perform public._tw_poke(); exception when others then null; end $$;
+revoke all on function public.town_wear_tick() from public, anon, authenticated;
+grant execute on function public.town_wear_tick() to service_role;
+select cron.schedule('town-wear', '7-59/10 * * * *', $cron$select public.town_wear_tick()$cron$);

@@ -58,7 +58,7 @@ card(7, '스탬프 5개 완주 선물', '5개를 다 모으면 모두에게 <b>�
  '<div class="flow"><div class="cen">' + stamps(5) + '</div><div class="arw">→</div>' + chip('coupon', '함뜨 30분 연장', True) + '</div>')
 # 8 경품 추첨
 card(8, '경품 추첨', '스탬프 <b>3개부터</b> 추첨 대상이에요. 많이 모을수록 큰 선물!',
- '<div class="pz"><div><span class="sts">' + '<i class="st ok"></i>' * 5 + '</span><b>대바늘 세트</b><small>2명</small></div><div><span class="sts">' + '<i class="st ok"></i>' * 4 + '</span><b>레벨업 쿠션</b><small>3명</small></div><div><span class="sts">' + '<i class="st ok"></i>' * 3 + '</span><b>실 구매 1만원 이용권</b><small>10명</small></div></div>')
+ '<div class="pz"><div><span class="sts">' + '<i class="st ok"></i>' * 5 + '</span><b>대바늘 세트</b><small>2명</small></div><div><span class="sts">' + '<i class="st ok"></i>' * 4 + '</span><b>레벨업 쿠션</b><small>3명</small></div><div><span class="sts">' + '<i class="st ok"></i>' * 3 + '</span><b>실 구매 5천원 이용권</b><small>10명</small></div></div>')
 # 9 발표
 card(9, '당첨 발표', '<b>1월 4일(월)</b> 지기 채팅으로 알려 드려요. 경품 받을 주소도 그때 채팅으로 여쭤봐요.',
  '<div class="flow">' + chip('chat', '지기 채팅', True) + '<div class="arw">→</div>' + chip('gift', '1월 둘째 주 발송', True) + '</div>')

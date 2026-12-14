@@ -312,6 +312,12 @@ begin
   out := pg_temp.must_fail(out, 'admin_xmas_ev_log(member)', 'select * from public.admin_xmas_ev_log(current_date, current_date, true, 10)');
   out := pg_temp.must_fail(out, 'town_wear_trial select direct(member)', 'select 1 from public.town_wear_trial limit 1');   -- schema 224
   out := pg_temp.must_fail(out, 'town_wear_trial insert direct(member)', $q$insert into public.town_wear_trial(profile_id) values (auth.uid())$q$);
+  out := pg_temp.must_fail(out, 'town_wear select direct(member)', 'select 1 from public.town_wear limit 1');   -- schema 229
+  out := pg_temp.must_fail(out, 'town_wear insert direct(member)', $q$insert into public.town_wear(work_id, profile_id, status) values (gen_random_uuid(), auth.uid(), 'ok')$q$);
+  out := pg_temp.must_fail(out, 'town_wear_pending(member)', 'select public.town_wear_pending(1)');
+  out := pg_temp.must_fail(out, 'town_wear_apply(member)', $q$select public.town_wear_apply(gen_random_uuid(), '{}'::jsonb)$q$);
+  out := pg_temp.must_fail(out, '_tw_poke(member)', 'select public._tw_poke()');
+  out := pg_temp.must_fail(out, 'town_wear_tick(member)', 'select public.town_wear_tick()');
   out := pg_temp.must_fail(out, '_xe_fresh(내부용)', 'select public._xe_fresh(gen_random_uuid())');
   out := pg_temp.must_fail(out, '_xe_bad(내부용)', $q$select public._xe_bad('{}')$q$);
   v := public.supporter_stats(); out := out || ' | ' || case when v is null then 'supporter_stats hidden' else 'FAIL supporter_stats visible' end;
@@ -488,9 +494,18 @@ begin
   out := pg_temp.must_fail(out, 'xmas_ev_get(anon)', 'select public.xmas_ev_get()');
   out := pg_temp.must_fail(out, 'town_wear_trial(anon)', 'select public.town_wear_trial()');   -- schema 224
   out := pg_temp.must_fail(out, 'town_seat_peek(anon)', $q$select public.town_seat_peek('santa:cafe:1')$q$);   -- schema 225
+  out := pg_temp.must_fail(out, 'town_seat_invites(anon select)', 'select 1 from public.town_seat_invites limit 1');   -- schema 227
+  out := pg_temp.must_fail(out, 'town_seat_invite(anon)', $q$select public.town_seat_invite('santa:city:tent0', 'x', array[]::uuid[])$q$);
+  out := pg_temp.must_fail(out, 'town_seat_invited(anon)', 'select public.town_seat_invited()');
+  out := pg_temp.must_fail(out, 'town_seat_inv_state(anon)', 'select public.town_seat_inv_state(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'xmas_ev_put(anon)', $q$select public.xmas_ev_put('{}', 1)$q$);
   out := pg_temp.must_fail(out, 'xmas_ev_log_put(anon)', $q$select public.xmas_ev_log_put('[]')$q$);
   out := pg_temp.must_fail(out, 'admin_xmas_ev_list(anon)', 'select public.admin_xmas_ev_list(true)');
+  out := pg_temp.must_fail(out, 'xmas_friend_made(anon select)', 'select 1 from public.xmas_friend_made limit 1');   -- schema 228
+  out := pg_temp.must_fail(out, 'xmas_friend_days(anon)', 'select public.xmas_friend_days()');
+  out := pg_temp.must_fail(out, 'town_wear(anon select)', 'select 1 from public.town_wear limit 1');   -- schema 229
+  out := pg_temp.must_fail(out, 'town_wear_mine(anon)', 'select public.town_wear_mine()');
+  out := pg_temp.must_fail(out, 'town_wear_of(anon)', 'select public.town_wear_of(array[gen_random_uuid()])');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
