@@ -46,7 +46,7 @@ await closeS();
 
 // ── 선물박스: 다섯 번 중 두 번(2026-12-14 대표)
 const got = [];
-for (let i = 0; i < 6; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(1300); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
+for (let i = 0; i < 6; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(1300); /* 처음 받은 내 집 장식은 문 앞에 달리는 모습을 본 뒤 창이 뜬다([이정표 #1-19]) */ for (let j = 0; i < 3 && j < 20 && !/획득|하나 더|빈 상자/.test(await title()); j++) await w(300); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
 s = await st(); const nItems = Object.values(s.items).reduce((a, n) => a + n, 0);
 ok('선물박스 5번 · 당첨 2번', s.box[0].n === 5 && nItems === 2, got.join(' | '));
 ok('여섯 번째는 막힘', /5번 다/.test(got[5]), got[5]);

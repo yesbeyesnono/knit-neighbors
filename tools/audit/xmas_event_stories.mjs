@@ -76,7 +76,7 @@ await run(2, '함뜨 카페에 갔다가 → 거리로 나와 → 런웨이', as
 await run(3, '선물 사냥꾼: 닷새 동안 상자 열고 → 쓰고 → 내 집 구경 → 산타 마을로 돌아오기', async () => {
   await go('?ev=reset#go'); let wins = 0;
   for (let d = 0; d < 5; d++) { for (let i = 0; i < 3; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); if (!bx) { ok('열 상자가 있음', false, `day${d} try${i}`); break; }
-      await tp(bx.x, bx.z + 0.5); const a = await actIs(/선물박스|앉|들어|구경|런웨이|칭찬/); if (!/선물박스/.test(a)) { ok('상자 앞 버튼', false, `day${d} (${bx.x.toFixed(1)},${bx.z.toFixed(1)}) → "${a}"`); break; } await doAct(); await w(1300); if (/획득|하나 더/.test(await title())) wins++; await closeS(); await w(150); }
+      await tp(bx.x, bx.z + 0.5); const a = await actIs(/선물박스|앉|들어|구경|런웨이|칭찬/); if (!/선물박스/.test(a)) { ok('상자 앞 버튼', false, `day${d} (${bx.x.toFixed(1)},${bx.z.toFixed(1)}) → "${a}"`); break; } await doAct(); /* 처음 받은 내 집 장식은 문 앞에 달리는 모습을 본 뒤 창이 뜬다([이정표 #1-19]) */ let tt = ''; for (let j = 0; j < 30; j++) { await w(300); tt = await title(); if (/획득|하나 더|빈 상자/.test(tt)) break; } if (/획득|하나 더/.test(tt)) wins++; await closeS(); await w(150); }
     await inv('상자 ' + (d + 1) + '일째'); if (d < 4) await nextDay(); }
   let s = await st(); ok('닷새 동안 당첨 5번', wins === 5 && Object.values(s.items).reduce((a, n) => a + n, 0) === 5, 'wins=' + wins + ' ' + JSON.stringify(s.items));
   await evOpen('item'); await w(200); const wearable = Object.keys(s.items).filter(k => ['hat', 'band', 'beard', 'mitt'].includes(k)); for (const k of wearable) { await clickX('wear:' + k); await w(250); }

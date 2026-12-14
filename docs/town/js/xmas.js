@@ -158,7 +158,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
       if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
     else { save(); if (first && st.stamps < CFG.stampNeed) toast(ph === 'knit' ? `${name} 완료 · 지금은 온라인 함뜨만 스탬프가 돼요` : `${name} 완료 · 오늘 스탬프는 다 받았어요, 내일 또 만나요`); }
   }
-  function complete() { st.complete = true; grantCoupon('knit30', '완주 선물'); st.m.got.pet = 1; save(); applyHomeProps(); pet.visible = true;
+  function complete() { st.complete = true; grantCoupon('knit30', '완주 선물'); st.m.got.pet = 1; rvHold.add('tree'); save(); applyHomeProps(); pet.visible = true;
     sheet('스탬프 5개 완주!', '완주한 분 모두에게 드리는 선물', `${stampRow(false)}<div class="xg">${[['pet', '아기 루돌프', '마을에서 나를 따라다녀요'], ['tree', '미니 트리', '내 집에 놓였어요'], ['coupon', '함뜨 30분 연장', '쿠폰 1장']].map(([k, n, t]) => `<div class="xc sp"><u>${FX.ICON[k]}</u><b>${n}</b><small>${t}</small></div>`).join('')}</div><p class="note">경품 추첨 결과는 <b>${CFG.announce}</b>에 지기 채팅으로 알려 드려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`); burst(player.group.position, 16); FX.confetti(160); const pp = player.group.position; amb.firework(pp.x, pp.y + 5, pp.z); amb.after(0.5, () => amb.firework(pp.x + 2, pp.y + 6.5, pp.z - 1)); }
 
   // ───────── 쿠폰
@@ -215,7 +215,33 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
   const H = W.home, hg = H.I.g, hp = FX.homeProps(H.I.w, H.I.d); for (const k of ['garland', 'bulbs', 'fire', 'tree']) { ((k === 'garland' || k === 'bulbs') && H.door ? H.door : hg).add(hp[k]); hp[k].visible = false; }   // 가랜드·줄 전구는 내 집 문 앞(오두막 바깥), 벽난로·트리는 집 안
   const fireBox = { x: H.I.cx + 2.2, z: -H.I.d / 2 + 0.45, rot: 0, hw: 1.15, hd: 0.45, area: 'home' }, treeCol = { x: H.I.cx - 4.3, z: 2.2, r: 0.45, area: 'home' };
   const setIn = (arr, o, on) => { const i = arr.indexOf(o); if (on && i < 0) arr.push(o); else if (!on && i >= 0) arr.splice(i, 1); };
-  function applyHomeProps() { hp.garland.visible = !!st.items.garland; hp.bulbs.visible = !!st.items.bulbs; hp.fire.visible = st.coupons.some(c => c.k === 'deco' && c.used); hp.tree.visible = !!st.complete; setIn(W.boxes, fireBox, hp.fire.visible); setIn(W.colliders, treeCol, hp.tree.visible); }
+  function applyHomeProps() { hp.garland.visible = !!st.items.garland && !rvHold.has('garland'); hp.bulbs.visible = !!st.items.bulbs && !rvHold.has('bulbs'); hp.fire.visible = st.coupons.some(c => c.k === 'deco' && c.used) && !rvHold.has('fire'); hp.tree.visible = !!st.complete && !rvHold.has('tree'); setIn(W.boxes, fireBox, hp.fire.visible); setIn(W.colliders, treeCol, hp.tree.visible); }
+  // ───────── 내 집 장식이 달리는 모습(2026-12-14 대표 [이정표 #1-19]): 처음 받은 순간 화면이 내 집 문 앞(벽난로·미니 트리는 집 안)으로 가서 다가가고,
+  // 금빛 반짝임과 함께 장식이 한 조각씩 달린 뒤 원래 화면으로 돌아온다. 그 자리를 지금 보여 줄 수 없으면(다른 마을·집 밖·앉아 있음) 감춰 두었다가 그곳에 가면 보여 준다
+  const rvHold = new Set(); let rv = null;
+  const RVCFG = { garland: { at: [0, 1.75, 2.4], d: 6.2 }, bulbs: { at: [0, 1.75, 2.4], d: 6.2 }, fire: { d: 4.6 }, tree: { d: 5 } };
+  const rvHere = k => !!C.cam && !rv && !S.seat && !S.auto && !S.closet && !S.lock && (k === 'garland' || k === 'bulbs' ? city && S.area === 'city' && !!H.door : S.area === 'home');
+  function rvChime() { try { const A = rvChime.a = rvChime.a || new (window.AudioContext || window.webkitAudioContext)(), t0 = A.currentTime + 0.02; [1568, 1976, 2349, 2637, 3136, 3951].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = t0 + i * 0.085; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9); o.connect(g).connect(A.destination); o.start(t); o.stop(t + 0.95); }); } catch (e) {} }
+  // 받자마자: 지금 보여 줄 수 있으면 연출 뒤에 then(창), 아니면 감춰 두고 then 을 바로
+  function reveal(k, then) { if (!rvHere(k)) { rvHold.add(k); applyHomeProps(); return then && then(); } rvStart(k, then); }
+  function rvStart(k, then) { const c = C.cam, o = hp[k], cf = RVCFG[k], V = THREE.Vector3; rvHold.delete(k); applyHomeProps(); o.visible = true; o.updateWorldMatrix(true, true);
+    let pt, yaw = 0; if (cf.at) { pt = H.door.localToWorld(new V(...cf.at)); const n = H.door.localToWorld(new V(cf.at[0], cf.at[1], cf.at[2] + 1)).sub(pt); yaw = Math.atan2(n.x, n.z); } else { const b = new THREE.Box3().setFromObject(o); pt = b.getCenter(new V()); pt.y = Math.max(0.9, pt.y); }
+    yaw = c.yaw + Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw));   // 가까운 쪽으로 돈다
+    const many = o.children.length > 12, parts = many ? o.children.map(m => ({ m, s: m.scale.clone() })) : [{ m: o, s: o.scale.clone() }];
+    for (const q of parts) q.m.scale.setScalar(0.0001);
+    rv = { k, t: 0, pt, yaw, d: cf.d, back: { ty: c.ty, tp: c.tp, td: c.td }, parts, then, chimed: false, out: false }; c.show = pt; }
+  function rvStep(dt) { const r = rv, c = C.cam; if (!r) return; r.t += Math.min(0.1, dt);
+    if (!r.out) { c.show = r.pt; c.ty = r.yaw; c.tp = 0.2; c.td = r.d; }
+    const t0 = 1.5, span = 1.3, n = r.parts.length, ease = x => { const a = 1.70158; x -= 1; return 1 + (a + 1) * x * x * x + a * x * x; };
+    r.parts.forEach((q, i) => { const st0 = t0 + (n > 1 ? (i / (n - 1)) * span : 0), x = (r.t - st0) / (n > 1 ? 0.32 : 0.8); if (x <= 0) return; const e = x >= 1 ? 1 : Math.max(0.0001, ease(x)); q.m.scale.set(q.s.x * e, q.s.y * e, q.s.z * e);
+      if (!q.sp) { q.sp = true; const w = q.m.getWorldPosition(new THREE.Vector3()); if (n > 1) { if (i % 2 === 0) amb.spark(w.x, w.y, w.z, 3, ['#FFE27A', '#FFFFFF', '#FFD25A'], 0.9, 0.9, -0.2); } else amb.spark(r.pt.x, r.pt.y, r.pt.z, 50, ['#FFE27A', '#FFFFFF', '#FFD25A'], 1.6, 1.4, -0.3, 0.4); } });
+    if (!r.chimed && r.t >= t0) { r.chimed = true; rvChime(); }
+    if (r.t >= t0 + span + 0.45 && !r.burst) { r.burst = true; amb.spark(r.pt.x, r.pt.y + 0.4, r.pt.z, 60, ['#FFE27A', '#FFFFFF', '#FFC8B8', '#FFD25A'], 2.6, 1.3, 0.6, 1); }
+    if (r.t >= t0 + span + 1.6 && !r.out) { r.out = true; c.show = null; Object.assign(c, r.back); }
+    if (r.t >= t0 + span + 2.1) { for (const q of r.parts) q.m.scale.copy(q.s); rv = null; r.then && r.then(); } }
+  // 감춰 둔 장식: 내 집 문 가까이(산타 마을) 또는 집 안에 들어오면
+  function rvCheck() { if (rv || !rvHold.size || !C.cam || S.lock) return; const p = player.group.position;
+    for (const k of rvHold) { if (!rvHere(k)) continue; if (k === 'garland' || k === 'bulbs') { const w = H.door.getWorldPosition(new THREE.Vector3()); if (Math.hypot(p.x - w.x, p.z - w.z) > 14) continue; } rvStart(k, () => toast({ garland: '가랜드가 내 집 문 앞에 달렸어요', bulbs: '줄 전구가 내 집 문 앞에 달렸어요', fire: '내 집에 벽난로가 놓였어요', tree: '내 집에 미니 트리가 놓였어요' }[k])); return; } }
 
   // ───────── 선물박스
   const boxWinPick = () => { const a = [...Array(CFG.boxTries).keys()]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, CFG.boxWins); };   // 오늘 당첨될 차례(5번 중 2번)
@@ -224,12 +250,12 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
     const win = d.win.includes(d.n); d.n++; d.opened.push(b.i); b.open = true; b.opening = { t: 0, win }; st.m.boxOpen++;
     if (!win) { save(); return later(() => sheet('빈 상자였어요', `오늘 남은 기회 ${CFG.boxTries - d.n}번`, `<div class="xrew dull"><div class="ic">${FX.ICON.empty}</div></div><p class="note" style="font-size:14px">선물박스는 하루 ${CFG.boxTries}번 열 수 있고, 그 가운데 ${CFG.boxWins}번은 꼭 아이템이 나와요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">다른 상자 찾으러 가기</button>`)); }
     const lack = NORMAL.filter(i => !st.items[i.id]), it = lack.length && Math.random() < CFG.newItemRate ? lack[Math.floor(Math.random() * lack.length)] : NORMAL[Math.floor(Math.random() * NORMAL.length)];
-    st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.boxWin++; save(); applyHomeProps(); const left = CFG.boxTries - d.n; later(() => showGain(it.id, st.items[it.id] > 1, `오늘 남은 기회 ${left}번`)); }
+    st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.boxWin++; const first = st.items[it.id] === 1 && RVCFG[it.id]; if (first) rvHold.add(it.id); save(); applyHomeProps(); const left = CFG.boxTries - d.n, show = () => showGain(it.id, st.items[it.id] > 1, `오늘 남은 기회 ${left}번`); later(() => (first ? reveal(it.id, show) : show())); }
   // 상자가 열리는 모습을 본 뒤에 창이 뜬다(결과는 이미 저장됨)
   const later = fn => setTimeout(fn, 780);
-  function gain(id, sub) { const dup = !!st.items[id]; st.items[id] = (st.items[id] || 0) + 1; save(); applyHomeProps(); showGain(id, dup, sub); }
+  function gain(id, sub) { const dup = !!st.items[id]; st.items[id] = (st.items[id] || 0) + 1; if (!dup && RVCFG[id]) rvHold.add(id); save(); applyHomeProps(); if (!dup && RVCFG[id]) reveal(id, () => showGain(id, dup, sub)); else showGain(id, dup, sub); }
   function showGain(id, dup, sub) { const it = IT[id]; if (!dup) FX.confetti(it.special ? 120 : 60);
-    sheet(dup ? `${it.name} · 하나 더!` : `${it.name} 획득!`, sub || '', `<div class="xrew"><div class="ic">${FX.ICON[id]}</div>${dup ? `<em>${st.items[id]}개째</em>` : it.special ? '<em>스페셜</em>' : ''}</div><p class="note" style="font-size:14px;text-align:center;margin-top:0">${dup ? '같은 것이 있어요 — 뜨친에게 선물할 수 있어요' : it.kind === 'room' ? '내 집에 걸렸어요 · 집에 가서 확인해 보세요' : '바로 써 볼 수 있어요'}</p><div class="buy">${it.kind === 'wear' && !dup ? `<button class="btn p" data-a="x" data-v="wear:${id}">써 보기</button>` : dup ? `<button class="btn b" data-a="x" data-v="giftPick:${id}">뜨친에게 선물</button>` : '<button class="btn p" data-a="x" data-v="tab:item">모은 아이템 보기</button>'}<button class="btn" data-a="close">닫기</button></div>`);
+    sheet(dup ? `${it.name} · 하나 더!` : `${it.name} 획득!`, sub || '', `<div class="xrew"><div class="ic">${FX.ICON[id]}</div>${dup ? `<em>${st.items[id]}개째</em>` : it.special ? '<em>스페셜</em>' : ''}</div><p class="note" style="font-size:14px;text-align:center;margin-top:0">${dup ? '같은 것이 있어요 — 뜨친에게 선물할 수 있어요' : it.kind === 'room' ? '내 집 문 앞에 달렸어요' : '바로 써 볼 수 있어요'}</p><div class="buy">${it.kind === 'wear' && !dup ? `<button class="btn p" data-a="x" data-v="wear:${id}">써 보기</button>` : dup ? `<button class="btn b" data-a="x" data-v="giftPick:${id}">뜨친에게 선물</button>` : '<button class="btn p" data-a="x" data-v="tab:item">모은 아이템 보기</button>'}<button class="btn" data-a="close">닫기</button></div>`);
     if (NORMAL.every(i => st.items[i.id]) && !st.done.collect) setTimeout(() => hit('collect'), 600); }
 
   // ───────── 산타 가위바위보
@@ -332,8 +358,8 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     else if (k === 'gift') { const [id, nid] = a.split('|'), n = people.find(p => p.id === nid); if ((st.items[id] || 0) < 2) return; st.items[id]--; st.m.gift = (st.m.gift || 0) + 1; closeSheet(); toast(`${n.name}님에게 ${IT[id].name} 선물을 보냈어요`); n.av.wave(); n.av.say('고마워요! 🎁', 4); log(n.name, '선물 고마워요!');
       const lack = NORMAL.filter(i => !st.items[i.id]); if (lack.length && !st.gave[st.day]) { st.gave[st.day] = 1; save(); setTimeout(() => gain(lack[0].id, `${n.name}님이 답례를 보냈어요`), 2600); } else save(); }
     else if (k === 'santa') openSanta(); else if (k === 'rps') rps(a);
-    else if (k === 'use') { const c = st.coupons[+a]; c.used = true; st.m.used[c.k] = (st.m.used[c.k] || 0) + 1; save(); applyHomeProps();
-      sheet(`${COUPON[c.k][0]} 쿠폰을 썼어요`, c.k === 'knit30' ? '다음 온라인 함뜨에서 30분이 더해져요' : '내 집에 벽난로가 놓였어요', `<p class="note" style="font-size:14px;color:#22362A"><b>이 기능, 다음에도 쓰고 싶으세요?</b></p>${[['yes', '꼭 쓰고 싶어요'], ['some', '가끔은 쓸 것 같아요'], ['no', '없어도 괜찮아요']].map(([v2, t]) => `<button class="q" data-a="x" data-v="again:${c.k}|${v2}">${t}</button>`).join('')}`); }
+    else if (k === 'use') { const c = st.coupons[+a]; c.used = true; st.m.used[c.k] = (st.m.used[c.k] || 0) + 1; const fireNew = c.k === 'deco' && !hp.fire.visible && !rvHold.has('fire'); if (fireNew) { rvHold.add('fire'); if (rvHere('fire')) closeSheet(); } save(); applyHomeProps();
+      const useSheet = () => sheet(`${COUPON[c.k][0]} 쿠폰을 썼어요`, c.k === 'knit30' ? '다음 온라인 함뜨에서 30분이 더해져요' : '내 집에 벽난로가 놓였어요', `<p class="note" style="font-size:14px;color:#22362A"><b>이 기능, 다음에도 쓰고 싶으세요?</b></p>${[['yes', '꼭 쓰고 싶어요'], ['some', '가끔은 쓸 것 같아요'], ['no', '없어도 괜찮아요']].map(([v2, t]) => `<button class="q" data-a="x" data-v="again:${c.k}|${v2}">${t}</button>`).join('')}`); if (fireNew) reveal('fire', useSheet); else useSheet(); }
     else if (k === 'again') { st.m.again[a] = (st.m.again[a] || 0) + 1; save(); toast('알려 주셔서 고마워요'); open('coupon'); }
     else if (k === 'wish') { if (!canWish()) return; const t = wishText(); if (t) hangWish(t); }
     else if (k === 'wc') { wc = +a; const el = document.getElementById('xpaper'); if (el) el.style.background = PC[wc]; document.querySelectorAll('#sheet .pc').forEach((b, i) => b.classList.toggle('on', i === wc)); }
@@ -355,7 +381,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     else if (k === 'postok') { if (!postDraft) return; let app = false; try { app = window.parent !== window && typeof window.parent.townPost === 'function'; if (app) window.parent.townPost(postDraft.img, postDraft.text); } catch (e) { /* 앱 밖(시안) */ } const run = postDraft.run; postDraft = null; closeSheet(); if (!app) toast('커뮤니티 › 최신에 올렸어요 (시안)'); hit(run ? 'runway' : 'shot'); }   // 런웨이 표지는 [런웨이] 미션(2026-12-14 대표 [이정표 #1-16])   // 앱 안: 앱의 글쓰기 화면을 사진·글이 든 채로 연다(올리기는 회원이 누름)
     else if (k === 'next') { st.day = Math.min(CFG.days.length - 1, st.day + 1); save(); slotEnd(); layBoxes(); open('stamp'); }
     else if (k === 'slot') { closeSheet(); if (slot) slotEnd(); else { banner(`알림 · ${CFG.pushBefore}분 뒤 큰 트리 광장에 눈이 내려요`, 3.5); setTimeout(() => slotStart(true), 3800); } }
-    else if (k === 'reset') { st = blank(); save(); slotEnd(); layBoxes(); nbShown = Math.min(8, NB.length); layTags(); dressMe(); applyHomeProps(); pet.visible = false; greet = null; badge(); open('stamp'); }
+    else if (k === 'reset') { st = blank(); rvHold.clear(); save(); slotEnd(); layBoxes(); nbShown = Math.min(8, NB.length); layTags(); dressMe(); applyHomeProps(); pet.visible = false; greet = null; badge(); open('stamp'); }
     else if (k === 'stat') { const m = st.m, r = (a2, b) => b ? Math.round(a2 / b * 100) + '%' : '—', row = (a2, b) => `<tr><td>${a2}</td><td>${b}</td></tr>`;
       sheet('운영 기록 (시안)', '이 기기에서 쌓인 숫자 — 실제로는 서버가 모아요', `<table class="xt">${row('마을 방문', m.visit + '번')}${row('스탬프', st.stamps + '개' + (st.complete ? ' · 완주' : ''))}${MISSIONS.map(([id, n]) => row('미션 · ' + n, (m.mission[id] || 0) + '번')).join('')}${row('선물박스', `${m.boxOpen}번 열어 ${m.boxWin}번 당첨`)}${row('뜨친에게 선물', (m.gift || 0) + '번')}${row('칭찬쪽지', `${st.wishes.length}장 · 응원 보냄 ${m.wishLike}번 · 인증샷 ${m.wishShot}번`)}${row('산타 게임', `${m.santaPlay}판 · ${m.santaWin}번 이김`)}${row('크리스마스 타임 참여', m.slot + '번 · 사진에 찍힘 ' + m.shotIn + '번')}${Object.keys(COUPON).map(k2 => row('쿠폰 · ' + COUPON[k2][0], `받음 ${m.got[k2] || 0} · 씀 ${m.used[k2] || 0} (${r(m.used[k2] || 0, m.got[k2] || 0)})`)).join('')}${row('다시 쓰고 싶다', Object.entries(m.again).map(([k2, n]) => `${k2.replace('|', ' ')} ${n}`).join(' · ') || '—')}</table><button class="btn p big" style="width:100%;margin-top:10px" data-a="x" data-v="tab:stamp">돌아가기</button>`); }
   };
@@ -383,6 +409,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       if (acc.head.parent !== player.head) dressMe();
       if ((S.seat && knitOk) || dateOn) { knitT += rdt; if (knitT >= knitSec) { knitOk = false; dateOn = false; hit('knit'); } }
       if (pet.visible) { const p = player.group.position, f = player.face, tx = p.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.5, tz = p.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.5, dx = tx - pet.position.x, dz = tz - pet.position.z, d = Math.hypot(dx, dz); if (d > 6) pet.position.set(tx, p.y, tz); else if (d > 0.15) { const k = Math.min(1, dt * 3.2); pet.position.x += dx * k; pet.position.z += dz * k; pet.rotation.y = Math.atan2(dx, dz); } else { let da = player.face - pet.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); pet.rotation.y += da * Math.min(1, dt * 3); } pet.position.y = (S.seat ? 0 : p.y) + (d > 0.2 ? Math.abs(Math.sin(T * 15)) * 0.05 : 0); FX.rudolphStep(pet, T, dt, d > 0.2, !!S.seat); }
+      rvStep(rdt); if (!document.getElementById('sheetWrap').classList.contains('on')) rvCheck();
       if (S.area === 'home' || hp.bulbs.visible) FX.homeStep(hp, T);
       amb.grp.visible = city && S.area === 'city'; amb.step(T, dt, !!slot && amb.grp.visible, C.camera.position); bEv.classList.toggle('tm', !!slot);
       if (!city) return;
