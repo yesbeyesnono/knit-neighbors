@@ -195,8 +195,9 @@ function who() {
 }
 function seatPoll() {
   clearTimeout(seatT); const sb = parentSb(), r0 = room; if (!r0 || !cb.seat || !sb) return;
-  sb.rpc('town_seat', { p_seat: r0 }).then(r => { if (room === r0 && r && !r.error && Array.isArray(r.data)) { srv = r.data; who(); } }).catch(() => {})
-    .then(() => { if (room === r0) seatT = setTimeout(seatPoll, startBox.hidden ? 30000 : 6000); });   // 기다리는 동안 6초마다, 함께 뜨는 동안은 30초마다(자리에 있다는 표시)
+  sb.rpc('town_seat', { p_seat: r0 }).then(r => { if (room === r0 && r && !r.error && Array.isArray(r.data)) { srv = r.data; who();
+      if (startBox.hidden && !had && peers.size < 1 && !srv.length) backToWait(); } }).catch(() => {})   /* [이정표 #1-38] 탁자 창을 본 뒤 들어오는 사이 모두 떠났으면 혼자 방에 두지 않고 기다리는 화면으로 */
+    .then(() => { if (room === r0) { clearTimeout(seatT); seatT = setTimeout(seatPoll, startBox.hidden && peers.size > 0 ? 30000 : 6000); } });   // 기다리는 동안 6초마다, 함께 뜨는 동안은 30초마다(자리에 있다는 표시)
 }
 function backToWait() {   // 함께 뜨던 이웃이 모두 떠나면 다시 기다리는 목록으로(카메라·마이크는 끈다)
   if (!room || !cb.seat || startBox.hidden === false || peers.size > 0) return;
@@ -399,12 +400,13 @@ export const Cam = {
     { const dt = !!cb.date, q = s => box.querySelector(s); talk.length = 0; box.classList.toggle('date', dt); q('#camSheet').classList.remove('on'); q('#camRep').hidden = !cb.report; q('#camHelp').hidden = !cb.guide;   // 온라인 함뜨 방(뜨친 둘만): 글귀와 … 단추가 다르다
       q('#camStart h3').textContent = dt ? '뜨친과 함께 뜨는 자리예요' : '함께 뜨는 자리예요'; q('#camStart p').innerHTML = dt ? '카메라를 켜면 손과 뜨개만 비춰 주세요.<br>켜지 않으면 내 캐릭터가 보여요.' : '손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.';
       if (dt && cb.warn) { const wn = document.createElement('b'); wn.style.cssText = 'display:block;margin-top:8px;color:#F6E7A6'; wn.textContent = cb.warn; q('#camStart p').appendChild(wn); } q('#camBlk').hidden = !cb.block;
-      q('#camGo').textContent = dt ? '카메라 켜고 시작하기' : '카메라 켜고 함께 뜨기'; q('#camSkip').textContent = dt ? '캐릭터로 시작하기' : '켜지 않고 구경만 하기'; /* 두 버튼은 같은 크기·같은 모양(2026-12-08 대표) */ bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
+      q('#camGo').textContent = dt ? '카메라 켜고 시작하기' : '카메라 켜고 함께 뜨기'; q('#camSkip').textContent = dt ? '캐릭터로 시작하기' : '켜지 않고 구경만 하기'; /* 두 버튼은 같은 크기·같은 모양(2026-12-08 대표) */ q('#camGo').style.display = cb.quick ? 'none' : ''; if (cb.quick) { q('#camSkip').textContent = '함께 뜨기'; q('#camStart p').innerHTML = '카메라와 마이크는 꺼진 채로 시작해요'; }   /* [이정표 #1-36] 탁자 창에서 들어오면 버튼 하나(카메라·마이크 끈 채로) */ bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
     srv = null; had = false; clearTimeout(seatT); clearTimeout(aloneT); clearTimeout(quickT); if (cb.seat) seatT = setTimeout(seatPoll, 400);
     myT = tile(name, true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null, host: cb.host ? 1 : 0 }); });
       if (cb.cap) setTimeout(() => { if (room === id && peers.size >= cb.cap) { if (cb.note) cb.note('자리가 가득 찼어요. 잠시 뒤 다시 와 주세요'); (cb.leave || Cam.leave)(); } }, 2500); };   // 자리 한도(작가 자리 20명 — 서버 값)
     mode = 'p2p'; count();
+    if (cb.quick && cb.now) box.querySelector('#camSkip').click();   // 탁자 창에서 [함께 뜨기]로 들어오면 시작 화면 없이 바로(카메라·마이크는 꺼진 채로)
     if (parentSb()) fn('cfg').then(r => { if (room === id) mode = r && r.on ? 'sfu' : 'p2p'; if (mode === 'sfu') return fn('ice').then(x => { if (x && Array.isArray(x.iceServers) && x.iceServers.length) ICE = x.iceServers; }); }).catch(() => {}).then(go);   // 통신사 망처럼 바로 이어지지 않는 곳은 중계 길(TURN)로 돌아간다
     else go();
   },

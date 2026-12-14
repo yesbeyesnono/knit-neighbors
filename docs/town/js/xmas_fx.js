@@ -109,11 +109,12 @@ export function lamb() {
 export const PETS = { rudolph, puppy, lamb };
 
 // 산타 꾸밈: 허리띠 · 털 단 · 선물 자루
-export function santaExtras(av) { const g = new THREE.Group(), blk = std('#231C1A', { roughness: 0.4 }), gold = std('#E9B93B', { metalness: 0.5, roughness: 0.3, emissive: '#B98A10', emissiveIntensity: 0.4 }), fur = std('#F8F6F0', { roughness: 1 }), sack = std('#8A5F3C', { roughness: 0.95 });
+export function santaExtras(av) { const g = new THREE.Group(), blk = std('#231C1A', { roughness: 0.4 }), gold = std('#E9B93B', { metalness: 0.5, roughness: 0.3, emissive: '#B98A10', emissiveIntensity: 0.4 }), fur = std('#F8F6F0', { roughness: 1 }), sack = std('#C8261E', { roughness: 0.85, emissive: '#E0301F', emissiveIntensity: 0.55 });   // 선물 주머니는 크고 빨갛게, 스스로 빛나게(2026-12-14 [이정표 #1-30] — 멀리서도 산타를 찾기 쉽게)
   const b = add(new THREE.TorusGeometry(0.262, 0.036, 10, 28), blk, g, 0, 0.17, 0); b.rotation.x = Math.PI / 2; b.scale.set(1, 1, 1.5); add(roundBox(0.12, 0.11, 0.04, 0.012, 1), gold, g, 0, 0.17, 0.275, false);
   const h = add(new THREE.TorusGeometry(0.3, 0.05, 10, 28), fur, g, 0, -0.02, 0); h.rotation.x = Math.PI / 2;
   const c = add(new THREE.TorusGeometry(0.15, 0.05, 10, 24), fur, g, 0, 0.5, 0, false); c.rotation.x = Math.PI / 2;
-  const s = add(new THREE.SphereGeometry(0.27, 16, 14), sack, g, -0.12, 0.3, -0.33); s.scale.set(1, 1.15, 0.9); const n = add(new THREE.CylinderGeometry(0.05, 0.11, 0.14, 10), sack, g, -0.12, 0.62, -0.31, false); n.rotation.z = 0.2; const t = add(new THREE.TorusGeometry(0.075, 0.018, 6, 14), gold, g, -0.12, 0.57, -0.31, false); t.rotation.x = Math.PI / 2;
+  const s = add(new THREE.SphereGeometry(0.4, 18, 16), sack, g, -0.12, 0.36, -0.5); s.scale.set(1, 1.15, 0.9); const n = add(new THREE.CylinderGeometry(0.07, 0.15, 0.18, 10), sack, g, -0.12, 0.87, -0.47, false); n.rotation.z = 0.2; const t = add(new THREE.TorusGeometry(0.1, 0.024, 6, 16), gold, g, -0.12, 0.8, -0.47, false); t.rotation.x = Math.PI / 2;
+  const sg = glow('#FF4A34', 1.7, 0.5); sg.position.set(-0.12, 0.4, -0.5); g.add(sg); g.userData.sackGlow = sg;
   av.torso.add(g); return g; }
 
 // 꾸미기 아이템(머리·손·등)
@@ -139,7 +140,7 @@ export function homeProps(w, d) { const red = std('#C8362B'), white = std('#F8F6
   const gz = 2.5; arch(0.86, 2.3, 0.74, 0.12, 44).forEach(([x, y], i) => { const s = add(S(0.13 + (i % 3) * 0.018), i % 2 ? green : dgreen, hp.garland, x, y, gz + (i % 3) * 0.02, false); s.scale.set(1.1, 1.1, 0.8); if (i % 5 === 2) add(S(0.075), red, hp.garland, x, y, gz + 0.13, false); if (i % 5 === 4) add(S(0.055), std('#E9B93B', { metalness: 0.5, roughness: 0.3 }), hp.garland, x, y, gz + 0.13, false); });
   for (const sx of [-1, 1]) { const bw = new THREE.Group(); bw.position.set(sx * 0.86, 2.3, gz + 0.16); hp.garland.add(bw); for (const tx of [-1, 1]) { const l = add(new THREE.TorusGeometry(0.1, 0.04, 8, 14), red, bw, tx * 0.11, 0, 0, false); l.scale.set(1.2, 0.8, 1.5); l.rotation.z = -tx * 0.5; const t = add(roundBox(0.08, 0.26, 0.03, 0.01, 1), red, bw, tx * 0.07, -0.17, 0, false); t.rotation.z = tx * 0.25; } add(S(0.055), red, bw, 0, 0, 0.02, false); }
   hp.lamps = []; arch(0.67, 2.25, 0.58, 0.3, 24).forEach(([x, y], i) => { const s = add(S(0.075), BC[i % 4].clone(), hp.bulbs, x, y, gz + 0.04, false); s.scale.y = 1.25; hp.lamps.push(s); const gl = glow(BC[i % 4].color, 0.45, 0.5); gl.position.copy(s.position); gl.position.z += 0.05; hp.bulbs.add(gl); s.userData.gl = gl; });
-  { const f = hp.fire, brick = std('#9A4A38'), brick2 = std('#86402F'), stone = std('#E9DFCB'); f.position.set(2.2, 0, -d / 2 + 0.45);
+  { const f = hp.fire, brick = std('#9A4A38'), brick2 = std('#86402F'), stone = std('#E9DFCB'); f.position.set(w / 2 - 0.45, 0, 0.6); f.rotation.y = -Math.PI / 2;   // 오른쪽 벽에 붙여 방 안쪽을 본다(2026-12-14 대표 [이정표 #1-37] "벽난로가 옷장 뒤로 붙었다" — 뒷벽 오른쪽은 옷장 자리)
     add(roundBox(2.1, 1.75, 0.72, 0.04), brick, f, 0, 0.875, 0); for (let r = 0; r < 6; r++) for (let c2 = 0; c2 < 5; c2++) { const x = -0.84 + c2 * 0.42 + (r % 2) * 0.21, y = 0.2 + r * 0.27; if (Math.abs(x) < 0.62 && y < 1.02) continue; if (x > 0.95) continue; add(roundBox(0.38, 0.22, 0.04, 0.012, 1), (r + c2) % 3 ? brick2 : brick, f, x, y, 0.36, false); }
     add(roundBox(2.4, 0.16, 0.92, 0.04), stone, f, 0, 1.83, 0); add(roundBox(2.3, 0.14, 1.05, 0.03), stone, f, 0, 0.07, 0.12, false); add(new THREE.BoxGeometry(1.16, 0.98, 0.3), std('#1C1412'), f, 0, 0.55, 0.22, false);
     for (const [x, r] of [[-0.2, 0.3], [0.2, -0.3]]) { const lg = add(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 8), std('#5A3B26'), f, x * 0.4, 0.2, 0.36, false); lg.rotation.set(0, r, Math.PI / 2); }

@@ -4434,3 +4434,300 @@ begin
 end $$;
 revoke all on function public.xmas_wish_report(bigint) from public, anon;
 grant execute on function public.xmas_wish_report(bigint) to authenticated, service_role;
+
+
+-- ============================================================
+-- 223. 산타 마을 크리스마스 이벤트 기록을 서버에 + 행동 로그 (2026-12-14 대표 [이정표 #1-28] "지금 시작해" · "로그 기록을 자세히 남겨" · "관리자에 뜨개마을 페이지")
+--   · xmas_ev: 회원 한 명당 한 줄 — 스탬프·날짜별 미션·아이템·친구·쿠폰·선물박스·산타 횟수(앱의 xmasEv_v1 그대로, jsonb)
+--     폰을 바꾸거나 앱을 지워도 남고, 관리자가 완주자 명단을 봄. 쓰기는 함수로만(마을 문을 지난 회원)
+--     서버도 확인: 날짜(이벤트 날)마다 선물박스 5번·그중 2개 · 금빛 1번 · 산타 3판 · 하루 스탬프 2개까지 · 스탬프 5개까지
+--     12-21 부터는 아직 오지 않은 날의 기록은 받지 않음. 더 오래된 기록(at 가 작은 것)이 새 기록을 덮지 않음
+--   · xmas_ev_log: 행동 로그(마을 입장·나감 · 미션 · 스탬프 · 선물박스 · 산타 · 금빛 · 친구 · 입기 · 선물 · 쿠폰 · 설문 · 칭찬쪽지 · 안내 탭 · 크리스마스 타임)
+--     회원은 자기 로그 쓰기만(묶어서 한 번에 100줄까지, 하루 3000줄까지), 읽기는 관리자만
+--   · 관리자: admin_xmas_ev_list(완주자 명단) · admin_xmas_ev_stats(집계) · admin_xmas_ev_log(원본, CSV 내려받기)
+--   · 12-21 전 시험 기록: 12-21 이 되면 회원이 처음 들어올 때 서버가 비움(그 전 기록은 pre 칸으로 옮기고 새로 시작 — 앱도 그때 폰의 시험 기록을 버림)
+--     로그는 그대로 두고 관리자 집계는 기간으로 가름(기본 12-21~)
+--   · 로그 v 에는 회원이 쓴 글(쪽지 글 등)을 넣지 않는다 — 종류(k)와 아이템·미션 이름·숫자만
+-- ============================================================
+create table if not exists public.xmas_ev (
+  profile_id uuid primary key references public.profiles(id) on delete cascade,
+  st jsonb not null default '{}'::jsonb,
+  at bigint not null default 0,                -- 앱이 마지막으로 고친 때(ms) — 더 새 것이 이김
+  stamps smallint not null default 0,
+  complete_at timestamptz,
+  is_test boolean not null default false,
+  pre jsonb,                                   -- 12-21 전 시험 기록(새로 시작할 때 옮겨 둠)
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.xmas_ev_log (
+  id bigint generated always as identity primary key,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  at timestamptz not null default now(),        -- 기기에서 일어난 때(서버가 받은 때와 10분 넘게 어긋나면 받은 때)
+  k text not null check (char_length(k) between 1 and 24),
+  v jsonb not null default '{}'::jsonb,
+  ev_day smallint,                             -- 이벤트 몇째 날(0 = 12-21) · 앱 값
+  is_test boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists xmas_ev_log_at on public.xmas_ev_log(at);
+create index if not exists xmas_ev_log_who on public.xmas_ev_log(profile_id, created_at);
+alter table public.xmas_ev enable row level security;
+alter table public.xmas_ev_log enable row level security;
+revoke all on public.xmas_ev, public.xmas_ev_log from anon, authenticated;
+grant all on public.xmas_ev, public.xmas_ev_log to service_role;
+
+-- 이벤트 시작(한국 시간 12-21 0시)과 오늘이 몇째 날인지(시작 전이면 null)
+create or replace function public._xe_day()
+returns int language sql stable set search_path = public as $$
+  select case when (now() at time zone 'Asia/Seoul')::date >= date '2026-12-21' then ((now() at time zone 'Asia/Seoul')::date - date '2026-12-21') end
+$$;
+revoke all on function public._xe_day() from public, anon, authenticated;
+
+-- 기록이 하루 한도 안인지(틀리면 이유를 돌려줌, 맞으면 null)
+create or replace function public._xe_bad(s jsonb)
+returns text language plpgsql stable set search_path = public as $$
+declare k text; v jsonb; tot int := 0; today int := public._xe_day();
+begin
+  if jsonb_typeof(s) <> 'object' then return 'shape'; end if;
+  if coalesce((s->>'stamps')::numeric, 0) > 5 then return 'stamps'; end if;
+  for k, v in select * from jsonb_each(coalesce(s->'byDay', '{}'::jsonb)) loop
+    if k !~ '^[0-9]{1,2}$' then return 'day'; end if;
+    if today is not null and k::int > today then return 'future'; end if;
+    if coalesce((v->>'got')::numeric, 0) > 2 then return 'got'; end if;
+    tot := tot + coalesce((v->>'got')::int, 0);
+  end loop;
+  if tot < coalesce((s->>'stamps')::int, 0) then return 'stamps'; end if;
+  for k, v in select * from jsonb_each(coalesce(s->'box', '{}'::jsonb)) loop
+    if k !~ '^[0-9]{1,2}$' then return 'day'; end if;
+    if today is not null and k::int > today then return 'future'; end if;
+    if coalesce((v->>'n')::numeric, 0) > 5 or jsonb_array_length(coalesce(nullif(v->'opened', 'null'::jsonb), '[]'::jsonb)) > 5
+       or (jsonb_typeof(v->'win') = 'array' and jsonb_array_length(v->'win') > 2) then return 'box'; end if;
+  end loop;
+  for k, v in select * from jsonb_each(coalesce(s->'santa', '{}'::jsonb)) loop
+    if k !~ '^[0-9]{1,2}$' then return 'day'; end if;
+    if today is not null and k::int > today then return 'future'; end if;
+    if coalesce((v->>'n')::numeric, 0) > 3 then return 'santa'; end if;
+  end loop;
+  return null;
+exception when others then return 'shape';
+end $$;
+revoke all on function public._xe_bad(jsonb) from public, anon, authenticated;
+
+-- 12-21 이 되면 그 전에 쌓인 시험 기록은 pre 로 옮기고 새로 시작
+create or replace function public._xe_fresh(me uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if public._xe_day() is null then return; end if;
+  update xmas_ev set pre = st, st = '{}'::jsonb, at = (extract(epoch from now()) * 1000)::bigint, stamps = 0, complete_at = null, updated_at = now()
+   where profile_id = me and pre is null and updated_at < timestamptz '2026-12-21 00:00 Asia/Seoul';
+end $$;
+revoke all on function public._xe_fresh(uuid) from public, anon, authenticated;
+
+-- 내 기록 읽기 → { st, at } (없으면 st null)
+create or replace function public.xmas_ev_get()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r record;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  perform public._xe_fresh(me);
+  select st, at into r from xmas_ev where profile_id = me;
+  if not found then return jsonb_build_object('st', null, 'at', 0, 'day', public._xe_day()); end if;
+  return jsonb_build_object('st', case when r.st = '{}'::jsonb then null else r.st end, 'at', r.at, 'day', public._xe_day());
+end $$;
+revoke all on function public.xmas_ev_get() from public, anon;
+grant execute on function public.xmas_ev_get() to authenticated, service_role;
+
+-- 내 기록 올리기. 받으면 { ok:true }, 서버 것이 더 새것이거나 한도를 넘으면 { ok:false, why, st, at } (앱은 서버 것으로 바꿈)
+create or replace function public.xmas_ev_put(p_st jsonb, p_at bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r record; bad text; n int;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if not public._xw_can() then return jsonb_build_object('ok', false, 'why', 'closed'); end if;
+  if p_st is null or pg_column_size(p_st) > 60000 then return jsonb_build_object('ok', false, 'why', 'size'); end if;
+  perform public._xe_fresh(me);
+  select * into r from xmas_ev where profile_id = me;
+  if found and r.at > coalesce(p_at, 0) then return jsonb_build_object('ok', false, 'why', 'old', 'st', nullif(r.st, '{}'::jsonb), 'at', r.at); end if;
+  bad := public._xe_bad(p_st);
+  if bad is not null then return jsonb_build_object('ok', false, 'why', bad, 'st', case when found then nullif(r.st, '{}'::jsonb) end, 'at', coalesce(r.at, 0)); end if;
+  n := least(5, greatest(0, coalesce((p_st->>'stamps')::int, 0)));
+  insert into xmas_ev(profile_id, st, at, stamps, complete_at, is_test)
+  values (me, p_st - 'wishes', p_at, n, case when n >= 5 then now() end, coalesce((select is_test from profiles where id = me), false))
+  on conflict (profile_id) do update set st = excluded.st, at = excluded.at, stamps = excluded.stamps,
+    complete_at = coalesce(xmas_ev.complete_at, excluded.complete_at), updated_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.xmas_ev_put(jsonb, bigint) from public, anon;
+grant execute on function public.xmas_ev_put(jsonb, bigint) to authenticated, service_role;
+
+-- 행동 로그 묶음 올리기: p_rows = [{k, v, t(ms), d(이벤트 날)}] → 받은 줄 수
+create or replace function public.xmas_ev_log_put(p_rows jsonb)
+returns int language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); tst boolean; done int; room int; e jsonb; n int := 0; t timestamptz;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if not public._xw_can() or jsonb_typeof(p_rows) <> 'array' then return 0; end if;
+  select coalesce(is_test, false) into tst from profiles where id = me;
+  select count(*) into done from xmas_ev_log where profile_id = me and created_at > now() - interval '1 day';
+  room := greatest(0, least(100, 3000 - done));
+  for e in select value from jsonb_array_elements(p_rows) limit room loop
+    if jsonb_typeof(e) <> 'object' or coalesce(e->>'k', '') !~ '^[a-z_]{1,24}$' then continue; end if;
+    t := to_timestamp(coalesce((e->>'t')::numeric, 0) / 1000.0);
+    if t is null or abs(extract(epoch from (now() - t))) > 86400 then t := now(); end if;   -- 기기 시계가 하루 넘게 어긋나면 받은 때로
+    insert into xmas_ev_log(profile_id, at, k, v, ev_day, is_test)
+    values (me, t, e->>'k', case when jsonb_typeof(e->'v') = 'object' and pg_column_size(e->'v') < 800 then e->'v' else '{}'::jsonb end,
+            case when (e->>'d') ~ '^[0-9]{1,2}$' then (e->>'d')::smallint end, tst);
+    n := n + 1;
+  end loop;
+  return n;
+exception when others then return n;
+end $$;
+revoke all on function public.xmas_ev_log_put(jsonb) from public, anon;
+grant execute on function public.xmas_ev_log_put(jsonb) to authenticated, service_role;
+
+-- ── 관리자 ──
+-- 기록 명단(완주자 먼저): 닉네임 · 스탬프 · 완주한 때 · 마지막 기록 · 테스트 여부
+create or replace function public.admin_xmas_ev_list(p_test boolean default false)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(x order by (x->>'complete_at') is null, x->>'complete_at', (x->>'stamps')::int desc) from (
+    select jsonb_build_object('id', e.profile_id, 'nick', coalesce(nullif(p.nickname, ''), '(닉네임 없음)'), 'stamps', e.stamps, 'complete_at', e.complete_at,
+      'updated_at', e.updated_at, 'test', e.is_test, 'pet', e.st->>'pet', 'items', (select coalesce(sum(case when value ~ '^[0-9]+$' then value::int else 1 end), 0) from jsonb_each_text(coalesce(e.st->'items', '{}'::jsonb))),
+      'out', p.deleted_at is not null or p.suspended_at is not null) x
+    from xmas_ev e join profiles p on p.id = e.profile_id
+    where (p_test or not e.is_test) and e.st <> '{}'::jsonb) s), '[]'::jsonb);
+end $$;
+revoke all on function public.admin_xmas_ev_list(boolean) from public, anon;
+grant execute on function public.admin_xmas_ev_list(boolean) to authenticated, service_role;
+
+-- 집계(기간 · 한국 날짜): 날짜별 방문·사람 · 항목별 횟수 · 미션별 · 아이템·친구 인기 · 쿠폰 · 설문 · 시간대별 입장
+create or replace function public.admin_xmas_ev_stats(p_from date, p_to date, p_test boolean default false)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare a timestamptz := (p_from::timestamp at time zone 'Asia/Seoul'); b timestamptz := ((p_to + 1)::timestamp at time zone 'Asia/Seoul');
+begin
+  if not public.is_admin() then raise exception 'admin only' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'people', (select count(distinct profile_id) from xmas_ev_log where at >= a and at < b and (p_test or not is_test)),
+    'rows', (select count(*) from xmas_ev_log where at >= a and at < b and (p_test or not is_test)),
+    'daily', (select coalesce(jsonb_agg(jsonb_build_object('d', d, 'people', pp, 'visits', vv, 'rows', rr) order by d), '[]'::jsonb) from (
+       select (at at time zone 'Asia/Seoul')::date d, count(distinct profile_id) pp, count(*) filter (where k = 'visit') vv, count(*) rr
+       from xmas_ev_log where at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'kinds', (select coalesce(jsonb_object_agg(k, jsonb_build_object('n', n, 'people', pp)), '{}'::jsonb) from (
+       select k, count(*) n, count(distinct profile_id) pp from xmas_ev_log where at >= a and at < b and (p_test or not is_test) group by k) s),
+    'mission', (select coalesce(jsonb_object_agg(id, jsonb_build_object('n', n, 'people', pp)), '{}'::jsonb) from (
+       select coalesce(v->>'id', '?') id, count(*) n, count(distinct profile_id) pp from xmas_ev_log where k = 'mission' and at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'items', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (
+       select v->>'item' id, count(*) n from xmas_ev_log where k in ('box', 'santa', 'gold') and v ? 'item' and at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'wear', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (
+       select coalesce(v->>'id', '?') id, count(*) n from xmas_ev_log where k = 'wear' and coalesce(v->>'on', 'false') = 'true' and at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'pet', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (
+       select v->>'id' id, count(*) n from xmas_ev_log where k = 'pet' and coalesce(v->>'id', '') <> '' and at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'again', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (
+       select coalesce(v->>'a', '?') id, count(*) n from xmas_ev_log where k = 'again' and at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'hours', (select coalesce(jsonb_object_agg(h, n), '{}'::jsonb) from (
+       select extract(hour from at at time zone 'Asia/Seoul')::int h, count(*) n from xmas_ev_log where k = 'visit' and at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'tabs', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (
+       select coalesce(v->>'t', '?') id, count(*) n from xmas_ev_log where k = 'tab' and at >= a and at < b and (p_test or not is_test) group by 1) s),
+    'slot', (select jsonb_build_object('n', count(*), 'people', count(distinct profile_id))
+       from xmas_ev_log where k = 'slot' and coalesce(v->>'demo', '0') = '0' and at >= a and at < b and (p_test or not is_test)),
+    'stay', (select jsonb_build_object('n', count(*), 'avg_sec', coalesce(round(avg(case when (v->>'sec') ~ '^[0-9]+$' then (v->>'sec')::numeric end)), 0), 'sum_sec', coalesce(sum(case when (v->>'sec') ~ '^[0-9]+$' then (v->>'sec')::numeric end), 0))
+       from xmas_ev_log where k = 'leave' and at >= a and at < b and (p_test or not is_test)),
+    'knit', (select jsonb_build_object('n', count(*), 'people', count(distinct profile_id))
+       from xmas_ev_log where k = 'mission' and v->>'id' = 'knit' and at >= a and at < b and (p_test or not is_test)),
+    'santa', (select jsonb_build_object('n', count(*), 'win', count(*) filter (where v->>'r' = 'win'), 'people', count(distinct profile_id))
+       from xmas_ev_log where k = 'santa' and at >= a and at < b and (p_test or not is_test)),
+    'box', (select jsonb_build_object('n', count(*), 'win', count(*) filter (where v ? 'item'), 'people', count(distinct profile_id))
+       from xmas_ev_log where k = 'box' and at >= a and at < b and (p_test or not is_test)),
+    'coupon', (select jsonb_build_object('got', count(*) filter (where k = 'coupon_get'), 'used', count(*) filter (where k = 'coupon_use'))
+       from xmas_ev_log where k in ('coupon_get', 'coupon_use') and at >= a and at < b and (p_test or not is_test)),
+    'complete', (select count(*) from xmas_ev where complete_at >= a and complete_at < b and (p_test or not is_test)));
+end $$;
+revoke all on function public.admin_xmas_ev_stats(date, date, boolean) from public, anon;
+grant execute on function public.admin_xmas_ev_stats(date, date, boolean) to authenticated, service_role;
+
+-- 원본 로그(기간 · 최대 50000줄, CSV 내려받기용)
+create or replace function public.admin_xmas_ev_log(p_from date, p_to date, p_test boolean default false, p_limit int default 50000)
+returns table(at timestamptz, nick text, k text, v jsonb, ev_day smallint, is_test boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only' using errcode = '42501'; end if;
+  return query select l.at, coalesce(nullif(p.nickname, ''), '(닉네임 없음)')::text, l.k, l.v, l.ev_day, l.is_test
+    from xmas_ev_log l join profiles p on p.id = l.profile_id
+    where l.at >= (p_from::timestamp at time zone 'Asia/Seoul') and l.at < ((p_to + 1)::timestamp at time zone 'Asia/Seoul') and (p_test or not l.is_test)
+    order by l.at limit greatest(1, least(coalesce(p_limit, 50000), 100000));
+end $$;
+revoke all on function public.admin_xmas_ev_log(date, date, boolean, int) from public, anon;
+grant execute on function public.admin_xmas_ev_log(date, date, boolean, int) to authenticated, service_role;
+
+-- 224. 뜨개 마을 옷장 시험 — 회원이 인증한 옷·모자·목도리·가방을 지정한 계정의 옷장에서만 입어 보기
+--      (2026-12-14 대표 [이정표 #1-33] "지금 내 계정에 회원들이 올린 옷, 모자, 목도리, 가방을 넣어줘봐. 내가 입어보고 이상한 조합이 나오는지 확인할께.")
+--      · 켜진 계정 = 표 town_wear_trial 에 든 계정뿐(지금 대표 계정 하나). 표에서 빼면 바로 꺼짐(앱을 다시 올리지 않음)
+--      · 사진은 서버 주소로만 넘긴다 — 저장소·홈페이지에 파일로 두지 않는다. 닉네임은 넘기지 않는다
+--      · 다른 회원의 옷장·화면은 바뀌지 않는다(다른 기기는 이 작품 번호를 몰라 그리지 않음)
+create table if not exists public.town_wear_trial (
+  profile_id uuid primary key references public.profiles(id) on delete cascade,
+  added_at timestamptz not null default now()
+);
+alter table public.town_wear_trial enable row level security;
+revoke all on public.town_wear_trial from anon, authenticated;
+grant all on public.town_wear_trial to service_role;
+
+insert into public.town_wear_trial(profile_id)
+select id from public.profiles where id = 'bfde3b69-abb7-4aa1-ae98-8a0246882fa7'
+on conflict do nothing;
+
+create or replace function public.town_wear_trial()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', w.id,
+           'kind', case w.item_type when '의류' then 'top' when '모자' then 'hat' when '목도리·숄' then 'scarf' else 'bag' end,
+           'name', left(regexp_replace(coalesce(nullif(btrim(w.title), ''), w.item_type), '\s+', ' ', 'g'), 24),
+           'photo', coalesce(nullif(w.photos[1], ''), w.photo_url)
+         ) order by w.created_at desc), '[]'::jsonb)
+  from public.works w
+  join public.profiles p on p.id = w.profile_id
+  where exists (select 1 from public.town_wear_trial t where t.profile_id = auth.uid())
+    and w.review_status = 'approved'
+    and coalesce(p.is_test, false) = false
+    and p.deleted_at is null
+    and w.item_type in ('의류', '모자', '목도리·숄', '가방·파우치')
+    and coalesce(nullif(w.photos[1], ''), w.photo_url) like 'https://api.knitup.co.kr/storage/v1/object/public/%';
+$$;
+revoke all on function public.town_wear_trial() from public, anon;
+grant execute on function public.town_wear_trial() to authenticated, service_role;
+
+-- 225. 뜨개 마을 탁자 — 앉기 전에 누가 앉아 있는지 보는 창 (2026-12-14 대표 [이정표 #1-36] "화면만 시안대로" — 시안 town_seat_join_v1)
+--   · 탁자를 누르면 같은 자리에 앉은 사람 목록(닉네임 · 단계 · 내 뜨친인지 · 완성작품·뜨는 중 수)을 본다 — 나를 자리에 앉히지 않는다(보기만)
+--   · 이름을 누르면 그 자리에서 프로필 요약과 [뜨친 신청] — 그래서 회원 번호(id)도 돌려준다(앱의 프로필 화면을 열 때 쓰는 것과 같은 값)
+--   · 들어가는 조건은 바꾸지 않는다 — 뜨친이 없어도 누구나 함께 뜰 수 있다(대표)
+--   · 테스트 계정은 테스트 계정끼리 · 서로 차단한 사이 제외 · 90초 안에 소식이 있는 사람만(town_seat 과 같은 기준)
+create or replace function public.town_seat_peek(p_seat text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); tst boolean;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if p_seat is null or p_seat !~ '^[a-z]{2,12}(:[a-z0-9_]{1,16}){1,3}$' then raise exception 'seat' using errcode = 'P0001'; end if;
+  select coalesce(is_test, false) into tst from profiles where id = me;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', q.id, 'n', q.nickname, 'f', q.fr, 'kn', q.kn, 'cr', q.cr, 'w', q.w, 'k', q.k) order by q.fr desc, q.seat_at) from (
+    select p.id, p.nickname, h.seat_at, coalesce(p.level_knit, 0) kn, coalesce(p.level_crochet, 0) cr,
+           exists (select 1 from friendships f where f.status = 'accepted'
+             and ((f.requester_id = me and f.addressee_id = h.profile_id) or (f.addressee_id = me and f.requester_id = h.profile_id))) fr,
+           (select count(*) from works w where w.profile_id = p.id and w.review_status = 'approved') w,
+           (select count(*) from knit_logs l where l.profile_id = p.id and l.work_id is null and l.folded_at is null) k
+      from town_here h join profiles p on p.id = h.profile_id
+     where h.seat = p_seat and h.profile_id <> me and h.is_test = coalesce(tst, false)
+       and h.seen_at > now() - interval '90 seconds'
+       and p.deleted_at is null and p.suspended_at is null and p.nickname is not null
+       and not public.is_blocked(me, h.profile_id)
+     limit 30) q), '[]'::jsonb);
+end $$;
+revoke all on function public.town_seat_peek(text) from public, anon;
+grant execute on function public.town_seat_peek(text) to authenticated, service_role;

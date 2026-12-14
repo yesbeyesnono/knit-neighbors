@@ -16,7 +16,7 @@ export const CFG = {
   announce: '1월 4일(월)', ship: '1월 둘째 주', couponUntil: '1월 17일',   // 발표는 함뜨 연장까지 모두 끝난 뒤
   wishPerDay: 1,          // 칭찬쪽지는 하루 한 장
   greetNear: 5, greetSec: 90,   // 인사 나누기: 5m 안 이웃에게 손을 흔들고 90초 안에 한마디
-  slots: Array.from({ length: 24 }, (_, h) => [h, 0]), slotMin: 5, pushBefore: 10,     // 지정시간: 이벤트 기간 매 정각부터 5분씩(2026-12-14 대표 [이정표 #1-25] "언제까지 기다리게 할 수 없으니까" · "산타는 정각에 나와서 5분만 돌아다니는거야" — 하루 2번·30분으로 되돌리지 말 것). 산타·눈·트리 불빛·금빛 선물박스 모두 이 5분. 휴대폰 알림은 보내지 않고 마을 안 띠로만(soonMin 분 전)
+  slots: Array.from({ length: 24 }, (_, h) => [h, 0]), slotMin: 10, pushBefore: 10,     // 지정시간: 이벤트 기간 매 정각부터 10분씩(2026-12-14 대표 [이정표 #1-25] "언제까지 기다리게 할 수 없으니까" · [이정표 #1-35] "출현이 5분 인것은 너무 짧다. 10분으로 늘리자." — 하루 2번·30분으로 되돌리지 말 것). 산타·눈·트리 불빛·금빛 선물박스 모두 이 10분. 휴대폰 알림은 보내지 않고 마을 안 띠로만(soonMin 분 전)
   soonMin: 2,
   stampNeed: 5, boxTries: 5, boxWins: 2, santaTries: 3,        // 선물박스는 하루 5번 열고 그중 2번 당첨(2026-12-14 대표 [이정표 #1-14]) · 산타 게임은 하루 3번 중 1번(기획안)
   boxOnMap: 8,            // 마을에 놓이는 선물박스 수(날마다 자리가 바뀜)
@@ -60,7 +60,7 @@ export function initXmas(C) {
   let appEv = false; try { appEv = !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.ev); } catch (e) {}
   if (!(appEv || location.port === '8771' || (q.has('ev') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))) return null;
   const { scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst } = C;
-  const KEY = 'xmasEv_v1', blank = () => ({ day: 0, stamps: 0, done: {}, byDay: {}, items: {}, wear: [], coupons: [], wishes: [], wishDay: {}, liked: {}, hide: {}, box: {}, santa: {}, gave: {}, pet: '', complete: false, m: { visit: 1, mission: {}, boxOpen: 0, boxWin: 0, santaPlay: 0, santaWin: 0, got: {}, used: {}, again: {}, shotIn: 0, slot: 0, wishLike: 0, wishShot: 0 } });
+  const KEY = 'xmasEv_v1', blank = () => ({ day: 0, stamps: 0, done: {}, byDay: {}, items: {}, wear: [], coupons: [], wishes: [], wishDay: {}, liked: {}, hide: {}, box: {}, santa: {}, gave: {}, pet: '', complete: false, at: 0, m: { visit: 1, mission: {}, boxOpen: 0, boxWin: 0, santaPlay: 0, santaWin: 0, got: {}, used: {}, again: {}, shotIn: 0, slot: 0, wishLike: 0, wishShot: 0 } });
   // 저장된 값이 깨졌거나 옛 모양이어도 이벤트가 멈추지 않게, 읽을 때 한 번 바로잡는다
   const fix = raw => { const b = blank(), o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), arr = v => (Array.isArray(v) ? v : []);
     b.day = int(o.day, 0, CFG.days.length - 1); b.complete = !!o.complete;
@@ -75,12 +75,19 @@ export function initXmas(C) {
     if (typeof o.pet === 'string' && IT[o.pet] && IT[o.pet].kind === 'pet' && b.items[o.pet]) b.pet = o.pet;
     b.wear = [...new Set(arr(o.wear))].filter(k => IT[k] && IT[k].kind === 'wear' && b.items[k]); b.coupons = arr(o.coupons).filter(c => c && COUPON[c.k]).map(c => ({ k: c.k, from: String(c.from || ''), day: int(c.day, 0, 99), used: !!c.used }));
     b.wishes = arr(o.wishes).map(w => (typeof w === 'string' ? { t: w } : w)).filter(w => w && typeof w.t === 'string' && w.t.trim()).map(w => ({ t: w.t.slice(0, CFG.wishMax), c: int(w.c, 0, 3), s: int(w.s, 0, 3), day: int(w.day, 0, CFG.days.length - 1), at: +w.at > 0 ? +w.at : Date.now(), a: Number.isFinite(+w.a) ? +w.a : 0.3, seen: int(w.seen, 0, 99) })).slice(0, 30); b.liked = obj(o.liked); b.hide = obj(o.hide);
+    b.at = +o.at > 0 ? Math.floor(+o.at) : 0;
     const m = obj(o.m); for (const k of Object.keys(b.m)) b.m[k] = typeof b.m[k] === 'number' ? int(m[k], 0, 1e9) : obj(m[k]); if (m.gift) b.m.gift = int(m.gift, 0, 1e9); return b; };
   let st; try { st = fix(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = blank(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장이 막힌 브라우저 */ } if (typeof panel === 'function') try { panel(); } catch (e) { /* 아직 화면이 준비되기 전 */ } };
+  let evQuiet = false, evOnSave = null;   // 서버 것으로 바꿀 때는 조용히(고친 때를 새로 찍지 않고, 다시 올리지도 않음)
+  const save = () => { if (!evQuiet) st.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장이 막힌 브라우저 */ } if (typeof panel === 'function') try { panel(); } catch (e) { /* 아직 화면이 준비되기 전 */ } if (evOnSave && !evQuiet) try { evOnSave(); } catch (e) { /* 서버 연결 전 */ } };
+  // 행동 로그([이정표 #1-28] 2026-12-14 대표 "로그 기록을 자세히 남겨" — 어떤 부분이 좋았는지 보려고). 앱에서만 쌓고, 묶어서 서버로(아래 '서버에 기록 두기'). 쪽지 글 같은 회원이 쓴 글은 넣지 않는다
+  const LOGQ = 'xmasEvLog_v1'; let evQ = []; try { evQ = JSON.parse(localStorage.getItem(LOGQ) || '[]'); if (!Array.isArray(evQ)) evQ = []; } catch (e) { evQ = []; }
+  let evHook = null; const evLog = (k, v) => { if (!appEv) return; evQ.push({ k, v: v || {}, t: Date.now(), d: st.day }); if (evQ.length > 300) evQ.splice(0, evQ.length - 300); try { localStorage.setItem(LOGQ, JSON.stringify(evQ)); } catch (e) { /* 저장이 막힌 브라우저 */ } if (evHook) evHook(evQ.length); };
+  // 이벤트 날(0 = 12월 21일, 한국 시간). 12-21 전에는 null — 그때까지는 시안처럼 [다음 날로]로 넘김
+  const liveDay = () => { if (!appEv) return null; const k = new Date(Date.now() + 9 * 3600e3), d = Math.round((Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) - Date.UTC(2026, 11, 21)) / 864e5); return d >= 0 ? Math.min(CFG.days.length - 1, d) : null; };
   if (q.get('ev') === 'reset') st = blank();
   if (q.get('evday')) st.day = Math.max(0, Math.min(CFG.days.length - 1, +q.get('evday')));
-  st.m.visit++; save();
+  st.m.visit++; save(); evLog('visit', {});
   const knitSec = q.has('real') ? CFG.knitSec : CFG.demoKnitSec;
   let soonK = -1, slot = null;   // 지정시간 이벤트가 열려 있으면 { t, shot, special }
   let city = false, tab = 'stamp';
@@ -148,7 +155,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
 #xpeek.on{opacity:1;transform:translate(-50%,0) rotate(-1deg);pointer-events:auto}#xpeek i{flex:none;width:20px;height:20px}#xpeek i svg{width:100%;height:100%}#xpeek span{font-weight:700;font-size:13px;color:#22362A;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#xpeek b{display:block;font-size:10.500px;color:rgba(0,0,0,.5)}#xpeek em{flex:none;font-style:normal;font-weight:800;font-size:11.500px;color:#B8402F}
 `; document.head.append(css);
   const bEv = document.createElement('button'); bEv.className = 'rb'; bEv.id = 'bEv'; bEv.innerHTML = '<span><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg>이벤트</span><i class="n" id="evN">0</i>';
-  document.getElementById('side').prepend(bEv); bEv.onclick = () => open();
+  document.getElementById('side').prepend(bEv); bEv.onclick = () => { evLog('open', {}); open(); };
   const ban = document.createElement('div'); ban.id = 'xban'; const flash = document.createElement('div'); flash.id = 'xflash'; document.body.append(ban, flash);
   const peek = document.createElement('button'); peek.id = 'xpeek'; document.body.append(peek); peek.onclick = () => openWish();
   let banT; const banner = (html, sec = 5) => { ban.innerHTML = html; ban.classList.add('on'); clearTimeout(banT); if (sec) banT = setTimeout(() => ban.classList.remove('on'), sec * 1000); };
@@ -176,16 +183,16 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     const ph = phase(); if (ph === 'end') return;   // 끝난 뒤에는 세지 않는다
     const mi = MISSIONS.find(m => m[0] === id); if (!mi) return;   // 없는 미션(뺀 것)은 세지 않는다
     const d = today(), first = !d.done.includes(id), name = mi[1];
-    st.m.mission[id] = (st.m.mission[id] || 0) + 1; st.done[id] = (st.done[id] || 0) + 1; if (first) d.done.push(id);
-    if (st.stamps < CFG.stampNeed && d.got < capOf(ph, id)) { d.got++; st.stamps++; stampNew = true; save(); badge(); burst(player.group.position, 10); FX.confetti(st.stamps >= CFG.stampNeed ? 140 : 70); amb.spark(player.group.position.x, player.group.position.y + 1.6, player.group.position.z, 40, ['#FFE27A', '#FFFFFF', '#FF8A7A'], 3.2, 1.1, 1.5, 1.5); banner(`스탬프 ${st.stamps}개째 · ${name}`, 4);
+    st.m.mission[id] = (st.m.mission[id] || 0) + 1; st.done[id] = (st.done[id] || 0) + 1; if (first) d.done.push(id); evLog('mission', { id, first: first ? 1 : 0 });
+    if (st.stamps < CFG.stampNeed && d.got < capOf(ph, id)) { d.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id }); save(); badge(); burst(player.group.position, 10); FX.confetti(st.stamps >= CFG.stampNeed ? 140 : 70); amb.spark(player.group.position.x, player.group.position.y + 1.6, player.group.position.z, 40, ['#FFE27A', '#FFFFFF', '#FF8A7A'], 3.2, 1.1, 1.5, 1.5); banner(`스탬프 ${st.stamps}개째 · ${name}`, 4);
       if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
     else { save(); if (first && st.stamps < CFG.stampNeed) toast(ph === 'knit' ? `${name} 완료 · 지금은 온라인 함뜨만 스탬프가 돼요` : `${name} 완료 · 오늘 스탬프는 다 받았어요, 내일 또 만나요`); }
   }
-  function complete() { st.complete = true; grantCoupon('knit30', '완주 선물'); save();   // 완주 선물은 함뜨 30분 연장 쿠폰 1장뿐([이정표 #1-26] — 5개를 모으면 이미 경품 추첨 기회가 있으니까)
+  function complete() { st.complete = true; evLog('complete', {}); grantCoupon('knit30', '완주 선물'); save();   // 완주 선물은 함뜨 30분 연장 쿠폰 1장뿐([이정표 #1-26] — 5개를 모으면 이미 경품 추첨 기회가 있으니까)
     sheet('스탬프 5개 완주!', '완주한 분 모두에게 드리는 선물', `${stampRow(false)}<div class="xrew"><div class="ic">${FX.ICON.coupon}</div></div><div class="xw me"><b>함뜨 30분 연장 쿠폰 1장</b><small>${COUPON.knit30[1]}</small></div><p class="note">경품 추첨 결과는 <b>${CFG.announce}</b>에 지기 채팅으로 알려 드려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`); burst(player.group.position, 16); FX.confetti(160); const pp = player.group.position; amb.firework(pp.x, pp.y + 5, pp.z); amb.after(0.5, () => amb.firework(pp.x + 2, pp.y + 6.5, pp.z - 1)); }
 
   // ───────── 쿠폰
-  function grantCoupon(k, from) { st.coupons.push({ k, from, day: st.day, used: false }); st.m.got[k] = (st.m.got[k] || 0) + 1; save(); }
+  function grantCoupon(k, from) { st.coupons.push({ k, from, day: st.day, used: false }); st.m.got[k] = (st.m.got[k] || 0) + 1; evLog('coupon_get', { k, from }); save(); }
 
   // ───────── 마을에 놓는 것
   const G = new THREE.Group(); scene.add(G); G.visible = false;
@@ -211,7 +218,10 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     FX.accessories(on, a, av);
   }
   buildAcc(santa, ['hat', 'beard', 'mitt'], { head: new THREE.Group(), body: new THREE.Group(), hands: [new THREE.Group(), new THREE.Group()] });
-  FX.santaExtras(santa);
+  const santaX = FX.santaExtras(santa);
+  // [이정표 #1-34] 산타 가까이 가면 머리 위 말풍선으로 대표가 쓴 문구를 차례로 계속 — 멀어지면 사라짐(다른 말(가위바위보 등) 중에는 끼어들지 않음)
+  const SANTA_LINES = ['메리 크리스마스 !', '가위바위보 함께 해요 !', 'Happy New Year !', 'knitup 최고 ! 주변에 많이 알려줘요 ~', '뜨개질 잘하네 ~'];
+  let talkI = 0, talkT = 0, talkB = null;
   const dressMe = () => buildAcc(player, st.wear);
   // 따라다니는 친구(완주 보상)
   // 함께 다니는 친구: 데리고 다니는 것은 한 번에 하나(st.pet) — 바꾸면 그 친구의 모양으로 갈아 끼운다
@@ -273,19 +283,19 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
 
   // ───────── 집 꾸미기 아이템
   const H = W.home, hg = H.I.g, hp = FX.homeProps(H.I.w, H.I.d); for (const k of ['garland', 'bulbs', 'fire', 'tree']) { ((k === 'garland' || k === 'bulbs') && H.door ? H.door : hg).add(hp[k]); hp[k].visible = false; }   // 가랜드·줄 전구는 내 집 문 앞(오두막 바깥), 벽난로·트리는 집 안
-  const fireBox = { x: H.I.cx + 2.2, z: -H.I.d / 2 + 0.45, rot: 0, hw: 1.15, hd: 0.45, area: 'home' }, treeCol = { x: H.I.cx - 4.3, z: 2.2, r: 0.45, area: 'home' };
+  const fireBox = { x: H.I.cx + H.I.w / 2 - 0.45, z: 0.6, rot: 0, hw: 0.45, hd: 1.15, area: 'home' }, treeCol = { x: H.I.cx - 4.3, z: 2.2, r: 0.45, area: 'home' };
   const setIn = (arr, o, on) => { const i = arr.indexOf(o); if (on && i < 0) arr.push(o); else if (!on && i >= 0) arr.splice(i, 1); };
   function applyHomeProps() { hp.garland.visible = !!st.items.garland && !rvHold.has('garland'); hp.bulbs.visible = !!st.items.bulbs && !rvHold.has('bulbs'); hp.fire.visible = !!st.items.fire && !rvHold.has('fire'); hp.tree.visible = !!st.items.tree && !rvHold.has('tree'); setIn(W.boxes, fireBox, hp.fire.visible); setIn(W.colliders, treeCol, hp.tree.visible); }
   // ───────── 내 집 장식이 달리는 모습(2026-12-14 대표 [이정표 #1-19]): 처음 받은 순간 화면이 내 집 문 앞(벽난로·미니 트리는 집 안)으로 가서 다가가고,
   // 금빛 반짝임과 함께 장식이 한 조각씩 달린 뒤 원래 화면으로 돌아온다. 그 자리를 지금 보여 줄 수 없으면(다른 마을·집 밖·앉아 있음) 감춰 두었다가 그곳에 가면 보여 준다
   const rvHold = new Set(); let rv = null;
-  const RVCFG = { garland: { at: [0, 1.75, 2.4], d: 6.2 }, bulbs: { at: [0, 1.75, 2.4], d: 6.2 }, fire: { d: 4.6 }, tree: { d: 5 } };
+  const RVCFG = { garland: { at: [0, 1.75, 2.4], d: 6.2 }, bulbs: { at: [0, 1.75, 2.4], d: 6.2 }, fire: { d: 4.6, yaw: -Math.PI / 2 }, tree: { d: 5 } };
   const rvHere = k => !!C.cam && !rv && !S.seat && !S.auto && !S.closet && !S.lock && (k === 'garland' || k === 'bulbs' ? city && S.area === 'city' && !!H.door : S.area === 'home');
   function rvChime() { try { const A = rvChime.a = rvChime.a || new (window.AudioContext || window.webkitAudioContext)(), t0 = A.currentTime + 0.02; [1568, 1976, 2349, 2637, 3136, 3951].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = t0 + i * 0.085; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9); o.connect(g).connect(A.destination); o.start(t); o.stop(t + 0.95); }); } catch (e) {} }
   // 받자마자: 지금 보여 줄 수 있으면 연출 뒤에 then(창), 아니면 감춰 두고 then 을 바로
   function reveal(k, then) { if (!rvHere(k)) { rvHold.add(k); applyHomeProps(); return then && then(); } rvStart(k, then); }
   function rvStart(k, then) { const c = C.cam, o = hp[k], cf = RVCFG[k], V = THREE.Vector3; rvHold.delete(k); applyHomeProps(); o.visible = true; o.updateWorldMatrix(true, true);
-    let pt, yaw = 0; if (cf.at) { pt = H.door.localToWorld(new V(...cf.at)); const n = H.door.localToWorld(new V(cf.at[0], cf.at[1], cf.at[2] + 1)).sub(pt); yaw = Math.atan2(n.x, n.z); } else { const b = new THREE.Box3().setFromObject(o); pt = b.getCenter(new V()); pt.y = Math.max(0.9, pt.y); }
+    let pt, yaw = 0; if (cf.at) { pt = H.door.localToWorld(new V(...cf.at)); const n = H.door.localToWorld(new V(cf.at[0], cf.at[1], cf.at[2] + 1)).sub(pt); yaw = Math.atan2(n.x, n.z); } else { const b = new THREE.Box3().setFromObject(o); pt = b.getCenter(new V()); pt.y = Math.max(0.9, pt.y); yaw = cf.yaw || 0; }   // 벽난로는 오른쪽 벽 — 방 안쪽에서 본다
     yaw = c.yaw + Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw));   // 가까운 쪽으로 돈다
     const many = o.children.length > 12, parts = many ? o.children.map(m => ({ m, s: m.scale.clone() })) : [{ m: o, s: o.scale.clone() }];
     for (const q of parts) q.m.scale.setScalar(0.0001);
@@ -308,9 +318,9 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
   const boxDay = () => (st.box[st.day] = st.box[st.day] || { n: 0, win: boxWinPick(), opened: [], sp: false });
   function openBox(b) { const d = boxDay(); if (d.n >= CFG.boxTries) return toast(`오늘은 선물박스를 ${CFG.boxTries}번 다 열었어요 · 내일 또 만나요`);
     const win = d.win.includes(d.n); d.n++; d.opened.push(b.i); b.open = true; b.opening = { t: 0, win }; st.m.boxOpen++;
-    if (!win) { save(); return later(() => sheet('빈 상자였어요', `오늘 남은 기회 ${CFG.boxTries - d.n}번`, `<div class="xrew dull"><div class="ic">${FX.ICON.empty}</div></div><p class="note" style="font-size:14px">선물박스는 하루 ${CFG.boxTries}번 열 수 있고, 그 가운데 ${CFG.boxWins}번은 꼭 아이템이 나와요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">다른 상자 찾으러 가기</button>`)); }
+    if (!win) { evLog('box', { n: d.n }); save(); return later(() => sheet('빈 상자였어요', `오늘 남은 기회 ${CFG.boxTries - d.n}번`, `<div class="xrew dull"><div class="ic">${FX.ICON.empty}</div></div><p class="note" style="font-size:14px">선물박스는 하루 ${CFG.boxTries}번 열 수 있고, 그 가운데 ${CFG.boxWins}번은 꼭 아이템이 나와요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">다른 상자 찾으러 가기</button>`)); }
     const lack = NORMAL.filter(i => !st.items[i.id]), it = lack.length && Math.random() < CFG.newItemRate ? lack[Math.floor(Math.random() * lack.length)] : NORMAL[Math.floor(Math.random() * NORMAL.length)];
-    st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.boxWin++; const first = st.items[it.id] === 1 && RVCFG[it.id]; if (first) rvHold.add(it.id); save(); applyHomeProps(); const left = CFG.boxTries - d.n, show = () => showGain(it.id, st.items[it.id] > 1, `오늘 남은 기회 ${left}번`); later(() => (first ? reveal(it.id, show) : show())); }
+    st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.boxWin++; evLog('box', { n: d.n, item: it.id, dup: st.items[it.id] > 1 ? 1 : 0 }); const first = st.items[it.id] === 1 && RVCFG[it.id]; if (first) rvHold.add(it.id); save(); applyHomeProps(); const left = CFG.boxTries - d.n, show = () => showGain(it.id, st.items[it.id] > 1, `오늘 남은 기회 ${left}번`); later(() => (first ? reveal(it.id, show) : show())); }
   // 상자가 열리는 모습을 본 뒤에 창이 뜬다(결과는 이미 저장됨)
   const later = fn => setTimeout(fn, 780);
   function gain(id, sub) { const dup = !!st.items[id]; st.items[id] = (st.items[id] || 0) + 1; if (!dup && RVCFG[id]) rvHold.add(id); save(); applyHomeProps(); if (!dup && RVCFG[id]) reveal(id, () => showGain(id, dup, sub)); else showGain(id, dup, sub); }
@@ -343,16 +353,16 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
   function openSanta() { const d = santaDay(); santa.wave(); if (d.n >= CFG.santaTries) return santa.say('오늘은 세 판 다 했단다. 내일 또 보자꾸나!', 4);
     sheet('산타와 가위바위보', `오늘 남은 판 ${CFG.santaTries - d.n}번 · 이기면 집 꾸미기`, `<div class="xrps">${RPS.map((r, i) => `<button class="btn line" data-a="x" data-v="rps:${i}"><div><span>${RE[i]}</span>${r}</div></button>`).join('')}</div><p class="note">하루 세 판, 이기면 <b>내 집 꾸미기</b>를 하나 드려요 — ${DECO.map(i => i.name).join(' · ')} 가운데 아직 없는 것부터.</p>`); }
   function rps(v) { const d = santaDay(), win = d.n === d.win, me = +v, sa = win ? (me + 2) % 3 : (me + 1) % 3; d.n++; st.m.santaPlay++; santa.say(RPS[sa] + '!', 3);
-    if (!win) { save(); return sheet('산타가 이겼어요', `나 ${RPS[me]} · 산타 ${RPS[sa]}`, `${vs(me, sa, false)}<p class="note" style="font-size:14px;text-align:center">호호호! 남은 판 ${CFG.santaTries - d.n}번.</p><div class="buy">${d.n < CFG.santaTries ? '<button class="btn p" data-a="x" data-v="santa">한 판 더</button>' : '<button class="btn p" data-a="close">내일 또 만나요</button>'}<button class="btn" data-a="close">닫기</button></div>`); }
+    if (!win) { evLog('santa', { r: 'lose', n: d.n }); save(); return sheet('산타가 이겼어요', `나 ${RPS[me]} · 산타 ${RPS[sa]}`, `${vs(me, sa, false)}<p class="note" style="font-size:14px;text-align:center">호호호! 남은 판 ${CFG.santaTries - d.n}번.</p><div class="buy">${d.n < CFG.santaTries ? '<button class="btn p" data-a="x" data-v="santa">한 판 더</button>' : '<button class="btn p" data-a="close">내일 또 만나요</button>'}<button class="btn" data-a="close">닫기</button></div>`); }
     // 이기면 집 꾸미기 하나(2026-12-14 대표 [이정표 #1-26]): 가랜드 · 줄 전구 · 벽난로 · 미니 트리 가운데 아직 없는 것부터, 다 있으면 아무거나(뜨친에게 선물)
     const lack = DECO.filter(i => !st.items[i.id]), it = lack.length ? lack[Math.floor(Math.random() * lack.length)] : DECO[Math.floor(Math.random() * DECO.length)], dup = !!st.items[it.id];
-    st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.santaWin++; st.m.got[it.id] = (st.m.got[it.id] || 0) + 1; if (!dup) rvHold.add(it.id); save(); applyHomeProps(); burst(player.group.position, 12); santa.wave();
+    st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.santaWin++; evLog('santa', { r: 'win', n: d.n, item: it.id, dup: dup ? 1 : 0 }); st.m.got[it.id] = (st.m.got[it.id] || 0) + 1; if (!dup) rvHold.add(it.id); save(); applyHomeProps(); burst(player.group.position, 12); santa.wave();
     const show = () => showGain(it.id, dup, `나 ${RPS[me]} · 산타 ${RPS[sa]} — 이겼어요!`, vs(me, sa, true)); if (dup) show(); else { closeSheet(); reveal(it.id, show); } }
 
   // ───────── 지정시간 이벤트
   // [이정표 #1-23] 오늘 하루 테스트용(2026-12-14 대표 "오늘 하루는 계속 산타를 만나게"): 12-14 하루 종일 크리스마스 타임 → 산타·가위바위보. 12-15 부터는 원래대로
   const realSlot = () => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() === 14) return true; return n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() >= 21 && n.getDate() <= 25 && CFG.slots.some(([h, mi]) => m >= h * 60 + mi && m < h * 60 + mi + CFG.slotMin); };
-  function slotStart(demo) { if (slot) return; slot = { t: 0, demo, shot: false }; cdShown = -1; st.m.slot++; save(); W.xOn = 1; santa.group.visible = city; laySp(); sp.g.visible = !boxDay().sp; sp.opening = null; santa.group.position.set(Math.sin(santaA) * 12.5, 0, Math.cos(santaA) * 12.5);
+  function slotStart(demo) { if (slot) return; slot = { t: 0, demo, shot: false }; cdShown = -1; st.m.slot++; evLog('slot', { demo: demo ? 1 : 0 }); save(); W.xOn = 1; santa.group.visible = city; laySp(); sp.g.visible = !boxDay().sp; sp.opening = null; santa.group.position.set(Math.sin(santaA) * 12.5, 0, Math.cos(santaA) * 12.5);
     banner('지금 큰 트리에 불이 켜졌어요 · 눈이 내려요', 5); if (city && S.area === 'city') amb.lightUp(); setTimeout(() => { if (slot) santa.say('호호호! 메리 크리스마스!', 4); }, 2500); place('크리스마스 타임', '산타가 광장에 왔어요 · 금빛 선물박스를 찾아보세요'); }
   function slotEnd() { if (!slot) return; slot = null; W.xOn = 0.06; santa.group.visible = false; sp.g.visible = false; ban.classList.remove('on'); toast('크리스마스 타임이 끝났어요 · 다음 시간에 또 만나요'); }
   // 트리 앞 단체 사진은 뺌(2026-12-14 대표 [이정표 #1-24] "어디가 앞인지 모르잖아" — 다시 넣지 말 것). 쿠폰은 산타 가위바위보에서만
@@ -371,7 +381,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     else if (tab === 'coupon') { body = st.coupons.length ? st.coupons.map((c, i) => `<div class="xm ${c.used ? 'ok' : ''}"><i>${c.used ? '✓' : ''}</i><div><b>${COUPON[c.k][0]}</b><small>${COUPON[c.k][1]} · ${c.from}</small></div>${c.used ? '' : `<button class="btn p" data-a="x" data-v="use:${i}">사용하기</button>`}</div>`).join('') : '<p class="note" style="text-align:center;padding:26px 0;font-size:13.5px">아직 쿠폰이 없어요.<br>스탬프 5개를 모두 모으면 함뜨 30분 연장 쿠폰을 드려요.</p>';
       body += '<p class="note">쿠폰은 앞으로 나올 기능을 먼저 써 보는 체험권이에요.</p>'; }
     else body = infoCards();   // 안내 탭은 그림 카드 아홉 장(2026-12-14 대표 확정 [이정표 #1-27] "스크롤이 길더라도 이미지가 들어가 있으면 더 생생하게" — 시안 xmas_info_v1)
-    body += `<div class="xdemo"><p>시안 확인용 — 실제 앱에는 없는 버튼이에요 · 지금 <b>${CFG.days[st.day]}</b></p><div><button class="btn" data-a="x" data-v="next">다음 날로</button><button class="btn" data-a="x" data-v="slot">${slot ? '크리스마스 타임 끝내기' : '크리스마스 타임 시작'}</button><button class="btn" data-a="x" data-v="stat">운영 기록</button><button class="btn" data-a="x" data-v="reset">처음으로</button></div></div>`;
+    if (liveDay() == null) body += `<div class="xdemo"><p>시안 확인용 — 실제 앱에는 없는 버튼이에요 · 지금 <b>${CFG.days[st.day]}</b></p><div><button class="btn" data-a="x" data-v="next">다음 날로</button><button class="btn" data-a="x" data-v="slot">${slot ? '크리스마스 타임 끝내기' : '크리스마스 타임 시작'}</button><button class="btn" data-a="x" data-v="stat">운영 기록</button><button class="btn" data-a="x" data-v="reset">처음으로</button></div></div>`;
     sheet('크리스마스 이벤트', `${CFG.days[st.day]} · 스탬프 ${st.stamps}/${CFG.stampNeed}`, tabs() + body); }
   const SK = [
     '<svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.200 6.600.800-4.900 4.600 1.300 6.600L12 17.400 6.100 20.700l1.300-6.600-4.900-4.600 6.600-.800z" fill="#E9B93B"/></svg>',
@@ -410,7 +420,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       if (!r || !r.ok) { if (r && r.why === 'today') srv.can = false; return toast(whyMsg(r)); }
       Object.assign(w, { id: r.id, today: true, likes: 0 }); srv.mine.unshift(w); srv.can = false; srv.total++; wseen[w.id] = 0; }
     else { st.wishes.unshift(w); }
-    st.wishDay[st.day] = (st.wishDay[st.day] || 0) + 1; save(); closeSheet(); toast('칭찬쪽지를 걸고 있어요'); hit('wish');
+    st.wishDay[st.day] = (st.wishDay[st.day] || 0) + 1; evLog('wish_put', {}); save(); closeSheet(); toast('칭찬쪽지를 걸고 있어요'); hit('wish');
     const here = city && S.area === 'city'; if (!here) { layTags(); return; }
     player.face = Math.atan2(-p.x, -p.z); player.wave();
     flyTag(w, new THREE.Vector3(p.x, p.y + 2.1, p.z), posOf(w).p, true, () => { layTags(); banner('칭찬쪽지가 트리에 걸렸어요', 3); log('마을', '나 님이 트리에 칭찬쪽지를 걸었어요');
@@ -434,41 +444,41 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
   const friends = () => people.filter(n => C.isBuddy(n.id) && !n.src);
 
   ACT.x = v => { const [k, a] = String(v).split(':');
-    if (k === 'tab') open(a);
-    else if (k === 'wear') { const HEAD = ['hat', 'band']; if (st.wear.includes(a)) st.wear = st.wear.filter(x => x !== a); else { if (HEAD.includes(a)) st.wear = st.wear.filter(x => !HEAD.includes(x)); st.wear.push(a); } save(); dressMe(); C.spin(); open('item'); }
+    if (k === 'tab') { evLog('tab', { t: a }); open(a); }
+    else if (k === 'wear') { const HEAD = ['hat', 'band']; if (st.wear.includes(a)) st.wear = st.wear.filter(x => x !== a); else { if (HEAD.includes(a)) st.wear = st.wear.filter(x => !HEAD.includes(x)); st.wear.push(a); } evLog('wear', { id: a, on: st.wear.includes(a) ? 1 : 0 }); save(); dressMe(); C.spin(); open('item'); }
     else if (k === 'giftPick') { const fs = friends(); sheet(`${IT[a].name} 선물하기`, '뜨친에게만 보낼 수 있어요', fs.length ? fs.map(n => `<div class="xm"><i style="background:${n.look.hair}"></i><div><b>${n.name}</b><small>뜨친 · 뜨개 ${n.lv}단계</small></div><button class="btn p" data-a="x" data-v="gift:${a}|${n.id}">보내기</button></div>`).join('') : '<p class="note" style="text-align:center;padding:24px 0;font-size:13.5px">아직 뜨친이 없어요.<br>마을에서 이웃을 눌러 뜨친 신청을 해 보세요.</p>'); }
-    else if (k === 'gift') { const [id, nid] = a.split('|'), n = people.find(p => p.id === nid); if ((st.items[id] || 0) < 2) return; st.items[id]--; st.m.gift = (st.m.gift || 0) + 1; closeSheet(); toast(`${n.name}님에게 ${IT[id].name} 선물을 보냈어요`); n.av.wave(); n.av.say('고마워요! 🎁', 4); log(n.name, '선물 고마워요!');
+    else if (k === 'gift') { const [id, nid] = a.split('|'), n = people.find(p => p.id === nid); if ((st.items[id] || 0) < 2) return; st.items[id]--; st.m.gift = (st.m.gift || 0) + 1; evLog('gift', { id }); closeSheet(); toast(`${n.name}님에게 ${IT[id].name} 선물을 보냈어요`); n.av.wave(); n.av.say('고마워요! 🎁', 4); log(n.name, '선물 고마워요!');
       const lack = NORMAL.filter(i => !st.items[i.id]); if (lack.length && !st.gave[st.day]) { st.gave[st.day] = 1; save(); setTimeout(() => gain(lack[0].id, `${n.name}님이 답례를 보냈어요`), 2600); } else save(); }
     else if (k === 'santa') openSanta(); else if (k === 'rps') rps(a);
-    else if (k === 'pet') { if (!st.items[a] || !IT[a] || IT[a].kind !== 'pet') return; st.pet = st.pet === a ? '' : a; save(); applyPet(); toast(st.pet ? `${IT[a].name}와 함께 다녀요` : `${IT[a].name}는 집에서 쉬어요`); open('item'); }
-    else if (k === 'use') { const c = st.coupons[+a]; if (!c || c.used) return; c.used = true; st.m.used[c.k] = (st.m.used[c.k] || 0) + 1; save();
+    else if (k === 'pet') { if (!st.items[a] || !IT[a] || IT[a].kind !== 'pet') return; st.pet = st.pet === a ? '' : a; evLog('pet', { id: st.pet, tap: a }); save(); applyPet(); toast(st.pet ? `${IT[a].name}와 함께 다녀요` : `${IT[a].name}는 집에서 쉬어요`); open('item'); }
+    else if (k === 'use') { const c = st.coupons[+a]; if (!c || c.used) return; c.used = true; st.m.used[c.k] = (st.m.used[c.k] || 0) + 1; evLog('coupon_use', { k: c.k }); save();
       const useSheet = () => sheet(`${COUPON[c.k][0]} 쿠폰을 썼어요`, '다음 온라인 함뜨에서 30분이 더해져요', `<p class="note" style="font-size:14px;color:#22362A"><b>이 기능, 다음에도 쓰고 싶으세요?</b></p>${[['yes', '꼭 쓰고 싶어요'], ['some', '가끔은 쓸 것 같아요'], ['no', '없어도 괜찮아요']].map(([v2, t]) => `<button class="q" data-a="x" data-v="again:${c.k}|${v2}">${t}</button>`).join('')}`); useSheet(); }
-    else if (k === 'again') { st.m.again[a] = (st.m.again[a] || 0) + 1; save(); toast('알려 주셔서 고마워요'); open('coupon'); }
+    else if (k === 'again') { st.m.again[a] = (st.m.again[a] || 0) + 1; evLog('again', { a }); save(); toast('알려 주셔서 고마워요'); open('coupon'); }
     else if (k === 'wish') { if (!canWish()) return; const t = wishText(); if (t) hangWish(t); }
     else if (k === 'wc') { wc = +a; const el = document.getElementById('xpaper'); if (el) el.style.background = PC[wc]; document.querySelectorAll('#sheet .pc').forEach((b, i) => b.classList.toggle('on', i === wc)); }
     else if (k === 'ws') { ws = +a; const el = document.getElementById('xsk'); if (el) el.innerHTML = SK[ws]; document.querySelectorAll('#sheet .ps').forEach((b, i) => b.classList.toggle('on', i === ws)); }
     else if (k === 'wx') { const inp = document.getElementById('xwish'); if (inp) { inp.value = HINT[+a]; inp.dispatchEvent(new Event('input')); inp.focus(); } }
-    else if (k === 'wboard') openWish();
+    else if (k === 'wboard') { evLog('wish_read', {}); openWish(); }
     else if (k === 'wedit') { const w = myW()[+a]; if (w && canEdit(w)) openWish(+a); }
-    else if (k === 'wsave') { const w = myW()[+a], t = wishText(); if (!w || !t) return;
+    else if (k === 'wsave') { const w = myW()[+a], t = wishText(); if (!w || !t) return; evLog('wish_edit', {});
       if (SRV) { rpcW('xmas_wish_put', { p_text: t, p_paper: wc, p_deco: ws, p_ang: w.a, p_id: w.id }).then(r => { if (!r || !r.ok) return toast(whyMsg(r)); w.t = t; w.c = wc; w.s = ws; layTags(); toast('쪽지를 고쳐 걸었어요'); openWish(); }); return; }
       w.t = t; w.c = wc; w.s = ws; save(); layTags(); toast('쪽지를 고쳐 걸었어요'); openWish(); }
     else if (k === 'wdel') { const w = myW()[+a]; if (!w) return; sheet('이 쪽지를 내릴까요?', '내린 쪽지는 되돌릴 수 없어요', `<div class="xmine one">${noteCard(w, { me: 1 })}</div><div class="buy"><button class="btn" data-a="x" data-v="wboard">취소</button><button class="btn" style="background:#C8362B;color:#fff" data-a="x" data-v="wdelok:${a}">내리기</button></div>`); }
-    else if (k === 'wdelok') { const w = myW()[+a]; if (!w) return;
+    else if (k === 'wdelok') { const w = myW()[+a]; if (!w) return; evLog('wish_del', {});
       if (SRV) { rpcW('xmas_wish_del', { p_id: w.id }).then(ok => { if (!ok) return toast('잠시 뒤 다시 해 주세요'); const j = srv.mine.indexOf(w); if (j >= 0) srv.mine.splice(j, 1); srv.total = Math.max(0, srv.total - 1); layTags(); toast('쪽지를 내렸어요'); openWish(); }); return; }
       st.wishes.splice(+a, 1); save(); layTags(); toast('쪽지를 내렸어요'); openWish(); }
-    else if (k === 'wshot') wishShot(+a);
-    else if (k === 'wl') { const w = nbFind(a); if (!w) return; const on = !isLiked(w);
+    else if (k === 'wshot') { evLog('wish_shot', {}); wishShot(+a); }
+    else if (k === 'wl') { const w = nbFind(a); if (!w) return; const on = !isLiked(w); evLog('wish_like', { on: on ? 1 : 0 });
       if (SRV) { w.liked = on; w.likes = Math.max(0, w.likes + (on ? 1 : -1)); if (on) st.m.wishLike++; rpcW('xmas_wish_like', { p_id: w.id, p_on: on }).then(n => { if (typeof n === 'number' && w.liked === on && n >= (on ? 1 : 0)) { w.likes = n; const b2 = document.querySelector(`#sheet .xlk[data-v="wl:${a}"] b`); if (b2) b2.textContent = n; } }); }
       else if (on) { st.liked[w.n] = 1; st.m.wishLike++; } else delete st.liked[w.n];
       save(); const b = document.querySelector(`#sheet .xlk[data-v="wl:${a}"]`); if (b) { b.classList.toggle('on', on); b.querySelector('b').textContent = likeN(w); if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } } }
     else if (k === 'wr') { const w = nbFind(a); if (!w) return; sheet('이 쪽지를 신고할까요?', '신고한 쪽지는 내 화면에서 바로 가려져요', `<div class="xmine one">${noteCard(w)}</div><div class="buy"><button class="btn" data-a="x" data-v="wboard">취소</button><button class="btn" style="background:#C8362B;color:#fff" data-a="x" data-v="wrok:${a}">신고하기</button></div>`); }
-    else if (k === 'wrok') { const w = nbFind(a); if (!w) return; if (SRV) { rpcW('xmas_wish_report', { p_id: w.id }); const j = srv.others.indexOf(w); if (j >= 0) srv.others.splice(j, 1); } else st.hide[w.n] = 1; save(); layTags(); toast('신고가 접수되었어요 · 운영 정책에 따라 확인한 뒤 조치할게요'); openWish(); }
+    else if (k === 'wrok') { const w = nbFind(a); if (!w) return; evLog('wish_report', {}); if (SRV) { rpcW('xmas_wish_report', { p_id: w.id }); const j = srv.others.indexOf(w); if (j >= 0) srv.others.splice(j, 1); } else st.hide[w.n] = 1; save(); layTags(); toast('신고가 접수되었어요 · 운영 정책에 따라 확인한 뒤 조치할게요'); openWish(); }
     else if (k === 'invite') { try { navigator.clipboard && navigator.clipboard.writeText('https://app.knitup.co.kr/').catch(() => {}); } catch (e) { /* 복사 권한 없음 */ } toast('초대 링크를 복사했어요 (시안: 친구가 가입한 것으로)'); hit('invite'); open('stamp'); }
     // 커뮤니티에 올리기 = 앱 커뮤니티의 일반 글(2026-12-11 대표). 올리기 전에 글 모양을 한 번 보여 준다. 시안에서는 실제로 올라가지 않음
     else if (k === 'post') { const im = document.querySelector('#sheet .hero img'), cap = document.querySelector('#sheet .xpol .cap span'); if (!im) return; const hp2 = document.querySelector('#sheet .hero[data-post]'); postDraft = { run: !!(hp2 && hp2.dataset.run), img: im.src, text: hp2 ? hp2.dataset.post : cap ? `트리에 칭찬쪽지를 걸었어요\n“${cap.textContent}”` : '뜨개 마을 산타 마을에 다녀왔어요' };
       sheet('커뮤니티에 올리기', '커뮤니티 › 최신에 일반 글로 올라가요', `<div class="xpost"><div class="who"><i>나</i><b>나</b><small>방금 · 뜨개 마을에서</small></div><p>${esc(postDraft.text).replace(/\n/g, '<br>')}</p><img src="${postDraft.img}" alt=""></div><div class="buy"><button class="btn" data-a="close">취소</button><button class="btn p" data-a="x" data-v="postok">올리기</button></div>${postDraft.run ? '<p class="note">올리면 [런웨이] 미션도 함께 돼요.</p>' : ''}`); }
-    else if (k === 'postok') { if (!postDraft) return; let app = false; try { app = window.parent !== window && typeof window.parent.townPost === 'function'; if (app) window.parent.townPost(postDraft.img, postDraft.text); } catch (e) { /* 앱 밖(시안) */ } const run = postDraft.run; postDraft = null; closeSheet(); if (!app) toast('커뮤니티 › 최신에 올렸어요 (시안)'); hit(run ? 'runway' : 'shot'); }   // 런웨이 표지는 [런웨이] 미션(2026-12-14 대표 [이정표 #1-16])   // 앱 안: 앱의 글쓰기 화면을 사진·글이 든 채로 연다(올리기는 회원이 누름)
+    else if (k === 'postok') { if (!postDraft) return; let app = false; try { app = window.parent !== window && typeof window.parent.townPost === 'function'; if (app) window.parent.townPost(postDraft.img, postDraft.text); } catch (e) { /* 앱 밖(시안) */ } const run = postDraft.run; evLog('post', { run: run ? 1 : 0, app: app ? 1 : 0 }); postDraft = null; closeSheet(); if (!app) toast('커뮤니티 › 최신에 올렸어요 (시안)'); hit(run ? 'runway' : 'shot'); }   // 런웨이 표지는 [런웨이] 미션(2026-12-14 대표 [이정표 #1-16])   // 앱 안: 앱의 글쓰기 화면을 사진·글이 든 채로 연다(올리기는 회원이 누름)
     else if (k === 'next') { st.day = Math.min(CFG.days.length - 1, st.day + 1); save(); slotEnd(); layBoxes(); open('stamp'); }
     else if (k === 'slot') { closeSheet(); if (slot) slotEnd(); else { banner('곧 정각 · 큰 트리 광장에 눈이 내려요', 3.5); setTimeout(() => slotStart(true), 3800); } }
     else if (k === 'reset') { st = blank(); rvHold.clear(); save(); slotEnd(); layBoxes(); nbShown = Math.min(8, NB.length); layTags(); dressMe(); applyHomeProps(); applyPet(); greet = null; badge(); open('stamp'); }
@@ -488,15 +498,28 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     chat() { if (greet && performance.now() - greet.t < CFG.greetSec * 1000) { greet = null; } },
     region(id) { city = !!(C.regions.find(r => r.id === id) || {}).xmas; panel(); if (!city) { peek.classList.remove('on'); peekKey = ''; } G.visible = city; bEv.style.display = city ? '' : 'none'; if (!city) { santa.group.visible = false; } else { W.xOn = slot ? 1 : 0.06; santa.group.visible = !!slot; layBoxes(); laySp(); if (slot) sp.g.visible = !boxDay().sp; } },
     seat(s) { knitT = 0; knitOk = !!s && s.kind !== 'bench' && s.area !== 'home'; },
+    // 이웃에게 보일 내 성탄 장식·친구(2026-12-14 [이정표 #1-29]) — 그리고 받은 이웃의 장식·친구를 그 이웃에게 붙임
+    look: () => ({ wear: [...st.wear], pet: petId }),
+    peer(P, x) {
+      if (!x) { if (P.xpet) { scene.remove(P.xpet); P.xpet = null; } return; }
+      P.xwear = x.wear; P.xacc = P.xacc || { head: new THREE.Group(), body: new THREE.Group(), hands: [new THREE.Group(), new THREE.Group()] }; buildAcc(P.av, x.wear, P.xacc);
+      if ((P.xpetId || '') !== x.pet) { if (!P.xpet) { P.xpet = new THREE.Group(); scene.add(P.xpet); P.xpet.visible = false; } if (P.xpetM) P.xpet.remove(P.xpetM); P.xpetM = x.pet && FX.PETS[x.pet] ? FX.PETS[x.pet]() : null; if (P.xpetM) { P.xpet.add(P.xpetM); const q = P.av.group.position; P.xpet.position.set(q.x - 0.8, q.y, q.z - 0.8); } P.xpetId = x.pet; }
+    },
+    peerStep(P, dt, T) {
+      if (P.xacc && P.xacc.head.parent !== P.av.head) buildAcc(P.av, P.xwear || [], P.xacc);   // 머리 모양을 바꾸면 몸이 새로 만들어져 다시 붙임
+      const g = P.xpet; if (!g || !P.xpetM) return; const q = P.av.group.position, f = P.av.group.rotation.y, tx = q.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.5, tz = q.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.5, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
+      if (d > 6) g.position.set(tx, q.y, tz); else if (d > 0.15) { const k = Math.min(1, dt * 3.2); g.position.x += dx * k; g.position.z += dz * k; g.rotation.y = Math.atan2(dx, dz); } else { let da = f - g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y += da * Math.min(1, dt * 3); }
+      g.position.y = (P.seat ? 0 : q.y) + (d > 0.2 ? Math.abs(Math.sin(T * 15)) * 0.05 : 0); FX.rudolphStep(P.xpetM, T, dt, d > 0.2, !!P.seat);
+    },
     act(p) { if (!city || S.area !== 'city') return null;
       if (slot && Math.hypot(p.x - santa.group.position.x, p.z - santa.group.position.z) < 2.4) return { label: '산타와 가위바위보', fn: openSanta, key: santa };
       // 금빛 선물박스 = 함께 다니는 친구(아기 루돌프 · 아기 강아지 · 아기 양 — 아직 없는 친구부터, 하루 한 번). 데리고 다니는 친구가 없으면 바로 따라다닌다
-      if (slot && sp.g.visible && !sp.opening && !boxDay().sp && Math.hypot(p.x - sp.x, p.z - sp.z) < 1.8) return { label: '금빛 선물박스 열기', fn: () => { if (boxDay().sp) return; boxDay().sp = true; sp.opening = { t: 0, win: true }; const lack = PETS.filter(i => !st.items[i.id]), it = (lack.length ? lack : PETS)[Math.floor(Math.random() * (lack.length || PETS.length))], dup = !!st.items[it.id]; st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.got[it.id] = (st.m.got[it.id] || 0) + 1; if (!st.pet) st.pet = it.id; save(); later(() => { applyPet(); showGain(it.id, dup, '크리스마스 타임 · 금빛 선물박스'); }); }, key: sp };
+      if (slot && sp.g.visible && !sp.opening && !boxDay().sp && Math.hypot(p.x - sp.x, p.z - sp.z) < 1.8) return { label: '금빛 선물박스 열기', fn: () => { if (boxDay().sp) return; boxDay().sp = true; sp.opening = { t: 0, win: true }; const lack = PETS.filter(i => !st.items[i.id]), it = (lack.length ? lack : PETS)[Math.floor(Math.random() * (lack.length || PETS.length))], dup = !!st.items[it.id]; st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.got[it.id] = (st.m.got[it.id] || 0) + 1; if (!st.pet) st.pet = it.id; evLog('gold', { item: it.id, dup: dup ? 1 : 0 }); save(); later(() => { applyPet(); showGain(it.id, dup, '크리스마스 타임 · 금빛 선물박스'); }); }, key: sp };
       for (const b of boxes) if (!b.open && Math.hypot(p.x - b.x, p.z - b.z) < 1.7) return { label: '선물박스 열기', fn: () => openBox(b), key: b };
       const d = Math.hypot(p.x, p.z); if (d < 7.6 && d > 4) return { label: canWish() ? '칭찬쪽지 달기' : '칭찬쪽지 보기', fn: () => openWish() };
       return null; },
     step(dt, T) {
-      const now = performance.now(), rdt = Math.min(5, (now - (lastT || now)) / 1000); lastT = now;   // 시간 재기는 실제 시간으로(느린 기기에서 화면이 끊겨도 5분은 5분)
+      const now = performance.now(), rdt = Math.min(5, (now - (lastT || now)) / 1000); lastT = now;   // 시간 재기는 실제 시간으로(느린 기기에서 화면이 끊겨도 10분은 10분)
       if (acc.head.parent !== player.head) dressMe();
       if ((S.seat && knitOk) || dateOn) { knitT += rdt; if (knitT >= knitSec) { knitOk = false; dateOn = false; hit('knit'); } }
       if (pet.visible) { const p = player.group.position, f = player.face, tx = p.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.5, tz = p.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.5, dx = tx - pet.position.x, dz = tz - pet.position.z, d = Math.hypot(dx, dz); if (d > 6) pet.position.set(tx, p.y, tz); else if (d > 0.15) { const k = Math.min(1, dt * 3.2); pet.position.x += dx * k; pet.position.z += dz * k; pet.rotation.y = Math.atan2(dx, dz); } else { let da = player.face - pet.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); pet.rotation.y += da * Math.min(1, dt * 3); } pet.position.y = (S.seat ? 0 : p.y) + (d > 0.2 ? Math.abs(Math.sin(T * 15)) * 0.05 : 0); FX.rudolphStep(petM, T, dt, d > 0.2, !!S.seat); }
@@ -522,12 +545,56 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       slot.t += rdt;
       santaA += dt * 0.11; const sx = Math.sin(santaA) * 12.5, sz = Math.cos(santaA) * 12.5, near = Math.hypot(player.group.position.x - sx, player.group.position.z - sz) < 3;
       if (!near) { santa.group.position.set(sx, 0, sz); santa.group.rotation.y = santaA + Math.PI / 2; santa.mode = 'walk'; santa.speed = 1.4; } else { santaA -= dt * 0.11; santa.mode = 'idle'; santa.group.rotation.y = Math.atan2(player.group.position.x - sx, player.group.position.z - sz); }
-      santa.update(dt); santa.group.visible = S.area === 'city';
+      if (S.area === 'city' && Math.hypot(player.group.position.x - sx, player.group.position.z - sz) < 6) { if ((talkT -= rdt) <= 0 && (!santa.bubble || santa.bubble === talkB)) { santa.say(SANTA_LINES[talkI++ % SANTA_LINES.length], 3.4); talkB = santa.bubble; talkT = 3.6; } }
+      else { if (talkB && santa.bubble === talkB) santa.bubbleT = Math.min(santa.bubbleT, 0.3); talkB = null; talkT = 0; }
+      santa.update(dt); santa.group.visible = S.area === 'city'; const sg = santaX.userData.sackGlow; if (sg) sg.material.opacity = 0.42 + Math.sin(T * 2.4) * 0.12;   // 주머니 빛이 천천히 숨 쉬듯
       if (slot && slot.demo && slot.t > CFG.demoSlotSec) slotEnd();
       else if (slot && !slot.demo && !realSlot()) slotEnd();
     },
   };
   W.xOn = 0.06; layTags(); if (SRV) loadW(false, true); dressMe(); applyHomeProps(); applyPet(); badge();   // 선물박스는 산타 마을이 선 뒤(region)에 놓는다
+  // ───────── 서버에 기록 두기([이정표 #1-28] 2026-12-14 대표 "지금 시작해", schema 223)
+  //   로그인한 회원은 서버(xmas_ev)가 원본 — 폰을 바꾸거나 앱을 지워도 이어짐. 끊겨 있으면 폰에 두었다가 다시 이어지면 올린다
+  //   더 새로 고친 쪽이 이김(다른 폰에서 더 했으면 그쪽으로) · 서버가 하루 한도를 넘었다고 하면 서버 것으로 돌아감
+  //   12-21 이 되면 그 전에 쌓인 시험 기록은 버리고 새로 시작한다(서버도 같은 때 새로 시작 — 그 전 기록은 서버의 pre 칸에 남음)
+  if (SRV && appEv) {
+    const SYNC = 'xmasEvSync_v1'; let evSy = { at: 0, live: 0 }; try { evSy = Object.assign(evSy, JSON.parse(localStorage.getItem(SYNC) || '{}')); } catch (e) { /* 깨진 값 */ }
+    const syKeep = () => { try { localStorage.setItem(SYNC, JSON.stringify(evSy)); } catch (e) { /* 저장이 막힌 브라우저 */ } };
+    const score = s => (s && s.stamps || 0) * 1000 + Object.keys(s && s.items || {}).length * 10 + (s && s.coupons || []).length;
+    let evDayOff = 0, evBusy = false, evPushT = 0, evFlushT = 0, evFlushing = false;
+    const evDay = () => { const d = liveDay(); return d == null ? null : Math.max(0, Math.min(CFG.days.length - 1, d + evDayOff)); };
+    const dayFix = () => { const d = evDay(); if (d == null || d === st.day) return; st.day = d; save(); layBoxes(); };
+    const evAdopt = (s, at) => { st = fix(s); st.at = at; evQuiet = true; save(); evQuiet = false; evSy.at = at; syKeep(); dayFix(); try { rvHold.clear(); layBoxes(); layTags(); dressMe(); applyHomeProps(); applyPet(); badge(); } catch (e) { /* 화면 준비 전 */ } };
+    const evPush = async () => { clearTimeout(evPushT); if (evBusy) { evPushT = setTimeout(evPush, 3000); return; } evBusy = true;
+      const at = st.at, body = JSON.parse(JSON.stringify(st)); delete body.wishes;   // 쪽지는 쪽지 표(xmas_wishes)에 따로 있음
+      const r = await rpcW('xmas_ev_put', { p_st: body, p_at: at }); evBusy = false;
+      if (!r) { evPushT = setTimeout(evPush, 30000); return; }   // 끊겨 있으면 30초 뒤 또는 다시 이어질 때
+      if (r.ok) { if (evSy.at < at) { evSy.at = at; syKeep(); } return; }
+      if (r.why === 'closed' || r.why === 'size') return;
+      if (r.why === 'future') { const g = await rpcW('xmas_ev_get'); if (g && g.day != null) evDayOff = g.day - (liveDay() ?? g.day); }   // 폰 시계가 어긋난 경우
+      if (r.st) evAdopt(r.st, r.at); else { evSy.at = at; syKeep(); } };   // 서버 것이 더 새것이거나 한도를 넘은 기록이면 서버 것으로
+    const evPull = async () => { const r = await rpcW('xmas_ev_get'); if (!r) return;
+      if (r.day != null) evDayOff = r.day - (liveDay() ?? r.day);
+      if (r.day != null && !evSy.live) { evSy.live = 1; evSy.at = 0; syKeep(); if (r.st) evAdopt(r.st, r.at); else { st = blank(); dayFix(); save(); try { rvHold.clear(); layBoxes(); layTags(); dressMe(); applyHomeProps(); applyPet(); badge(); } catch (e) { /* 화면 준비 전 */ } } return; }
+      const dirty = st.at > evSy.at, newer = r.at > evSy.at;
+      if (!r.st) { evPush(); return; }   // 서버에 아직 없으면 이 폰 기록을 올린다(오늘까지의 시험 기록도 이렇게 옮겨짐)
+      if (newer && (!dirty || score(r.st) >= score(st))) { evAdopt(r.st, r.at); return; }   // 다른 폰에서 더 했으면 그쪽으로
+      if (dirty || newer) { if (st.at <= r.at) st.at = r.at + 1; evPush(); } };
+    evOnSave = () => { clearTimeout(evPushT); evPushT = setTimeout(evPush, 6000); };   // 묶어서 — 고치고 6초 동안 조용하면 한 번
+    const evFlush = async () => { clearTimeout(evFlushT); evFlushT = 0; if (evFlushing || !evQ.length) return; evFlushing = true; const part = evQ.slice(0, 100);
+      const n = await rpcW('xmas_ev_log_put', { p_rows: part }); evFlushing = false;
+      if (typeof n === 'number') { evQ.splice(0, part.length); try { localStorage.setItem(LOGQ, JSON.stringify(evQ)); } catch (e) { /* 저장이 막힌 브라우저 */ } if (evQ.length) evFlushT = setTimeout(evFlush, 2000); }
+      else evFlushT = setTimeout(evFlush, 60000); };
+    evHook = n => { if (n >= 30) evFlush(); else if (!evFlushT) evFlushT = setTimeout(evFlush, 20000); };   // 20초마다 또는 30줄이 모이면 한 번에
+    let evSeen = Date.now();
+    const bye = () => { if (!evSeen) return; evLog('leave', { sec: Math.round((Date.now() - evSeen) / 1000) }); evSeen = 0; evFlush(); if (st.at > evSy.at) evPush(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) bye(); else if (!evSeen) { evSeen = Date.now(); evLog('visit', { back: 1 }); evPull(); } });
+    window.addEventListener('pagehide', bye);
+    window.addEventListener('online', () => { evFlush(); if (st.at > evSy.at) evPush(); });
+    setInterval(dayFix, 60000);
+    if (evQ.length) evFlushT = setTimeout(evFlush, 5000);
+    dayFix(); evPull();
+  }
   window.KN_XMAS = { api, get st() { return st; }, boxes, sp, santa, player, W, S, hp, pet, amb };   // 시안 확인용
   if (q.get('evtab')) setTimeout(() => open(q.get('evtab')), 400);
   if (q.has('evslot')) setTimeout(() => slotStart(true), 600);

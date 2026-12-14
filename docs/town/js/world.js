@@ -423,7 +423,7 @@ export function buildWorld(scene, DATA) {
     // 간접 조명 넷: ① 천장 몰딩 뒤 빛 줄 ② 소파 옆 스탠드 ③ 옷장 위 빛 ④ 거울 둘레 빛
     const glowM = std('#FFE2B0', { emissive: '#FFC982', emissiveIntensity: 1.7 }), lamp = (x, y, z, k) => { const pl = new THREE.PointLight('#FFC27A', k, 12, 1.5); pl.position.set(x, y, z); g.add(pl); };
     add(box(10.6, 0.07, 0.07), glowM, g, 0, 3.8, -4.4, false);
-    { const sl = new THREE.Group(); sl.position.set(SX + 2.75, 0, -3.3); g.add(sl); add(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), dark, sl, 0, 0.8, 0); add(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), dark, sl, 0, 0.02, 0); add(new THREE.CylinderGeometry(0.2, 0.34, 0.46, 18, 1, true), std('#FFE9C4', { emissive: '#FFC982', emissiveIntensity: 1.2, side: THREE.DoubleSide }), sl, 0, 1.75, 0, false); lamp(SX + 2.75, 1.8, -3.0, 16); }
+    { const sl = new THREE.Group(); sl.position.set(SX + 2.5, 0, -3.3);   /* [이정표 #1-37] 갓이 옷장 옆판에 파묻혀 소파 쪽으로 조금 */ g.add(sl); add(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), dark, sl, 0, 0.8, 0); add(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), dark, sl, 0, 0.02, 0); add(new THREE.CylinderGeometry(0.2, 0.34, 0.46, 18, 1, true), std('#FFE9C4', { emissive: '#FFC982', emissiveIntensity: 1.2, side: THREE.DoubleSide }), sl, 0, 1.75, 0, false); lamp(SX + 2.75, 1.8, -3.0, 16); }
     add(box(2.3, 0.06, 0.06), glowM, g, 3.35, 3.2, -4.3, false); lamp(3.35, 3.5, -3.3, 7);
     const mg = std('#FFE2B0', { emissive: '#FFC982', emissiveIntensity: 0.9 }); for (const sx of [-1, 1]) add(box(0.04, 2.6, 0.04), mg, mr, sx * 0.66, 1.45, 0.02, false); add(box(1.3, 0.04, 0.04), mg, mr, 0, 2.78, 0.02, false); lamp(-3.6, 1.5, -2.2, 5);
     I.light.intensity = 7; I.light.color.set('#FFCF9A');
@@ -597,7 +597,7 @@ export function buildWorld(scene, DATA) {
         if (i % 2 === 0) { const pl = new THREE.PointLight('#FFC27A', 12, 10, 1.6); pl.position.set(0, 2.5, 0); t.add(pl); }
         const lb = makeLabel(name + ' 탁자', { bg: '#FBF7EF', fg: '#22362A', h: 0.54 }); lb.position.set(0, E + 0.45, RE + 0.25); t.add(lb);
         W.colliders.push({ x: tx, z: tz, r: 1.75, reg: 'santa' }); W.tents.push({ name: name + ' 탁자', col: rc.hex, shape, x: tx, z: tz });
-        { const [px, pz] = at(0, RE + 1.3); W.places.push({ id: 'tent' + i, name: name + ' 탁자', sub: '천막 탁자 · 여덟 자리', x: px, z: pz, face: Math.atan2(tx - px, tz - pz), reg: 'santa', col: rc.hex }); }   // 마을 지도에서 바로 가는 자리(천막 앞, 광장 쪽)
+        { const [px, pz] = at(0, RE + 1.3); W.places.push({ id: 'tent' + i, name: name + ' 탁자', sub: '천막 탁자 · 여덟 자리', x: px, z: pz, face: Math.atan2(tx - px, tz - pz), reg: 'santa', col: rc.hex, shape }); }   // 마을 지도에서 바로 가는 자리(천막 앞, 광장 쪽)
         for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + 0.39, ca = Math.cos(a), sa = Math.sin(a), [x, z] = at(ca * 2.45, sa * 2.45), col = k % 2 ? '#D9CBB5' : '#C9B89D';
           stoolTop(x, 0.5, z, 1, 0, col); stoolLeg(x, 0.23, z);
           W.seats.push({ area: 'city', x, z, y: 0.08, rot: Math.atan2(tx - x, tz - z), kind: 'table', table: 'tent' + i, tname: name + ' 탁자', tcol: rc.hex, reg: 'santa', taken: null });
