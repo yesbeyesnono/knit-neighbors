@@ -28,16 +28,13 @@ def box(new, done, stamps, open_):
             if i < stamps: d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
             else: d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(227, 185, 180), width=px(2))
         y += px(22)
-    else:                                        # 바꾼 모습: 제목 아래 줄에 큰 동그라미 다섯 개(받은 것은 채움 + 별)
-        y += px(25); r = px(12); gap = (W - 2 * pad - 10 * r) / 4
+    else:                                        # 바꾼 모습: 같은 크기의 작은 동그라미 다섯 개를 제목 아래 줄로(2026-12-14 대표 "기존 크기와 동일하게, 아래 줄로만")
+        y += px(21); r = px(5.5)
         for i in range(5):
-            cx = int(pad + r + i * (2 * r + gap)); cy = y + r
-            if i < stamps:
-                d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
-                sf = F(px(13)); d.text((cx, cy + 1), '★', font=sf, fill='white', anchor='mm')
-            else:
-                d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(227, 185, 180) if not done else (190, 208, 190), width=px(2))
-        y += 2 * r + px(4)
+            cx = pad + 4 + r + i * (2 * r + px(3)); cy = y + r
+            if i < stamps: d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
+            else: d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(227, 185, 180), width=px(2))
+        y += 2 * r + px(2)
     if not new or open_:
         head = ('하나만 해도 스탬프 1개' if open_ else '오늘 스탬프 완료!')
         if not new or open_:
@@ -68,9 +65,17 @@ def panel(card, title):
     d.rounded_rectangle([40, Y1 - 120, 40 + w + 60, Y1 - 40], 40, fill=(34, 54, 42, 235)); d.text((70, Y1 - 80), title, font=f, fill='white', anchor='lm')
     return im.convert('RGB').resize((600, round(im.size[1] * 600 / im.size[0])))
 
+def fold_new():                               # 실제 화면의 칸 그대로(크기·글자 크기·동그라미 같음), 제목 글만 바꾸고 동그라미를 아래 줄로
+    c = src.crop(MS); d = ImageDraw.Draw(c); WH = (253, 252, 250, 255)
+    pix = [c.getpixel((x, y)) for x in range(40, 215) for y in range(42, 75)]; ink = (62, 104, 72)
+    dots = c.crop((258, 36, 470, 82))
+    d.rectangle([22, 28, 486, 152], fill=WH)
+    d.text((39, 58), '스탬프 미션', font=F(37), fill=ink, anchor='lm', stroke_width=1, stroke_fill=ink)
+    c.paste(dots, (39 - 8, 118 - 23))
+    m = Image.new('L', c.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, c.size[0]-1, c.size[1]-1], 56, fill=255); c.putalpha(m); return c
 real = src.crop(MS); rm = Image.new('L', real.size, 0); ImageDraw.Draw(rm).rounded_rectangle([0, 0, real.size[0]-1, real.size[1]-1], 56, fill=255); real.putalpha(rm)   # 지금 = 실제 화면 그대로
 panel(real, '지금 · 오늘의 미션 + 오늘 스탬프 완료!').save('s22_fold_now.jpg', quality=88)
-panel(box(True, True, 1, False), '바꾼 모습 · 스탬프 미션 + 동그라미 다섯').save('s22_fold_new.jpg', quality=88)
+panel(fold_new(), '바꾼 모습 · 동그라미를 아래 줄로').save('s22_fold_new.jpg', quality=88)
 # 펼친 모습(아직 오늘 스탬프 전) — 배경이 길게 필요해 아래로 더 그림
 Y1 = 1500
 bg2 = src.crop((0, 0, src.size[0], Y1)).copy(); bg2.paste(src.crop((20, 900, 560, 1300)), (20, 315)); bg2.paste(src.crop((880, 360, 1185, 545)), (880, 181))
