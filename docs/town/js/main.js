@@ -438,7 +438,7 @@ function heart(x, y, z, big = 1) { const s = new THREE.Sprite(new THREE.SpriteMa
 function burst(p, n) { for (let i = 0; i < n; i++) setTimeout(() => heart(p.x + (Math.random() - 0.5) * 1.6, p.y + 1.2 + Math.random() * 0.8, p.z + (Math.random() - 0.5) * 1.6), i * 60); }
 function spinShow() { S.spin = 1.1; }
 let vy = 0, jumpY = 0;
-document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.dataset.e, p = player.group.position; if (e === 'wave') { player.wave(); player.say('안녕하세요 🧶', 2.5); Net.emote('wave'); X.wave(); } if (e === 'heart') burst(p, 6); if (e === 'spin') spinShow(); if (e === 'jump' && !S.seat && jumpY === 0) vy = 5.2; });
+document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.dataset.e, p = player.group.position; if (e === 'wave') { player.wave(); player.say('안녕하세요 🧶', 2.5); Net.emote('wave'); X.wave(); } if (e === 'heart') { burst(p, 6); Net.emote('heart'); } if (e === 'spin') { spinShow(); Net.emote('spin'); } if (e === 'jump' && !S.seat && jumpY === 0) vy = 5.2; });
 
 // ---------- 런웨이
 function runway() {
@@ -651,9 +651,13 @@ frame();
 setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '마을 들어가기'; b.onclick = () => { $('load').classList.add('off'); cam.dist = 46; cam.pitch = 1.0; cam.yaw = cam.ty + 1.5; S.intro = 3.4; setTimeout(() => place(RG().plaza, '이웃을 눌러 입은 작품을 구경해 보세요'), 1800); setTimeout(() => toast(innerWidth < 900 ? '조이스틱으로 걷고, 화면을 끌어 둘러보세요' : 'WASD·조이스틱으로 걷고, 화면을 끌어 둘러보세요'), 5200); }; }, 900);
 if (location.hash === '#go') { $('load').classList.add('off'); }
 // 실제 이웃이 서로 보이기: 같은 마을에 있는 사람끼리 위치·자세·말풍선을 주고받는다(js/net.js)
+// 이웃에게 보이는 내 모습(2026-12-14 [이정표 #1-29]): 입어 보는 옷까지 · 머리 모양·색·피부·바지 · 성탄 장식·친구(이벤트가 켜진 사람만)
+const wornNow = () => { const w = { ...S.worn, ...S.tryOn }; for (const k in w) if (!w[k]) delete w[k]; return w; };
+const lookNow = () => { const L = player.look, x = X.look ? X.look() : null; return { h: L.hairStyle || 'bob', hc: L.hair || '', sk: L.skin || '', pa: L.pants || '', x: x ? x.wear : [], p: x ? x.pet : '' }; };
 Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n; regUi(); }, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t),
   outfit: w => { const ids = {}; for (const k of ['top', 'hat', 'scarf', 'bag']) if (typeof w[k] === 'string' && I[w[k]]) ids[k] = w[k]; return outfitOf(ids); },
-  me: () => { const p = player.group.position; return { n: new URLSearchParams(location.search).get('name') || ME.name, a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: { ...S.worn } }; } });
+  me: () => { const p = player.group.position; return { n: new URLSearchParams(location.search).get('name') || ME.name, a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: wornNow(), l: lookNow() }; },
+  burst, xpeer: (P, x) => X.peer && X.peer(P, x), xstep: (P, dt, T) => X.peerStep && X.peerStep(P, dt, T) });
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
   const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(q.get('pick') || undefined); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); } else applyRegion('santa');   // 성탄절 타운: 처음 들어오면 산타 마을(2026-12-07)
   if (q.get('st')) { const s = W.streets.concat(W.xst || []).find(x => x.id === q.get('st')), d = +(q.get('s') || 30); $('load').style.display = 'none'; player.group.position.set(s.dx * d, 0, s.dz * d); player.face = s.a; cam.ty = cam.yaw = s.a + Math.PI + +(q.get('dy') || 0); cam.tp = cam.pitch = +(q.get('pitch') || 0.3); }

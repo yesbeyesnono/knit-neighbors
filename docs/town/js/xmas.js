@@ -495,6 +495,19 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     chat() { if (greet && performance.now() - greet.t < CFG.greetSec * 1000) { greet = null; } },
     region(id) { city = !!(C.regions.find(r => r.id === id) || {}).xmas; panel(); if (!city) { peek.classList.remove('on'); peekKey = ''; } G.visible = city; bEv.style.display = city ? '' : 'none'; if (!city) { santa.group.visible = false; } else { W.xOn = slot ? 1 : 0.06; santa.group.visible = !!slot; layBoxes(); laySp(); if (slot) sp.g.visible = !boxDay().sp; } },
     seat(s) { knitT = 0; knitOk = !!s && s.kind !== 'bench' && s.area !== 'home'; },
+    // 이웃에게 보일 내 성탄 장식·친구(2026-12-14 [이정표 #1-29]) — 그리고 받은 이웃의 장식·친구를 그 이웃에게 붙임
+    look: () => ({ wear: [...st.wear], pet: petId }),
+    peer(P, x) {
+      if (!x) { if (P.xpet) { scene.remove(P.xpet); P.xpet = null; } return; }
+      P.xwear = x.wear; P.xacc = P.xacc || { head: new THREE.Group(), body: new THREE.Group(), hands: [new THREE.Group(), new THREE.Group()] }; buildAcc(P.av, x.wear, P.xacc);
+      if ((P.xpetId || '') !== x.pet) { if (!P.xpet) { P.xpet = new THREE.Group(); scene.add(P.xpet); P.xpet.visible = false; } if (P.xpetM) P.xpet.remove(P.xpetM); P.xpetM = x.pet && FX.PETS[x.pet] ? FX.PETS[x.pet]() : null; if (P.xpetM) { P.xpet.add(P.xpetM); const q = P.av.group.position; P.xpet.position.set(q.x - 0.8, q.y, q.z - 0.8); } P.xpetId = x.pet; }
+    },
+    peerStep(P, dt, T) {
+      if (P.xacc && P.xacc.head.parent !== P.av.head) buildAcc(P.av, P.xwear || [], P.xacc);   // 머리 모양을 바꾸면 몸이 새로 만들어져 다시 붙임
+      const g = P.xpet; if (!g || !P.xpetM) return; const q = P.av.group.position, f = P.av.group.rotation.y, tx = q.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.5, tz = q.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.5, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
+      if (d > 6) g.position.set(tx, q.y, tz); else if (d > 0.15) { const k = Math.min(1, dt * 3.2); g.position.x += dx * k; g.position.z += dz * k; g.rotation.y = Math.atan2(dx, dz); } else { let da = f - g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y += da * Math.min(1, dt * 3); }
+      g.position.y = (P.seat ? 0 : q.y) + (d > 0.2 ? Math.abs(Math.sin(T * 15)) * 0.05 : 0); FX.rudolphStep(P.xpetM, T, dt, d > 0.2, !!P.seat);
+    },
     act(p) { if (!city || S.area !== 'city') return null;
       if (slot && Math.hypot(p.x - santa.group.position.x, p.z - santa.group.position.z) < 2.4) return { label: '산타와 가위바위보', fn: openSanta, key: santa };
       // 금빛 선물박스 = 함께 다니는 친구(아기 루돌프 · 아기 강아지 · 아기 양 — 아직 없는 친구부터, 하루 한 번). 데리고 다니는 친구가 없으면 바로 따라다닌다
