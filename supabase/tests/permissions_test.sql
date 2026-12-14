@@ -169,7 +169,7 @@ begin
   out := pg_temp.must_fail(out, 'admin_member_note_save', format('select public.admin_member_note_save(%L, ''x'', ''{}'')', d2));
   out := pg_temp.must_fail(out, 'admin_talk_send', 'select public.admin_talk_send(gen_random_uuid(), ''x'', null, true)');
   out := pg_temp.must_fail(out, 'admin_talk_remind', format('select public.admin_talk_remind(%L, 3)', d2));
-  out := pg_temp.must_fail(out, 'admin_group_send', 'select public.admin_group_send(gen_random_uuid(), ''x'', null, true)');   -- schema 219
+  out := pg_temp.must_fail(out, 'admin_group_send', 'select public.admin_group_send(gen_random_uuid(), ''x'', null, true)');   -- schema 220
   out := pg_temp.must_fail(out, 'admin_group_create', format('select public.admin_group_create(''x'', array[%L]::uuid[])', d2));
   out := pg_temp.must_fail(out, 'admin_group_add', format('select public.admin_group_add(gen_random_uuid(), array[%L]::uuid[])', d2));
   out := pg_temp.must_fail(out, 'admin_group_remove', format('select public.admin_group_remove(gen_random_uuid(), %L)', d2));
@@ -460,7 +460,7 @@ begin
   out := pg_temp.must_fail(out, 'radar_items(anon select)', 'select 1 from public.radar_items limit 1');   -- schema 210
   out := pg_temp.must_fail(out, 'radar_sources(anon select)', 'select 1 from public.radar_sources limit 1');   -- schema 210
   out := pg_temp.must_fail(out, 'room_invite(anon)', $q$select public.room_invite(gen_random_uuid(), array[gen_random_uuid()])$q$);   -- schema 217
-  out := pg_temp.must_fail(out, 'admin_group_create(anon)', $q$select public.admin_group_create('x', array[gen_random_uuid()])$q$);   -- schema 219
+  out := pg_temp.must_fail(out, 'admin_group_create(anon)', $q$select public.admin_group_create('x', array[gen_random_uuid()])$q$);   -- schema 220
   out := pg_temp.must_fail(out, 'admin_group_send(anon)', $q$select public.admin_group_send(gen_random_uuid(), 'x', null, false)$q$);
   reset role;
   raise exception 'RESULT(rolled back): %', out;

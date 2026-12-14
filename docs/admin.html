@@ -985,7 +985,7 @@ async function tkPolish(){ const t=$('#tkText').value.trim(); if(!t) return toas
 async function tkSend(id, close, empty){ const t=empty?'':$('#tkText').value.trim(); if(!empty && !t) return toast('답변을 적어 주세요'); const {error}=await sb.rpc('admin_support_answer',{p_ticket:id,p_text:t,p_close:!!close}); if(error) return toast(error.message); toast(empty?'닫았어요':'회원에게 전달했어요'); closePanel(); route(); refreshBadges&&refreshBadges(); }
 // ===== 지기 문의함 › 단체방 (2026-12-14 대표 [이정표 #10]) — 지기가 들어가 있는 단체방(서포터즈-1기 등)을 읽고, '뜨개동네 지기' 이름으로 답한다
 //   읽기 = 관리자 열람 정책(rooms·room_members·messages) · 보내기 = admin_group_send(관리자만 · 지기가 든 방만 · 보낸 관리자는 admin_logs 에 남음 · 방 사람들에게 채팅 푸시)
-//   12-14 대표 "뺀것 다 넣어줘"(schema 219): 사진(chat-photos 에 올린 뒤 p_photo) · 🔔 앱 안 알림(기본 꺼짐 — 지기 글은 대화로가 원칙) ·
+//   12-14 대표 "뺀것 다 넣어줘"(schema 220): 사진(chat-photos 에 올린 뒤 p_photo) · 🔔 앱 안 알림(기본 꺼짐 — 지기 글은 대화로가 원칙) ·
 //   새 단체방(admin_group_create, 방장 = 지기) · 사람 넣기(admin_group_add) · 빼기(admin_group_remove = left_at 만, 지우지 않음). 모임·클래스 방은 넣고 빼기 안 됨
 let GR={sel:null, rows:[], names:{}, n:0, sending:false, mem:[]};
 async function grView(head){
