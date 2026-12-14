@@ -16,7 +16,7 @@ export const CFG = {
   announce: '1월 4일(월)', ship: '1월 둘째 주', couponUntil: '1월 17일',   // 발표는 함뜨 연장까지 모두 끝난 뒤
   wishPerDay: 1,          // 칭찬쪽지는 하루 한 장
   greetNear: 5, greetSec: 90,   // 인사 나누기: 5m 안 이웃에게 손을 흔들고 90초 안에 한마디
-  slots: Array.from({ length: 24 }, (_, h) => [h, 0]), slotMin: 5, pushBefore: 10,     // 지정시간: 이벤트 기간 매 정각부터 5분씩(2026-12-14 대표 [이정표 #1-25] "언제까지 기다리게 할 수 없으니까" · "산타는 정각에 나와서 5분만 돌아다니는거야" — 하루 2번·30분으로 되돌리지 말 것). 산타·눈·트리 불빛·금빛 선물박스 모두 이 5분. 휴대폰 알림은 보내지 않고 마을 안 띠로만(soonMin 분 전)
+  slots: Array.from({ length: 24 }, (_, h) => [h, 0]), slotMin: 10, pushBefore: 10,     // 지정시간: 이벤트 기간 매 정각부터 10분씩(2026-12-14 대표 [이정표 #1-25] "언제까지 기다리게 할 수 없으니까" · [이정표 #1-35] "출현이 5분 인것은 너무 짧다. 10분으로 늘리자." — 하루 2번·30분으로 되돌리지 말 것). 산타·눈·트리 불빛·금빛 선물박스 모두 이 10분. 휴대폰 알림은 보내지 않고 마을 안 띠로만(soonMin 분 전)
   soonMin: 2,
   stampNeed: 5, boxTries: 5, boxWins: 2, santaTries: 3,        // 선물박스는 하루 5번 열고 그중 2번 당첨(2026-12-14 대표 [이정표 #1-14]) · 산타 게임은 하루 3번 중 1번(기획안)
   boxOnMap: 8,            // 마을에 놓이는 선물박스 수(날마다 자리가 바뀜)
@@ -219,6 +219,9 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
   }
   buildAcc(santa, ['hat', 'beard', 'mitt'], { head: new THREE.Group(), body: new THREE.Group(), hands: [new THREE.Group(), new THREE.Group()] });
   const santaX = FX.santaExtras(santa);
+  // [이정표 #1-34] 산타 가까이 가면 머리 위 말풍선으로 대표가 쓴 문구를 차례로 계속 — 멀어지면 사라짐(다른 말(가위바위보 등) 중에는 끼어들지 않음)
+  const SANTA_LINES = ['메리 크리스마스 !', '가위바위보 함께 해요 !', 'Happy New Year !', 'knitup 최고 ! 주변에 많이 알려줘요 ~', '뜨개질 잘하네 ~'];
+  let talkI = 0, talkT = 0, talkB = null;
   const dressMe = () => buildAcc(player, st.wear);
   // 따라다니는 친구(완주 보상)
   // 함께 다니는 친구: 데리고 다니는 것은 한 번에 하나(st.pet) — 바꾸면 그 친구의 모양으로 갈아 끼운다
@@ -516,7 +519,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       const d = Math.hypot(p.x, p.z); if (d < 7.6 && d > 4) return { label: canWish() ? '칭찬쪽지 달기' : '칭찬쪽지 보기', fn: () => openWish() };
       return null; },
     step(dt, T) {
-      const now = performance.now(), rdt = Math.min(5, (now - (lastT || now)) / 1000); lastT = now;   // 시간 재기는 실제 시간으로(느린 기기에서 화면이 끊겨도 5분은 5분)
+      const now = performance.now(), rdt = Math.min(5, (now - (lastT || now)) / 1000); lastT = now;   // 시간 재기는 실제 시간으로(느린 기기에서 화면이 끊겨도 10분은 10분)
       if (acc.head.parent !== player.head) dressMe();
       if ((S.seat && knitOk) || dateOn) { knitT += rdt; if (knitT >= knitSec) { knitOk = false; dateOn = false; hit('knit'); } }
       if (pet.visible) { const p = player.group.position, f = player.face, tx = p.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.5, tz = p.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.5, dx = tx - pet.position.x, dz = tz - pet.position.z, d = Math.hypot(dx, dz); if (d > 6) pet.position.set(tx, p.y, tz); else if (d > 0.15) { const k = Math.min(1, dt * 3.2); pet.position.x += dx * k; pet.position.z += dz * k; pet.rotation.y = Math.atan2(dx, dz); } else { let da = player.face - pet.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); pet.rotation.y += da * Math.min(1, dt * 3); } pet.position.y = (S.seat ? 0 : p.y) + (d > 0.2 ? Math.abs(Math.sin(T * 15)) * 0.05 : 0); FX.rudolphStep(petM, T, dt, d > 0.2, !!S.seat); }
@@ -542,6 +545,8 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       slot.t += rdt;
       santaA += dt * 0.11; const sx = Math.sin(santaA) * 12.5, sz = Math.cos(santaA) * 12.5, near = Math.hypot(player.group.position.x - sx, player.group.position.z - sz) < 3;
       if (!near) { santa.group.position.set(sx, 0, sz); santa.group.rotation.y = santaA + Math.PI / 2; santa.mode = 'walk'; santa.speed = 1.4; } else { santaA -= dt * 0.11; santa.mode = 'idle'; santa.group.rotation.y = Math.atan2(player.group.position.x - sx, player.group.position.z - sz); }
+      if (S.area === 'city' && Math.hypot(player.group.position.x - sx, player.group.position.z - sz) < 6) { if ((talkT -= rdt) <= 0 && (!santa.bubble || santa.bubble === talkB)) { santa.say(SANTA_LINES[talkI++ % SANTA_LINES.length], 3.4); talkB = santa.bubble; talkT = 3.6; } }
+      else { if (talkB && santa.bubble === talkB) santa.bubbleT = Math.min(santa.bubbleT, 0.3); talkB = null; talkT = 0; }
       santa.update(dt); santa.group.visible = S.area === 'city'; const sg = santaX.userData.sackGlow; if (sg) sg.material.opacity = 0.42 + Math.sin(T * 2.4) * 0.12;   // 주머니 빛이 천천히 숨 쉬듯
       if (slot && slot.demo && slot.t > CFG.demoSlotSec) slotEnd();
       else if (slot && !slot.demo && !realSlot()) slotEnd();
