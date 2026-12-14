@@ -214,7 +214,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
     if (k >= 1) { const f = fly; fly = null; G.remove(f.m); amb.spark(f.to.x, f.to.y, f.to.z, 44, ['#FFE27A', '#FFFFFF', '#FFC8B8'], 2.4, 1.2, 0.8, 1); f.done && f.done(); } }
 
   // ───────── 집 꾸미기 아이템
-  const H = W.home, hg = H.I.g, hp = FX.homeProps(H.I.w, H.I.d); for (const k of ['garland', 'bulbs', 'fire', 'tree']) { hg.add(hp[k]); hp[k].visible = false; }
+  const H = W.home, hg = H.I.g, hp = FX.homeProps(H.I.w, H.I.d); for (const k of ['garland', 'bulbs', 'fire', 'tree']) { ((k === 'garland' || k === 'bulbs') && H.door ? H.door : hg).add(hp[k]); hp[k].visible = false; }   // 가랜드·줄 전구는 내 집 문 앞(오두막 바깥), 벽난로·트리는 집 안
   const fireBox = { x: H.I.cx + 2.2, z: -H.I.d / 2 + 0.45, rot: 0, hw: 1.15, hd: 0.45, area: 'home' }, treeCol = { x: H.I.cx - 4.3, z: 2.2, r: 0.45, area: 'home' };
   const setIn = (arr, o, on) => { const i = arr.indexOf(o); if (on && i < 0) arr.push(o); else if (!on && i >= 0) arr.splice(i, 1); };
   function applyHomeProps() { hp.garland.visible = !!st.items.garland; hp.bulbs.visible = !!st.items.bulbs; hp.fire.visible = st.coupons.some(c => c.k === 'deco' && c.used); hp.tree.visible = !!st.complete; setIn(W.boxes, fireBox, hp.fire.visible); setIn(W.colliders, treeCol, hp.tree.visible); }
@@ -385,7 +385,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       if (acc.head.parent !== player.head) dressMe();
       if ((S.seat && knitOk) || dateOn) { knitT += rdt; if (knitT >= knitSec) { knitOk = false; dateOn = false; hit('knit'); } }
       if (pet.visible) { const p = player.group.position, f = player.face, tx = p.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.5, tz = p.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.5, dx = tx - pet.position.x, dz = tz - pet.position.z, d = Math.hypot(dx, dz); if (d > 6) pet.position.set(tx, p.y, tz); else if (d > 0.15) { const k = Math.min(1, dt * 3.2); pet.position.x += dx * k; pet.position.z += dz * k; pet.rotation.y = Math.atan2(dx, dz); } else { let da = player.face - pet.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); pet.rotation.y += da * Math.min(1, dt * 3); } pet.position.y = (S.seat ? 0 : p.y) + (d > 0.2 ? Math.abs(Math.sin(T * 15)) * 0.05 : 0); FX.rudolphStep(pet, T, dt, d > 0.2, !!S.seat); }
-      if (S.area === 'home') FX.homeStep(hp, T);
+      if (S.area === 'home' || hp.bulbs.visible) FX.homeStep(hp, T);
       amb.grp.visible = city && S.area === 'city'; amb.step(T, dt, !!slot && amb.grp.visible, C.camera.position); bEv.classList.toggle('tm', !!slot);
       if (!city) return;
       if (!slot && realSlot()) slotStart(false);

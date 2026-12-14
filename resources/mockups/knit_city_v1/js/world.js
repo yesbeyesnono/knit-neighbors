@@ -625,7 +625,7 @@ export function buildWorld(scene, DATA) {
         const wl = std('#8A3A2A', { roughness: 0.95 }), wm = std('#FFE6A8', { emissive: '#FFC766', emissiveIntensity: 1.1 });
         add(box(6.2, 3.3, 4.6), wl, h, 0, 1.65, 0); const sh = new THREE.Shape(); sh.moveTo(-3.6, 0); sh.lineTo(3.6, 0); sh.lineTo(0, 2.2); sh.closePath(); const rg = new THREE.ExtrudeGeometry(sh, { depth: 5.4, bevelEnabled: false }); rg.translate(0, 0, -2.7); add(rg, W.snowRoof, h, 0, 3.3, 0);
         add(box(1.25, 2.15, 0.12), std('#5A3A26', { roughness: 0.6 }), h, 0, 1.08, 2.33, false); add(new THREE.SphereGeometry(0.07, 8, 6), goldM, h, 0.42, 1.05, 2.42, false); for (const sx of [-1, 1]) { add(box(1.25, 1.15, 0.1), wm, h, sx * 2.0, 1.95, 2.33, false); add(box(1.4, 0.1, 0.16), snow, h, sx * 2.0, 1.34, 2.38, false); }
-        const wr = add(new THREE.TorusGeometry(0.34, 0.1, 8, 20), std('#2F6B4A', { roughness: 1 }), h, 0, 2.55, 2.4, false); add(new THREE.SphereGeometry(0.09, 8, 6), std('#C8372D'), h, 0, 2.22, 2.46, false);
+        const wr = add(new THREE.TorusGeometry(0.34, 0.1, 8, 20), std('#2F6B4A', { roughness: 1 }), h, 0, 1.55, 2.47, false); add(new THREE.SphereGeometry(0.09, 8, 6), std('#C8372D'), h, 0, 1.22, 2.53, false); W.home.door = h;   // 화환은 문짝에 — 문틀 둘레는 크리스마스 가랜드·줄 전구 자리(2026-12-14 대표 [이정표 #1-17])
         add(box(0.7, 1.5, 0.7), std('#6B4A3A'), h, 1.9, 4.9, -0.6); add(box(0.86, 0.16, 0.86), snow, h, 1.9, 5.7, -0.6, false);
         for (let k = 0; k <= 12; k++) add(new THREE.SphereGeometry(0.07, 8, 6), BC[1], h, -3.0 + k * 0.5, 3.18, 2.4, false);
         const lb = makeLabel('내 집', { bg: '#3E6B48', fg: '#fff', h: 0.66 }); lb.position.set(0, 3.95, 2.9); h.add(lb);
