@@ -439,8 +439,10 @@ document.querySelectorAll('.em').forEach(b => b.onclick = () => { const e = b.da
 function runway() {
   Click.arm();
   S.auto = { pts: [[0, 26.2], [0, 17.4]], i: 0, hearts: 0, t: 0 }; fade(() => { player.group.position.set(0, 0.5, 28.6); player.face = Math.PI; cam.ty = cam.yaw = Math.PI; cam.td = 8.5; cam.tp = 0.22; place('연말 갈라 런웨이', '주제 · 올해 내가 뜬 옷 — 걸으면 이웃들이 하트를 보내요'); });
-  people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (4.1 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
+  // 걷는 이웃은 런웨이로 다가오지 않는다 — 앞줄에 앉은 손님만 축하(2026-12-14 대표 [이정표 #1-8]). 런웨이·앞줄 자리에 서 있던 이웃은 옆으로 비켜 둔다
+  people.forEach(n => { const q = n.av.group.position; if (n.home && !n.fixed && onRw(q.x, q.z)) { q.x = (q.x < 0 ? -1 : 1) * 4.4; n.tgt = null; n.wait = 1 + Math.random() * 2; } });
 }
+function onRw(x, z) { const s = W.stage; if (!s) return false; return (Math.abs(x) < 3.7 && z > s.z0 - 0.6 && z < s.z1) || (x > s.back.x0 - 0.3 && x < s.back.x1 + 0.3 && z > s.back.z0 - 0.3 && z < s.back.z1); }   // 런웨이 + 앞줄 의자 + 무대
 function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); if (Object.values(S.worn).some(id => id && S.mine.has(id))) X.hit('runway'); else if (X.on) toast('내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
   const C = COVERS[coverPick()], t0 = performance.now();
   Promise.all([coverReady(C), runNo(C.k)]).then(([, no]) => setTimeout(() => { let url = ''; try { url = coverShot(a.hearts, C, no); } catch (e) {} if (url) Click.go(); setTimeout(() => {
@@ -580,12 +582,13 @@ function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머�
 }
 function stepNpc(n, dt) {
   stepCard(n, dt);
-  const g = n.av.group; if (n.fixed) { if (n.area === S.area && !n.staff && !n.mq && !n.gala) { n.sayT -= dt; if (n.sayT < 0) { n.sayT = 14 + Math.random() * 16; if (n !== author && Math.random() < 0.5) n.av.say(['한 단만 더…', '여기 무늬 예쁘다', '코 수 세는 중 🧶', '실 색 고민돼요'][Math.floor(Math.random() * 4)], 3.5); } } n.av.update(dt); return; }
+  const g = n.av.group; if (n.fixed) { if (n.gala && S.auto && S.auto.t > 0.7 && Math.random() < dt * 1.5) { heart(g.position.x, 1.6, g.position.z, 0.8); S.auto.hearts++; }   // 앞줄에 앉은 손님이 자리에서 하트
+    if (n.area === S.area && !n.staff && !n.mq && !n.gala) { n.sayT -= dt; if (n.sayT < 0) { n.sayT = 14 + Math.random() * 16; if (n !== author && Math.random() < 0.5) n.av.say(['한 단만 더…', '여기 무늬 예쁘다', '코 수 세는 중 🧶', '실 색 고민돼요'][Math.floor(Math.random() * 4)], 3.5); } } n.av.update(dt); return; }
   const tgt = n.rw || n.tgt;
-  if (n.wait > 0 && !n.rw) { n.wait -= dt; n.av.mode = 'idle'; if (n.wait <= 0 && n !== S.focus) { if (n.st) { const s = n.st, t = (n.stI++ % 2) ? 27 + Math.random() * 10 : 68 + Math.random() * 16, l = (Math.random() - 0.5) * 4.4; n.tgt = [s.dx * t + s.rx * l, s.dz * t + s.rz * l]; } else for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, r = 2 + Math.random() * 6, x = n.home[0] + Math.sin(a) * r, z = n.home[1] + Math.cos(a) * r; if (!blocked(x, z, 'city') && Math.hypot(x, z) < 20) { n.tgt = [x, z]; break; } } } }
+  if (n.wait > 0 && !n.rw) { n.wait -= dt; n.av.mode = 'idle'; if (n.wait <= 0 && n !== S.focus) { if (n.st) { const s = n.st, t = (n.stI++ % 2) ? 27 + Math.random() * 10 : 68 + Math.random() * 16, l = (Math.random() - 0.5) * 4.4; n.tgt = [s.dx * t + s.rx * l, s.dz * t + s.rz * l]; } else for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, r = 2 + Math.random() * 6, x = n.home[0] + Math.sin(a) * r, z = n.home[1] + Math.cos(a) * r; if (!blocked(x, z, 'city') && Math.hypot(x, z) < 20 && !onRw(x, z)) { n.tgt = [x, z]; break; } } } }
   else if (tgt) { const dx = tgt[0] - g.position.x, dz = tgt[1] - g.position.z, d = Math.hypot(dx, dz), sp = n.rw ? 3 : 1.25;
     if (d < 0.25) { if (n.rw) { n.av.mode = 'idle'; g.rotation.y = angLerp(g.rotation.y, Math.atan2(-g.position.x, player.group.position.z - g.position.z), 0.1); } else { n.tgt = null; n.wait = 2 + Math.random() * 5; } }
-    else { const nx = g.position.x + dx / d * sp * dt, nz = g.position.z + dz / d * sp * dt; if (!n.rw && blocked(nx, nz, 'city')) { n.tgt = null; n.wait = 0.6; } else { g.position.x = nx; g.position.z = nz; g.rotation.y = angLerp(g.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-dt * 8)); n.av.mode = 'walk'; n.av.speed = sp; } } }
+    else { const nx = g.position.x + dx / d * sp * dt, nz = g.position.z + dz / d * sp * dt; if (!n.rw && (blocked(nx, nz, 'city') || (onRw(nx, nz) && !onRw(g.position.x, g.position.z)))) { n.tgt = null; n.wait = 0.6; } else { g.position.x = nx; g.position.z = nz; g.rotation.y = angLerp(g.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-dt * 8)); n.av.mode = 'walk'; n.av.speed = sp; } } }
   else n.wait = 1;
   n.sayT -= dt; if (n.sayT < 0 && !n.rw) { n.sayT = 12 + Math.random() * 18; if (S.area === 'city' && g.position.distanceTo(player.group.position) < 13) n.av.say(n.lines[Math.floor(Math.random() * n.lines.length)], 4); }
   if (n.rw && S.auto && Math.random() < dt * 0.9) { heart(g.position.x, 1.9, g.position.z, 0.8); S.auto.hearts++; }
