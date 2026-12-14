@@ -45,7 +45,7 @@ const inv = async where => { const r = await ev(() => { const K = window.KN_XMAS
   return bad; }); ok('늘 맞아야 하는 것 (' + where + ')', r.length === 0, r.join(' · ')); };
 const run = async (n, name, f) => { if (only && !only.includes(n)) return; story = `이야기 ${n}`; await fresh(); errs = []; console.log(`\n■ 이야기 ${n} · ${name}`); try { await f(); } catch (e) { ok('끝까지 돌았는지', false, String(e && e.message || e).slice(0, 300)); } ok('화면 오류 없음', errs.length === 0, [...new Set(errs)].join(' / ').slice(0, 500)); };
 
-await run(1, '처음 온 구경꾼: 둘러보고 → 이웃 옷 입어 보고 → 인사 → 사진 올리기', async () => {
+await run(1, '처음 온 구경꾼: 둘러보고 → 이웃 옷 입어 보고 → 인사 → 사진 올리기(미션 아님)', async () => {
   await go('?ev=reset#go');
   await ev(() => document.getElementById('bEv').click()); await w(300); ok('이벤트 창', /크리스마스 이벤트/.test(await title()));
   for (const t of ['item', 'coupon', 'info', 'stamp']) { await clickX('tab:' + t); await w(150); } ok('탭 네 개', /하루에 하나/.test(await body())); await closeS();
@@ -54,9 +54,9 @@ await run(1, '처음 온 구경꾼: 둘러보고 → 이웃 옷 입어 보고 �
   await ev(id => window.__town.openNpc(window.__town.people.find(n => n.id === id)), n.id); await w(300); await clickA('hi'); await w(1400);
   let s = await st(); ok('인사는 미션이 아님 → 스탬프 없음', s.stamps === 0, JSON.stringify(s.byDay));
   await ev(() => document.getElementById('bShot').click()); await w(900); ok('찰칵 창', /찰칵/.test(await title())); ok('올리기 버튼', await clickX('post')); await w(300); ok('글 미리 보기 → 올리기', await clickX('postok')); await w(300);
-  s = await st(); ok('사진 올리기 → 스탬프 1', s.stamps === 1 && s.byDay[0].done.includes('shot'), await toastT());
+  s = await st(); ok('사진 올리기는 미션이 아님 → 스탬프 없음', s.stamps === 0, await toastT());   // 스샷 인증은 뺌(2026-12-14 대표 [이정표 #1-18])
   await ev(() => document.getElementById('bTryOff').click()); await w(200);
-  await evOpen('stamp'); await w(200); ok('오늘 한 미션 한 개에 체크', await ev(() => document.querySelectorAll('#sheet .xm.ok').length) === 1); await closeS(); await inv('끝');
+  await evOpen('stamp'); await w(200); ok('미션 5개 · 체크 없음', await ev(() => document.querySelectorAll('#sheet .xm').length === 5 && document.querySelectorAll('#sheet .xm.ok').length === 0)); await closeS(); await inv('끝');
 });
 
 await run(2, '함뜨 카페에 갔다가 → 거리로 나와 → 런웨이', async () => {
@@ -119,14 +119,14 @@ await run(5, '산타와 가위바위보를 하던 중에 단체 사진 시각이
 await run(6, '닷새 개근: 날마다 다른 미션 → 완주 → 루돌프와 카페로', async () => {
   await go('?ev=reset#go');
   await tp(0, 6); await actIs(/칭찬쪽지/); await doAct(); await w(300); await ev(() => { document.getElementById('xwish').value = '모두 따뜻한 겨울'; }); await clickX('wish'); await w(400); ok('1일 칭찬쪽지', (await st()).stamps === 1);
-  await nextDay(); await ev(() => document.getElementById('bCloset').click()); await w(400); await ev(() => { [...document.querySelectorAll('#sheet .cell[data-a="wear"]')].find(c => !c.classList.contains('on')).click(); }); await w(400); await closeS(); ok('2일 옷장', (await st()).stamps === 2);
+  await nextDay(); await ev(() => document.getElementById('bCloset').click()); await w(400); await ev(() => { [...document.querySelectorAll('#sheet .cell[data-a="wear"]')].find(c => !c.classList.contains('on')).click(); }); await w(400); await closeS(); ok('2일 옷장 입기는 미션 아님', (await st()).stamps === 1); await ev(() => window.KN_XMAS.api.hit('collect')); await w(300); ok('2일 아이템 다 모으기', (await st()).stamps === 2);
   await evOpen('stamp'); await w(200); await clickX('slot'); await w(4500); await nextDay(); ok('타임 중에 날이 바뀌면 타임이 끝남', await ev(() => !window.KN_XMAS.api.snow() && !window.KN_XMAS.santa.group.visible));
-  await evOpen('stamp'); await w(200); await clickX('invite'); await w(300); await closeS(); ok('3일 초대', (await st()).stamps === 3);
+  await ev(() => window.KN_XMAS.api.hit('runway')); await w(300); ok('3일 런웨이', (await st()).stamps === 3);
   await nextDay(); const n = await npc(); await tp(n.x + 1.2, n.z + 1.2); await w(600); await ev(() => document.querySelector('.em[data-e="wave"]').click()); await w(400); await p.focus('#chatI'); await p.keyboard.type('목도리 예뻐요'); await p.keyboard.press('Enter'); await w(500); ok('4일 인사는 미션 아님', (await st()).stamps === 3); await ev(() => window.KN_XMAS.api.hit('wish')); await w(300); ok('4일 칭찬쪽지', (await st()).stamps === 4, JSON.stringify((await st()).byDay[3]));
   await nextDay(); await ev(id => window.__town.openNpc(window.__town.people.find(n => n.id === id)), n.id); await w(300); await clickA('befriend'); await w(600); await evOpen('stamp'); await w(2300);
   let s = await st(); ok('5일 뜨친 → 스탬프 5', s.stamps === 5); ok('완주 창이 뜸(다른 창을 보고 있어도 놓치지 않음)', await until(async () => /완주/.test(await title()) || (await st()).complete, 8), await title()); await w(2500); await closeS(); await w(300); await closeS();
   s = await st(); ok('완주 선물: 쿠폰 1장 · 루돌프', s.complete && s.coupons.filter(c => c.from === '완주 선물').length === 1 && await ev(() => window.KN_XMAS.pet.visible));
-  await evOpen('stamp'); await w(200); await clickX('invite'); await w(300); s = await st(); ok('완주 뒤에는 스탬프가 더 늘지 않음', s.stamps === 5 && s.coupons.filter(c => c.from === '완주 선물').length === 1); await closeS();
+  await evOpen('stamp'); await w(200); await ev(() => window.KN_XMAS.api.hit('runway')); await w(300); s = await st(); ok('완주 뒤에는 스탬프가 더 늘지 않음', s.stamps === 5 && s.coupons.filter(c => c.from === '완주 선물').length === 1); await closeS();
   await ev(() => window.__town.enter('cafe')); await until(async () => (await area()) === 'cafe', 10); await w(2500);
   ok('루돌프가 카페까지 따라옴', await ev(() => { const K = window.KN_XMAS; return K.pet.position.distanceTo(K.player.group.position) < 3; }), await ev(() => window.KN_XMAS.pet.position.distanceTo(window.KN_XMAS.player.group.position).toFixed(1)));
   await ev(() => document.querySelector('.em[data-e="jump"]').click()); await w(900); await inv('끝');
@@ -135,12 +135,12 @@ await run(6, '닷새 개근: 날마다 다른 미션 → 완주 → 루돌프와
 await run(7, '늦게 온 사람: 12월 26일에 처음 와서 보충 기간에 완주', async () => {
   await go('?ev=reset&evday=5#go'); await evOpen('stamp'); await w(200); ok('보충 기간 안내', /보충 기간/.test(await body()));
   const hit = ids => ev(ids => ids.forEach(i => window.KN_XMAS.api.hit(i)), ids);
-  await clickX('invite'); await w(200); await closeS(); await hit(['wish', 'shot']); let s = await st(); ok('26일 2개', s.stamps === 2, 's=' + s.stamps);
-  await nextDay(); await hit(['closet', 'runway', 'wish']); s = await st(); ok('27일 2개(합 4)', s.stamps === 4, 's=' + s.stamps);
+  await closeS(); await hit(['shot', 'closet', 'invite']); let s = await st(); ok('뺀 미션은 세지 않음', s.stamps === 0, 's=' + s.stamps); await hit(['wish', 'friend']); s = await st(); ok('26일 2개', s.stamps === 2, 's=' + s.stamps);
+  await nextDay(); await hit(['collect', 'runway', 'wish']); s = await st(); ok('27일 2개(합 4)', s.stamps === 4, 's=' + s.stamps);
   await nextDay(); await hit(['friend']); await w(2300); s = await st(); ok('28일 1개 → 완주', s.stamps === 5 && s.complete, 's=' + s.stamps); await closeS();
   await nextDay(); await hit(['knit', 'knit']); s = await st(); ok('29일 함뜨를 해도 5개 그대로', s.stamps === 5);
   await evOpen('stamp'); await w(200); ok('완주 표시', /완주했어요/.test(await body())); await closeS();
-  await go('?ev=reset&evday=7#go'); await hit(['wish', 'shot', 'closet']); s = await st(); ok('28일 하루만 와서는 2개까지', s.stamps === 2);
+  await go('?ev=reset&evday=7#go'); await hit(['wish', 'runway', 'collect']); s = await st(); ok('28일 하루만 와서는 2개까지', s.stamps === 2);
   await nextDay(); await hit(['wish']); await hit(['knit']); await nextDay(); await hit(['knit']); await nextDay(); await hit(['knit']); s = await st(); ok('29~31일은 함뜨로만 하루 1개(합 5 → 완주)', s.stamps === 5, 's=' + s.stamps); await w(2300); await closeS();
   await nextDay(); await evOpen('stamp'); await w(200); ok('1월 1일: 끝났어요 + 발표일', /끝났어요|완주했어요/.test(await body())); await closeS(); await inv('끝');
 });
