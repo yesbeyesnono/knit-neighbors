@@ -667,7 +667,7 @@ function stepNpc(n, dt) {
 }
 // 크리스마스 이벤트 시안(js/xmas.js) — 파일이 없거나 꺼져 있으면 아무 일도 하지 않는다
 let X = { on: false, hit() {}, seat() {}, knit() {}, wave() {}, chat() {}, act() { return null; }, step() {}, snow() { return true; }, light() { return 1; }, region() {} };
-try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, sky, stars, regions: REGIONS, spin: spinShow, pickables }) || X; } catch (e) { console.warn('[xmas]', e); }
+try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, sky, stars, regions: REGIONS, spin: spinShow, pickables, cam }) || X; } catch (e) { console.warn('[xmas]', e); }
 function frame() {
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임
@@ -675,7 +675,7 @@ function frame() {
   const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; }
   if (S.auto) { const a = S.auto, t = a.pts[a.i], dx = t[0] - p.x, dz = t[1] - p.z, d = Math.hypot(dx, dz); a.t += dt; if (a.t < 0.7) { player.mode = 'idle'; } else if (d < 0.15) { if (++a.i >= a.pts.length) runwayEnd(); } else { p.x += dx / d * 2.3 * dt; p.z += dz / d * 2.3 * dt; player.face = Math.atan2(dx, dz); player.mode = 'walk'; player.speed = 2.3; } }
   else if (S.seat) { if (il > 0.5 && !S.lock) standUp(); }
-  else if (il > 0.08 && !S.lock) { const fx_ = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), dx = fx_ * iy + rx * ix, dz = fz * iy + rz * ix, sp = 4.4 * Math.min(1, il);
+  else if (il > 0.08 && !S.lock && !cam.show) { const fx_ = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), dx = fx_ * iy + rx * ix, dz = fz * iy + rz * ix, sp = 4.4 * Math.min(1, il);
     const nx = p.x + dx * sp * dt, nz = p.z + dz * sp * dt; if (!blocked(nx, p.z, S.area)) p.x = nx; if (!blocked(p.x, nz, S.area)) p.z = nz; player.face = Math.atan2(dx, dz); player.mode = 'walk'; player.speed = sp; }
   else if (!S.seat) player.mode = 'idle';
   if (!S.seat) { const gy = S.area === 'city' ? W.heightAt(p.x, p.z) : 0; if (vy !== 0 || jumpY > 0) { vy -= 16 * dt; jumpY += vy * dt; if (jumpY <= 0) { jumpY = 0; vy = 0; } } S.gy = (S.gy || 0) + (gy - (S.gy || 0)) * Math.min(1, dt * 12); p.y = S.gy + jumpY; }
@@ -688,12 +688,14 @@ function frame() {
   // 카메라
   const inn = S.area !== 'city'; if (inn) { cam.ty = Math.max(-0.75, Math.min(0.75, cam.ty)); }
   // 산타 마을 바깥에서는 시선을 높인다(2026-12-14 대표 [이정표 #1-12] — 트리 꼭대기·하늘이 보이게): 평소에도 조금 위를 보고, 화면을 더 끌어내리면 고개를 들어 하늘까지 본다
-  const xsU = S.xmas && !inn && !S.seat && !S.closet && !S.auto;
+  const xsU = S.xmas && !inn && !S.seat && !S.closet && !S.auto && !cam.show;
   cam.tp = Math.max(xsU ? -0.45 : 0.1, Math.min(1.2, cam.tp)); cam.td = Math.max(3.2, Math.min(inn ? 11 : 17, cam.td));
-  if (S.intro > 0) S.intro -= dt; const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
+  if (S.intro > 0) S.intro -= dt; // cam.show: 잠깐 다른 곳(내 집 장식이 달리는 문 앞 등)을 비춘다 — 그동안은 천천히 옮겨 가고 걷지 않는다(2026-12-14 [이정표 #1-19])
+  if (cam.show) cam.sv = cam.show; cam.sb = (cam.sb || 0) + ((cam.show ? 1 : 0) - (cam.sb || 0)) * (1 - Math.exp(-dt * 2.6)); if (!cam.show && cam.sb < 0.002) cam.sb = 0;
+  const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : cam.show || cam.sb > 0.02 ? 2.6 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
   cam.lu = (cam.lu || 0) + ((xsU ? 0.26 + Math.max(0, 0.06 - cam.pitch) * 1.2 : 0) - (cam.lu || 0)) * k; const pc = Math.max(0.06, cam.pitch);
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
-  v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); camera.position.set(v3.x + Math.sin(cam.yaw) * Math.cos(pc) * cam.dist, v3.y + Math.sin(pc) * cam.dist, v3.z + Math.cos(cam.yaw) * Math.cos(pc) * cam.dist); camera.lookAt(v3.x, v3.y + Math.sin(pc) * cam.dist + Math.cos(pc) * cam.dist * Math.tan(cam.lu - pc), v3.z);
+  v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); camera.position.set(v3.x + Math.sin(cam.yaw) * Math.cos(pc) * cam.dist, v3.y + Math.sin(pc) * cam.dist, v3.z + Math.cos(cam.yaw) * Math.cos(pc) * cam.dist); camera.lookAt(v3.x, v3.y + Math.sin(pc) * cam.dist + Math.cos(pc) * cam.dist * Math.tan(cam.lu - pc), v3.z);
   fadeStep(dt, inn);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   if (snowP.visible) { snowP.visible = !inn && X.snow(); const a = snowP.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += 34; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.6 + i) * dt * 0.25); } a.needsUpdate = true; snowP.position.set(camera.position.x, 0, camera.position.z); } else if (S.xmas && !inn && X.snow()) snowP.visible = true;

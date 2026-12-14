@@ -46,7 +46,7 @@ await closeS();
 
 // ── 선물박스: 다섯 번 중 두 번(2026-12-14 대표)
 const got = [];
-for (let i = 0; i < 6; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(1300); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
+for (let i = 0; i < 6; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(1300); /* 처음 받은 내 집 장식은 문 앞에 달리는 모습을 본 뒤 창이 뜬다([이정표 #1-19]) */ for (let j = 0; i < 3 && j < 20 && !/획득|하나 더|빈 상자/.test(await title()); j++) await w(300); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
 s = await st(); const nItems = Object.values(s.items).reduce((a, n) => a + n, 0);
 ok('선물박스 5번 · 당첨 2번', s.box[0].n === 5 && nItems === 2, got.join(' | '));
 ok('여섯 번째는 막힘', /5번 다/.test(got[5]), got[5]);
@@ -77,7 +77,7 @@ ok('이웃 창 열림', !!(await title()), await title());
 await ev(() => document.querySelector('#sheet [data-a="befriend"]').click()); await w(2700);
 s = await st(); ok('뜨친이 되면 스탬프 5', s.stamps === 5 && s.byDay[4].done.includes('friend')); await w(2200);
 s = await st(); ok('완주 선물', s.complete && s.coupons.some(c => c.from === '완주 선물') && /완주/.test(await title()), await title());
-ok('아기 루돌프 · 미니 트리(벽난로는 아님)', await ev(() => { const K = window.KN_XMAS; return K.pet.visible && K.hp.tree.visible && !K.hp.fire.visible; }));
+ok('완주에는 쿠폰만(친구·미니 트리 없음)', await ev(() => { const K = window.KN_XMAS; return !K.pet.visible && !K.hp.tree.visible && !K.hp.fire.visible; }));
 await closeS();
 // 뜨친에게 선물 → 답례
 await ev(() => { const K = window.KN_XMAS; K.st.items.hat = 2; K.api.open('item'); }); await w(300);
@@ -94,14 +94,14 @@ ok('눈 · 불 · 산타', await ev(() => { const K = window.KN_XMAS; return K.a
 for (let i = 0; i < 30 && !(await ev(() => window.KN_XMAS.sp.g.visible && window.KN_XMAS.api.snow())); i++) await w(400);
 const spp = await ev(() => ({ x: window.KN_XMAS.sp.x, z: window.KN_XMAS.sp.z, v: window.KN_XMAS.sp.g.visible })); await tp(spp.x, spp.z + 0.7);
 ok('금빛 선물박스', spp.v && /금빛/.test(await actIs(/금빛/)), 'act=' + (await act()) + ' ' + await ev(() => { const K = window.KN_XMAS, T = window.__town, p = K.player.group.position; return JSON.stringify({ v: K.sp.g.visible, sp: [K.sp.x, K.sp.z], p: [p.x, p.z], auto: !!T.S.auto, seat: !!T.S.seat, area: T.S.area, snow: K.api.snow(), bsp: K.st.box[K.st.day], sheet: document.getElementById('sheetWrap').className, actTxt: document.getElementById('act').textContent, xact: String((K.api.act(p) || {}).label) }); })); await ev(() => document.getElementById('act').click()); await w(1300);
-ok('산타 망토', (await st()).items.cape === 1, await title()); await closeS();
+ok('금빛 선물: 함께 다니는 친구', await (async () => { const t = await st(); return !!t.pet && t.items[t.pet] === 1; })(), await title()); await closeS();
 const sa = await ev(() => { const s = window.KN_XMAS.santa.group.position; return { x: s.x, z: s.z }; }); await tp(sa.x * 0.9, sa.z * 0.9);
 ok('산타 버튼', /가위바위보/.test(await actIs(/가위바위보/)), await act()); const res = [];
 for (let i = 0; i < 3; i++) { await ev(() => document.getElementById('act').click()); await w(300); await clickV('rps:0'); await w(300); res.push(await title()); await closeS(); await w(200); }
 s = await st(); ok('세 판 중 한 번만 이김', res.filter(t => /이겼어요!/.test(t)).length === 1 && s.santa[4].n === 3, res.join(' | '));
 await ev(() => document.getElementById('act').click()); await w(300); ok('네 번째 판은 없음', !/가위바위보/.test(await title()), await title());
-await tp(1.5, 6.5); let shot = ''; for (let i = 0; i < 40; i++) { shot = await title(); if (/단체 사진/.test(shot)) break; await w(1000); }
-ok('트리 앞 단체 사진', /단체 사진/.test(shot), shot); await closeS();
+/* 트리 앞 단체 사진은 뺌(2026-12-14 [이정표 #1-24]) */ await tp(1.5, 6.5); let shot = ''; for (let i = 0; i < 30; i++) { shot = await title(); if (/단체 사진/.test(shot)) break; await w(1000); }
+ok('트리 앞 단체 사진이 뜨지 않음', !/단체 사진/.test(shot), shot);
 // 쿠폰 쓰기 · 다시 쓰고 싶은지
 await ev(() => window.KN_XMAS.api.open('coupon')); await w(200); ok('쿠폰 사용', await clickV('use:0')); await w(200); ok('다시 쓰고 싶은지 묻기', await clickV('again:')); await w(200);
 s = await st(); ok('사용·의향 기록', s.coupons[0].used && Object.keys(s.m.again).length === 1, JSON.stringify(s.m.again));
