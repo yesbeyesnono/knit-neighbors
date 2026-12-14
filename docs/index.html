@@ -428,7 +428,7 @@ nav button[data-v="plus"] svg{stroke-width:2.2}
 .solvedchip{font-size:.7rem;padding:1px 7px}
 .rpost .acts button.on2{color:var(--color-primary);font-weight:700}
 /* 채팅 입력창 (카카오톡식): + 사진 · 알약 입력 · 전송, 홈 인디케이터 위 여백 */
-#v-room .compose.kk{display:flex;align-items:center;gap:8px;padding:8px 10px max(8px, env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
+#v-room .compose.kk{display:flex;align-items:center;gap:8px;padding:10px 12px max(10px, env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
 #v-room .kkplus{width:38px;height:38px;border-radius:50%;background:var(--bg2);border:0;display:grid;place-items:center;flex:none;color:var(--ink);cursor:pointer;padding:0}
 #v-room .kkplus svg{width:22px;height:22px}
 #v-room .kkbox{flex:1;display:flex;align-items:flex-end;background:var(--bg2);border-radius:22px;padding:3px 3px 3px 14px;min-width:0}
@@ -1092,9 +1092,10 @@ body.kb #nav{display:none!important}
 #msgs .trow{display:flex;align-items:flex-end;gap:5px;max-width:86%;min-width:0;align-self:flex-start}#msgs .trow.me{align-self:flex-end;flex-direction:row-reverse}#msgs .trow .bub{max-width:none;min-width:0;align-self:auto}#msgs .trow .bub>time{display:none!important}#msgs .trow .bub.kdc{max-width:100%}
 #msgs .stm{flex:none;font-size:10px;white-space:nowrap;padding-bottom:2px;color:var(--color-text-muted);opacity:.8}
 #msgs .sday{align-self:center;font-size:10.5px;border-radius:99px;padding:3px 11px;margin:6px 0;background:rgba(34,54,42,.08);color:var(--color-text-muted)}
-#msgs .snew{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:10.5px;font-weight:700;color:var(--color-primary)}#msgs .snew:before,#msgs .snew:after{content:'';flex:1;height:6px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3q3-3 6 0t6 0' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center/12px 6px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3q3-3 6 0t6 0' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center/12px 6px}
-/* 카톡식 상대 줄(2026-12-14 [이정표 #9-1]) · 운영진 테(#9-3) */
-#msgs .orow{display:flex;gap:7px;align-items:flex-start;min-width:0}#msgs .orow .scol{max-width:80%}#msgs .orow.cont{margin-top:-4px}#msgs .orow .bub{max-width:none;min-width:0;align-self:auto}#msgs .orow .bub>time{display:none!important}#msgs .orow .bub.kdc{max-width:100%}#msgs .oav{flex:none;width:36px;height:36px;border-radius:14px;padding:0;border:0;overflow:hidden;display:grid;place-items:center;background:var(--color-primary-light);color:var(--color-primary);cursor:pointer}#msgs .oav img{width:100%;height:100%;object-fit:cover;display:block}#msgs .oav svg{width:20px;height:20px}#msgs .oav.sp{visibility:hidden;cursor:default}#msgs .oav.staff{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--color-primary);margin:4px 4px 0}#msgs .snm em.stf{background:var(--color-primary);color:#fff}#v-room.cthd #msgs .oav.staff{box-shadow:0 0 0 2px #22384A,0 0 0 4px #CFE3D2}
+#msgs .snew{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:10.5px;font-weight:700;color:var(--color-primary)}#msgs .snew:before,#msgs .snew:after{content:'';flex:1;height:6px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3q3-3 6 0t6 0' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center/12px 6px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3q3-3 6 0t6 0' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center/12px 6px}
+/* 카톡식 상대 줄(2026-12-14 [이정표 #9-1]) · 운영진 테(#9-3) · 간격(#9-4: 말풍선 사이 6px, 다른 분으로 바뀌면 16px) */
+#v-room #msgs{gap:6px;padding:14px 14px 18px}#msgs .orow:not(.ss),#msgs .trow:not(.ss){margin-top:10px}#msgs .sday+.orow,#msgs .sday+.trow,#msgs .snew+.orow,#msgs .snew+.trow{margin-top:2px}#msgs .orow .scol{gap:5px}#msgs .orow .sln,#msgs .trow{gap:6px}#msgs .sday{margin:10px 0 4px}
+#msgs .orow{display:flex;gap:7px;align-items:flex-start;min-width:0}#msgs .orow .scol{max-width:80%}#msgs .orow .bub{max-width:none;min-width:0;align-self:auto}#msgs .orow .bub>time{display:none!important}#msgs .orow .bub.kdc{max-width:100%}#msgs .oav{flex:none;width:36px;height:36px;border-radius:14px;padding:0;border:0;overflow:hidden;display:grid;place-items:center;background:var(--color-primary-light);color:var(--color-primary);cursor:pointer}#msgs .oav img{width:100%;height:100%;object-fit:cover;display:block}#msgs .oav svg{width:20px;height:20px}#msgs .oav.sp{visibility:hidden;cursor:default}#msgs .oav.staff{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--color-primary);margin:4px 4px 0}#msgs .snm em.stf{background:var(--color-primary);color:#fff}#v-room.cthd #msgs .oav.staff{box-shadow:0 0 0 2px #22384A,0 0 0 4px #CFE3D2}
 #msgs .swait{display:flex;align-items:center;gap:9px;font-size:12.5px!important;color:var(--color-text-muted)}
 .sdots{display:inline-flex;gap:4px}.sdots i{width:7px;height:7px;border-radius:50%;background:var(--color-primary);opacity:.35;animation:sdot 1.2s infinite}.sdots i:nth-child(2){animation-delay:.2s}.sdots i:nth-child(3){animation-delay:.4s}
 @keyframes sdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
@@ -4165,7 +4166,7 @@ function appendMsg(m){
   const box=$('#msgs'), d=new Date(m.created_at||Date.now()), day=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
   if(day!==supDay){ supDay=day; chatPrev=null; const dl=document.createElement('div'); dl.className='sday'; dl.textContent=day; box.appendChild(dl); }
   const tmTxt=d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}), uid=m.sender_id;
-  const cont = !!(chatPrev && chatPrev.sid===uid && chatPrev.tm===tmTxt && chatPrev.row===box.lastElementChild);
+  const same = !!(chatPrev && chatPrev.sid===uid && chatPrev.row===box.lastElementChild), cont = same && chatPrev.tm===tmTxt;   // same: 바로 앞 줄과 같은 분(간격 좁게, #9-4)
   if(cont) chatPrev.row.querySelector('.stm')?.remove();
   let row;
   if(mine){ row=document.createElement('div'); row.className='trow me'; row.appendChild(el); }
@@ -4175,6 +4176,7 @@ function appendMsg(m){
     row.innerHTML = (cont?`<div class="oav sp${staff?' staff':''}"></div>`:chatAva(uid))+`<div class="scol">${grp&&!cont?`<div class="snm">${uid===SUPPORT_ID?(m.by_ai?'지기 AI':'뜨개동네 지기'):esc(nameOf(uid))}${staff?'<em class="stf">운영진</em>':''}</div>`:''}<div class="sln"></div></div>`;
     row.querySelector('.sln').appendChild(el);
   }
+  if(same) row.classList.add('ss');
   const tm=document.createElement('time'); tm.className='stm'; tm.textContent=tmTxt; (row.querySelector('.sln')||row).appendChild(tm); box.appendChild(row);
   chatPrev={ sid:uid, tm:tmTxt, row };
 }
