@@ -56,7 +56,7 @@ await nextDay();
 await ev(() => document.getElementById('bCloset').click()); await w(400);
 await ev(() => { const c = [...document.querySelectorAll('#sheet .cell[data-a="wear"]')].find(c => !c.classList.contains('on')); c.click(); }); await w(400);
 s = await st(); ok('옷장에서 내 작품 입기는 스탬프 없음', s.stamps === 1, JSON.stringify(s.byDay[1])); await closeS();
-await ev(() => window.KN_XMAS.api.hit('friend')); await w(300); s = await st(); ok('뜨친 → 스탬프 2', s.stamps === 2 && s.byDay[1].done.includes('friend'), JSON.stringify(s.byDay[1]));
+await ev(() => window.KN_XMAS.api.hit('friend', 1)); await w(300); s = await st(); ok('뜨친 → 스탬프 2', s.stamps === 2 && s.byDay[1].done.includes('friend'), JSON.stringify(s.byDay[1]));
 
 // ── 3일째: 런웨이
 await nextDay(); await tp(0, 15); ok('런웨이 버튼', /런웨이/.test(await actIs(/런웨이/)), await act());
@@ -74,7 +74,7 @@ await fresh();
 // ── 5일째: 뜨친 → 완주
 await p.goto('about:blank'); await go('?ev=1&evday=4&fr=1#go'); await w(300);
 ok('이웃 창 열림', !!(await title()), await title());
-await ev(() => document.querySelector('#sheet [data-a="befriend"]').click()); await w(2700);
+await ev(() => window.KN_XMAS.api.hit('friend', 1)); await w(500);   // 뜨친 맺기는 서버가 알려 준 날만([이정표 #1-40]) — 시험은 서버 대신 직접
 s = await st(); ok('뜨친이 되면 스탬프 5', s.stamps === 5 && s.byDay[4].done.includes('friend')); await w(2200);
 s = await st(); ok('완주 선물', s.complete && s.coupons.some(c => c.from === '완주 선물') && /완주/.test(await title()), await title());
 ok('완주에는 쿠폰만(친구·미니 트리 없음)', await ev(() => { const K = window.KN_XMAS; return !K.pet.visible && !K.hp.tree.visible && !K.hp.fire.visible; }));
@@ -112,7 +112,7 @@ await clickV('slot'); await w(300); ok('크리스마스 타임 끝', await ev(()
 await fresh();
 // ── 보충 기간(하루 2개) · 함뜨만 · 끝난 뒤
 await p.goto('about:blank'); await go('?ev=reset&evday=5#go');
-await ev(() => { const a = window.KN_XMAS.api; a.hit('wish'); a.hit('friend'); a.hit('runway'); }); await w(200);
+await ev(() => { const a = window.KN_XMAS.api; a.hit('wish'); a.hit('friend', 1); a.hit('runway'); }); await w(200);
 s = await st(); ok('보충 기간: 하루 2개까지', s.stamps === 2, 'stamps=' + s.stamps);
 await p.goto('about:blank'); await go('?ev=1&evday=8#go'); await ev(() => window.KN_XMAS.api.hit('wish')); s = await st(); ok('12-29: 함뜨 말고는 스탬프 없음', s.stamps === 2);
 await ev(() => window.KN_XMAS.api.hit('knit')); s = await st(); ok('12-29: 함뜨는 스탬프', s.stamps === 3);

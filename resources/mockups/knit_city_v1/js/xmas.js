@@ -41,7 +41,7 @@ const GROUPS = [['wear', '선물박스 · 캐릭터 꾸미기'], ['room', '산�
 // 미션에서 '인사 나누기'는 뺌(2026-12-14 대표 [이정표 #1-13] — 다시 넣지 말 것). 옛 기록의 greet 는 fix 가 걸러 냄
 // 스샷 인증 · 내 작품 한 벌 골라 입기 · 친구 초대하기도 뺌(2026-12-14 대표 [이정표 #1-18] — 다시 넣지 말 것). 옛 기록의 shot·closet·invite 도 fix 가 걸러 냄. 옷장 열기와 런웨이의 '내 작품을 입고' 조건은 그대로
 const MISSIONS = [
-  ['friend', '뜨친 맺기', '이웃을 눌러 [뜨친 신청] — 상대가 받으면 인정'],
+  ['friend', '뜨친 맺기', '12월 21일부터 새로 맺은 뜨친 — 상대가 받은 날 인정 (탁자에서 이웃 이름을 눌러 [뜨친 신청])'],   // 서버가 확인(2026-12-14 대표 [이정표 #1-40] — 앱 어디서 맺어도, 기존 뜨친은 빼고, schema 228)
   ['wish', '트리에 칭찬쪽지', '큰 트리 앞에서 [칭찬쪽지 달기]'],
   ['runway', '런웨이', '내 작품을 입고 [런웨이 걷기] → 찍힌 표지를 [커뮤니티에 올리기]'],
   ['knit', '온라인 함뜨', '카페·공방 자리나 뜨친과의 함뜨 방에서 10분 함께 뜨기'],
@@ -174,20 +174,28 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     else { const m = MISSIONS.find(x => x[0] === k); toast(`${m[1]} · ${m[2].replace(/[\[\]]/g, '')}`); } });
 
   // ───────── 스탬프
-  const phase = () => st.day < CFG.mainDays ? 'main' : st.day < CFG.mainDays + CFG.makeupDays ? 'makeup' : st.day <= CFG.knitUntilDay ? 'knit' : 'end';
+  const phaseAt = d => d < CFG.mainDays ? 'main' : d < CFG.mainDays + CFG.makeupDays ? 'makeup' : d <= CFG.knitUntilDay ? 'knit' : 'end', phase = () => phaseAt(st.day);
   const today = () => (st.byDay[st.day] = st.byDay[st.day] || { got: 0, done: [] });
   const capOf = (ph, id) => ph === 'main' ? 1 : ph === 'makeup' ? CFG.makeupPerDay : ph === 'knit' && (!id || id === 'knit') ? 1 : 0;
   let stampNew = false; const SR = [-8, 6, -4, 9, -6];
   const stampRow = fresh => `<div class="xst">${Array.from({ length: CFG.stampNeed }, (_, i) => i < st.stamps ? `<i class="ok${fresh && i === st.stamps - 1 ? ' new' : ''}" style="--r:${SR[i % 5]}deg">${FX.stampSvg(i)}</i>` : `<i class="${i === st.stamps && phase() !== 'end' ? 'next' : ''}">${i + 1}</i>`).join('')}</div>`;
-  function hit(id) {
+  function hit(id, srvOk) {
     const ph = phase(); if (ph === 'end') return;   // 끝난 뒤에는 세지 않는다
     const mi = MISSIONS.find(m => m[0] === id); if (!mi) return;   // 없는 미션(뺀 것)은 세지 않는다
+    if (id === 'friend' && !srvOk) return;   // 뜨친 맺기는 서버 기록(xmas_friend_days)으로만 — 꾸민 이웃의 자동 수락으로는 세지 않는다([이정표 #1-40])
     const d = today(), first = !d.done.includes(id), name = mi[1];
     st.m.mission[id] = (st.m.mission[id] || 0) + 1; st.done[id] = (st.done[id] || 0) + 1; if (first) d.done.push(id); evLog('mission', { id, first: first ? 1 : 0 });
     if (st.stamps < CFG.stampNeed && d.got < capOf(ph, id)) { d.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id }); save(); badge(); burst(player.group.position, 10); FX.confetti(st.stamps >= CFG.stampNeed ? 140 : 70); amb.spark(player.group.position.x, player.group.position.y + 1.6, player.group.position.z, 40, ['#FFE27A', '#FFFFFF', '#FF8A7A'], 3.2, 1.1, 1.5, 1.5); banner(`스탬프 ${st.stamps}개째 · ${name}`, 4);
       if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
     else { save(); if (first && st.stamps < CFG.stampNeed) toast(ph === 'knit' ? `${name} 완료 · 지금은 온라인 함뜨만 스탬프가 돼요` : `${name} 완료 · 오늘 스탬프는 다 받았어요, 내일 또 만나요`); }
   }
+  // 서버가 '그날 새 뜨친이 맺어졌다'고 알려 준 날을 인정 — 오늘이면 보통 미션처럼, 지난날(마을에 없을 때 상대가 받은 날)이면 그날 칸에
+  function friendOn(dd) { if (dd === st.day) { hit('friend', 1); return; }
+    const ph = phaseAt(dd); if (ph === 'end' || dd > st.day) return;
+    const b = st.byDay[dd] = st.byDay[dd] || { got: 0, done: [] }; if (b.done.includes('friend')) return;
+    b.done.push('friend'); st.m.mission.friend = (st.m.mission.friend || 0) + 1; st.done.friend = (st.done.friend || 0) + 1; evLog('mission', { id: 'friend', first: 1, day: dd });
+    if (st.stamps < CFG.stampNeed && b.got < capOf(ph, 'friend')) { b.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id: 'friend' }); banner(`스탬프 ${st.stamps}개째 · 뜨친 맺기`, 4); if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
+    save(); badge(); }
   function complete() { st.complete = true; evLog('complete', {}); grantCoupon('knit30', '완주 선물'); save();   // 완주 선물은 함뜨 30분 연장 쿠폰 1장뿐([이정표 #1-26] — 5개를 모으면 이미 경품 추첨 기회가 있으니까)
     sheet('스탬프 5개 완주!', '완주한 분 모두에게 드리는 선물', `${stampRow(false)}<div class="xrew"><div class="ic">${FX.ICON.coupon}</div></div><div class="xw me"><b>함뜨 30분 연장 쿠폰 1장</b><small>${COUPON.knit30[1]}</small></div><p class="note">경품 추첨 결과는 <b>${CFG.announce}</b>에 지기 채팅으로 알려 드려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`); burst(player.group.position, 16); FX.confetti(160); const pp = player.group.position; amb.firework(pp.x, pp.y + 5, pp.z); amb.after(0.5, () => amb.firework(pp.x + 2, pp.y + 6.5, pp.z - 1)); }
 
@@ -593,7 +601,11 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     window.addEventListener('online', () => { evFlush(); if (st.at > evSy.at) evPush(); });
     setInterval(dayFix, 60000);
     if (evQ.length) evFlushT = setTimeout(evFlush, 5000);
-    dayFix(); evPull();
+    // 뜨친 맺기: 서버가 기록한 날(12-21 부터 새로 맺은 뜨친, 상대가 받은 날)만 — 들어올 때 · 돌아올 때 · 2분마다 묻는다([이정표 #1-40])
+    const evFriend = async () => { const ds = await rpcW('xmas_friend_days'); if (!Array.isArray(ds)) return; for (const dd of ds) if (dd >= 0 && dd <= st.day && !(st.byDay[dd] || { done: [] }).done.includes('friend')) friendOn(dd); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(evFriend, 3000); });
+    setInterval(() => { if (!document.hidden) evFriend(); }, 120000);
+    dayFix(); evPull().then(evFriend);
   }
   window.KN_XMAS = { api, get st() { return st; }, boxes, sp, santa, player, W, S, hp, pet, amb };   // 시안 확인용
   if (q.get('evtab')) setTimeout(() => open(q.get('evtab')), 400);

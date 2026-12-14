@@ -123,7 +123,7 @@ await run(6, '닷새 개근: 날마다 다른 미션 → 완주 → 루돌프와
   await evOpen('stamp'); await w(200); await clickX('slot'); await w(4500); await nextDay(); ok('타임 중에 날이 바뀌면 타임이 끝남', await ev(() => !window.KN_XMAS.api.snow() && !window.KN_XMAS.santa.group.visible));
   await ev(() => window.KN_XMAS.api.hit('runway')); await w(300); ok('3일 런웨이', (await st()).stamps === 3);
   await nextDay(); const n = await npc(); await tp(n.x + 1.2, n.z + 1.2); await w(600); await ev(() => document.querySelector('.em[data-e="wave"]').click()); await w(400); await p.focus('#chatI'); await p.keyboard.type('목도리 예뻐요'); await p.keyboard.press('Enter'); await w(500); ok('4일 인사는 미션 아님', (await st()).stamps === 3); await ev(() => window.KN_XMAS.api.hit('wish')); await w(300); ok('4일 칭찬쪽지', (await st()).stamps === 4, JSON.stringify((await st()).byDay[3]));
-  await nextDay(); await ev(id => window.__town.openNpc(window.__town.people.find(n => n.id === id)), n.id); await w(300); await clickA('befriend'); await w(600); await evOpen('stamp'); await w(2300);
+  await nextDay(); await ev(() => window.KN_XMAS.api.hit('friend', 1)); await w(600); await evOpen('stamp'); await w(2300);   // 뜨친 맺기는 서버가 알려 준 날만([이정표 #1-40])
   let s = await st(); ok('5일 뜨친 → 스탬프 5', s.stamps === 5); ok('완주 창이 뜸(다른 창을 보고 있어도 놓치지 않음)', await until(async () => /완주/.test(await title()) || (await st()).complete, 8), await title()); await w(2500); await closeS(); await w(300); await closeS();
   s = await st(); ok('완주 선물: 함뜨 30분 연장 쿠폰 1장', s.complete && s.coupons.filter(c => c.from === '완주 선물' && c.k === 'knit30').length === 1);
   await evOpen('stamp'); await w(200); await ev(() => window.KN_XMAS.api.hit('runway')); await w(300); s = await st(); ok('완주 뒤에는 스탬프가 더 늘지 않음', s.stamps === 5 && s.coupons.filter(c => c.from === '완주 선물').length === 1); await closeS();
@@ -134,7 +134,7 @@ await run(6, '닷새 개근: 날마다 다른 미션 → 완주 → 루돌프와
 
 await run(7, '늦게 온 사람: 12월 26일에 처음 와서 보충 기간에 완주', async () => {
   await go('?ev=reset&evday=5#go'); await evOpen('stamp'); await w(200); ok('보충 기간 안내', /보충 기간/.test(await body()));
-  const hit = ids => ev(ids => ids.forEach(i => window.KN_XMAS.api.hit(i)), ids);
+  const hit = ids => ev(ids => ids.forEach(i => window.KN_XMAS.api.hit(i, 1)), ids);
   await closeS(); await hit(['shot', 'closet', 'invite']); let s = await st(); ok('뺀 미션은 세지 않음', s.stamps === 0, 's=' + s.stamps); await hit(['wish', 'friend']); s = await st(); ok('26일 2개', s.stamps === 2, 's=' + s.stamps);
   await nextDay(); await hit(['collect', 'runway', 'wish']); s = await st(); ok('27일 2개(합 4)', s.stamps === 4, 's=' + s.stamps);
   await nextDay(); await hit(['friend']); await w(2300); s = await st(); ok('28일 1개 → 완주', s.stamps === 5 && s.complete, 's=' + s.stamps); await closeS();

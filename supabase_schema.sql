@@ -4846,3 +4846,83 @@ begin
 end $f$;
 revoke all on function public.town_seat_inv_state(uuid) from public, anon;
 grant execute on function public.town_seat_inv_state(uuid) to authenticated, service_role;
+
+-- 228. 크리스마스 이벤트 '뜨친 맺기' 미션은 12-21 부터 새로 맺은 뜨친만 (2026-12-14 대표 [이정표 #1-40] "그렇게 고쳐")
+--   · 상대가 받은 날(이벤트 몇째 날)로 인정 · 앱 어디서 맺어도(탁자 창·프로필·추천 뜨친 모두) · 서버가 확인
+--   · 이벤트 전부터 뜨친이던 두 사람은 빼고(지금 뜨친인 모든 짝을 day null 로 적어 둠 — 끊었다 다시 맺어도 세지 않음)
+--   · 한 짝은 처음 맺은 날 한 번만 · 테스트 계정과 실제 회원은 test_wall 이 뜨친 신청을 막으므로 섞이지 않음
+--   · 앱: 마을에 들어올 때 · 돌아올 때 · 2분마다 xmas_friend_days 를 묻고 그날 칸에 미션 표시. 꾸민 이웃의 자동 수락은 뺌
+--   · xmas_ev_put 은 뜨친 맺기를 한 날이 서버 기록에 없으면 받지 않음(why 'friend' → 앱은 서버 기록으로 돌아감)
+-- ============================================================
+create table if not exists public.xmas_friend_made (
+  a uuid not null references public.profiles(id) on delete cascade,
+  b uuid not null references public.profiles(id) on delete cascade,
+  day smallint,                                 -- 이벤트 몇째 날(0 = 12-21) · null = 이벤트 전에 이미 뜨친이던 두 사람
+  at timestamptz not null default now(),
+  primary key (a, b),
+  check (a < b)
+);
+create index if not exists xmas_friend_made_b on public.xmas_friend_made(b);
+alter table public.xmas_friend_made enable row level security;
+revoke all on public.xmas_friend_made from anon, authenticated;
+grant all on public.xmas_friend_made to service_role;
+
+-- 지금 뜨친인 두 사람은 모두 '이벤트 전'으로 적어 둔다(나중에 끊었다 다시 맺어도 세지 않음)
+insert into public.xmas_friend_made(a, b, day, at)
+select least(requester_id, addressee_id), greatest(requester_id, addressee_id), null, coalesce(responded_at, created_at)
+  from public.friendships where status = 'accepted' and requester_id <> addressee_id
+on conflict do nothing;
+
+-- 뜨친이 맺어지는 순간 기록: 이벤트 전이면 day null, 이벤트 중이면 그날. 처음 맺은 때만 남음(다시 맺어도 바뀌지 않음)
+create or replace function public._xf_made()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'accepted' and (tg_op = 'INSERT' or old.status is distinct from 'accepted') and new.requester_id <> new.addressee_id then
+    insert into xmas_friend_made(a, b, day) values (least(new.requester_id, new.addressee_id), greatest(new.requester_id, new.addressee_id), public._xe_day())
+    on conflict do nothing;
+  end if;
+  return null;
+exception when others then return null;   -- 기록이 안 돼도 뜨친 맺기는 그대로
+end $$;
+revoke all on function public._xf_made() from public, anon, authenticated;
+drop trigger if exists friendships_xmas_made on public.friendships;
+create trigger friendships_xmas_made after insert or update of status on public.friendships
+  for each row execute function public._xf_made();
+
+-- 내가 새 뜨친을 맺은 이벤트 날들
+create or replace function public.xmas_friend_days()
+returns int[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(distinct day::int order by day::int), '{}'::int[])
+    from xmas_friend_made where (a = auth.uid() or b = auth.uid()) and day is not null and auth.uid() is not null
+$$;
+revoke all on function public.xmas_friend_days() from public, anon;
+grant execute on function public.xmas_friend_days() to authenticated, service_role;
+
+-- 기록 올리기: 뜨친 맺기를 한 날은 서버 기록에 있어야 받음
+create or replace function public.xmas_ev_put(p_st jsonb, p_at bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r record; bad text; n int; k text; v jsonb; fd int[];
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if not public._xw_can() then return jsonb_build_object('ok', false, 'why', 'closed'); end if;
+  if p_st is null or pg_column_size(p_st) > 60000 then return jsonb_build_object('ok', false, 'why', 'size'); end if;
+  perform public._xe_fresh(me);
+  select * into r from xmas_ev where profile_id = me;
+  if found and r.at > coalesce(p_at, 0) then return jsonb_build_object('ok', false, 'why', 'old', 'st', nullif(r.st, '{}'::jsonb), 'at', r.at); end if;
+  bad := public._xe_bad(p_st);
+  if bad is null and public._xe_day() is not null then
+    select coalesce(array_agg(day::int), '{}') into fd from xmas_friend_made where (a = me or b = me) and day is not null;
+    for k, v in select * from jsonb_each(coalesce(p_st->'byDay', '{}'::jsonb)) loop
+      if jsonb_typeof(v->'done') = 'array' and (v->'done') ? 'friend' and not (k::int = any(fd)) then bad := 'friend'; exit; end if;
+    end loop;
+  end if;
+  if bad is not null then return jsonb_build_object('ok', false, 'why', bad, 'st', case when found then nullif(r.st, '{}'::jsonb) end, 'at', coalesce(r.at, 0)); end if;
+  n := least(5, greatest(0, coalesce((p_st->>'stamps')::int, 0)));
+  insert into xmas_ev(profile_id, st, at, stamps, complete_at, is_test)
+  values (me, p_st - 'wishes', p_at, n, case when n >= 5 then now() end, coalesce((select is_test from profiles where id = me), false))
+  on conflict (profile_id) do update set st = excluded.st, at = excluded.at, stamps = excluded.stamps,
+    complete_at = coalesce(xmas_ev.complete_at, excluded.complete_at), updated_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.xmas_ev_put(jsonb, bigint) from public, anon;
+grant execute on function public.xmas_ev_put(jsonb, bigint) to authenticated, service_role;

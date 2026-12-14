@@ -495,6 +495,8 @@ begin
   out := pg_temp.must_fail(out, 'xmas_ev_put(anon)', $q$select public.xmas_ev_put('{}', 1)$q$);
   out := pg_temp.must_fail(out, 'xmas_ev_log_put(anon)', $q$select public.xmas_ev_log_put('[]')$q$);
   out := pg_temp.must_fail(out, 'admin_xmas_ev_list(anon)', 'select public.admin_xmas_ev_list(true)');
+  out := pg_temp.must_fail(out, 'xmas_friend_made(anon select)', 'select 1 from public.xmas_friend_made limit 1');   -- schema 228
+  out := pg_temp.must_fail(out, 'xmas_friend_days(anon)', 'select public.xmas_friend_days()');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
