@@ -423,7 +423,7 @@ export function buildWorld(scene, DATA) {
     // 간접 조명 넷: ① 천장 몰딩 뒤 빛 줄 ② 소파 옆 스탠드 ③ 옷장 위 빛 ④ 거울 둘레 빛
     const glowM = std('#FFE2B0', { emissive: '#FFC982', emissiveIntensity: 1.7 }), lamp = (x, y, z, k) => { const pl = new THREE.PointLight('#FFC27A', k, 12, 1.5); pl.position.set(x, y, z); g.add(pl); };
     add(box(10.6, 0.07, 0.07), glowM, g, 0, 3.8, -4.4, false);
-    { const sl = new THREE.Group(); sl.position.set(SX + 2.75, 0, -3.3); g.add(sl); add(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), dark, sl, 0, 0.8, 0); add(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), dark, sl, 0, 0.02, 0); add(new THREE.CylinderGeometry(0.2, 0.34, 0.46, 18, 1, true), std('#FFE9C4', { emissive: '#FFC982', emissiveIntensity: 1.2, side: THREE.DoubleSide }), sl, 0, 1.75, 0, false); lamp(SX + 2.75, 1.8, -3.0, 16); }
+    { const sl = new THREE.Group(); sl.position.set(SX + 2.5, 0, -3.3);   /* [이정표 #1-37] 갓이 옷장 옆판에 파묻혀 소파 쪽으로 조금 */ g.add(sl); add(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), dark, sl, 0, 0.8, 0); add(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), dark, sl, 0, 0.02, 0); add(new THREE.CylinderGeometry(0.2, 0.34, 0.46, 18, 1, true), std('#FFE9C4', { emissive: '#FFC982', emissiveIntensity: 1.2, side: THREE.DoubleSide }), sl, 0, 1.75, 0, false); lamp(SX + 2.75, 1.8, -3.0, 16); }
     add(box(2.3, 0.06, 0.06), glowM, g, 3.35, 3.2, -4.3, false); lamp(3.35, 3.5, -3.3, 7);
     const mg = std('#FFE2B0', { emissive: '#FFC982', emissiveIntensity: 0.9 }); for (const sx of [-1, 1]) add(box(0.04, 2.6, 0.04), mg, mr, sx * 0.66, 1.45, 0.02, false); add(box(1.3, 0.04, 0.04), mg, mr, 0, 2.78, 0.02, false); lamp(-3.6, 1.5, -2.2, 5);
     I.light.intensity = 7; I.light.color.set('#FFCF9A');
