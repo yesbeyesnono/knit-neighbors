@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단체방 뜨친 초대 시안 v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--y:#F6E7A8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#E9E6DC;color:var(--pd);font:15px/1.5 "Noto Sans KR",sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:420px;padding:20px 14px 34px}
+h1{font-size:20px;line-height:1.25;margin:0 0 6px}
+.lead{font-size:13.5px;color:var(--mut);margin:0}
+h2{font-size:15px;margin:28px 0 4px;display:flex;align-items:center;gap:8px}
+h2 i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center}
+.why{font-size:13px;color:var(--mut);margin:0 0 10px}
+.ph{border-radius:20px;overflow:hidden;background:var(--bg);box-shadow:0 6px 18px rgba(34,54,42,.14)}
+.top{background:var(--pd);color:#fff;display:flex;align-items:center;gap:10px;padding:13px 12px;font-weight:700}
+.top .bk{font-size:22px;font-weight:400;line-height:1}
+.top .t{flex:1;font-size:16px}
+.top .n{font-size:12px;opacity:.7;margin-left:4px}
+.pill{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 11px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pill.new{background:var(--y);color:var(--pd);outline:3px solid rgba(246,231,168,.45)}
+.pill svg{width:16px;height:16px}
+.msgs{padding:14px 12px 18px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.bub{align-self:flex-start;background:#fff;border-radius:14px;padding:8px 12px;font-size:14px;max-width:250px}
+.bub small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.bub.me{align-self:flex-end;background:var(--p);color:#fff}
+.sys{align-self:center;background:rgba(34,54,42,.08);color:var(--mut);font-size:12.5px;border-radius:99px;padding:5px 12px;margin:4px 0;text-align:center}
+.inp{display:flex;padding:10px 12px;background:#fff;border-top:1px solid #e4e1d6}
+.inp span{flex:1;background:var(--bg);border-radius:99px;padding:8px 14px;color:#9aa094;font-size:14px}
+.full{background:#fff}
+.fh{display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:800;font-size:16px;border-bottom:1px solid #ece9df}
+.fh .x{font-size:20px;font-weight:400;color:var(--mut)}
+.fh .cnt{margin-left:auto;font-size:13px;color:var(--p)}
+.srch{margin:12px 14px 8px;background:var(--bg);border-radius:12px;padding:10px 14px;color:#8d9488;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.srch svg{width:17px;height:17px}
+.picked{display:flex;gap:10px;padding:4px 14px 10px;overflow-x:auto}
+.pk{flex:none;text-align:center;font-size:11.5px;font-weight:700;width:54px}
+.pk .av{margin:0 auto 3px;position:relative}
+.pk .av b{position:absolute;top:-3px;right:-3px;width:17px;height:17px;border-radius:50%;background:var(--pd);color:#fff;font-size:11px;display:grid;place-items:center}
+.lbl{font-size:12px;font-weight:800;color:var(--mut);padding:8px 14px 2px;background:#faf9f5}
+.row{display:flex;align-items:center;gap:11px;padding:9px 14px;font-size:15px;font-weight:700}
+.row span.s{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.row .tx{flex:1}
+.av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--pl);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--p)}
+.ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #cfccc2}
+.ck.on{background:var(--p);border-color:var(--p);position:relative}
+.ck.on::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.row.in{opacity:.45}.row.in .tag{font-size:12px;font-weight:700;color:var(--mut)}
+.foot{padding:12px 14px 16px;border-top:1px solid #ece9df}
+.go{border-radius:14px;background:var(--p);color:#fff;text-align:center;font-weight:800;font-size:15.5px;padding:13px 0}
+.note{font-size:12.5px;color:var(--mut);margin:10px 2px 0}
+.cmp{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp div{background:#fff;border-radius:14px;padding:11px 12px;font-size:12.5px;color:var(--mut)}
+.cmp div.on{outline:2.5px solid var(--p)}
+.cmp b{display:block;color:var(--pd);font-size:13.5px;margin-bottom:2px}
+.tag2{font-size:11.5px;color:var(--mut);margin-top:24px;text-align:center}
+</style></head><body><main>
+<h1>대화방에 뜨친 더 초대하기 · v2</h1>
+<p class="lead">뜨친이 많아도 빨리 고르게 칩 대신 <b>검색 + 최근 대화 순 목록</b>. 방에 있는 누구나 초대할 수 있고, 1:1 방에서도 돼요.</p>
+
+<h2><i>1</i>방 위 [참여자 N] 버튼</h2>
+<p class="why">단체방·1:1 방 모두 같은 자리. 누르면 아래 2번 화면이 전체 화면으로 열려요.</p>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">토요 뜨개<span class="n">4</span></span>
+    <span class="pill new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M19 8v6M16 11h6"/></svg>참여자 4</span></div>
+  <div class="msgs">
+    <div class="bub"><small>모모</small>이번 주는 목도리 마무리해요</div>
+    <div class="bub me">실타래 님도 부르고 싶어요</div>
+  </div>
+  <div class="inp"><span>메시지 입력</span></div>
+</div>
+
+<h2><i>2</i>검색하고, 최근 대화한 뜨친부터 고르기</h2>
+<p class="why">맨 위 검색 칸, 고른 사람은 위에 얼굴로 모임, 목록은 최근 대화한 순서. 지금 참여자는 맨 아래에 흐리게 '참여 중'.</p>
+<div class="ph full">
+  <div class="fh"><span class="x">✕</span>뜨친 초대하기<span class="cnt">2명 선택</span></div>
+  <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg>뜨친 닉네임 검색</div>
+  <div class="picked"><div class="pk"><div class="av">실<b>✕</b></div>실타래</div><div class="pk"><div class="av">바<b>✕</b></div>바늘이</div></div>
+  <div class="lbl">최근 대화한 뜨친</div>
+  <div class="row"><span class="av">실</span><span class="tx">실타래<span class="s">어제 대화</span></span><span class="ck on"></span></div>
+  <div class="row"><span class="av">겨</span><span class="tx">겨울니트<span class="s">3일 전 대화</span></span><span class="ck"></span></div>
+  <div class="row"><span class="av">바</span><span class="tx">바늘이<span class="s">1주 전 대화</span></span><span class="ck on"></span></div>
+  <div class="lbl">다른 뜨친 (가나다 순)</div>
+  <div class="row"><span class="av">가</span><span class="tx">가을실</span><span class="ck"></span></div>
+  <div class="row"><span class="av">초</span><span class="tx">초록목도리</span><span class="ck"></span></div>
+  <div class="lbl">참여 중 4명</div>
+  <div class="row in"><span class="av">모</span><span class="tx">모모</span><span class="tag">참여 중</span></div>
+  <div class="foot"><div class="go">2명 초대하기</div></div>
+</div>
+<p class="note">'참여 중' 칸이 참여자 보기도 겸해요. 한 번에 10명까지.</p>
+
+<h2><i>3</i>단체방에서 초대한 뒤</h2>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">토요 뜨개<span class="n">6</span></span><span class="pill">참여자 6</span></div>
+  <div class="msgs">
+    <div class="sys">모모 님이 실타래, 바늘이 님을 초대했어요</div>
+    <div class="bub"><small>실타래</small>초대해 주셔서 감사해요!</div>
+  </div>
+</div>
+<p class="note">초대받은 분은 초대된 뒤의 대화부터 봐요. 방장이 아닌 모모 님도 초대할 수 있어요.</p>
+
+<h2><i>4</i>1:1 방에서 초대하면: 새 단체방</h2>
+<p class="why">모모 님과의 1:1 방에서 실타래 님을 고르면, 셋이 있는 새 단체방이 열려요. 1:1 방과 지난 대화는 그대로 둘만의 것.</p>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">모모, 실타래<span class="n">3</span></span><span class="pill">참여자 3</span></div>
+  <div class="msgs">
+    <div class="sys">나 님이 모모, 실타래 님과 단체방을 만들었어요</div>
+    <div class="bub"><small>실타래</small>안녕하세요!</div>
+  </div>
+</div>
+<div class="cmp">
+  <div class="on"><b>권함: 새 단체방</b>둘이 나눈 1:1 대화가 새로 온 분에게 보이지 않아요. 이름은 바꿀 수 있어요.</div>
+  <div><b>대안: 그 방에 바로 추가</b>방이 단체방으로 바뀌고, 지난 1:1 대화를 어떻게 할지 정해야 해요.</div>
+</div>
+<p class="tag2">시안 group_invite_v2 · 2026-12-13 · 닉네임은 예시</p>
+</main></body></html>

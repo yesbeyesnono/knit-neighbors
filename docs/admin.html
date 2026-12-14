@@ -303,6 +303,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
   <p class="muted" id="gateMsg">관리자 계정으로 로그인하세요</p>
   <button class="p" id="gateBtn" onclick="login()">Google로 로그인</button>
   <div style="margin-top:10px"><button onclick="logout()" id="gateOut" style="display:none">다른 계정으로</button></div>
+  <div id="pwBox" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);text-align:left"></div>
 </div>
 <div id="app">
   <div id="mtop"><button type="button" onclick="drawer(true)" aria-label="메뉴">☰</button><b id="mtopTitle">뜨개동네 관리자</b><span class="n" id="nModTop" hidden></span></div>
@@ -321,6 +322,8 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <a href="#meetups" data-v="meetups">모임</a>
     <a href="#wants" data-v="wants">찾는 뜨친</a>
     <a href="#kdates" data-v="kdates">온라인 함뜨</a>
+    <div class="grp">뜨개마을</div>
+    <a href="#town" data-v="town">산타마을 (크리스마스 이벤트)</a>
     <div class="grp">알리기</div>
     <a href="#broadcast" data-v="broadcast">공지·알림 보내기</a>
     <a href="#automsg" data-v="automsg">자동 메시지</a>
@@ -382,17 +385,58 @@ function toast(t){const el=$('#toast'); el.textContent=t; el.classList.add('on')
 let me=null, TECH={}, STATS=null;
 async function login(){ const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } }); if(error) toast(error.message); }
 async function logout(){ await sb.auth.signOut(); location.reload(); }
+// [이정표 #11] 담당자 로그인: 이메일·비밀번호 → 그 메일로 온 인증번호(schema 219). 서버 is_admin() 이 두 단계를 다 거친 세션만 관리자로 본다
+let PWF=false, PWE='';
+const pwIn=(id,ph,type,extra)=>`<input id="${id}" type="${type||'text'}" placeholder="${ph}" style="display:block;width:100%;margin:0 0 8px" ${extra||''}>`;
+function pwMsg(t,ok){ const m=$('#pwMsg'); if(m){ m.textContent=t||''; m.style.color=ok?'var(--olive)':'var(--red)'; } }
+function pwView(step,msg,ok){ const b=$('#pwBox'); if(!b) return; let h='';
+  if(step==='login') h=`<b style="font-size:15px">담당자 로그인</b><p class="muted" style="margin:4px 0 10px">이메일·비밀번호를 넣으면 그 메일로 인증번호가 가요.</p>${pwIn('pwEm','이메일','email','autocomplete="username"')}${pwIn('pwPw','비밀번호','password','autocomplete="current-password" onkeydown="if(event.key===\'Enter\')pwLogin()"')}<button class="p" style="width:100%" onclick="pwLogin()">로그인</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('first')">처음 오셨거나 비밀번호를 잊으셨나요?</a></div>`;
+  else if(step==='code') h=`<b style="font-size:15px">인증번호 넣기</b><p class="muted" style="margin:4px 0 10px">${esc(PWE)} 로 보낸 인증번호를 넣어 주세요. 10분 안에 넣어야 해요.</p>${pwIn('pwCd','인증번호','text','inputmode="numeric" autocomplete="one-time-code" maxlength="10" onkeydown="if(event.key===\'Enter\')pwCode()"')}<button class="p" style="width:100%" onclick="pwCode()">확인</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('login')">처음으로</a></div>`;
+  else if(step==='first') h=`<b style="font-size:15px">비밀번호 정하기</b><p class="muted" style="margin:4px 0 10px">초대받은 이메일을 넣으면 인증번호가 가요. 확인한 뒤 비밀번호를 직접 정해요.</p>${pwIn('pwEm','초대받은 이메일','email','autocomplete="username"')}<button class="p" style="width:100%" onclick="pwFirstSend()">인증번호 받기</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('login')">로그인으로 돌아가기</a></div>`;
+  else if(step==='firstcode') h=`<b style="font-size:15px">인증번호 넣기</b><p class="muted" style="margin:4px 0 10px">${esc(PWE)} 로 보낸 인증번호를 넣어 주세요.</p>${pwIn('pwCd','인증번호','text','inputmode="numeric" autocomplete="one-time-code" maxlength="10" onkeydown="if(event.key===\'Enter\')pwFirstCode()"')}<button class="p" style="width:100%" onclick="pwFirstCode()">확인</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('first')">다시 받기</a></div>`;
+  else if(step==='setpw') h=`<b style="font-size:15px">새 비밀번호</b><p class="muted" style="margin:4px 0 10px">8자 이상으로 정해 주세요. 다른 곳과 같은 비밀번호는 쓰지 마세요.</p>${pwIn('pwP1','새 비밀번호','password','autocomplete="new-password"')}${pwIn('pwP2','한 번 더','password','autocomplete="new-password" onkeydown="if(event.key===\'Enter\')pwSet()"')}<button class="p" style="width:100%" onclick="pwSet()">비밀번호 정하기</button>`;
+  b.innerHTML=h+'<div id="pwMsg" style="margin-top:10px;font-size:13px"></div>'; b.style.display='block';
+  if(msg) pwMsg(msg,ok); const f=b.querySelector('input'); if(f){ if(step==='login'&&PWE) f.value=PWE; f.focus(); } }
+const pwEmail=()=>($('#pwEm')?.value||'').trim().toLowerCase();
+async function pwLogin(){ const em=pwEmail(), pw=$('#pwPw')?.value||''; if(!em||!pw) return pwMsg('이메일과 비밀번호를 넣어 주세요'); pwMsg('확인 중…',true);
+  PWF=true; const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(error){ PWF=false; return pwMsg('이메일이나 비밀번호가 맞지 않아요'); }
+  const {data:ok}=await sb.rpc('admin_pw_mark'); await sb.auth.signOut({scope:'local'});
+  if(!ok){ PWF=false; return pwMsg('담당자로 등록된 계정이 아니에요'); }
+  const {error:e2}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false}});
+  if(e2){ PWF=false; return pwMsg('인증번호를 보내지 못했어요. 1분 뒤에 다시 해 주세요 ('+e2.message+')'); }
+  PWE=em; pwView('code','인증번호를 보냈어요',true); }
+async function pwCode(){ const t=($('#pwCd')?.value||'').replace(/\D/g,''); if(t.length<6) return pwMsg('인증번호를 넣어 주세요'); pwMsg('확인 중…',true);
+  PWF=true; const {error}=await sb.auth.verifyOtp({email:PWE,token:t,type:'email'});
+  if(error){ return pwMsg('인증번호가 맞지 않거나 시간이 지났어요'); }
+  const {data:ok}=await sb.rpc('is_admin');
+  if(!ok){ await sb.auth.signOut({scope:'local'}); PWF=false; return pwView('login','10분이 지났어요. 처음부터 다시 로그인해 주세요'); }
+  PWF=false; me=null; $('#pwBox').style.display='none'; init(); }
+async function pwFirstSend(){ const em=pwEmail(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return pwMsg('이메일을 확인해 주세요'); pwMsg('확인 중…',true);
+  const {data:ok}=await sb.rpc('admin_invite_check',{p_email:em}); if(!ok) return pwMsg('담당자로 초대된 주소가 아니에요');
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
+  if(error) return pwMsg('인증번호를 보내지 못했어요. 1분 뒤에 다시 해 주세요 ('+error.message+')');
+  PWE=em; pwView('firstcode','인증번호를 보냈어요',true); }
+async function pwFirstCode(){ const t=($('#pwCd')?.value||'').replace(/\D/g,''); if(t.length<6) return pwMsg('인증번호를 넣어 주세요'); pwMsg('확인 중…',true);
+  PWF=true; const {error}=await sb.auth.verifyOtp({email:PWE,token:t,type:'email'});
+  if(error){ return pwMsg('인증번호가 맞지 않거나 시간이 지났어요'); }
+  pwView('setpw'); }
+async function pwSet(){ const a=$('#pwP1')?.value||'', b=$('#pwP2')?.value||''; if(a.length<8) return pwMsg('8자 이상으로 정해 주세요'); if(a!==b) return pwMsg('두 비밀번호가 달라요'); pwMsg('저장 중…',true);
+  const {error}=await sb.auth.updateUser({password:a}); if(error) return pwMsg('비밀번호를 저장하지 못했어요 ('+error.message+')');
+  const {data:ok}=await sb.rpc('admin_claim_invite'); await sb.auth.signOut({scope:'local'}); PWF=false;
+  if(!ok) return pwView('login','비밀번호는 정했지만 담당자 등록이 안 됐어요. 대표님께 알려 주세요');
+  pwView('login','비밀번호를 정했어요. 이제 로그인해 주세요. 인증번호가 한 번 더 가요',true); }
 async function init(){
   const { data:{ session } } = await sb.auth.getSession();
-  if(!session){ return; }
-  me=session.user; $('#gateMsg').textContent='권한 확인 중… ('+me.email+')'; $('#gateOut').style.display='inline-block';
+  if(!session){ pwView('login'); return; }
+  $('#pwBox').style.display='none'; me=session.user; $('#gateMsg').textContent='권한 확인 중… ('+me.email+')'; $('#gateOut').style.display='inline-block';
   const { data:ok, error } = await sb.rpc('is_admin');
   if(error||!ok){ $('#gateMsg').textContent='이 계정('+me.email+')은 관리자가 아니에요. 설정에서 관리자로 등록된 계정으로 로그인하세요.'; $('#gateBtn').style.display='none'; return; }
   $('#gate').style.display='none'; $('#app').style.display='grid'; $('#who').textContent=me.email;
   const { data:t } = await sb.from('techniques').select('id,name_ko,craft,level,prereq,sort,hidden,extra'); (t||[]).forEach(x=>TECH[x.id]=x);
   refreshBadges(); route();
 }
-sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_IN' && !me) init(); });
+sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_IN' && !me && !PWF) init(); });
 window.addEventListener('hashchange', route);
 async function refreshBadges(){
   const [{count:a},{count:b}] = await Promise.all([sb.from('post_reports').select('*',{count:'exact',head:true}).is('reviewed_at',null), sb.from('reports').select('*',{count:'exact',head:true}).is('reviewed_at',null)]);
@@ -406,6 +450,7 @@ function route(){ const [v,arg]=(location.hash||'#today').slice(1).split(':'); d
 const NAV=[
   {l:'오늘', items:[['today','오늘 (지기 AI)'],['schedule','일정'],['reports','신고함'],['support','지기 문의함'],['certs','인증 확인']]},
   {l:'회원·커뮤니티', items:[['users','회원'],['progress','진도'],['content','글·인증'],['meetups','모임'],['wants','찾는 뜨친'],['kdates','온라인 함뜨']]},
+  {l:'뜨개마을', items:[['town','산타마을']]},
   {l:'알리기', items:[['broadcast','공지·알림 보내기'],['automsg','자동 메시지'],['events','이벤트']]},
   {l:'가게·작가·도안', items:[['shops','파트너 가게'],['authors','작가 신청'],['invites','초대·안내'],['patterns','도안'],['labpat','Lab 도안'],['store','상점 (Lab)']]},
   {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황']]},
@@ -859,7 +904,7 @@ VIEWS.support = async(arg)=>{
     sb.rpc('admin_support_stats',{p_days:30}) ]);
   const T=tks||[]; const wait=T.filter(t=>t.status==='waiting_admin'), open=T.filter(t=>t.status==='open'), ans=T.filter(t=>t.status==='answered'), done=T.filter(t=>t.status==='closed');
   const liveN=wait.length+open.length+ans.length;
-  const pills=`<div class="tkpills">${[['talk','대화'],['tickets',`AI가 정리한 문의${liveN?' '+liveN:''}`],['stats','통계']].map(([k,l])=>`<button class="${TK.tab===k?'on':''}" onclick="talkSet('tab','${k}')">${l}</button>`).join('')}</div>`;
+  const pills=`<div class="tkpills">${[['talk','대화'],['groups','단체방'],['tickets',`AI가 정리한 문의${liveN?' '+liveN:''}`],['stats','통계']].map(([k,l])=>`<button class="${TK.tab===k?'on':''}" onclick="talkSet('tab','${k}')">${l}</button>`).join('')}</div>`;
   const head=`<h1>지기 문의함 <small>회원과 나누는 대화 · 답장은 '뜨개동네 지기' 이름으로 전달돼요</small></h1>${pills}`;
   if(TK.tab==='tickets'){
     const S={open:'AI가 파악 중',waiting_admin:'답변 대기',answered:'답변함 · 확인 대기',closed:'종료'};
@@ -869,6 +914,7 @@ VIEWS.support = async(arg)=>{
     ${done.length?`<h2>종료 ${done.length}</h2><table>${done.slice(0,30).map(row).join('')}</table>`:''}`;
     if(arg) openTicket(+arg); return;
   }
+  if(TK.tab==='groups') return grView(head);
   if(TK.tab==='stats'){
     const stat=st||{}; const cats=Object.entries(stat.by_category||{});
     $('#main').innerHTML=`${head}<div class="cards" style="margin-bottom:12px"><div class="card"><div class="l">30일 문의</div><div class="v">${stat.total??0}</div></div><div class="card"><div class="l">평균 답변 시간</div><div class="v">${stat.avg_answer_hours!=null?stat.avg_answer_hours+'h':'–'}</div></div><div class="card"><div class="l">FAQ 직접 답변</div><div class="v">${stat.faq_direct??0}</div></div><div class="card"><div class="l">재문의</div><div class="v">${stat.reopened??0}</div></div></div>
@@ -982,6 +1028,111 @@ async function openTicket(id){
 }
 async function tkPolish(){ const t=$('#tkText').value.trim(); if(!t) return toast('답변을 먼저 적어 주세요'); toast('다듬는 중…'); try{ const r=await jigi('polish',{text:t}); if(r.text) $('#tkText').value=r.text; else toast('다듬지 못했어요'+(r.error?': '+r.error:'')); }catch(e){ toast(e.message); } }
 async function tkSend(id, close, empty){ const t=empty?'':$('#tkText').value.trim(); if(!empty && !t) return toast('답변을 적어 주세요'); const {error}=await sb.rpc('admin_support_answer',{p_ticket:id,p_text:t,p_close:!!close}); if(error) return toast(error.message); toast(empty?'닫았어요':'회원에게 전달했어요'); closePanel(); route(); refreshBadges&&refreshBadges(); }
+// ===== 지기 문의함 › 단체방 (2026-12-14 대표 [이정표 #10]) — 지기가 들어가 있는 단체방(서포터즈-1기 등)을 읽고, '뜨개동네 지기' 이름으로 답한다
+//   읽기 = 관리자 열람 정책(rooms·room_members·messages) · 보내기 = admin_group_send(관리자만 · 지기가 든 방만 · 보낸 관리자는 admin_logs 에 남음 · 방 사람들에게 채팅 푸시)
+//   12-14 대표 "뺀것 다 넣어줘"(schema 220): 사진(chat-photos 에 올린 뒤 p_photo) · 🔔 앱 안 알림(기본 꺼짐 — 지기 글은 대화로가 원칙) ·
+//   새 단체방(admin_group_create, 방장 = 지기) · 사람 넣기(admin_group_add) · 빼기(admin_group_remove = left_at 만, 지우지 않음). 모임·클래스 방은 넣고 빼기 안 됨
+let GR={sel:null, rows:[], names:{}, n:0, sending:false, mem:[]};
+async function grView(head){
+  const {data:mm,error}=await sb.from('room_members').select('room_id,rooms!inner(id,kind,title)').eq('profile_id',SUPPORT_ID).is('left_at',null).eq('rooms.kind','group');
+  if(error) throw error;
+  const rooms=(mm||[]).map(x=>x.rooms).filter(Boolean);
+  GR.rows=await Promise.all(rooms.map(async r=>{
+    const [{data:ms},{count}]=await Promise.all([
+      sb.from('messages').select('id,body,photo_url,sender_id,created_at').eq('room_id',r.id).order('created_at',{ascending:false}).limit(50),
+      sb.from('room_members').select('profile_id',{count:'exact',head:true}).eq('room_id',r.id).is('left_at',null) ]);
+    const M=ms||[], k=M.findIndex(m=>m.sender_id===SUPPORT_ID);
+    return {id:r.id, title:r.title||'(이름 없는 방)', people:count||0, last:M[0]||null, fresh:k<0?M.length:k};   // fresh = 지기가 마지막으로 보낸 뒤 올라온 글 수
+  }));
+  const rids=GR.rows.map(r=>r.id);
+  if(rids.length){ const [{data:mt},{data:sp}]=await Promise.all([ sb.from('meetups').select('room_id').in('room_id',rids), sb.from('shop_posts').select('room_id').in('room_id',rids) ]);
+    const lk=new Set([...(mt||[]),...(sp||[])].map(x=>x.room_id)); GR.rows.forEach(r=>r.locked=lk.has(r.id)); }   // 모임·클래스 방: 넣고 빼기는 모임 화면에서
+  GR.rows.sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
+  const ids=[...new Set(GR.rows.map(r=>r.last?.sender_id).filter(x=>x&&x!==SUPPORT_ID&&!GR.names[x]))];
+  if(ids.length){ const {data:ps}=await sb.from('profiles').select('id,nickname').in('id',ids); (ps||[]).forEach(p=>GR.names[p.id]=p.nickname); }
+  $('#main').innerHTML=`${head}<div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><p class="muted" style="margin:0;flex:1">지기가 들어가 있는 단체방이에요 · 여기서 보낸 글은 방에 있는 모든 분께 '뜨개동네 지기' 이름으로 가요</p><button class="p" onclick="gpOpen('new')">＋ 새 단체방</button></div>
+  <div class="tkbox">
+    <div class="tkl"><div class="tklist">${GR.rows.map(grCv).join('')||'<div class="tkempty">지기가 들어가 있는 단체방이 없어요</div>'}</div></div>
+    <div class="tkm" id="tkMid"><div class="tkempty">왼쪽에서 단체방을 골라 주세요</div></div>
+    <div class="tkr" id="tkRight"></div><button type="button" class="tkrx" onclick="this.closest('.tkbox').classList.remove('info')">✕ 닫기</button>
+  </div>`;
+  if(GR.sel && GR.rows.some(r=>r.id===GR.sel)) grOpen(GR.sel); else if(GR.rows.length && innerWidth>1100) grOpen(GR.rows[0].id);
+}
+function grWho(id){ return id===SUPPORT_ID?'지기':(GR.names[id]||'(탈퇴한 분)'); }
+function grCv(r){ const m=r.last;
+  return `<div class="tkcv ${GR.sel===r.id?'on':''}" data-room="${r.id}" onclick="grOpen('${r.id}')"><div class="h"><b>${esc(r.title)}</b><small>${r.people}명</small>${m?`<time>${tkTm(m.created_at)}</time>`:''}</div>
+    <p>${m?`<span class="muted">${esc(grWho(m.sender_id))}: </span>${esc(m.body||(m.photo_url?'(사진)':''))}`:'<span class="muted">아직 글이 없어요</span>'}</p>${r.locked?'<span class="tkt">모임·클래스</span>':''}${r.fresh?`<span class="tkt rd">지기 글 뒤 새 글 ${r.fresh}</span>`:''}</div>`; }
+function grMsg(m){ const sup=m.sender_id===SUPPORT_ID;
+  return `<div class="msg ${sup?'sup':''} ${sup&&m.by_ai?'auto':''}">${esc(m.body||'')}${m.photo_url?`<img class="cph" data-ref="${esc(m.photo_url)}" alt="사진 불러오는 중…" style="display:block;max-width:240px;width:100%;border-radius:10px;margin-top:4px;background:#e9e9e9;min-height:60px;cursor:pointer" onclick="window.open(this.src,'_blank')">`:''}</div><div class="meta ${sup?'s':''}">${sup?(m.by_ai?'지기 · 자동':'지기'):`<span style="color:var(--ink);font-weight:700">${esc(grWho(m.sender_id))}</span>`} · ${tkHm(m.created_at)}</div>`; }
+async function grOpen(id){
+  const r=GR.rows.find(x=>x.id===id); if(!r) return; GR.sel=id; const my=++GR.n;
+  document.querySelectorAll('.tkcv').forEach(e=>e.classList.toggle('on', e.dataset.room===id));
+  const [{data:ms,error},{data:mem}]=await Promise.all([
+    sb.from('messages').select('id,body,photo_url,sender_id,by_ai,created_at').eq('room_id',id).order('created_at',{ascending:false}).limit(300),
+    sb.from('room_members').select('profile_id,joined_at,profiles(nickname)').eq('room_id',id).is('left_at',null).order('joined_at') ]);
+  if(my!==GR.n || !$('#tkMid')) return;
+  if(error){ $('#tkMid').innerHTML=`<div class="tkempty">대화를 불러오지 못했어요<br>${esc(error.message)}</div>`; return; }
+  (mem||[]).forEach(x=>{ if(x.profiles) GR.names[x.profile_id]=x.profiles.nickname; });
+  const miss=[...new Set((ms||[]).map(m=>m.sender_id).filter(x=>x&&x!==SUPPORT_ID&&!GR.names[x]))];   // 방을 나간 분의 이름
+  if(miss.length){ const {data:ps}=await sb.from('profiles').select('id,nickname').in('id',miss); (ps||[]).forEach(p=>GR.names[p.id]=p.nickname); if(my!==GR.n) return; }
+  const M=(ms||[]).reverse();
+  $('#tkMid').closest('.tkbox')?.classList.add('open');
+  $('#tkMid').innerHTML=`<div class="tkmh"><button type="button" class="tkback" aria-label="목록으로" onclick="grBack()">‹</button><b>${esc(r.title)}</b><small>${(mem||[]).length}명</small><button type="button" style="margin-left:auto" onclick="grOpen('${id}')">새로 보기</button><button type="button" class="tkinfo" onclick="this.closest('.tkbox').classList.add('info')">참여자</button></div>
+    <div class="tkth" id="tkMsgs">${M.map(grMsg).join('')||'<div class="tkempty">아직 글이 없어요</div>'}</div>
+    <div class="tkcmp"><textarea id="grReply" maxlength="1000" placeholder="이 방 ${(mem||[]).length}명에게 '뜨개동네 지기' 이름으로 보낼 글"></textarea>
+      <div class="cb"><label title="채팅 푸시는 늘 가요. 켜면 방 사람 모두의 활동 목록에도 한 줄이 남아요"><input type="checkbox" id="grBell"> 🔔 앱 안 알림도 함께 (방 사람 모두)</label><button onclick="$('#grFile').click()">사진</button><input id="grFile" type="file" accept="image/*" hidden onchange="grPhoto(this.files[0]); this.value=''"><button class="p" onclick="grSend()">보내기</button></div></div>`;
+  const box=$('#tkMsgs'); box.scrollTop=box.scrollHeight; talkImgs(box);
+  GR.mem=mem||[];
+  $('#tkRight').innerHTML=`<h3>참여자 ${(mem||[]).length}명</h3><div class="sub">${r.locked?'모임·클래스 방은 넣고 빼기를 모임 화면에서 해요':'누르면 회원 상세가 열려요'}</div>${r.locked?'':`<button type="button" class="p" style="width:100%;margin:6px 0" onclick="gpOpen('add')">＋ 사람 넣기</button>`}${(mem||[]).map(x=>x.profile_id===SUPPORT_ID?`<div class="tkitem"><span>지기</span><div><b>뜨개동네 지기</b></div></div>`:`<div class="tkitem" onclick="openUserPanel('${x.profile_id}')"><span>회원</span><div><b>${esc(x.profiles?.nickname||'(탈퇴한 분)')}</b><small>${fmtd(x.joined_at)} 들어옴</small></div>${r.locked?'<i>›</i>':`<button type="button" style="margin-left:auto;padding:2px 8px;font-size:12px" data-pid="${x.profile_id}" onclick="event.stopPropagation();grKick(this.dataset.pid)">빼기</button>`}</div>`).join('')}`;
+}
+function grBack(){ const b=document.querySelector('.tkbox'); if(b) b.classList.remove('open','info'); GR.sel=null; document.querySelectorAll('.tkcv').forEach(e=>e.classList.remove('on')); }
+async function grSend(photoPath){
+  const r=GR.rows.find(x=>x.id===GR.sel); if(!r || GR.sending) return; const t=($('#grReply').value||'').trim(); if(!t && !photoPath) return toast('보낼 글을 적어 주세요');
+  const bell=!!$('#grBell')?.checked;
+  GR.sending=true; let error; try{ ({error}=await sb.rpc('admin_group_send',{p_room:r.id,p_body:t||null,p_photo:photoPath||null,p_bell:bell})); }catch(e){ error=e; } GR.sending=false;
+  if(error) return toast(error.message);
+  toast(bell?'보냈어요 · 앱 안 알림도 함께':'보냈어요');
+  const now=new Date().toISOString(), m={id:'new'+Date.now(), body:photoPath?(t||''):t, photo_url:photoPath||null, sender_id:SUPPORT_ID, by_ai:false, created_at:now};
+  Object.assign(r,{last:m, fresh:0});
+  const box=$('#tkMsgs'); if(box){ box.querySelectorAll('.tkempty').forEach(e=>e.remove()); box.insertAdjacentHTML('beforeend', grMsg(m)); box.scrollTop=box.scrollHeight; if(photoPath) talkImgs(box); }
+  $('#grReply').value=''; if($('#grBell')) $('#grBell').checked=false;
+  const el=[...document.querySelectorAll('.tkcv')].find(e=>e.dataset.room===r.id); if(el) el.outerHTML=grCv(r);
+}
+async function grPhoto(file){ const r=GR.rows.find(x=>x.id===GR.sel); if(!file||!r) return; toast('사진 보내는 중…');
+  try{ const blob=await shrinkImage(file,1280); const path=`${me.id}/${r.id}/${Date.now()}.jpg`; const up=await sb.storage.from('chat-photos').upload(path, blob, {contentType:'image/jpeg', upsert:false}); if(up.error) throw new Error(up.error.message); await grSend(path); }catch(e){ toast('사진을 보내지 못했어요: '+e.message); } }
+async function grKick(pid){ const r=GR.rows.find(x=>x.id===GR.sel); if(!r) return; const nk=GR.names[pid]||'이 분';
+  if(!confirm(`${nk} 님을 「${r.title}」 방에서 뺄까요?\n방에 알림 글은 남기지 않아요. 지난 대화는 그대로 남고, 다시 넣을 수 있어요.`)) return;
+  const {error}=await sb.rpc('admin_group_remove',{p_room:r.id,p_id:pid}); if(error) return toast(error.message); toast(`${nk} 님을 뺐어요`); r.people=Math.max(0,r.people-1); grOpen(r.id); }
+// 회원 고르기 창(새 단체방 · 사람 넣기 함께 씀)
+let GP={mode:'new', pick:new Map(), t:null, n:0};
+function gpOpen(mode){ GP={mode, pick:new Map(), t:null, n:0}; const r=GR.rows.find(x=>x.id===GR.sel);
+  if(mode==='add' && !r) return;
+  openPanel(`<h2 style="margin-top:0">${mode==='new'?'새 단체방 만들기':`「${esc(r.title)}」에 사람 넣기`}</h2>
+    ${mode==='new'?`<label class="muted" style="display:block;margin-bottom:4px">방 이름 (40자)</label><input id="gpTitle" maxlength="40" placeholder="예: 서포터즈-1기 모임 준비" style="width:100%;box-sizing:border-box;margin-bottom:10px">`:''}
+    <p class="muted" style="margin:0 0 8px">${mode==='new'?'방장은 뜨개동네 지기예요. 만들면 방에 안내 한 줄이 남고, 고른 분들께 채팅 알림이 가요.':'넣으면 방에 「뜨개동네 지기가 ○○ 님을 초대했어요」 한 줄이 남고 채팅 알림이 가요. 들어온 뒤의 대화부터 보여요.'} 테스트 계정과 실제 회원은 한 방에 섞을 수 없어요.</p>
+    <input id="gpQ" placeholder="닉네임으로 찾기 (두 글자부터)" oninput="clearTimeout(GP.t);GP.t=setTimeout(gpFind,300)" style="width:100%;box-sizing:border-box">
+    <div id="gpRes" style="margin:6px 0 12px"></div>
+    <h3 style="margin:8px 0 4px">고른 분 <span id="gpN">0</span>명</h3><div id="gpSel" class="muted">아직 없어요</div>
+    <div class="row" style="margin-top:14px;gap:8px"><button onclick="closePanel()">취소</button><button class="p" id="gpGo" onclick="gpGo()">${mode==='new'?'방 만들기':'넣기'}</button></div>`);
+  setTimeout(()=>$('#gpTitle')?$('#gpTitle').focus():$('#gpQ').focus(),50); }
+async function gpFind(){ const q=($('#gpQ')?.value||'').trim(); const my=++GP.n; const box=$('#gpRes'); if(!box) return;
+  if(q.length<2){ box.innerHTML=''; return; }
+  const inRoom=new Set(GP.mode==='add'?GR.mem.map(x=>x.profile_id):[]);
+  const {data,error}=await sb.from('profiles').select('id,nickname,dong_name,is_test').ilike('nickname',`%${q.replace(/[%_\\]/g,m=>'\\'+m)}%`).is('deleted_at',null).is('suspended_at',null).neq('id',SUPPORT_ID).order('nickname').limit(20);
+  if(my!==GP.n || !$('#gpRes')) return; if(error){ box.innerHTML=`<div class="muted">${esc(error.message)}</div>`; return; }
+  box.innerHTML=(data||[]).map(p=>{ const here=inRoom.has(p.id), on=GP.pick.has(p.id);
+    return `<div class="tkitem" style="cursor:${here?'default':'pointer'}" data-id="${p.id}" data-nick="${esc(p.nickname||'')}" onclick="${here?'':'gpToggle(this.dataset.id,this.dataset.nick)'}"><span>${p.is_test?'테스트':'회원'}</span><div><b>${esc(p.nickname||'')}</b><small>${esc(p.dong_name||'')}</small></div><i>${here?'이미 있어요':(on?'✓ 고름':'고르기')}</i></div>`; }).join('')||'<div class="muted">찾는 분이 없어요</div>'; }
+function gpToggle(id,nick){ if(GP.pick.has(id)) GP.pick.delete(id); else { if(GP.pick.size>=(GP.mode==='new'?50:20)) return toast(GP.mode==='new'?'한 번에 50명까지예요':'한 번에 20명까지예요'); GP.pick.set(id,nick); }
+  $('#gpN').textContent=GP.pick.size;
+  $('#gpSel').innerHTML=[...GP.pick].map(([i,n])=>`<span class="chip" style="cursor:pointer" data-id="${i}" onclick="gpToggle(this.dataset.id)">${esc(n)} ✕</span>`).join(' ')||'아직 없어요';
+  document.querySelectorAll('#gpRes .tkitem').forEach(e=>{ if(e.dataset.id===id) e.querySelector('i').textContent=GP.pick.has(id)?'✓ 고름':'고르기'; }); }
+async function gpGo(){ const ids=[...GP.pick.keys()]; if(!ids.length) return toast('넣을 분을 골라 주세요'); const b=$('#gpGo'); if(b.disabled) return;
+  if(GP.mode==='new'){ const t=($('#gpTitle').value||'').trim(); if(!t) return toast('방 이름을 적어 주세요');
+    b.disabled=true; const {data,error}=await sb.rpc('admin_group_create',{p_title:t,p_ids:ids}); b.disabled=false; if(error) return toast(error.message);
+    toast('단체방을 만들었어요'); closePanel(); GR.sel=data; route(); return; }
+  const r=GR.rows.find(x=>x.id===GR.sel); if(!r) return;
+  b.disabled=true; const {data,error}=await sb.rpc('admin_group_add',{p_room:r.id,p_ids:ids}); b.disabled=false; if(error) return toast(error.message);
+  toast(data<ids.length?`${data}명을 넣었어요 (${ids.length-data}명은 이미 있거나 방 사람과 차단한 사이라 빠졌어요)`:`${data}명을 넣었어요`); closePanel(); r.people+=data; grOpen(r.id); }
 // ===== 지식 창고: 승인된 것만 지기 AI가 쓴다 =====
 const KB_KIND={faq:'자주 묻는 질문',term:'용어 사전',check:'확인 항목'};
 VIEWS.kb = async()=>{
@@ -1565,6 +1716,8 @@ const AUTO_MSGS=[
   ['온라인 함뜨 약속 전 미리 알림 (약속을 만든 회원이 고른 5분·15분·30분·1시간·2시간 전, 끄면 안 보냄)','두 회원 모두','알림 (누르면 그 대화방)','15분 뒤 ○○ 님과 온라인 함뜨가 있어요','knit-date-tick'],
   ['온라인 함뜨 약속 시간 정각','두 회원 모두','알림 (누르면 그 대화방)','○○ 님과 온라인 함뜨 시간이에요','knit-date-tick'],
   ['단체방·모임·클래스 방에서 방장이 [바로 시작]으로 함뜨 방을 열었을 때 (열려 있는 방이 있으면 다시 안 보냄 · 밤에도 보냄)','그 방에 있는 방장의 뜨친(공방·작가는 팔로워)','알림 (누르면 그 대화방)','○○ 님이 「방 이름」 함뜨 방을 열었어요'],
+  ['단체방에서 참여자가 자기 뜨친을 초대했을 때 (방에 있는 누구나 · 한 번에 10명까지)','그 대화방(초대받은 분에게는 푸시 「단체 채팅 · 방 이름」)','대화방 안내 줄','○○ 님이 △△ 님을 초대했어요'],
+  ['1:1 방에서 뜨친을 더 초대했을 때 (1:1 방은 그대로 두고 새 단체방이 생김)','새 단체방(상대와 초대받은 분에게는 푸시 「단체 채팅 · 단체방」)','대화방 안내 줄','○○ 님이 △△, □□ 님과 단체방을 만들었어요'],
   ['단체방 함뜨 약속의 미리 알림 · 정각 알림','방장과 그 방에 있는 방장의 뜨친','알림 (누르면 그 대화방)','15분 뒤 「방 이름」 온라인 함뜨가 있어요 / 「방 이름」 온라인 함뜨 시간이에요'],
   ['온라인 함뜨 방에 한 분이 먼저 들어와 기다릴 때 · [바로 시작]으로 방을 열었을 때 (방마다 한 사람에 한 번 · 상대가 이미 방 안에 있으면 안 보냄 · 밤에도 보냄)','아직 안 들어온 상대 회원','알림 (누르면 그 대화방)','○○ 님이 함뜨 방에서 기다리고 있어요'],
   ['뜨친이 된 순간 (이벤트 기간 ~11/30)','양쪽 회원','알림','뜨친이 생겼어요! 🎉 뜨친과 만나 함께 뜨고, 사진에 @뜨친 과 #뜨친인증 을 적어 올리면 두 분 모두 커피 쿠폰을 드려요.',null,'ev'],
@@ -1629,6 +1782,50 @@ function autoSched(c){ const m=String(c||'').split(' '); if(m.length!==5) return
   if(/^\d+$/.test(m[0]) && /^\d+$/.test(m[1])){ const h=(+m[1]+9)%24; const t=String(h).padStart(2,'0')+':'+String(m[0]).padStart(2,'0'); return (m[4]==='*'&&m[2]==='*'?'매일 ':m[4]!=='*'?'매주 ':'매월 ')+t; } return c; }
 // 온라인 함뜨 현황 (2026-12-08 대표 확정 시안 friend_knit_after_v1, schema 195): 보기만. 방 안의 대화·영상은 어디에도 없다
 let kdDays=30;
+// 뜨개마을 · 산타마을 크리스마스 이벤트(2026-12-14 대표 [이정표 #1-28] "관리자에 뜨개마을(산타마을) 페이지" · "로그 기록을 자세히 남겨 — 어떤 부분이 좋았는지 분석", schema 223)
+//   회원별 이벤트 기록(xmas_ev — 스탬프·완주) + 행동 로그(xmas_ev_log) 집계 · 완주자 명단 · CSV. 보기만 하는 화면
+const TW_K={visit:'마을 들어옴',leave:'마을 나감',open:'이벤트 창 열기',tab:'이벤트 창 탭',mission:'미션 함',stamp:'스탬프 받음',complete:'완주',box:'선물박스 열기',santa:'산타 가위바위보',gold:'금빛 선물박스',slot:'크리스마스 타임 만남',pet:'친구 바꾸기',wear:'입기·벗기',gift:'뜨친에게 선물',coupon_get:'쿠폰 받음',coupon_use:'쿠폰 씀',again:'쿠폰 설문 답',wish_put:'칭찬쪽지 걸기',wish_read:'칭찬 나무 보기',wish_edit:'쪽지 고치기',wish_del:'쪽지 내리기',wish_like:'쪽지 응원',wish_report:'쪽지 신고',wish_shot:'쪽지 인증샷',post:'커뮤니티에 올리기'};
+const TW_M={friend:'뜨친 맺기',wish:'트리에 칭찬쪽지',runway:'런웨이',knit:'온라인 함뜨 10분',collect:'선물박스 다섯 가지'};
+const TW_I={hat:'산타 모자',band:'루돌프 머리띠',beard:'산타 수염',mitt:'빨간 장갑',cape:'산타 망토',garland:'가랜드',bulbs:'줄 전구',fire:'벽난로',tree:'미니 트리',rudolph:'아기 루돌프',puppy:'아기 강아지',lamb:'아기 양'};
+const TW_A={yes:'꼭 쓰고 싶어요',some:'가끔은 쓸 것 같아요',no:'없어도 괜찮아요'}, TW_T={stamp:'스탬프',item:'아이템',coupon:'쿠폰',info:'안내'};
+const twToday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+let twFrom=twToday()<'2026-12-21'?'2026-12-14':'2026-12-21', twTo=twToday(), twTest=twToday()<'2026-12-21';
+const twKst=t=>t?new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+VIEWS.town = async()=>{
+  const args={ p_from:twFrom, p_to:twTo, p_test:twTest };
+  const [a,b]=await Promise.all([sb.rpc('admin_xmas_ev_stats', args), sb.rpc('admin_xmas_ev_list', { p_test:twTest })]);
+  if(a.error||b.error||!a.data){ $('#main').innerHTML='<h1>산타마을</h1><p class="muted">불러오지 못했어요'+((a.error||b.error)?' · '+esc((a.error||b.error).message):'')+'</p>'; return; }
+  const d=a.data, L=b.data||[]; window.TW_LIST=L;
+  const card=(v,l,s2)=>`<div class="card"><div class="l">${l}</div><div class="v">${v}</div>${s2?`<div class="s">${s2}</div>`:''}</div>`;
+  const pc=(x,y)=>y?Math.round(x*100/y)+'%':'-', mins=s2=>{ s2=Math.round(s2||0); return s2<60?s2+'초':Math.round(s2/60)+'분'; };
+  const tbl=(cols,rows,empty)=>`<div class="tblwrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="muted">${empty||'아직 없어요'}</td></tr>`}</tbody></table></div>`;
+  const ord=o=>Object.entries(o||{}).sort((x,y)=>(y[1].n??y[1])-(x[1].n??x[1]));
+  const h2=(t,sm)=>`<h2 style="font-size:16px;margin:22px 0 8px">${t}${sm?` <small class="muted" style="font-weight:500">${sm}</small>`:''}</h2>`;
+  const done=L.filter(x=>x.complete_at), s3=L.filter(x=>x.stamps>=3);
+  const hrs=d.hours||{}, hmax=Math.max(1,...Object.values(hrs));
+  $('#main').innerHTML=`<h1>산타마을 <small>크리스마스 이벤트 · 12월 21일 공개 · 기록은 마을에 들어온 회원의 앱이 묶어서 보냄</small></h1>
+  <div style="margin:-4px 0 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+    <input type="date" id="twF" value="${twFrom}" style="height:34px"> ~ <input type="date" id="twT" value="${twTo}" style="height:34px">
+    <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="twX" ${twTest?'checked':''}>테스트 계정 포함</label>
+    <button type="button" class="p" onclick="twFrom=$('#twF').value||twFrom;twTo=$('#twT').value||twTo;twTest=$('#twX').checked;VIEWS.town()">보기</button>
+    <button type="button" onclick="twLogCsv()">행동 로그 CSV</button><button type="button" onclick="twListCsv()">기록 명단 CSV</button></div>
+  <div class="cards">${card(d.people+'명','다녀간 회원',`기록 ${d.rows}줄`)}${card(done.length+'명','완주 (스탬프 5개)',`3개 이상 ${s3.length}명 · 추첨 대상`)}${card(mins(d.stay&&d.stay.avg_sec),'한 번에 머문 시간',`나간 기록 ${d.stay?d.stay.n:0}번 기준`)}${card((d.santa.n||0)+'판','산타 가위바위보',`이김 ${d.santa.win||0} · ${d.santa.people||0}명`)}${card((d.box.n||0)+'번','선물박스 열기',`당첨 ${d.box.win||0} · ${d.box.people||0}명`)}${card((d.slot.people||0)+'명','크리스마스 타임 만남',`${d.slot.n||0}번`)}${card((d.coupon.got||0)+'장','쿠폰 받음',`씀 ${d.coupon.used||0} · 사용률 ${pc(d.coupon.used||0,d.coupon.got||0)}`)}${card((d.knit.people||0)+'명','함뜨 10분 미션',`${d.knit.n||0}번`)}</div>
+  ${h2('날짜별')}${tbl(['날짜','다녀간 회원','들어온 횟수','기록'],(d.daily||[]).map(r=>[esc(r.d),r.people+'명',r.visits,r.rows]))}
+  ${h2('미션별','한 번 할 때마다 한 줄 · 사람 = 한 번이라도 한 회원')}${tbl(['미션','횟수','회원'],ord(d.mission).map(([k,v])=>[esc(TW_M[k]||k),v.n,v.people+'명']))}
+  ${h2('받은 아이템','선물박스 · 산타 · 금빛 선물박스에서 나온 것')}${tbl(['아이템','나온 횟수'],ord(d.items).map(([k,v])=>[esc(TW_I[k]||k),v]))}
+  ${h2('입어 본 옷 · 데리고 다닌 친구')}${tbl(['아이템','횟수'],[...ord(d.wear).map(([k,v])=>[esc((TW_I[k]||k)+' 입기'),v]),...ord(d.pet).map(([k,v])=>[esc((TW_I[k]||k)+' 데리고 다니기'),v])])}
+  ${h2('쿠폰 설문','"이 기능, 다음에도 쓰고 싶으세요?"')}${tbl(['답','회원 수'],ord(d.again).map(([k,v])=>[esc(TW_A[k]||k),v]))}
+  ${h2('이벤트 창에서 본 탭')}${tbl(['탭','누른 횟수'],ord(d.tabs).map(([k,v])=>[esc(TW_T[k]||k),v]))}
+  ${h2('들어온 시간대','한국 시간')}<div class="tblwrap" style="padding:10px"><div style="display:flex;gap:2px;align-items:flex-end;height:90px">${Array.from({length:24},(_,h)=>`<div title="${h}시 ${hrs[h]||0}번" style="flex:1;background:var(--green);opacity:${hrs[h]?1:.15};height:${Math.max(3,Math.round((hrs[h]||0)/hmax*86))}px;border-radius:3px 3px 0 0"></div>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:11px" class="muted"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div></div>
+  ${h2('행동 종류별 전체')}${tbl(['행동','횟수','회원'],ord(d.kinds).map(([k,v])=>[esc(TW_K[k]||k),v.n,v.people+'명']))}
+  ${h2('회원별 기록 · 완주자 명단','완주한 분부터 · 스탬프 3개부터 경품 추첨 대상 · 기간과 상관없이 지금 기록')}${tbl(['회원','스탬프','완주','마지막 기록','친구','아이템'],L.map(x=>[esc(x.nick)+(x.test?' <span class="chip">테스트</span>':'')+(x.out?' <span class="chip r">탈퇴·정지</span>':''),x.stamps+'개',x.complete_at?twKst(x.complete_at):'',twKst(x.updated_at),esc(TW_I[x.pet]||''),x.items+'개']),'아직 기록이 없어요')}
+  <p class="muted" style="font-size:12.5px;line-height:1.6">12월 21일이 되면 그 전에 쌓인 시험 기록(스탬프·아이템)은 회원이 처음 들어올 때 비워지고 새로 시작해요. 행동 로그는 남아 있으니 기간을 21일부터로 보면 돼요. 칭찬쪽지 글은 로그에 넣지 않아요.</p>`;
+};
+async function twLogCsv(){ toast('내려받는 중…'); const all=[]; for(let i=0;i<100;i++){ const { data, error }=await sb.rpc('admin_xmas_ev_log', { p_from:twFrom, p_to:twTo, p_test:twTest, p_limit:100000 }).range(i*1000, i*1000+999); if(error){ toast('내려받지 못했어요 · '+error.message); return; } all.push(...(data||[])); if(!data||data.length<1000) break; }
+  if(!all.length) return toast('이 기간에 기록이 없어요');
+  download(`santa-town-log_${twFrom}_${twTo}.csv`, '﻿'+csv(all.map(r=>({ 시각:new Date(r.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}), 회원:r.nick, 행동:TW_K[r.k]||r.k, 종류:r.k, 이벤트날:r.ev_day==null?'':r.ev_day, 아이템:TW_I[(r.v||{}).item]||TW_I[(r.v||{}).id]||'', 미션:r.k==='mission'?(TW_M[(r.v||{}).id]||''):'', 세부:JSON.stringify(r.v||{}), 테스트:r.is_test?'Y':'' })), ['시각','회원','행동','종류','이벤트날','아이템','미션','세부','테스트'])); }
+function twListCsv(){ const L=window.TW_LIST||[]; if(!L.length) return toast('기록이 없어요');
+  download('santa-town-members.csv', '﻿'+csv(L.map(x=>({ 회원:x.nick, 스탬프:x.stamps, 완주:x.complete_at?new Date(x.complete_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'', 마지막기록:new Date(x.updated_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}), 친구:TW_I[x.pet]||'', 아이템수:x.items, 테스트:x.test?'Y':'', 탈퇴정지:x.out?'Y':'' })), ['회원','스탬프','완주','마지막기록','친구','아이템수','테스트','탈퇴정지'])); }
 VIEWS.kdates = async()=>{
   const { data:d, error }=await sb.rpc('admin_knit_dates', { p_days:kdDays });
   if(error || !d){ $('#main').innerHTML='<h1>온라인 함뜨</h1><p class="muted">불러오지 못했어요'+(error?' · '+esc(error.message):'')+'</p>'; return; }

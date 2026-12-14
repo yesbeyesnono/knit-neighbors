@@ -169,6 +169,13 @@ begin
   out := pg_temp.must_fail(out, 'admin_member_note_save', format('select public.admin_member_note_save(%L, ''x'', ''{}'')', d2));
   out := pg_temp.must_fail(out, 'admin_talk_send', 'select public.admin_talk_send(gen_random_uuid(), ''x'', null, true)');
   out := pg_temp.must_fail(out, 'admin_talk_remind', format('select public.admin_talk_remind(%L, 3)', d2));
+  out := pg_temp.must_fail(out, 'admin_group_send', 'select public.admin_group_send(gen_random_uuid(), ''x'', null, true)');   -- schema 220
+  out := pg_temp.must_fail(out, 'admin_group_create', format('select public.admin_group_create(''x'', array[%L]::uuid[])', d2));
+  out := pg_temp.must_fail(out, 'admin_group_add', format('select public.admin_group_add(gen_random_uuid(), array[%L]::uuid[])', d2));
+  out := pg_temp.must_fail(out, 'admin_group_remove', format('select public.admin_group_remove(gen_random_uuid(), %L)', d2));
+  out := pg_temp.must_fail(out, '_admin_group_ok(내부용)', 'select public._admin_group_ok(gen_random_uuid())');
+  out := pg_temp.must_fail(out, '_admin_group_pick(내부용)', format('select public._admin_group_pick(null, array[%L]::uuid[])', d2));
+  out := pg_temp.must_fail(out, '_admin_group_mix(내부용)', format('select public._admin_group_mix(null, array[%L]::uuid[])', d2));
   out := pg_temp.must_fail(out, 'read member_notes', 'select count(*) from public.member_notes');
   out := pg_temp.must_fail(out, '_admin_talk_base(내부용)', 'select count(*) from public._admin_talk_base()');
   out := pg_temp.must_fail(out, 'read chat_flags', 'select count(*) from public.chat_flags');   -- schema 96
@@ -281,6 +288,8 @@ begin
   out := pg_temp.must_fail(out, 'knit_says(member)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(member)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'nudge_diary_next(member)', 'select public.nudge_diary_next()');   -- schema 215
+  out := pg_temp.must_fail(out, 'supporter_cohort_enroll(member)', 'select public.supporter_cohort_enroll(1)');   -- schema 216
+  out := pg_temp.must_fail(out, 'supporter_cohort_announce(member)', 'select public.supporter_cohort_announce(1)');   -- schema 216
   out := pg_temp.must_fail(out, 'admin_knit_dates(member)', 'select public.admin_knit_dates(30)');   -- schema 195
   out := pg_temp.must_fail(out, '_kd_peer(member)', 'select public._kd_peer(gen_random_uuid(), auth.uid())');
   out := pg_temp.must_fail(out, 'knit_dates_room(남의 방)', 'select public.knit_dates_room(gen_random_uuid())');
@@ -294,6 +303,17 @@ begin
   out := pg_temp.must_fail(out, 'knit_log_add other(member)', 'select public.knit_log_add(gen_random_uuid(), gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_log_fold other(member)', 'select public.knit_log_fold(gen_random_uuid(), true)');
   out := pg_temp.must_fail(out, 'knit_log_source_set other(member)', 'select public.knit_log_source_set(gen_random_uuid(), null)');   -- schema 186
+  out := pg_temp.must_fail(out, 'xmas_ev select direct(member)', 'select 1 from public.xmas_ev limit 1');   -- schema 223
+  out := pg_temp.must_fail(out, 'xmas_ev update direct(member)', 'update public.xmas_ev set stamps = 5');
+  out := pg_temp.must_fail(out, 'xmas_ev_log select direct(member)', 'select 1 from public.xmas_ev_log limit 1');
+  out := pg_temp.must_fail(out, 'xmas_ev_log insert direct(member)', $q$insert into public.xmas_ev_log(profile_id, k) values (auth.uid(), 'x')$q$);
+  out := pg_temp.must_fail(out, 'admin_xmas_ev_list(member)', 'select public.admin_xmas_ev_list(true)');
+  out := pg_temp.must_fail(out, 'admin_xmas_ev_stats(member)', 'select public.admin_xmas_ev_stats(current_date, current_date, true)');
+  out := pg_temp.must_fail(out, 'admin_xmas_ev_log(member)', 'select * from public.admin_xmas_ev_log(current_date, current_date, true, 10)');
+  out := pg_temp.must_fail(out, 'town_wear_trial select direct(member)', 'select 1 from public.town_wear_trial limit 1');   -- schema 224
+  out := pg_temp.must_fail(out, 'town_wear_trial insert direct(member)', $q$insert into public.town_wear_trial(profile_id) values (auth.uid())$q$);
+  out := pg_temp.must_fail(out, '_xe_fresh(내부용)', 'select public._xe_fresh(gen_random_uuid())');
+  out := pg_temp.must_fail(out, '_xe_bad(내부용)', $q$select public._xe_bad('{}')$q$);
   v := public.supporter_stats(); out := out || ' | ' || case when v is null then 'supporter_stats hidden' else 'FAIL supporter_stats visible' end;
   reset role;
   raise exception 'RESULT(rolled back): %', out;
@@ -420,11 +440,13 @@ begin
   out := pg_temp.must_fail(out, 'town_enter(anon)', 'select public.town_enter(''santa'')');
   out := pg_temp.must_fail(out, 'town_rooms(anon)', 'select public.town_rooms(''santa'')');
   out := pg_temp.must_fail(out, 'town_move(anon)', 'select public.town_move(''santa'', 1)');
+  out := pg_temp.must_fail(out, 'town_seat(anon)', 'select public.town_seat(''santa:cafe:1'')');   -- schema 221
   out := pg_temp.must_fail(out, 'town_runways(anon)', 'select count(*) from public.town_runways');   -- schema 214
   out := pg_temp.must_fail(out, 'town_runway_add(anon)', 'select public.town_runway_add(''gala'')');
   out := pg_temp.must_fail(out, 'knit_says(anon)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'nudge_diary_next(anon)', 'select public.nudge_diary_next()');   -- schema 215
+  out := pg_temp.must_fail(out, 'supporter_cohort_announce(anon)', 'select public.supporter_cohort_announce(1)');   -- schema 216
   out := pg_temp.must_fail(out, 'knit_dates_mine(anon)', 'select public.knit_dates_mine()');   -- schema 195
   out := pg_temp.must_fail(out, 'knit_date_say(anon)', $q$select public.knit_date_say(gen_random_uuid(), 'x')$q$);   -- schema 198
   out := pg_temp.must_fail(out, 'admin_knit_dates(anon)', 'select public.admin_knit_dates(30)');
@@ -449,6 +471,26 @@ begin
   out := pg_temp.must_fail(out, 'notice_hamtteu_on(anon)', 'select public.notice_hamtteu_on()');   -- schema 211
   out := pg_temp.must_fail(out, 'radar_items(anon select)', 'select 1 from public.radar_items limit 1');   -- schema 210
   out := pg_temp.must_fail(out, 'radar_sources(anon select)', 'select 1 from public.radar_sources limit 1');   -- schema 210
+  out := pg_temp.must_fail(out, 'room_invite(anon)', $q$select public.room_invite(gen_random_uuid(), array[gen_random_uuid()])$q$);   -- schema 217
+  out := pg_temp.must_fail(out, 'admin_group_create(anon)', $q$select public.admin_group_create('x', array[gen_random_uuid()])$q$);   -- schema 220
+  out := pg_temp.must_fail(out, 'admin_group_send(anon)', $q$select public.admin_group_send(gen_random_uuid(), 'x', null, false)$q$);
+  out := pg_temp.must_fail(out, 'admin_invites(anon select)', 'select 1 from public.admin_invites limit 1');   -- schema 218
+  out := pg_temp.must_fail(out, 'admin_pw_proofs(anon select)', 'select 1 from public.admin_pw_proofs limit 1');   -- schema 218
+  out := pg_temp.must_fail(out, 'admin_pw_mark(anon)', 'select public.admin_pw_mark()');   -- schema 218
+  out := pg_temp.must_fail(out, 'admin_claim_invite(anon)', 'select public.admin_claim_invite()');   -- schema 218
+  out := pg_temp.must_fail(out, 'xmas_wishes(anon select)', 'select 1 from public.xmas_wishes limit 1');   -- schema 222
+  out := pg_temp.must_fail(out, 'xmas_wish_list(anon)', 'select public.xmas_wish_list()');
+  out := pg_temp.must_fail(out, 'xmas_wish_put(anon)', $q$select public.xmas_wish_put('x')$q$);
+  out := pg_temp.must_fail(out, 'xmas_wish_like(anon)', 'select public.xmas_wish_like(1, true)');
+  out := pg_temp.must_fail(out, 'xmas_wish_report(anon)', 'select public.xmas_wish_report(1)');
+  out := pg_temp.must_fail(out, 'xmas_ev(anon select)', 'select 1 from public.xmas_ev limit 1');   -- schema 223
+  out := pg_temp.must_fail(out, 'xmas_ev_log(anon select)', 'select 1 from public.xmas_ev_log limit 1');
+  out := pg_temp.must_fail(out, 'xmas_ev_get(anon)', 'select public.xmas_ev_get()');
+  out := pg_temp.must_fail(out, 'town_wear_trial(anon)', 'select public.town_wear_trial()');   -- schema 224
+  out := pg_temp.must_fail(out, 'town_seat_peek(anon)', $q$select public.town_seat_peek('santa:cafe:1')$q$);   -- schema 225
+  out := pg_temp.must_fail(out, 'xmas_ev_put(anon)', $q$select public.xmas_ev_put('{}', 1)$q$);
+  out := pg_temp.must_fail(out, 'xmas_ev_log_put(anon)', $q$select public.xmas_ev_log_put('[]')$q$);
+  out := pg_temp.must_fail(out, 'admin_xmas_ev_list(anon)', 'select public.admin_xmas_ev_list(true)');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

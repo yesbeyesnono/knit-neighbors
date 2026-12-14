@@ -109,9 +109,21 @@ export function yarnBallMat(color) {
   const m = new THREE.MeshStandardMaterial({ map, roughness: 0.95 }); ballCache.set(color, m); return m;
 }
 
+// 글자 두께가 섞이지 않게(2026-12-14 대표 [이정표 #1-21]): 한글 웹폰트(Jua·Noto Sans KR)는 글자 묶음마다 따로 받는다.
+// 화면의 글(DOM)은 필요한 묶음을 브라우저가 알아서 받지만, 캔버스에 그리는 글은 받으라고 하지 않아
+// 아직 안 받은 묶음의 글자('리' 등)만 기기 기본 글꼴로 그려진다 → 그린 글자를 기억해 두었다가 그 묶음을 받은 뒤 한 번 다시 그린다
+function fontTrack(g) { const used = [], f = g.fillText; g.fillText = function (s, ...a) { used.push([this.font, String(s)]); return f.call(this, s, ...a); }; return used; }
+function afterFonts(used, redo) {
+  const fs = typeof document !== 'undefined' && document.fonts; if (!fs || !fs.load || !used.length) return;
+  const need = new Map(); for (const [f, s] of used) { let ok = true; try { ok = fs.check(f, s); } catch (e) {} if (!ok) need.set(f, (need.get(f) || '') + s); }
+  if (!need.size) return;
+  Promise.all([...need].map(([f, s]) => fs.load(f, s).catch(() => {}))).then(() => { try { redo(); } catch (e) {} });
+}
 function canvasTex(w, h, draw) {
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), used = fontTrack(g); draw(g, w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  afterFonts(used, () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0; g.shadowColor = 'rgba(0,0,0,0)'; g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; });
+  return t;
 }
 export function paveTexture() {
   const t = canvasTex(512, 512, (g, w, h) => {
@@ -168,28 +180,41 @@ export function coverTexture(title, spec) {   // 도안 책 표지
 
 // 이름표·말풍선(스프라이트)
 export function makeLabel(text, { bg = 'rgba(255,255,255,.94)', fg = '#22362A', h = 0.3, bold = 800 } = {}) {
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'), fs = 46, LF = `400 ${fs}px "Jua",${FONT}`; g.font = LF;
-  const tw = Math.ceil(g.measureText(text).width), W = tw + 48, H = 72; cv.width = W; cv.height = H;
-  g.font = LF; g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, W, H, 36); g.fill();
-  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2 + 3);
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), used = fontTrack(g), fs = 46, LF = `400 ${fs}px "Jua",${FONT}`, H = 72; let W = 0;
+  const draw = () => {
+    g.font = LF; W = Math.ceil(g.measureText(text).width) + 48; cv.width = W; cv.height = H;
+    g.font = LF; g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, W, H, 36); g.fill();
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2 + 3);
+  };
+  draw();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }));
-  sp.scale.set(h * W / H, h, 1); sp.renderOrder = 5; return sp;
+  sp.scale.set(h * W / H, h, 1); sp.renderOrder = 5;
+  afterFonts(used, () => { draw(); reTex(sp, cv); sp.scale.x = sp.scale.y * W / H; });
+  return sp;
 }
+// 글꼴을 받아 다시 그리면 캔버스 너비가 바뀔 수 있어 그림을 새로 만들어 바꿔 끼운다
+function reTex(sp, cv) { const m = sp.material, old = m.map; if (!old) return; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.needsUpdate = true; old.dispose(); }
 export function makeBubble(text) {
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'), fs = 40; g.font = `600 ${fs}px ${FONT}`;
-  const lines = []; let cur = '';
-  for (const ch of text) { if (g.measureText(cur + ch).width > 420) { lines.push(cur); cur = ch; } else cur += ch; }
-  if (cur) lines.push(cur);
-  const tw = Math.max(...lines.map(l => g.measureText(l).width)), W = Math.ceil(tw) + 56, H = lines.length * (fs + 10) + 38 + 22;
-  cv.width = W; cv.height = H; g.font = `600 ${fs}px ${FONT}`;
-  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(0, 0, W, H - 22, 30); g.fill();
-  g.beginPath(); g.moveTo(W / 2 - 16, H - 24); g.lineTo(W / 2, H); g.lineTo(W / 2 + 16, H - 24); g.fill();
-  g.fillStyle = '#22362A'; g.textAlign = 'center'; g.textBaseline = 'top';
-  lines.forEach((l, i) => g.fillText(l, W / 2, 20 + i * (fs + 10)));
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), used = fontTrack(g), fs = 40, BF = `600 ${fs}px ${FONT}`; let W = 0, H = 0, hh = 0;
+  const draw = () => {
+    g.font = BF; const lines = []; let cur = '';
+    for (const ch of text) { if (g.measureText(cur + ch).width > 420) { lines.push(cur); cur = ch; } else cur += ch; }
+    if (cur) lines.push(cur);
+    const tw = Math.max(...lines.map(l => g.measureText(l).width)); W = Math.ceil(tw) + 56; H = lines.length * (fs + 10) + 38 + 22;
+    cv.width = W; cv.height = H; g.font = BF;
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(0, 0, W, H - 22, 30); g.fill();
+    g.beginPath(); g.moveTo(W / 2 - 16, H - 24); g.lineTo(W / 2, H); g.lineTo(W / 2 + 16, H - 24); g.fill();
+    g.fillStyle = '#22362A'; g.textAlign = 'center'; g.textBaseline = 'top';
+    lines.forEach((l, i) => g.fillText(l, W / 2, 20 + i * (fs + 10)));
+    hh = 0.22 * lines.length + 0.26;
+  };
+  draw();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true, depthTest: false }));
-  const h = 0.22 * lines.length + 0.26; sp.scale.set(h * W / H, h, 1); sp.center.set(0.5, 0); sp.renderOrder = 9; return sp;
+  sp.scale.set(hh * W / H, hh, 1); sp.center.set(0.5, 0); sp.renderOrder = 9;
+  afterFonts(used, () => { const k = sp.scale.y / hh; draw(); reTex(sp, cv); sp.scale.set(k * hh * W / H, k * hh, 1); });
+  return sp;
 }
 
 // ---------- 작품 → 아이템: 인증 사진에서 편물 부분을 잘라 그대로 입힌다(무늬·색·질감이 진짜)
@@ -254,8 +279,8 @@ export function itemThumb(item) { return item.photo || knitThumb(item.tex); }
 // 가까이 가면 머리 위에 뜨는 작품 사진 카드(진짜 사진이 디테일을 보여 준다)
 export const CARD_R = 346 / 256;
 export function makeCard(item) {
-  const W = 256, H = 346, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const draw = im => {
+  const W = 256, H = 346, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), used = fontTrack(g); let last = null;
+  const draw = im => { last = im;
     g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(0, 0, W, H - 20, 28); g.fill();
     g.beginPath(); g.moveTo(W / 2 - 16, H - 22); g.lineTo(W / 2, H); g.lineTo(W / 2 + 16, H - 22); g.fill();
     g.save(); g.beginPath(); g.roundRect(10, 10, 236, 236, 20); g.clip(); g.fillStyle = '#DDE8D6'; g.fillRect(10, 10, 236, 236);
@@ -266,6 +291,7 @@ export function makeCard(item) {
   };
   draw(null); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   getImg(itemThumb(item)).then(im => { draw(im); tex.needsUpdate = true; }).catch(() => {});
+  afterFonts(used, () => { draw(last); tex.needsUpdate = true; });
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
   sp.center.set(0.5, 0); sp.renderOrder = 6; sp.visible = false; return sp;
 }

@@ -1,0 +1,109 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1기 서포터즈 배지·지도 표시 시안 v1</title>
+<style>
+:root{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--color-surface:#fff;--color-text-muted:#55604F;--rose:#B5605A;--rose-soft:#F3E2E0;--line:#E3E0D6;--ink:#1E2A22}
+*{box-sizing:border-box}body{margin:0;background:#D9D6CC;font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif;color:var(--ink)}
+.page{width:420px;margin:0 auto;background:var(--color-bg);padding:18px 16px 28px}
+h1{font-size:19px;margin:0 0 4px}.sub{font-size:12.5px;color:var(--color-text-muted);margin:0 0 16px;line-height:1.5}
+h2{font-size:14px;margin:22px 0 8px;display:flex;align-items:center;gap:6px}h2 i{font-style:normal;background:var(--color-primary-dark);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px}
+.note{font-size:12px;color:var(--color-text-muted);line-height:1.55;margin:6px 2px 0}
+.box{background:var(--color-surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.opt{font-size:12.5px;font-weight:800;margin:0 0 6px;color:var(--color-primary-dark)}.opt em{font-style:normal;background:var(--color-primary);color:#fff;border-radius:999px;font-size:10.5px;padding:1px 7px;margin-left:5px}
+/* 지도 */
+.map{position:relative;height:190px;border-radius:14px;overflow:hidden;background:#EDEAE0;border:1px solid var(--line)}
+.map:before{content:"";position:absolute;inset:0;background:
+ linear-gradient(90deg,transparent 0 23%,#fff 23% 25%,transparent 25% 61%,#fff 61% 63.5%,transparent 63.5%),
+ linear-gradient(0deg,transparent 0 30%,#fff 30% 33%,transparent 33% 72%,#fff 72% 74%,transparent 74%)}
+.map:after{content:"";position:absolute;left:66%;top:8%;width:26%;height:20%;background:#DDE8D6;border-radius:8px}
+.upin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.upin .lbl,.upin .face,.upin .crown,.upin .rib{box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.upin .lbl{background:var(--color-primary);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-bottom:3px}
+.upin .face{width:42px;height:42px;border-radius:50%;background:#fff;border:2.5px solid var(--color-primary);display:grid;place-items:center;font-weight:800;font-size:16px}
+.upin .tail{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--color-primary);margin-top:-2px}
+.upin.author .face{width:48px;height:48px;border:3px solid #E2A91C;box-shadow:0 0 0 2px #FFF3C4 inset,0 2px 4px rgba(120,84,0,.42)}
+.upin.author .tail{border-top-color:#E2A91C}.upin.author .lbl{background:#E2A91C;color:#3A2A00}
+.tags{display:flex;gap:3px;margin-bottom:2px}
+.crown{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(180deg,#FFD95A,#E2A91C);color:#3A2A00;font-size:10.5px;font-weight:800;padding:2px 8px 2px 6px;border-radius:999px;border:1.5px solid #FFF3C4;white-space:nowrap}
+.crown svg{width:12px;height:10px;display:block}
+.rib{display:inline-flex;align-items:center;gap:3px;background:var(--rose);color:#fff;font-size:10.5px;font-weight:800;padding:2px 8px 2px 5px;border-radius:999px;border:1.5px solid var(--rose-soft);white-space:nowrap}
+.rib svg{width:11px;height:12px;display:block}
+.facewrap{position:relative}
+.medal{position:absolute;left:-9px;top:-8px;width:22px;height:27px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.cap{position:absolute;bottom:6px;font-size:10.5px;color:var(--color-text-muted);transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:999px}
+/* 이름 옆 배지 */
+.supbadge{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:10.5px;font-weight:700;padding:1px 7px 1px 5px;border-radius:999px;background:var(--rose-soft);color:var(--rose);vertical-align:middle;margin-left:4px}
+.supbadge svg{width:9px;height:10px}
+.lvb{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:#ECEADF;color:#5E6A3C;vertical-align:middle;margin-left:5px}
+.authbadge{display:inline-flex;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--color-primary-dark);color:#fff;vertical-align:middle;margin-left:6px}
+.ava{flex:none;width:40px;height:40px;border-radius:50%;background:var(--color-primary-light);display:grid;place-items:center;font-weight:800;color:var(--color-primary-dark)}
+.ava.lg{width:64px;height:64px;font-size:22px}
+.row{display:flex;gap:10px;align-items:flex-start}.row+.row{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.nm{font-weight:700;font-size:14.5px}.mt{font-size:12px;color:var(--color-text-muted);margin-top:2px}.tx{font-size:13.5px;margin-top:4px;line-height:1.5}
+.ptop{display:flex;justify-content:space-between;align-items:center}.ptop h3{margin:0;font-size:20px}.handle{font-size:12.5px;color:var(--color-text-muted);margin-top:3px}
+.supline{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--rose-soft);border-radius:12px;padding:9px 12px;font-size:12.5px;color:#7A3F3A;font-weight:600}
+.supline svg{width:16px;height:18px;flex:none}
+/* 공지 */
+.hncard{width:300px;margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);text-align:center}
+.hnimg{height:200px;background:linear-gradient(160deg,#F3E2E0,#DDE8D6);display:grid;place-items:center}
+.hnimg svg{width:74px;height:90px}
+.hnk{font-size:12px;font-weight:700;color:var(--color-primary);margin-top:14px}.hncard b{display:block;font-size:17px;margin:3px 10px 6px;letter-spacing:-.02em}
+.hncard p{font-size:13px;color:var(--color-text-muted);margin:0 14px;line-height:1.5}
+.hnbtn{margin:12px 14px 14px;background:var(--color-primary);color:#fff;border-radius:12px;padding:11px;font-weight:700;font-size:14px}
+.news h3{font-size:16px;margin:0 0 8px}.news p{font-size:13.5px;line-height:1.7;margin:0 0 10px}
+.names{background:var(--color-bg);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.9;font-weight:600;color:var(--color-primary-dark)}
+</style></head><body><div class="page">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="rb" viewBox="0 0 22 24"><path d="M6 12 3 23l5-3 3 4 0-11zM16 12l3 11-5-3-3 4 0-11z" fill="currentColor" opacity=".8"/><circle cx="11" cy="9" r="8" fill="currentColor"/><circle cx="11" cy="9" r="5.6" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/></symbol>
+</defs></svg>
+<h1>1기 서포터즈 배지 · 지도 표시</h1>
+<p class="sub">시안 supporters1_badge_v1 · 색은 작가(금색)와 겹치지 않게 앱에 이미 있는 장밋빛(<b style="color:var(--rose)">rose</b>)으로. 닉네임은 예시입니다.</p>
+
+<h2><i>1</i>지도 핀</h2>
+<div class="box">
+<p class="opt">A안 — 작가 표시와 같은 자리(핀 위)에 장밋빛 리본 알약 <em>권함</em></p>
+<div class="map">
+ <div class="upin" style="left:14%;top:76%"><div class="lbl">이웃</div><div class="face">이</div><div class="tail"></div></div>
+ <div class="upin author" style="left:38%;top:80%"><div class="tags"><span class="crown"><svg viewBox="0 0 24 20" fill="#3A2A00"><path d="M2 18h20l1.5-12-6 5L12 1 6.5 11l-6-5z"/></svg>작가</span></div><div class="lbl">작가님</div><div class="face">작</div><div class="tail"></div></div>
+ <div class="upin" style="left:62%;top:78%"><div class="tags"><span class="rib"><svg style="color:#fff"><use href="#rb"/></svg>1기</span></div><div class="lbl">서포터</div><div class="face" style="border-color:var(--rose)">서</div><div class="tail" style="border-top-color:var(--rose)"></div></div>
+ <div class="upin author" style="left:86%;top:80%"><div class="tags"><span class="crown"><svg viewBox="0 0 24 20" fill="#3A2A00"><path d="M2 18h20l1.5-12-6 5L12 1 6.5 11l-6-5z"/></svg>작가</span><span class="rib"><svg style="color:#fff"><use href="#rb"/></svg>1기</span></div><div class="lbl">둘 다</div><div class="face">둘</div><div class="tail"></div></div>
+ <span class="cap" style="left:14%">일반</span><span class="cap" style="left:38%">작가</span><span class="cap" style="left:62%">서포터즈</span><span class="cap" style="left:86%">작가+서포터즈</span>
+</div>
+<p class="opt" style="margin-top:14px">B안 — 얼굴 왼쪽 위에 작은 리본 메달 '1'</p>
+<div class="map">
+ <div class="upin" style="left:14%;top:76%"><div class="lbl">이웃</div><div class="face">이</div><div class="tail"></div></div>
+ <div class="upin author" style="left:38%;top:80%"><div class="tags"><span class="crown"><svg viewBox="0 0 24 20" fill="#3A2A00"><path d="M2 18h20l1.5-12-6 5L12 1 6.5 11l-6-5z"/></svg>작가</span></div><div class="lbl">작가님</div><div class="face">작</div><div class="tail"></div></div>
+ <div class="upin" style="left:62%;top:78%"><div class="lbl">서포터</div><div class="facewrap"><div class="face">서</div><svg class="medal" viewBox="0 0 22 27" style="color:var(--rose)"><use href="#rb" width="22" height="24"/><text x="11" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1</text></svg></div><div class="tail"></div></div>
+ <div class="upin author" style="left:86%;top:80%"><div class="tags"><span class="crown"><svg viewBox="0 0 24 20" fill="#3A2A00"><path d="M2 18h20l1.5-12-6 5L12 1 6.5 11l-6-5z"/></svg>작가</span></div><div class="lbl">둘 다</div><div class="facewrap"><div class="face">둘</div><svg class="medal" viewBox="0 0 22 27" style="color:var(--rose)"><use href="#rb" width="22" height="24"/><text x="11" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1</text></svg></div><div class="tail"></div></div>
+ <span class="cap" style="left:14%">일반</span><span class="cap" style="left:38%">작가</span><span class="cap" style="left:62%">서포터즈</span><span class="cap" style="left:86%">작가+서포터즈</span>
+</div>
+<p class="note">두 안 모두 핀의 보이는 순위(한 화면 20개)는 그대로 둡니다 — 서포터즈라고 더 위에 올리지 않아요. 손 흔들기 표시(오른쪽 위)와 겹치지 않습니다.</p>
+</div>
+
+<h2><i>2</i>이름 옆 배지 (글 · 댓글 · 핀 카드 · 검색)</h2>
+<div class="box">
+ <div class="row"><div class="ava">서</div><div><div class="nm">서포터<span class="lvb">Lv.7</span><span class="supbadge"><svg style="color:var(--rose)"><use href="#rb"/></svg>1기 서포터즈</span></div><div class="mt">연희동 · 2시간 전</div><div class="tx">오늘은 소매를 다 떴어요. 이제 몸판만 남았어요.</div></div></div>
+ <div class="row"><div class="ava">둘</div><div><div class="nm">둘 다<span class="lvb">Lv.12</span><span class="supbadge"><svg style="color:var(--rose)"><use href="#rb"/></svg>1기 서포터즈</span><span class="authbadge">작가</span></div><div class="mt">망원동 · 어제</div><div class="tx">작가이면서 서포터즈인 분은 두 표시가 나란히 보여요.</div></div></div>
+</div>
+
+<h2><i>3</i>프로필</h2>
+<div class="box">
+ <div class="ptop"><div><h3>서포터<span class="lvb">Lv.7</span><span class="supbadge"><svg style="color:var(--rose)"><use href="#rb"/></svg>1기 서포터즈</span></h3><div class="handle">@supporter · 연희동</div></div><div class="ava lg">서</div></div>
+ <div class="supline"><svg style="color:var(--rose)"><use href="#rb"/></svg>knitup 1기 서포터즈로 함께하고 있어요</div>
+ <p class="note">프로필에는 이름 옆 배지 + 한 줄. 활동 기간(~2027-02-28)이 끝나면 줄의 글만 "knitup 1기 서포터즈로 함께했어요"로 바뀌고 배지는 그대로 남습니다.</p>
+</div>
+
+<h2><i>4</i>12-14(월) 9시 시작 공지 카드</h2>
+<div class="hncard"><div class="hnimg"><svg style="color:var(--rose)" viewBox="0 0 22 24"><use href="#rb"/><text x="11" y="12.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">1</text></svg></div>
+ <div class="hnk">서포터즈</div><b>니트업 1기 서포터즈를 소개합니다</b><p>1기 서포터즈 16분이 선정되었어요.<br>함께해 주셔서 고맙습니다.</p><div class="hnbtn">소개 보기</div></div>
+<p class="note">카드는 제목 한 줄 · 문구 두 줄 규칙이라 닉네임 16개는 [소개 보기]로 열리는 공지 글에 넣습니다. 그림은 위 리본을 깔끔하게 그려 넣을게요(임시 모양).</p>
+
+<h2><i>5</i>공지 글 (공지·새 소식)</h2>
+<div class="box news">
+ <h3>니트업 1기 서포터즈를 소개합니다</h3>
+ <p>1기 서포터즈 16분이 선정되었어요. 함께해 주셔서 고맙습니다.</p>
+ <div class="names">닉네임1 · 닉네임2 · 닉네임3 · 닉네임4 · 닉네임5 · 닉네임6 · 닉네임7 · 닉네임8 · 닉네임9 · 닉네임10 · 닉네임11 · 닉네임12 · 닉네임13 · 닉네임14 · 닉네임15 · 닉네임16</div>
+ <p style="margin-top:10px">이제 지도와 프로필에서 1기 서포터즈 배지를 볼 수 있어요.</p>
+ <p style="margin:0">선정되신 분들은 "서포터즈-1기" 방에서 앞으로의 활동을 함께 이야기해요.</p>
+ <p class="note">닉네임은 12-14 9시에 서버가 그 시점의 닉네임으로 채웁니다.</p>
+</div>
+</div></body></html>

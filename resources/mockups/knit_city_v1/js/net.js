@@ -1,6 +1,6 @@
 // 뜨개 마을 — 실제 이웃이 서로 보이기(자리·걸음·말풍선). 같은 마을에 있는 사람끼리 위치를 주고받는다.
 // 신호는 앱 안에서는 Supabase Realtime(부모 창의 KN_TOWN_SB), 시안에서는 같은 브라우저의 탭끼리(BroadcastChannel).
-// 보내는 것: 닉네임 · 있는 곳(건물) · 좌표 · 자세 · 입은 작품 번호. 사진·계정 정보는 보내지 않는다.
+// 보내는 것: 닉네임 · 있는 곳(건물) · 좌표 · 자세 · 입은 작품 번호 · 겉모습(머리·피부·바지 색, 성탄 장식, 데리고 다니는 친구 — 바뀔 때와 2초 안부 때만). 사진·계정 정보는 보내지 않는다.
 import { Avatar } from './avatar.js';
 
 const uid = Math.random().toString(36).slice(2, 10);
@@ -8,6 +8,15 @@ const HAIR = ['#4A3A30', '#6B4A3A', '#2E2A28', '#8A6A4A', '#3A2F2A', '#7A5A44'],
 const clean = (s, n) => String(s == null ? '' : s).replace(/[<>&"'`]/g, '').slice(0, n);
 const num = v => (typeof v === 'number' && isFinite(v) ? Math.max(-5000, Math.min(5000, v)) : 0);
 const ang = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+const HEX = /^#[0-9A-Fa-f]{6}$/, XW = ['hat', 'band', 'beard', 'mitt', 'cape'], XP = ['rudolph', 'puppy', 'lamb'];   // 받은 겉모습은 정해진 값만 쓴다
+// 이웃의 겉모습(2026-12-14 [이정표 #1-29]): 머리 모양·색·피부·바지는 몸을 다시 만들고, 성탄 장식·친구는 xmas.js 가 붙인다(o.xpeer)
+function look(P, l) {
+  if (!l || typeof l !== 'object') return; const k = JSON.stringify(l).slice(0, 300); if (k === P.l) return; P.l = k;
+  const L = {}; if (STYLE.includes(l.h)) L.hairStyle = l.h; for (const [a, b] of [['hc', 'hair'], ['sk', 'skin'], ['pa', 'pants']]) if (typeof l[a] === 'string' && HEX.test(l[a])) L[b] = l[a];
+  if (Object.keys(L).some(x => P.av.look[x] !== L[x])) { try { P.av.restyle(L); } catch (e) {} }
+  const x = { wear: Array.isArray(l.x) ? [...new Set(l.x.filter(v => XW.includes(v)))] : [], pet: XP.includes(l.p) ? l.p : '' };
+  if (o.xpeer) { try { o.xpeer(P, x); } catch (e) {} }
+}
 function par(k) { try { return (window.parent !== window && window.parent[k]) || null; } catch (e) { return null; } }
 function openTx(room, recv) {
   const sb = par('KN_TOWN_SB'), me = par('KN_TOWN_ME');
@@ -20,22 +29,22 @@ function openTx(room, recv) {
   return { kind: 'tab', send: m => bc.postMessage(m), close: () => bc.close() };
 }
 
-let o = null, tx = null, room = null, sendT = 0, beatT = 0, last = '', shard = 1, hi = false, srvT = 0, nearT = 0, entering = 0;
+let o = null, tx = null, room = null, sendT = 0, beatT = 0, last = '', lastL = '', shard = 1, hi = false, srvT = 0, nearT = 0, entering = 0;
 const caps = { gap: 0.4, near: 30, cafe: 20 };   // 서버 값(app_config.town_caps)으로 덮어쓴다 — gap 위치 보내는 간격(초) · near 한 화면에 그리는 이웃 수 · cafe 작가 자리 한도
 // 마을 나누기(schema 203): 사람이 많으면 서버가 '산타 마을 2, 3…'으로 나눠 넣는다. 1번은 옛 채널 이름 그대로
 async function rpc(fn, args) { const sb = par('KN_TOWN_SB'); if (!sb) return null; try { const { data, error } = await sb.rpc(fn, args || {}); return error ? null : data; } catch (e) { return null; } }
 function tune(info) { if (!info) return; if (+info.gap) caps.gap = Math.max(0.2, Math.min(2, +info.gap)); if (+info.near) caps.near = Math.max(5, Math.min(80, +info.near)); if (+info.cafe) caps.cafe = Math.max(2, Math.min(50, +info.cafe)); }
 function open(r, info) { tune(info); shard = (info && (info.shard | 0)) || 1; tx = openTx(r + (shard > 1 ? ':' + shard : ''), recv); beatT = 0.8; sendT = 0; hi = true; srvT = 45; if (o.room) o.room({ shard, n: (info && info.n) || 0 }); }
-function shut() { if (tx) { tx.send({ t: 'bye', id: uid }); tx.close(); tx = null; } clear(); last = ''; }
+function shut() { if (tx) { tx.send({ t: 'bye', id: uid }); tx.close(); tx = null; } clear(); last = ''; lastL = ''; }
 const peers = new Map();
-function drop(P) { if (P.seat) { if (P.seat.taken === P) P.seat.taken = null; P.seat = null; } o.scene.remove(P.av.group); peers.delete(P.id); if (o.count) o.count(peers.size); }
+function drop(P) { if (o.xpeer) { try { o.xpeer(P, null); } catch (e) {} } if (P.seat) { if (P.seat.taken === P) P.seat.taken = null; P.seat = null; } o.scene.remove(P.av.group); peers.delete(P.id); if (o.count) o.count(peers.size); }
 function clear() { for (const P of [...peers.values()]) drop(P); }
 function peer(m) {
   let P = peers.get(m.id); if (P) return P;
   if (peers.size >= 90) return null;
   const h = parseInt(m.id, 36) || 0, name = clean(m.n, 12) || '이웃';
   const av = new Avatar({ skin: '#FBE3D0', hair: HAIR[h % HAIR.length], hairStyle: STYLE[(h >> 3) % STYLE.length], pants: PANTS[(h >> 6) % PANTS.length], shoes: '#F7F3EA', name, tag: 'real' });
-  P = { id: m.id, name, av, a: '', w: '', seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
+  P = { id: m.id, name, av, a: '', w: '', l: '', spin: 0, eT: 0, seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
   return P;
 }
 function recv(m) {
@@ -45,16 +54,21 @@ function recv(m) {
   if (m.t === 'p') {
     P.a = clean(m.a, 12); P.tx = num(m.x); P.ty = Math.max(-2, Math.min(30, num(m.y))); P.tz = num(m.z); P.tr = num(m.r); P.av.mode = ['idle', 'walk', 'knit', 'sit'].includes(m.m) ? m.m : 'idle';
     const w = JSON.stringify(m.w || {}).slice(0, 120); if (w !== P.w) { P.w = w; try { P.av.setOutfit(o.outfit(m.w || {})); } catch (e) {} }
+    if (m.l) look(P, m.l);
     const s = Number.isInteger(m.s) ? o.seats[m.s] : null;
     if (s !== P.seat) { if (P.seat && P.seat.taken === P) P.seat.taken = null; P.seat = s || null; if (s && !s.taken) s.taken = P; }
     if (P.av.setBusy) P.av.setBusy(s && s.kind !== 'bench' ? '함께 뜨는 중' : '');
     if (P.fresh) { P.fresh = false; P.av.group.position.set(P.tx, P.ty, P.tz); P.av.group.rotation.y = P.tr; if (m.hi) send(true); }
   } else if (m.t === 'c') { const t = clean(m.text, 120); if (t && P.a === o.area()) { P.av.say(t); o.log(P.name, t); } }
-  else if (m.t === 'e') { if (m.e === 'wave') { P.av.wave(); if (P.a === o.area()) P.av.say('안녕하세요 🧶', 2.5); } }
+  else if (m.t === 'e') { const now = performance.now(); if (now - P.eT < 300) return; P.eT = now;   // 너무 자주 오는 동작은 건너뜀
+    if (m.e === 'wave') { P.av.wave(); if (P.a === o.area()) P.av.say('안녕하세요 🧶', 2.5); }
+    else if (m.e === 'heart') { if (P.a === o.area() && o.burst) o.burst(P.av.group.position, 6); }
+    else if (m.e === 'spin') P.spin = 1.1; }
 }
 function send(force, hi) {
   if (!tx) return; const s = o.me(), m = { t: 'p', id: uid, n: s.n, a: s.a, x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), r: +s.r.toFixed(2), m: s.m, s: s.s, w: s.w };
-  const k = JSON.stringify(m); if (!force && k === last) return; last = k; if (hi) m.hi = 1; tx.send(m);
+  const L = s.l ? JSON.stringify(s.l) : '', lc = L !== lastL;   // 겉모습은 바뀔 때와 2초 안부 때만 싣는다(걸을 때마다 보내지 않음)
+  const k = JSON.stringify(m); if (!force && k === last && !lc) return; last = k; lastL = L; if (L && (force || lc)) m.l = s.l; if (hi) m.hi = 1; tx.send(m);
 }
 
 export const Net = {
@@ -70,8 +84,10 @@ export const Net = {
     if (nearT <= 0) { nearT = 0.5; const s = o.me(), l = [...peers.values()].filter(P => P.a === area).map(P => [(P.tx - s.x) ** 2 + (P.tz - s.z) ** 2, P]).sort((a, b) => a[0] - b[0]); l.forEach((e, i) => { e[1].far = i >= caps.near && !e[1].seat; }); }   // 가까운 이웃만 그린다(휴대폰이 버거워하지 않게)
     for (const P of [...peers.values()]) {
       if (now - P.seen > 7000) { drop(P); continue; }
-      const g = P.av.group; g.visible = P.a === area && !P.far; if (!g.visible) continue;
-      g.position.x += (P.tx - g.position.x) * k; g.position.y += (P.ty - g.position.y) * k; g.position.z += (P.tz - g.position.z) * k; g.rotation.y = ang(g.rotation.y, P.tr, k); P.av.speed = 3.5; P.av.update(dt);
+      const g = P.av.group; g.visible = P.a === area && !P.far; if (P.xpet) P.xpet.visible = g.visible && !!P.xpetM; if (!g.visible) continue;
+      g.position.x += (P.tx - g.position.x) * k; g.position.y += (P.ty - g.position.y) * k; g.position.z += (P.tz - g.position.z) * k;
+      if (P.spin > 0) { P.spin -= dt; g.rotation.y = P.tr + (1.1 - Math.max(0, P.spin)) / 1.1 * Math.PI * 2; } else g.rotation.y = ang(g.rotation.y, P.tr, k);   // 빙글
+      P.av.speed = 3.5; P.av.update(dt); if (o.xstep) o.xstep(P, dt, now / 1000);
     }
   },
   chat(text) { if (tx) tx.send({ t: 'c', id: uid, n: o.me().n, text: String(text).slice(0, 120) }); },
