@@ -311,12 +311,28 @@ function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
     list.length ? `<div class="sjl">${rows}</div><button class="btn p big sjb" data-a="seatGo">함께 뜨기</button><p class="note sjh">카메라와 마이크는 꺼진 채로 시작해요</p>`
       : `<div class="sjn">먼저 앉아 계시면 이웃이 찾아와 함께 뜰 수 있어요.</div><button class="btn p big sjb" data-a="seatGo">앉아서 뜨기</button>`);
 }
+window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [함께 뜨러 가기] → 그 탁자 앞으로 가서 탁자 창(앉는 것은 회원이 [함께 뜨기])
+  const [reg, area, tb] = String(id || '').split(':');
+  const s = REGIONS.some(r => r.id === reg) && (area === 'city' || area === 'cafe') && W.seats.find(x => x.area === area && x.kind !== 'bench' && x.table != null && String(x.table) === tb && (!x.reg || x.reg === reg));
+  if (!s) { toast('그 탁자를 찾지 못했어요'); return false; }
+  closeSheet(); if (S.seat) standUp(); S.back = null;
+  fade(() => {
+    if (reg !== S.region) { setArea('city'); applyRegion(reg); regUi(); }
+    if (S.area !== area) setArea(area);
+    const p = player.group.position; p.set(s.x, 0, s.z + 1.6);
+    for (const [f, r] of [[-1.2, 0], [0, 1.2], [0, -1.2], [1.2, 0]]) { const x = s.x + Math.sin(s.rot) * f + Math.cos(s.rot) * r, z = s.z + Math.cos(s.rot) * f - Math.sin(s.rot) * r; if (!blocked(x, z, area)) { p.set(x, 0, z); break; } }
+    player.face = s.rot; player.mode = 'idle'; cam.yaw = cam.ty = 0; cam.td = area === 'city' ? D0() : 9;
+    if (area === 'cafe') { const b = WORLD.buildings.find(b => b.id === 'cafe'); if (b) place(b.name, b.sub); } else { const R = RG(); place(R.name, `${R.plaza} · ${R.sub}`); }
+  });
+  setTimeout(() => seatPeek(s), 600);
+  return true;
+};
 function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (s.area === 'home') { player.mode = 'sit'; toast('소파에 앉아 쉬어요'); return; }   // 집은 쉬는 곳 — 뜨개·카메라 없음(2026-12-12 대표)
   if (s.kind === 'bench') { toast('벤치에 앉아 한 단 떠요'); return; }
   Radio.duck(true);
   const pk = S.peek && S.peek.s === s ? S.peek : null; S.peek = null;
-  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { seat: true, quick: s.area !== 'studio' && !!pk, now: !!(pk && pk.list.length), chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
+  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { seat: true, quick: s.area !== 'studio' && !!pk, now: !!(pk && pk.list.length), chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', invite: s.area !== 'studio' && appFn('tsInvite') ? () => { const f = appFn('tsInvite'); if (f) f(seatId(s), s.tname || (s.area === 'cafe' ? `카페 ${(+s.table || 0) + 1}번 탁자` : '')); } : null,   /* [이정표 #1-39] 혼자 기다릴 때 [뜨친 초대하기] — 고르기 창은 앱이 띄움 */ cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
   walk('knit'); const st = s.area === 'studio', ppl = st ? studioPpl : cafePpl.filter(n => cafeSeats[n.seat].table === s.table);
   $('sessT').textContent = st ? '숲길 작가의 모임' : ppl.length ? '함께 뜨는 자리' : '혼자 뜨는 자리'; $('bAsk').style.display = st ? '' : 'none';
   $('sessP').innerHTML = ppl.map(n => `<span class="${n.tag === 'author' ? 'host' : ''}"><i></i>${n.name}</span>`).join('') + '<span><i></i>나</span>'; $('sess').classList.add('on'); $('sess').classList.toggle('voice', S.voice);

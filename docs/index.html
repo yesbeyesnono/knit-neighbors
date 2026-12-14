@@ -944,6 +944,7 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 .supbar{margin:8px 0}.supbar .h{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:5px}.supbar .h span{color:var(--ink2)}.supbar .tr{height:10px;border-radius:5px;background:var(--bg2);overflow:hidden}.supbar .tr i{display:block;height:100%;background:var(--line);border-radius:5px}.supbar.on .tr i{background:var(--acc)}.supbar.on .h b{color:var(--olive)}
 .supacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.supacts .btn{padding:11px 8px;font-size:.88rem}
 .suph{font-size:.95rem;margin:14px 0 6px}.suplist div{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}.suplist div span{flex:1}.suplist b{color:var(--olive)}.suplist b.neg{color:var(--rose)}.suplist time{font-size:.75rem;color:var(--ink3)}
+.bub.tsb{padding:0;overflow:hidden;min-width:220px}.bub.tsb .tsh{background:#22362A;color:#fff;padding:9px 12px}.bub.tsb .tsh b{display:block;font-size:.9rem}.bub.tsb .tsh span{font-size:.78rem;color:#DDE8D6}.bub.tsb .tsp{padding:9px 12px 0;line-height:1.5}.bub.tsb .tsp small{display:block;margin-top:3px;color:var(--color-text-muted);font-size:.78rem}.bub.tsb .card-btns{padding:0 12px 10px}.bub.tsb .card-btns button:disabled{opacity:.5}   /* [이정표 #1-39] */
 .bub .card-btns{display:flex;flex-direction:column;gap:6px;margin-top:8px}.bub .card-btns button{font:inherit;font-size:.88rem;padding:9px;border-radius:10px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:600;cursor:pointer}.bub .card-btns button.o{background:var(--chip);color:var(--olive)}
 /* 서포터즈 배지·지도 리본(2026-12-13 대표 확정 시안 supporters1_badge_v1 A안, schema 216) — 작가(금색)와 다른 장밋빛. 글은 profiles.supporter_badge 를 그대로(기수는 데이터에서) */
 .supbadge{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex:none;font-size:.66rem;font-weight:700;padding:1px 7px 1px 5px;border-radius:999px;background:var(--rose-soft);color:var(--rose);vertical-align:middle;margin-left:4px}.supbadge svg{width:9px;height:10px;flex:none}
@@ -4152,6 +4153,10 @@ function appendMsg(m){
   const mine=m.sender_id===me.id; const el=document.createElement('div'); el.className='bub'+(mine?' me':''); if(m.id!=null) el.dataset.mid=m.id;
   let body = m.body?(supMode?supText(m.body,!mine):esc(m.body)):''; if(m.place) body += `<div>${ico('location')} ${esc(m.place.name)}${m.place.address?`<div class="muted">${esc(m.place.address)}</div>`:''}</div>`; if(m.photo_url){ body+=`<img class="chatph" alt="" onclick="openPhoto(this.src)">`; if(!m.body) el.classList.add('ph'); }
   if(m.card?.type==='supporters') body += `<div class="card-btns"><button onclick="joinSupporters()">시작하기</button><button class="o" onclick="openSupporterIntro()">자세히 보기</button></div>`; else if(m.card?.type==='supporters_full') body += `<div class="card-btns"><button onclick="joinWaitlist()">2기 알림 신청</button></div>`; else if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')) body += `<div class="card-btns"><button data-u="${esc(m.card.url)}" onclick="guideCard(this)">${esc(m.card.label||'안내 보기')}</button></div>`; else if(m.card?.type==='go' && SUP_GO.includes(m.card.view)) body += `<div class="card-btns"><button data-v="${esc(m.card.view)}" data-id="${esc(m.card.id||'')}" onclick="supGo(this)">${esc(m.card.label||'바로 가기')}</button></div>`;   /* 지기 AI 답의 바로 가기 버튼(1.0.16~) */
+  if(m.card?.type==='tseat' && /^[0-9a-f-]{36}$/.test(m.card.id||'')){   // [이정표 #1-39] 마을 탁자 초대 카드(schema 226) — 옛 앱·마을이 없는 웹에서는 글 한 줄로 보임
+    const wh=String(m.card.where||''), k=wh.indexOf(' '), t1=k>0?wh.slice(0,k):'뜨개 마을', t2=k>0?wh.slice(k+1):wh, old=Date.now()-new Date(m.created_at).getTime()>3*3600e3;
+    if(TOWN){ el.classList.add('tsb'); body=`<div class="tsh"><b>${esc(t1)} 함께 뜨기</b><span>${esc(t2)}</span></div><div class="tsp">${mine?'뜨친에게 보낸 초대예요.':`${esc(nameOf(m.sender_id))} 님이 지금 이 탁자에서 기다리고 있어요.`}<small>다른 이웃도 함께 앉을 수 있어요</small></div>${mine?'':`<div class="card-btns"><button data-id="${m.card.id}" onclick="tsGo(this)"${old?' disabled':''}>${old?'지난 초대예요':'함께 뜨러 가기'}</button></div>`}`; }
+  }
   if(KD && m.card?.type==='kdate' && /^[0-9a-f-]{36}$/.test(m.card.id||'')){ el.dataset.kd=m.card.id; body=`<span class="kdtx">${body}</span><div class="kdslot"></div>`; clearTimeout(kdT); kdT=setTimeout(()=>kdLoad(roomId), 150); }   // 온라인 함뜨 약속 카드(공개 앱에서는 글만 보임)
   el.innerHTML = `${!mine&&roomInfo?.kind==='group'?`<span class="who">${esc(nameOf(m.sender_id))}</span>`:''}${!mine&&m.sender_id===SUPPORT_ID?`<span class="who">${m.by_ai?'지기 AI':'뜨개동네 지기'}</span>`:''}${body}<time>${hhmm(m.created_at)}</time>`;
   if(m.photo_url){ const img=el.querySelector('img.chatph'); resolveChatPhoto(img, m.photo_url).then(()=>{ img.onload=scrollMsgs; }); if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')){ img.dataset.u=m.card.url; img.onclick=()=>guideCard(img); } }   /* 안내 카드의 그림을 눌러도 그 안내 화면이 열림 */
@@ -4284,6 +4289,17 @@ async function kdEnter(id){ if(kdLive || !roomId) return; const room=roomId, grp
   kdLive={ id, room, peer, peerName, grp, last:r.data, t:setInterval(kdBeat, 60000) }; document.body.classList.add('kdon');
   let c=$('#kdCover'); if(!c){ c=document.createElement('div'); c.id='kdCover'; document.body.appendChild(c); } c.innerHTML='<div>🧶</div>함뜨 방을 여는 중…'; c.hidden=false;
   townOpen(); show('town'); kdJoin(0); }
+// [이정표 #1-39] 초대 카드 [함께 뜨러 가기]: 초대한 분이 아직 그 자리에 있으면 마을을 열고 그 탁자 앞으로 가서 탁자 창(누가 앉아 있는지 보고 [함께 뜨기])
+async function tsGo(b){ if(!b || b.disabled) return; const id=b.dataset.id; b.disabled=true; let r=null;
+  try{ r=await sb.rpc('town_seat_inv_state', { p_id:id }); }catch(e){}
+  if(!r || r.error || !r.data){ b.disabled=false; return toast('지금은 열 수 없어요. 잠시 뒤 다시 눌러 주세요'); }
+  if(!r.data.live){ b.textContent='지난 초대예요'; return toast('자리에서 일어났어요 · 지난 초대예요'); }
+  b.disabled=false; if(!townOk()){ await townKnock(); if(!townOk()) return; } else go('town');
+  tsGoSeat(String(r.data.seat||''), 0);
+}
+function tsGoSeat(seat, n){ let w=null; try{ w=$('#townFrame').contentWindow; }catch(e){}
+  if(w && typeof w.KN_SEAT_GO==='function'){ try{ w.KN_SEAT_GO(seat); }catch(e){} return; }
+  if(n<200) setTimeout(()=>tsGoSeat(seat, n+1), 200); }
 function kdJoin(n){ if(!kdLive) return; let w=null; try{ w=$('#townFrame').contentWindow; }catch(e){}
   if(w && w.KN_DATE){ try{ w.KN_DATE.join(kdLive.id, kdLive.peerName, kdLive.grp?{ group:true, warn:kdLive.last&&kdLive.last.strangers>0?`내 뜨친이 아닌 분이 ${kdLive.last.strangers}명 함께 있어요`:'' }:null); }catch(e){ return kdOut('함뜨 방을 열지 못했어요'); } kdLeftUi(); return setTimeout(()=>{ const c=$('#kdCover'); if(c) c.hidden=true; }, 400); }
   if(n<200) setTimeout(()=>kdJoin(n+1), 200); else kdOut('함뜨 방을 열지 못했어요'); }
@@ -4381,12 +4397,12 @@ async function createGroup(){
   toast('단체방을 만들었어요'); openRoom(room.id);
 }
 // 대화방에 뜨친 더 초대하기(2026-12-13 대표 확정 시안 group_invite_v2, schema 217 room_invite): 방에 있는 누구나 자기 뜨친을 · 1:1 방에서 초대하면 새 단체방
-let roomPlain=false, invSel=new Set(), invRows=[], invQ='', invBusy=false;
+let roomPlain=false, invSel=new Set(), invRows=[], invQ='', invBusy=false, tsInv=null;   // tsInv: 마을 탁자에서 여는 초대([이정표 #1-39])
 function roomActive(){ return (roomInfo?.room_members||[]).filter(m=>!m.left_at && m.profiles); }
 function invBtnDraw(){ const b=$('#invBtn'); if(!b || !roomPlain || !roomInfo) return; b.hidden=false; b.innerHTML=`<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M19 8v6M16 11h6"/></svg>참여자 ${roomActive().length}`; }
 async function roomMemReload(id){ try{ const { data } = await sb.from('room_members').select('profile_id,joined_at,left_at, profiles(id,nickname,avatar_url)').eq('room_id', id); if(data && roomId===id && roomInfo){ roomInfo.room_members=data; invBtnDraw(); } }catch(e){} }
 async function openInvite(){
-  if(!roomInfo || !roomPlain) return; const rid=roomId; invSel=new Set(); invQ=''; invRows=[];
+  if(!roomInfo || !roomPlain) return; const rid=roomId; tsInv=null; invSel=new Set(); invQ=''; invRows=[];
   openSub('뜨친 초대하기', `<div class="invpg"><div class="srin">${SVG_SEARCH}<input id="invQ" maxlength="20" placeholder="뜨친 닉네임 검색" autocomplete="off" autocorrect="off" enterkeyhint="search" oninput="invQ=this.value.trim();invDraw()"></div><div class="invpk" id="invPk"></div><div id="invList"><div class="empty">불러오는 중…</div></div><div class="invfoot"><button class="btn" id="invGo" onclick="invSend()" disabled>초대할 뜨친을 골라 주세요</button></div></div>`);
   const [fr, rooms] = await Promise.all([fetchFriendships(), fetchRooms(true).catch(()=>[])]); if(roomId!==rid || !$('#invList')) return;
   const last={}; (rooms||[]).forEach(r=>{ if(r.kind==='direct' && r.others?.[0] && r.messages?.[0]) last[r.others[0].id]=r.messages[0].created_at; });
@@ -4394,20 +4410,35 @@ async function openInvite(){
   if(roomInfo.kind==='direct' && !roomInfo.room_members.some(m=>m.profile_id!==me.id && invRows.some(p=>p.id===m.profile_id))){ closeSub(); return toast('뜨친과의 대화방에서만 초대할 수 있어요'); }
   invDraw();
 }
-function invDraw(){ const box=$('#invList'); if(!box) return; const inIds=new Set(roomActive().map(m=>m.profile_id)), q=invQ.toLowerCase();
+function invDraw(){ const box=$('#invList'); if(!box) return; const T=tsInv, inIds=new Set(T?[]:roomActive().map(m=>m.profile_id)), q=invQ.toLowerCase();
   const can=invRows.filter(p=>!inIds.has(p.id) && (!q || p.nickname.toLowerCase().includes(q)));
   const rec=can.filter(p=>p.last).sort((a,b)=>new Date(b.last)-new Date(a.last)), etc=can.filter(p=>!p.last).sort((a,b)=>a.nickname.localeCompare(b.nickname,'ko'));
-  const row=p=>`<div class="invrow${invSel.has(p.id)?' on':''}" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname)}${p.last?`<span>${ago(p.last)} 대화</span>`:''}</div><i class="ck"></i></div>`;
-  const ins=roomActive().map(m=>m.profiles).filter(p=>!q || (p.nickname||'').toLowerCase().includes(q));
+  const row=p=>T&&T.done.has(p.id)?`<div class="invrow in">${avatar(p)}<div class="tx">${esc(p.nickname)}</div><em>조금 전에 초대했어요</em></div>`:`<div class="invrow${invSel.has(p.id)?' on':''}" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname)}${p.last?`<span>${ago(p.last)} 대화</span>`:''}</div><i class="ck"></i></div>`;
+  const ins=T?[]:roomActive().map(m=>m.profiles).filter(p=>!q || (p.nickname||'').toLowerCase().includes(q));
   box.innerHTML=(rec.length?`<div class="invlbl">최근 대화한 뜨친</div>`+rec.map(row).join(''):'')+(etc.length?`<div class="invlbl">${rec.length?'다른 뜨친 (가나다 순)':'뜨친 (가나다 순)'}</div>`+etc.map(row).join(''):'')
     +(!can.length?`<div class="empty">${q?'찾는 뜨친이 없어요':invRows.length?'초대할 수 있는 뜨친이 모두 참여 중이에요':'뜨친이 생기면 초대할 수 있어요'}</div>`:'')
-    +(ins.length?`<div class="invlbl">참여 중 ${roomActive().length}명</div>`+ins.map(p=>`<div class="invrow in" data-id="${p.id}" onclick="invWho(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname||'')}${p.id===me.id?' (나)':''}</div><em>참여 중</em></div>`).join(''):'');
+    +(ins.length?`<div class="invlbl">참여 중 ${ins.length}명</div>`+ins.map(p=>`<div class="invrow in" data-id="${p.id}" onclick="invWho(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname||'')}${p.id===me.id?' (나)':''}</div><em>참여 중</em></div>`).join(''):'');
   const pk=$('#invPk'); if(pk) pk.innerHTML=[...invSel].map(id=>invRows.find(p=>p.id===id)).filter(Boolean).map(p=>`<button type="button" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<i>✕</i><span>${esc(p.nickname)}</span></button>`).join('');
-  const b=$('#invGo'); if(b){ b.disabled=!invSel.size || invBusy; b.textContent=invSel.size?`${invSel.size}명 초대하기`:'초대할 뜨친을 골라 주세요'; }
+  const b=$('#invGo'); if(b){ b.disabled=!invSel.size || invBusy; b.textContent=invSel.size?(T?`초대 보내기 (${invSel.size})`:`${invSel.size}명 초대하기`):'초대할 뜨친을 골라 주세요'; }
 }
-function invTap(id){ if(invSel.has(id)) invSel.delete(id); else { if(invSel.size>=10) return toast('한 번에 10명까지 초대할 수 있어요'); invSel.add(id); } invDraw(); }
+function invTap(id){ if(invSel.has(id)) invSel.delete(id); else { const mx=tsInv?5:10; if(invSel.size>=mx) return toast(`한 번에 ${mx}명까지 초대할 수 있어요`); invSel.add(id); } invDraw(); }
 function invWho(id){ if(id===me.id) return; closeSub(); openProfile(id); }
-async function invSend(){ if(!invSel.size || invBusy || !roomId) return; const rid=roomId; invBusy=true; invDraw();
+// [이정표 #1-39] 마을 탁자에서 혼자 기다릴 때 뜨친 초대(2026-12-14 대표 "시안대로 만들어" — 시안 town_seat_invite_v1, schema 226): 같은 고르기 창, 한 번에 5명, 10분 안에 초대한 분은 '조금 전에 초대했어요'
+async function tsInvite(seat, tname){ if(!me || !seat) return; const T=tsInv={ seat:String(seat), tname:String(tname||'').slice(0,20), done:new Set() }; invSel=new Set(); invQ=''; invRows=[];
+  openSub('뜨친 초대하기', `<div class="invpg"><div class="srin">${SVG_SEARCH}<input id="invQ" maxlength="20" placeholder="뜨친 닉네임 검색" autocomplete="off" autocorrect="off" enterkeyhint="search" oninput="invQ=this.value.trim();invDraw()"></div><div class="invpk" id="invPk"></div><div id="invList"><div class="empty">불러오는 중…</div></div><div class="invfoot"><button class="btn" id="invGo" onclick="invSend()" disabled>초대할 뜨친을 골라 주세요</button></div></div>`);
+  const [fr, rooms, dn] = await Promise.all([fetchFriendships(), fetchRooms(true).catch(()=>[]), sb.rpc('town_seat_invited').then(r=>r.error?[]:(r.data||[]), ()=>[])]); if(tsInv!==T || !$('#invList')) return;
+  const last={}; (rooms||[]).forEach(r=>{ if(r.kind==='direct' && r.others?.[0] && r.messages?.[0]) last[r.others[0].id]=r.messages[0].created_at; });
+  T.done=new Set(dn||[]);
+  invRows=fr.filter(f=>f.status==='accepted').map(f=>f.requester_id===me.id?f.addressee:f.requester).filter(p=>p && p.id!==SUPPORT_ID).map(p=>({ id:p.id, nickname:p.nickname||'', avatar_url:p.avatar_url, last:last[p.id]||null }));
+  invDraw();
+}
+async function tsSend(){ const T=tsInv; if(!T || !invSel.size || invBusy) return; invBusy=true; invDraw();
+  const { data, error } = await sb.rpc('town_seat_invite', { p_seat:T.seat, p_tname:T.tname, p_ids:[...invSel] }); invBusy=false;
+  if(tsInv!==T) return; if(error){ invDraw(); return toast(error.code==='42501'?'지금은 초대할 수 없어요':error.message.replace(/^.*?: /,'')); }
+  tsInv=null; closeSub(); const names=(data&&data.sent)||[]; toast('초대를 보냈어요');
+  try{ const w=$('#townFrame').contentWindow; if(w && w.__cam) w.__cam.invited(names); }catch(e){}
+}
+async function invSend(){ if(tsInv) return tsSend(); if(!invSel.size || invBusy || !roomId) return; const rid=roomId; invBusy=true; invDraw();
   const { data, error } = await sb.rpc('room_invite', { p_room:rid, p_ids:[...invSel] }); invBusy=false;
   if(error){ invDraw(); return toast(error.code==='42501'?'이 대화방에서는 초대할 수 없어요':error.message.replace(/^.*?: /,'')); }
   closeSub();

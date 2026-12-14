@@ -4731,3 +4731,93 @@ begin
 end $$;
 revoke all on function public.town_seat_peek(text) from public, anon;
 grant execute on function public.town_seat_peek(text) to authenticated, service_role;
+
+-- ============================================================
+-- 226. 마을 함께 뜨는 자리에서 혼자 기다릴 때 뜨친 초대하기 (2026-12-14 대표 [이정표 #1-39] "시안대로 만들어" — 시안 town_seat_invite_v1)
+--   · 기다리는 화면의 [뜨친 초대하기] → 내 뜨친을 골라(한 번에 5명) 두 사람의 1:1 대화방에 초대 카드 한 장(card.type='tseat') — 푸시는 채팅 푸시 그대로
+--   · 보내는 사람이 지금 그 자리에 앉아 있어야 함(town_here, 90초 안) · 같은 뜨친에게는 10분에 한 번 · 하루 30명까지
+--   · 뜨친 아님·차단·테스트 벽·정지/탈퇴는 조용히 빠짐 · 카드 [함께 뜨러 가기]는 town_seat_inv_state 로 초대한 분이 아직 앉아 있는지 본다
+--   · 옛 앱에서는 카드가 글 한 줄로 보임
+--   · 카드·푸시 글에 "다른 이웃도 함께 앉을 수 있어요"(12-14 대표 "ㅇㅇ" — 천막 탁자는 누구나 앉는 열린 자리)
+-- ============================================================
+create table if not exists public.town_seat_invites (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references public.profiles(id) on delete cascade,
+  to_id uuid not null references public.profiles(id) on delete cascade,
+  seat text not null,
+  tname text,
+  room_id uuid,
+  created_at timestamptz not null default now()
+);
+create index if not exists town_seat_invites_from on public.town_seat_invites(from_id, created_at desc);
+alter table public.town_seat_invites enable row level security;
+revoke all on public.town_seat_invites from anon, authenticated;
+grant all on public.town_seat_invites to service_role;
+
+create or replace function public.town_seat_invite(p_seat text, p_tname text, p_ids uuid[])
+returns jsonb language plpgsql security definer set search_path = public as $f$
+declare v_me uuid := auth.uid(); v_t text; v_where text; v_names text[] := '{}'; v_skip int := 0; x uuid; v_room uuid; v_id uuid; v_body text;
+  sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e';
+begin
+  if v_me is null or not public.is_active_user() then raise exception 'forbidden' using errcode = '42501'; end if;
+  if p_seat is null or p_seat !~ '^[a-z]{2,12}(:[a-z0-9_]{1,16}){1,3}$' then raise exception 'seat' using errcode = 'P0001'; end if;
+  if coalesce(array_length(p_ids, 1), 0) = 0 then raise exception '초대할 뜨친을 골라 주세요' using errcode = 'P0001'; end if;
+  if array_length(p_ids, 1) > 5 then raise exception '한 번에 5명까지 초대할 수 있어요' using errcode = 'P0001'; end if;
+  if not exists (select 1 from town_here where profile_id = v_me and seat = p_seat and seen_at > now() - interval '90 seconds') then
+    raise exception '자리에 앉아 있을 때만 초대할 수 있어요' using errcode = 'P0001';
+  end if;
+  if (select count(*) from town_seat_invites where from_id = v_me and created_at > now() - interval '1 day') >= 30 then
+    raise exception '오늘은 초대를 많이 보냈어요. 내일 다시 보내 주세요' using errcode = 'P0001';
+  end if;
+  v_t := nullif(left(regexp_replace(coalesce(p_tname, ''), '[^가-힣A-Za-z0-9 ·]', '', 'g'), 20), '');
+  v_where := case split_part(p_seat, ':', 1) when 'santa' then '산타마을 ' else '뜨개 마을 ' end || coalesce(v_t, '함께 뜨는 자리');
+  v_body := v_where || '에서 함께 뜨자고 초대했어요 · 다른 이웃도 함께 앉을 수 있어요';   -- 12-14 대표 "ㅇㅇ"
+  foreach x in array (select array_agg(distinct u) from unnest(p_ids) u) loop
+    if x = v_me or x = sup or public.test_wall(v_me, x) or public.is_blocked(v_me, x)
+       or not exists (select 1 from profiles where id = x and suspended_at is null and deleted_at is null)
+       or not exists (select 1 from friendships f where f.status = 'accepted'
+                      and ((f.requester_id = v_me and f.addressee_id = x) or (f.requester_id = x and f.addressee_id = v_me)))
+       or exists (select 1 from town_seat_invites where from_id = v_me and to_id = x and created_at > now() - interval '10 minutes') then
+      v_skip := v_skip + 1; continue;
+    end if;
+    v_room := null;
+    select r.id into v_room from rooms r
+      join room_members a on a.room_id = r.id and a.profile_id = v_me
+      join room_members b on b.room_id = r.id and b.profile_id = x
+     where r.kind = 'direct' limit 1;
+    if v_room is null then
+      insert into rooms(kind, created_by) values ('direct', v_me) returning id into v_room;
+      insert into room_members(room_id, profile_id) values (v_room, v_me), (v_room, x);
+    end if;
+    insert into town_seat_invites(from_id, to_id, seat, tname, room_id) values (v_me, x, p_seat, v_t, v_room) returning id into v_id;
+    insert into messages(room_id, sender_id, body, card)
+      values (v_room, v_me, v_body, jsonb_build_object('type', 'tseat', 'id', v_id, 'seat', p_seat, 'where', v_where));
+    v_names := v_names || (select nickname from profiles where id = x);
+  end loop;
+  if coalesce(array_length(v_names, 1), 0) = 0 then raise exception '초대할 수 있는 뜨친이 없어요' using errcode = 'P0001'; end if;
+  return jsonb_build_object('sent', to_jsonb(v_names), 'skip', v_skip);
+end $f$;
+revoke all on function public.town_seat_invite(text, text, uuid[]) from public, anon;
+grant execute on function public.town_seat_invite(text, text, uuid[]) to authenticated, service_role;
+
+-- 10분 안에 내가 초대한 뜨친(고르기 화면에서 '조금 전에 초대했어요')
+create or replace function public.town_seat_invited()
+returns uuid[] language sql stable security definer set search_path = public as $f$
+  select coalesce(array_agg(distinct to_id), '{}') from town_seat_invites where from_id = auth.uid() and created_at > now() - interval '10 minutes';
+$f$;
+revoke all on function public.town_seat_invited() from public, anon;
+grant execute on function public.town_seat_invited() to authenticated, service_role;
+
+-- 초대 카드를 눌렀을 때: 초대한 분이 아직 그 자리에 있는지(받은 사람·보낸 사람만)
+create or replace function public.town_seat_inv_state(p_id uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $f$
+declare v_me uuid := auth.uid(); i town_seat_invites;
+begin
+  if v_me is null then raise exception 'forbidden' using errcode = '42501'; end if;
+  select * into i from town_seat_invites where id = p_id;
+  if i.id is null or v_me not in (i.from_id, i.to_id) then raise exception 'forbidden' using errcode = '42501'; end if;
+  return jsonb_build_object('seat', i.seat, 'mine', i.from_id = v_me,
+    'live', exists (select 1 from town_here where profile_id = i.from_id and seat = i.seat and seen_at > now() - interval '90 seconds'));
+end $f$;
+revoke all on function public.town_seat_inv_state(uuid) from public, anon;
+grant execute on function public.town_seat_inv_state(uuid) to authenticated, service_role;
