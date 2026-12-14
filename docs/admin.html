@@ -322,6 +322,8 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <a href="#meetups" data-v="meetups">모임</a>
     <a href="#wants" data-v="wants">찾는 뜨친</a>
     <a href="#kdates" data-v="kdates">온라인 함뜨</a>
+    <div class="grp">뜨개마을</div>
+    <a href="#town" data-v="town">산타마을 (크리스마스 이벤트)</a>
     <div class="grp">알리기</div>
     <a href="#broadcast" data-v="broadcast">공지·알림 보내기</a>
     <a href="#automsg" data-v="automsg">자동 메시지</a>
@@ -448,6 +450,7 @@ function route(){ const [v,arg]=(location.hash||'#today').slice(1).split(':'); d
 const NAV=[
   {l:'오늘', items:[['today','오늘 (지기 AI)'],['schedule','일정'],['reports','신고함'],['support','지기 문의함'],['certs','인증 확인']]},
   {l:'회원·커뮤니티', items:[['users','회원'],['progress','진도'],['content','글·인증'],['meetups','모임'],['wants','찾는 뜨친'],['kdates','온라인 함뜨']]},
+  {l:'뜨개마을', items:[['town','산타마을']]},
   {l:'알리기', items:[['broadcast','공지·알림 보내기'],['automsg','자동 메시지'],['events','이벤트']]},
   {l:'가게·작가·도안', items:[['shops','파트너 가게'],['authors','작가 신청'],['invites','초대·안내'],['patterns','도안'],['labpat','Lab 도안'],['store','상점 (Lab)']]},
   {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황']]},
@@ -1779,6 +1782,50 @@ function autoSched(c){ const m=String(c||'').split(' '); if(m.length!==5) return
   if(/^\d+$/.test(m[0]) && /^\d+$/.test(m[1])){ const h=(+m[1]+9)%24; const t=String(h).padStart(2,'0')+':'+String(m[0]).padStart(2,'0'); return (m[4]==='*'&&m[2]==='*'?'매일 ':m[4]!=='*'?'매주 ':'매월 ')+t; } return c; }
 // 온라인 함뜨 현황 (2026-12-08 대표 확정 시안 friend_knit_after_v1, schema 195): 보기만. 방 안의 대화·영상은 어디에도 없다
 let kdDays=30;
+// 뜨개마을 · 산타마을 크리스마스 이벤트(2026-12-14 대표 [이정표 #1-28] "관리자에 뜨개마을(산타마을) 페이지" · "로그 기록을 자세히 남겨 — 어떤 부분이 좋았는지 분석", schema 223)
+//   회원별 이벤트 기록(xmas_ev — 스탬프·완주) + 행동 로그(xmas_ev_log) 집계 · 완주자 명단 · CSV. 보기만 하는 화면
+const TW_K={visit:'마을 들어옴',leave:'마을 나감',open:'이벤트 창 열기',tab:'이벤트 창 탭',mission:'미션 함',stamp:'스탬프 받음',complete:'완주',box:'선물박스 열기',santa:'산타 가위바위보',gold:'금빛 선물박스',slot:'크리스마스 타임 만남',pet:'친구 바꾸기',wear:'입기·벗기',gift:'뜨친에게 선물',coupon_get:'쿠폰 받음',coupon_use:'쿠폰 씀',again:'쿠폰 설문 답',wish_put:'칭찬쪽지 걸기',wish_read:'칭찬 나무 보기',wish_edit:'쪽지 고치기',wish_del:'쪽지 내리기',wish_like:'쪽지 응원',wish_report:'쪽지 신고',wish_shot:'쪽지 인증샷',post:'커뮤니티에 올리기'};
+const TW_M={friend:'뜨친 맺기',wish:'트리에 칭찬쪽지',runway:'런웨이',knit:'온라인 함뜨 10분',collect:'선물박스 다섯 가지'};
+const TW_I={hat:'산타 모자',band:'루돌프 머리띠',beard:'산타 수염',mitt:'빨간 장갑',cape:'산타 망토',garland:'가랜드',bulbs:'줄 전구',fire:'벽난로',tree:'미니 트리',rudolph:'아기 루돌프',puppy:'아기 강아지',lamb:'아기 양'};
+const TW_A={yes:'꼭 쓰고 싶어요',some:'가끔은 쓸 것 같아요',no:'없어도 괜찮아요'}, TW_T={stamp:'스탬프',item:'아이템',coupon:'쿠폰',info:'안내'};
+const twToday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+let twFrom=twToday()<'2026-12-21'?'2026-12-14':'2026-12-21', twTo=twToday(), twTest=twToday()<'2026-12-21';
+const twKst=t=>t?new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+VIEWS.town = async()=>{
+  const args={ p_from:twFrom, p_to:twTo, p_test:twTest };
+  const [a,b]=await Promise.all([sb.rpc('admin_xmas_ev_stats', args), sb.rpc('admin_xmas_ev_list', { p_test:twTest })]);
+  if(a.error||b.error||!a.data){ $('#main').innerHTML='<h1>산타마을</h1><p class="muted">불러오지 못했어요'+((a.error||b.error)?' · '+esc((a.error||b.error).message):'')+'</p>'; return; }
+  const d=a.data, L=b.data||[]; window.TW_LIST=L;
+  const card=(v,l,s2)=>`<div class="card"><div class="l">${l}</div><div class="v">${v}</div>${s2?`<div class="s">${s2}</div>`:''}</div>`;
+  const pc=(x,y)=>y?Math.round(x*100/y)+'%':'-', mins=s2=>{ s2=Math.round(s2||0); return s2<60?s2+'초':Math.round(s2/60)+'분'; };
+  const tbl=(cols,rows,empty)=>`<div class="tblwrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="muted">${empty||'아직 없어요'}</td></tr>`}</tbody></table></div>`;
+  const ord=o=>Object.entries(o||{}).sort((x,y)=>(y[1].n??y[1])-(x[1].n??x[1]));
+  const h2=(t,sm)=>`<h2 style="font-size:16px;margin:22px 0 8px">${t}${sm?` <small class="muted" style="font-weight:500">${sm}</small>`:''}</h2>`;
+  const done=L.filter(x=>x.complete_at), s3=L.filter(x=>x.stamps>=3);
+  const hrs=d.hours||{}, hmax=Math.max(1,...Object.values(hrs));
+  $('#main').innerHTML=`<h1>산타마을 <small>크리스마스 이벤트 · 12월 21일 공개 · 기록은 마을에 들어온 회원의 앱이 묶어서 보냄</small></h1>
+  <div style="margin:-4px 0 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+    <input type="date" id="twF" value="${twFrom}" style="height:34px"> ~ <input type="date" id="twT" value="${twTo}" style="height:34px">
+    <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="twX" ${twTest?'checked':''}>테스트 계정 포함</label>
+    <button type="button" class="p" onclick="twFrom=$('#twF').value||twFrom;twTo=$('#twT').value||twTo;twTest=$('#twX').checked;VIEWS.town()">보기</button>
+    <button type="button" onclick="twLogCsv()">행동 로그 CSV</button><button type="button" onclick="twListCsv()">기록 명단 CSV</button></div>
+  <div class="cards">${card(d.people+'명','다녀간 회원',`기록 ${d.rows}줄`)}${card(done.length+'명','완주 (스탬프 5개)',`3개 이상 ${s3.length}명 · 추첨 대상`)}${card(mins(d.stay&&d.stay.avg_sec),'한 번에 머문 시간',`나간 기록 ${d.stay?d.stay.n:0}번 기준`)}${card((d.santa.n||0)+'판','산타 가위바위보',`이김 ${d.santa.win||0} · ${d.santa.people||0}명`)}${card((d.box.n||0)+'번','선물박스 열기',`당첨 ${d.box.win||0} · ${d.box.people||0}명`)}${card((d.slot.people||0)+'명','크리스마스 타임 만남',`${d.slot.n||0}번`)}${card((d.coupon.got||0)+'장','쿠폰 받음',`씀 ${d.coupon.used||0} · 사용률 ${pc(d.coupon.used||0,d.coupon.got||0)}`)}${card((d.knit.people||0)+'명','함뜨 10분 미션',`${d.knit.n||0}번`)}</div>
+  ${h2('날짜별')}${tbl(['날짜','다녀간 회원','들어온 횟수','기록'],(d.daily||[]).map(r=>[esc(r.d),r.people+'명',r.visits,r.rows]))}
+  ${h2('미션별','한 번 할 때마다 한 줄 · 사람 = 한 번이라도 한 회원')}${tbl(['미션','횟수','회원'],ord(d.mission).map(([k,v])=>[esc(TW_M[k]||k),v.n,v.people+'명']))}
+  ${h2('받은 아이템','선물박스 · 산타 · 금빛 선물박스에서 나온 것')}${tbl(['아이템','나온 횟수'],ord(d.items).map(([k,v])=>[esc(TW_I[k]||k),v]))}
+  ${h2('입어 본 옷 · 데리고 다닌 친구')}${tbl(['아이템','횟수'],[...ord(d.wear).map(([k,v])=>[esc((TW_I[k]||k)+' 입기'),v]),...ord(d.pet).map(([k,v])=>[esc((TW_I[k]||k)+' 데리고 다니기'),v])])}
+  ${h2('쿠폰 설문','"이 기능, 다음에도 쓰고 싶으세요?"')}${tbl(['답','회원 수'],ord(d.again).map(([k,v])=>[esc(TW_A[k]||k),v]))}
+  ${h2('이벤트 창에서 본 탭')}${tbl(['탭','누른 횟수'],ord(d.tabs).map(([k,v])=>[esc(TW_T[k]||k),v]))}
+  ${h2('들어온 시간대','한국 시간')}<div class="tblwrap" style="padding:10px"><div style="display:flex;gap:2px;align-items:flex-end;height:90px">${Array.from({length:24},(_,h)=>`<div title="${h}시 ${hrs[h]||0}번" style="flex:1;background:var(--green);opacity:${hrs[h]?1:.15};height:${Math.max(3,Math.round((hrs[h]||0)/hmax*86))}px;border-radius:3px 3px 0 0"></div>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:11px" class="muted"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div></div>
+  ${h2('행동 종류별 전체')}${tbl(['행동','횟수','회원'],ord(d.kinds).map(([k,v])=>[esc(TW_K[k]||k),v.n,v.people+'명']))}
+  ${h2('회원별 기록 · 완주자 명단','완주한 분부터 · 스탬프 3개부터 경품 추첨 대상 · 기간과 상관없이 지금 기록')}${tbl(['회원','스탬프','완주','마지막 기록','친구','아이템'],L.map(x=>[esc(x.nick)+(x.test?' <span class="chip">테스트</span>':'')+(x.out?' <span class="chip r">탈퇴·정지</span>':''),x.stamps+'개',x.complete_at?twKst(x.complete_at):'',twKst(x.updated_at),esc(TW_I[x.pet]||''),x.items+'개']),'아직 기록이 없어요')}
+  <p class="muted" style="font-size:12.5px;line-height:1.6">12월 21일이 되면 그 전에 쌓인 시험 기록(스탬프·아이템)은 회원이 처음 들어올 때 비워지고 새로 시작해요. 행동 로그는 남아 있으니 기간을 21일부터로 보면 돼요. 칭찬쪽지 글은 로그에 넣지 않아요.</p>`;
+};
+async function twLogCsv(){ toast('내려받는 중…'); const all=[]; for(let i=0;i<100;i++){ const { data, error }=await sb.rpc('admin_xmas_ev_log', { p_from:twFrom, p_to:twTo, p_test:twTest, p_limit:100000 }).range(i*1000, i*1000+999); if(error){ toast('내려받지 못했어요 · '+error.message); return; } all.push(...(data||[])); if(!data||data.length<1000) break; }
+  if(!all.length) return toast('이 기간에 기록이 없어요');
+  download(`santa-town-log_${twFrom}_${twTo}.csv`, '﻿'+csv(all.map(r=>({ 시각:new Date(r.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}), 회원:r.nick, 행동:TW_K[r.k]||r.k, 종류:r.k, 이벤트날:r.ev_day==null?'':r.ev_day, 아이템:TW_I[(r.v||{}).item]||TW_I[(r.v||{}).id]||'', 미션:r.k==='mission'?(TW_M[(r.v||{}).id]||''):'', 세부:JSON.stringify(r.v||{}), 테스트:r.is_test?'Y':'' })), ['시각','회원','행동','종류','이벤트날','아이템','미션','세부','테스트'])); }
+function twListCsv(){ const L=window.TW_LIST||[]; if(!L.length) return toast('기록이 없어요');
+  download('santa-town-members.csv', '﻿'+csv(L.map(x=>({ 회원:x.nick, 스탬프:x.stamps, 완주:x.complete_at?new Date(x.complete_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'', 마지막기록:new Date(x.updated_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}), 친구:TW_I[x.pet]||'', 아이템수:x.items, 테스트:x.test?'Y':'', 탈퇴정지:x.out?'Y':'' })), ['회원','스탬프','완주','마지막기록','친구','아이템수','테스트','탈퇴정지'])); }
 VIEWS.kdates = async()=>{
   const { data:d, error }=await sb.rpc('admin_knit_dates', { p_days:kdDays });
   if(error || !d){ $('#main').innerHTML='<h1>온라인 함뜨</h1><p class="muted">불러오지 못했어요'+(error?' · '+esc(error.message):'')+'</p>'; return; }
