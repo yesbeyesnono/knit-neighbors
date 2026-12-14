@@ -446,10 +446,10 @@ function runway() {
   S.auto = { pts: [[0, 26.2], [0, 17.4]], i: 0, hearts: 0, t: 0 }; fade(() => { player.group.position.set(0, 0.5, 28.6); player.face = Math.PI; cam.ty = cam.yaw = Math.PI; cam.td = 8.5; cam.tp = 0.22; place('연말 갈라 런웨이', '주제 · 올해 내가 뜬 옷 — 걸으면 이웃들이 하트를 보내요'); });
   people.filter(p => p.home).forEach((n, i) => { const sx = i % 2 ? 1 : -1; n.rw = [sx * (4.1 + (i % 3) * 0.7), 18 + Math.floor(i / 2) * 2.1]; n.wait = 0; });
 }
-function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); if (Object.values(S.worn).some(id => id && S.mine.has(id))) X.hit('runway'); else if (X.on) toast('내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
+function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); const rwOk = Object.values(S.worn).some(id => id && S.mine.has(id)); if (X.on) toast(rwOk ? '표지를 커뮤니티에 올리면 런웨이 미션이 돼요' : '내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
   const C = COVERS[coverPick()], t0 = performance.now();
   Promise.all([coverReady(C), runNo(C.k)]).then(([, no]) => setTimeout(() => { let url = ''; try { url = coverShot(a.hearts, C, no); } catch (e) {} if (url) Click.go(); setTimeout(() => {
-    const names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · '); Cover.url = url; Cover.text = '런웨이를 걸었어요' + (names ? '\n입은 작품 — ' + names : '');
+    const names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · '); Cover.url = url; Cover.ok = rwOk; Cover.text = '런웨이를 걸었어요' + (names ? '\n입은 작품 — ' + names : '');
     sheet('연말 갈라 런웨이', '올해 내가 뜬 옷 · 표지 한 장이 남아요', (url ? `<div class="hero" style="aspect-ratio:auto;background:none"><img src="${url}" alt="" style="border-radius:12px;display:block;width:100%"></div>` : '') + `<div class="meta"><div><small>받은 하트</small>♥ ${a.hearts}</div><div><small>이번 주 순위</small>12위 / 86명</div></div>` + (url ? `<div class="buy">${coverCan.post() ? '<button class="btn p" data-a="coverPost">커뮤니티에 올리기</button>' : ''}<button class="btn${coverCan.post() ? '' : ' p'}" data-a="coverSave">${coverCan.share() && !window.KnNative ? '저장 · 공유' : '사진 저장'}</button></div>` : '') + `<p class="note">매주 주제가 바뀌어요. 주제에 맞는 <b>인증 작품</b>을 입고 걸으면 이웃들이 하트를 보내고, 많이 받은 코디는 옷장 가게 앞 마네킹에 걸려요.</p><button class="btn big" style="width:100%;margin-top:10px" data-a="close">닫기</button>`); }, url ? 420 : 0); }, Math.max(0, 1500 - (performance.now() - t0)))); cam.td = 9.5; cam.tp = 0.34; }
 // 찰칵(2026-12-12 대표): 표지가 찍히는 순간 화면이 하얗게 번쩍이고 셔터 소리 — 소리는 런웨이를 시작한 손길에서 미리 깨워 둔다(아이폰은 손길 없이 소리를 못 냄)
 const Click = { ctx: null,
@@ -479,7 +479,7 @@ const COVERS = [
   { k: 'snowst', bg: 'snow', d: 5.4, ang: -0.35, pose: 'wave', o: { th: .42, fy: .79, refl: 0, glow: '255,220,170', mc: '#FFF6E6', ac: '#F4C46B', spk: 4, snow: 160 } },
   { k: 'redcarpet', bg: 'red', d: 5.9, pose: 'a', o: { th: .48, fy: .79, refl: .12, glow: '255,190,150', mc: '#FFF1DC', ac: '#E9B86A', spk: 8 } },
   { k: 'yarnshop', bg: 'yarn', d: 5.6, ang: 0.3, pose: 'point', o: { th: .43, fy: .79, refl: .08, glow: '255,200,140', mc: '#FFF3DE', ac: '#F0B866', spk: 3 } }];
-const Cover = { bg: {}, r: null, n: -1, url: '', text: '' };
+const Cover = { bg: {}, r: null, n: -1, url: '', text: '', ok: false };
 function coverPick() { const q = +new URLSearchParams(location.search).get('cover'); if (q >= 1 && q <= COVERS.length) return q - 1;   // 하나만 보려면 주소에 ?cover=1~12
   if (Cover.n < 0) { try { Cover.n = +localStorage.getItem('kc_cover_n') || 0; } catch (e) { Cover.n = 0; } } const i = Cover.n % COVERS.length; Cover.n++; try { localStorage.setItem('kc_cover_n', Cover.n); } catch (e) {} return i; }
 // 그 장면에 쓸 배경 그림 한 장과 글꼴만 받는다(처음부터 다 받지 않음). 3.5초 안에 못 받으면 그대로 그린다 — 배경은 그림으로 그린 쇼장, 글꼴은 기기 글꼴로
@@ -552,7 +552,7 @@ function coverShot(hearts, C, no) { C = C || COVERS[coverPick()]; const p = play
   return cv.toDataURL('image/jpeg', 0.92); }
 // 표지로 할 수 있는 일: 커뮤니티에 올리기(앱 안 — 앱의 글쓰기 화면을 사진·글이 든 채로 엶, 올리기는 회원이 누름) · 저장·공유(기기의 공유 창, 없으면 파일로 받기)
 const coverCan = { post: () => { try { return window.parent !== window && typeof window.parent.townPost === 'function'; } catch (e) { return false; } }, share: () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } } };
-ACT.coverPost = () => { if (!Cover.url || !coverCan.post()) return; closeSheet(); try { window.parent.townPost(Cover.url, Cover.text); } catch (e) { toast('글쓰기를 열지 못했어요'); } };
+ACT.coverPost = () => { if (!Cover.url || !coverCan.post()) return; closeSheet(); try { window.parent.townPost(Cover.url, Cover.text); if (Cover.ok) { Cover.ok = false; X.hit('runway'); } } catch (e) { toast('글쓰기를 열지 못했어요'); } };   // 런웨이 미션은 표지를 커뮤니티에 올릴 때(2026-12-14 대표 [이정표 #1-16])
 ACT.coverSave = async () => { if (!Cover.url) return; try { const blob = await (await fetch(Cover.url)).blob(), file = new File([blob], 'knitup_cover.jpg', { type: 'image/jpeg' });
     if (window.KnNative && window.KnNative.saveImage) { const r = window.KnNative.saveImage(Cover.url.split(',')[1]); if (r) { if (r === 'saved') toast('사진첩에 저장했어요'); return; } }   // Android 앱: 사진첩에 바로 저장(옛 Android 는 공유 창)
     if (coverCan.share()) { await navigator.share({ files: [file] }); return; }

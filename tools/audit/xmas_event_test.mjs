@@ -57,8 +57,10 @@ s = await st(); ok('옷장에서 내 작품 입기 → 스탬프 2', s.stamps ==
 
 // ── 3일째: 런웨이
 await nextDay(); await tp(0, 15); ok('런웨이 버튼', /런웨이/.test(await actIs(/런웨이/)), await act());
-await ev(() => document.getElementById('act').click()); for (let i = 0; i < 90; i++) { if ((await st()).stamps === 3) break; await w(700); }
-s = await st(); ok('런웨이 → 스탬프 3', s.stamps === 3 && s.byDay[2].done.includes('runway')); await w(1800); await closeS();
+await ev(() => document.getElementById('act').click()); for (let i = 0; i < 90; i++) { if (await ev(() => !!document.querySelector('#sheet [data-v="post"]'))) break; await w(700); }
+s = await st(); ok('런웨이만 걸어서는 스탬프 없음', s.stamps === 2);
+await ev(() => document.querySelector('#sheet [data-v="post"]').click()); await w(400); await ev(() => document.querySelector('#sheet [data-v="postok"]').click()); await w(400);
+s = await st(); ok('런웨이 표지를 커뮤니티에 → 스탬프 3', s.stamps === 3 && s.byDay[2].done.includes('runway')); await w(1800); await closeS();
 
 // ── 4일째: 함뜨(자리에 앉기 20초)
 await nextDay(); await p.goto('about:blank'); await go('?ev=1&in=cafe');
