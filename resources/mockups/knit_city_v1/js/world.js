@@ -461,8 +461,8 @@ export function buildWorld(scene, DATA) {
           add(new THREE.OctahedronGeometry(0.045), glass, ch, Math.cos(a + 0.52) * 0.55, Hh - 1.05, Math.sin(a + 0.52) * 0.55, false); }
         I.light.position.set(SX, Hh - 1.2, -1.1); H.chand = ch; }
       // 창밖 풍경: 창문 뒤 큰 판에 바깥(내 집 앞에서 트리 쪽)을 비춘 그림을 붙인다 — 그림은 main.js 가 몇 초마다 새로 그림
-      //   창마다 판 하나 — 두 창 모두 트리가 가운데 오게(문 바로 앞이 트리라 실제 각도로는 창에 안 보여서)
-      H.viewM = new THREE.MeshBasicMaterial({ color: '#BFD3E6', fog: false }); for (const sx of [-1, 1]) { const vw = add(new THREE.PlaneGeometry(5.4, 5), H.viewM, g, sx * 3.5, 1.9, zf + 0.8, false); vw.rotation.y = Math.PI; }
+      //   창마다 판 하나 — 안에서 보아 왼쪽 창(sx 1)은 트리, 오른쪽 창(sx -1)은 그 창이 향한 거리(2026-12-14 대표 "한쪽만 트리, 다른 창은 다른 거리")
+      H.viewMs = []; for (const sx of [-1, 1]) { const m = new THREE.MeshBasicMaterial({ color: '#BFD3E6', fog: false }); m.userData.sx = sx; H.viewMs.push(m); const vw = add(new THREE.PlaneGeometry(5.4, 5), m, g, sx * 3.5, 1.9, zf + 0.8, false); vw.rotation.y = Math.PI; }
       I.ceil = Hh; }
     I.light.intensity = 7; I.light.color.set('#FFCF9A');
     H.setFrame = (i, item) => { const m = H.frames[i].m.material;

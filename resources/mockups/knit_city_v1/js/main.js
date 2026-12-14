@@ -431,7 +431,7 @@ function applyHome() { const H = W.home; H.I.wallMat.color.set(HOME.walls[S.home
 function openHome() {
   const hd = t => `<p class="note" style="margin:10px 2px 6px;font-weight:800;color:#22362A">${t}</p>`, dots = (arr, k) => `<div style="display:flex;gap:8px">${arr.map((c, i) => `<button data-a="home" data-v="${k}:${i}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${S.home[k] === i ? '#3E6B48' : '#fff'};background:${c === '#FFFFFF' ? '#D9B98C' : c};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`).join('')}</div>`;
   sheet('집 꾸미기', '내 작품과 소품으로', hd('벽지') + dots(HOME.walls, 'wall') + hd('바닥') + dots(HOME.floors, 'floor')
-    + hd('카펫 · 내 작품 무늬로') + `<div class="grid" style="grid-template-columns:repeat(4,1fr)">${ME.mine.map(id => `<div class="cell ${S.home.rug === id ? 'on' : ''}" data-a="home" data-v="rug:${id}" style="padding:4px"><img src="${thumb(I[id])}" alt=""></div>`).join('')}</div>`
+    + hd('카펫 · 내 작품 무늬로') + `<div class="grid" style="grid-template-columns:repeat(4,1fr)">${ME.mine.map(id => `<div class="cell hm ${S.home.rug === id ? 'on' : ''}" data-a="home" data-v="rug:${id}" style="padding:4px"><img src="${thumb(I[id])}" alt=""></div>`).join('')}</div>`
     + (myWorks() ? '<p class="note">벽·탁자·쿠션에는 <b>내가 인증한 작품 사진</b>이 최근 것부터 놓여요.</p>' : hd('벽에 걸 작품') + `<div style="display:flex;gap:7px;flex-wrap:wrap">${ME.mine.map(id => `<button class="btn ${S.home.hang.has(id) ? 'p' : 'line'}" data-a="home" data-v="hang:${id}">${I[id].name}</button>`).join('')}</div>`)
     + (Object.keys(HOME.props).length ? hd('소품') : '') + `<div style="display:flex;gap:7px;flex-wrap:wrap">${Object.entries(HOME.props).map(([k, t]) => `<button class="btn ${S.home.props[k] ? 'p' : 'line'}" data-a="home" data-v="prop:${k}">${t}</button>`).join('')}</div>`
     + '<p class="note">집에 놓는 것은 <b>내가 떠서 인증한 작품</b>과 내 소품이에요. 담요·쿠션·인형처럼 옷이 아닌 작품도 여기에 놓여요.</p>', { side: true });
@@ -725,23 +725,26 @@ function stepNpc(n, dt) {
 // 크리스마스 이벤트 시안(js/xmas.js) — 파일이 없거나 꺼져 있으면 아무 일도 하지 않는다
 let X = { on: false, hit() {}, seat() {}, knit() {}, wave() {}, chat() {}, act() { return null; }, step() {}, snow() { return true; }, light() { return 1; }, region() {} };
 try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, sky, stars, regions: REGIONS, spin: spinShow, pickables, cam }) || X; } catch (e) { console.warn('[xmas]', e); }
-// [이정표 #1-41] 내 집 창밖: 내 집 문 앞에서 트리 쪽을 비춘 그림을 창문 뒤 판에 붙인다(2.5초마다, 바깥의 낮·밤 그대로)
-const HV = { rt: null, cam: new THREE.PerspectiveCamera(58, 5.4 / 5, 0.5, 600), t: -99 };
+// [이정표 #1-41] 내 집 창밖: 창마다 내 집 바깥의 그 창 자리에서 비춘 그림을 창문 뒤 판에 붙인다 — 왼쪽 창은 트리, 오른쪽 창은 거리(1.25초마다 한 창씩, 바깥의 낮·밤 그대로)
+const HV = { rts: [], cam: new THREE.PerspectiveCamera(58, 5.4 / 5, 0.5, 600), t: -99, k: 0 };
 function homeView(T) {
-  const H = W.home; if (!H || !H.viewM) return;
-  if (!HV.rt) { HV.rt = new THREE.WebGLRenderTarget(720, 666, { type: THREE.HalfFloatType }); H.viewM.map = HV.rt.texture; H.viewM.color.set('#fff'); H.viewM.needsUpdate = true; }
-  if (T - HV.t < 2.5) return; HV.t = T;
+  const H = W.home; if (!H || !H.viewMs) return;
+  if (!HV.rts.length) for (const m of H.viewMs) { const rt = new THREE.WebGLRenderTarget(720, 666, { type: THREE.HalfFloatType }); m.map = rt.texture; m.color.set('#fff'); m.needsUpdate = true; HV.rts.push(rt); }
+  const first = HV.t < 0; if (T - HV.t < 1.25 && !first) return; HV.t = T; const jobs = first ? [0, 1] : [HV.k = 1 - HV.k];
   const p = (S.region === 'santa' && W.places.find(q => q.id === 'xhome')) || W.places.find(q => q.id === 'home'); if (!p) return;
-  const fa = p.face + Math.PI, c = HV.cam; c.position.set(p.x + Math.sin(fa) * 0.6, 1.7, p.z + Math.cos(fa) * 0.6);
-  if (S.region === 'santa') c.lookAt(0, 5.2, 0); else c.lookAt(p.x + Math.sin(fa) * 20, 2.4, p.z + Math.cos(fa) * 20);
+  const fa = p.face + Math.PI, fx = Math.sin(fa), fz = Math.cos(fa), lx = Math.cos(fa), lz = -Math.sin(fa), c = HV.cam;
   const f = scene.fog, sv = { sk: sky.visible, st: stars.visible, so: stars.material.opacity, bg: scene.background, fn: f.near, ff: f.far, fc: f.color.getHex(), si: sun.intensity, hi: hemi.intensity, sc: sun.color.getHex(), sp: sun.position.clone(), tp: sun.target.position.clone(), kp: sky.position.clone(), rp: stars.position.clone(), nv: snowP.visible, np: snowP.position.clone(), nk: W.nightK };
   const nn = night, d = DN && S.xmas ? DN : null;
   sky.visible = stars.visible = true; stars.material.opacity = nn; scene.background = null; f.near = 55; f.far = 170; f.color.set(fogC());
   sun.intensity = 2.1 - nn * (d ? 2.1 - d.sunN : 1.75); sun.color.set(nn > 0.5 ? '#9FB4FF' : d ? d.sunC : '#FFF0D2'); hemi.intensity = 1.15 - nn * (d ? 1.15 - d.hemiN : 0.6);
-  sun.position.set(c.position.x + 14, 26, c.position.z + 11); sun.target.position.copy(c.position); sun.target.updateMatrixWorld();
-  sky.position.copy(c.position); stars.position.copy(c.position); W.nightK = nn; for (const u of W.update) u(T);
-  if (S.xmas && X.snow()) { snowP.visible = true; snowP.position.set(c.position.x, 0, c.position.z); }
-  renderer.setRenderTarget(HV.rt); renderer.render(scene, c); renderer.setRenderTarget(null);
+  W.nightK = nn; for (const u of W.update) u(T);
+  for (const i of jobs) { const sx = H.viewMs[i].userData.sx;
+    c.position.set(p.x + fx * 0.6 + lx * sx * 2.0, 1.7, p.z + fz * 0.6 + lz * sx * 2.0);
+    if (sx > 0 && S.region === 'santa') c.lookAt(0, 5.2, 0); else { const a = fa + (sx > 0 ? 0.45 : -0.95); c.lookAt(c.position.x + Math.sin(a) * 20, 2.6, c.position.z + Math.cos(a) * 20); }
+    sun.position.set(c.position.x + 14, 26, c.position.z + 11); sun.target.position.copy(c.position); sun.target.updateMatrixWorld(); sky.position.copy(c.position); stars.position.copy(c.position);
+    if (S.xmas && X.snow()) { snowP.visible = true; snowP.position.set(c.position.x, 0, c.position.z); }
+    renderer.setRenderTarget(HV.rts[i]); renderer.render(scene, c); }
+  renderer.setRenderTarget(null);
   sky.visible = sv.sk; stars.visible = sv.st; stars.material.opacity = sv.so; scene.background = sv.bg; f.near = sv.fn; f.far = sv.ff; f.color.setHex(sv.fc); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.setHex(sv.sc);
   sun.position.copy(sv.sp); sun.target.position.copy(sv.tp); sun.target.updateMatrixWorld(); sky.position.copy(sv.kp); stars.position.copy(sv.rp); snowP.visible = sv.nv; snowP.position.copy(sv.np); W.nightK = sv.nk; for (const u of W.update) u(T);
 }
