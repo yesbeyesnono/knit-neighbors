@@ -143,7 +143,7 @@ addEventListener('keyup', e => { inp.keys[e.code] = false; });
 const ray = new THREE.Raycaster();
 function tap(cx, cy) {
   if (S.lock) return; ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), camera);
-  for (const h of ray.intersectObjects(pickables, true)) { let o = h.object; if (o.userData.cardItem) { if (!o.visible) continue; walk('look'); return openItem(o.userData.cardItem); } while (o) { if (o.userData.npc) { const n = o.userData.npc; if (n.area !== 'in' && n.area !== S.area) break; return n.staff ? n.av.say('천천히 둘러보세요 :)') : openNpc(n); } if (o.userData.pick) return S.area === 'yarn' ? openGoods(o.userData.pick) : null; o = o.parent; } }
+  for (const h of ray.intersectObjects(pickables, true)) { let o = h.object; if (o.userData.cardItem) { if (!o.visible) continue; walk('look'); return openItem(o.userData.cardItem); } while (o) { if (o.userData.xtap) { if (o.userData.xtap()) return; break; } if (o.userData.npc) { const n = o.userData.npc; if (n.area !== 'in' && n.area !== S.area) break; return n.staff ? n.av.say('천천히 둘러보세요 :)') : openNpc(n); } if (o.userData.pick) return S.area === 'yarn' ? openGoods(o.userData.pick) : null; o = o.parent; } }
 }
 
 // ---------- 창 · 알림
@@ -659,7 +659,7 @@ function stepNpc(n, dt) {
 }
 // 크리스마스 이벤트 시안(js/xmas.js) — 파일이 없거나 꺼져 있으면 아무 일도 하지 않는다
 let X = { on: false, hit() {}, seat() {}, knit() {}, wave() {}, chat() {}, act() { return null; }, step() {}, snow() { return true; }, light() { return 1; }, region() {} };
-try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, sky, stars, regions: REGIONS, spin: spinShow }) || X; } catch (e) { console.warn('[xmas]', e); }
+try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst, blocked, isBuddy, Avatar, camera, renderer, canvas, sky, stars, regions: REGIONS, spin: spinShow, pickables }) || X; } catch (e) { console.warn('[xmas]', e); }
 function frame() {
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임

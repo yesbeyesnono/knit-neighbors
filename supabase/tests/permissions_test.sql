@@ -466,6 +466,11 @@ begin
   out := pg_temp.must_fail(out, 'admin_pw_proofs(anon select)', 'select 1 from public.admin_pw_proofs limit 1');   -- schema 218
   out := pg_temp.must_fail(out, 'admin_pw_mark(anon)', 'select public.admin_pw_mark()');   -- schema 218
   out := pg_temp.must_fail(out, 'admin_claim_invite(anon)', 'select public.admin_claim_invite()');   -- schema 218
+  out := pg_temp.must_fail(out, 'xmas_wishes(anon select)', 'select 1 from public.xmas_wishes limit 1');   -- schema 222
+  out := pg_temp.must_fail(out, 'xmas_wish_list(anon)', 'select public.xmas_wish_list()');
+  out := pg_temp.must_fail(out, 'xmas_wish_put(anon)', $q$select public.xmas_wish_put('x')$q$);
+  out := pg_temp.must_fail(out, 'xmas_wish_like(anon)', 'select public.xmas_wish_like(1, true)');
+  out := pg_temp.must_fail(out, 'xmas_wish_report(anon)', 'select public.xmas_wish_report(1)');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

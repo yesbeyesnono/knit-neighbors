@@ -4222,3 +4222,172 @@ begin
 end $f$;
 revoke all on function public.admin_group_remove(uuid, uuid) from public, anon;
 grant execute on function public.admin_group_remove(uuid, uuid) to authenticated, service_role;
+
+-- (221 은 브랜치 claude/project-thread-28msmb 의 town_seat — 합칠 때 그 절이 이 앞에 온다)
+-- ============================================================
+-- 222. 산타 마을 칭찬 나무 쪽지 — 서버에 저장해 회원끼리 서로 보이게 (2026-12-14 대표 [이정표 #1-10] "진행해")
+--   · 쪽지는 회원 한 명이 하루(한국 시간) 한 장 · 40자 · 연락처·링크·광고 글은 서버도 막음
+--   · 그날 건 쪽지는 그날 안에 고칠 수 있고, 내리면 감춤(지우지 않음 — deleted_at)
+--   · 응원(♥)은 한 사람이 쪽지 하나에 한 번 · 내 쪽지에는 못 누름
+--   · 신고: 신고한 사람에게는 바로 가려짐 · 서로 다른 세 사람이 신고하면 모두에게 가려짐(hidden_at, 되돌리기는 null 로)
+--   · 테스트 계정의 쪽지는 테스트 계정·관리자에게만 보이고, 테스트 계정의 응원·신고는 실제 회원 쪽지에 닿지 않는다(test_wall 과 같은 뜻)
+--   · 쓰기는 마을 문(town_gate)을 지난 회원만 — 지금은 내부 테스터, 12-21 부터 모두
+--   · 회원은 표를 직접 읽지 못한다(함수로만). 이웃 쪽지에는 닉네임만(사진·동네·위치 없음)
+-- ============================================================
+create table if not exists public.xmas_wishes (
+  id bigint generated always as identity primary key,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 40),
+  paper smallint not null default 0 check (paper between 0 and 3),
+  deco smallint not null default 0 check (deco between 0 and 3),
+  ang real not null default 0,
+  kday date not null default ((now() at time zone 'Asia/Seoul')::date),
+  is_test boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  hidden_at timestamptz
+);
+create unique index if not exists xmas_wishes_one_a_day on public.xmas_wishes(profile_id, kday);
+create index if not exists xmas_wishes_new on public.xmas_wishes(created_at desc) where deleted_at is null and hidden_at is null;
+
+create table if not exists public.xmas_wish_likes (
+  wish_id bigint not null references public.xmas_wishes(id) on delete cascade,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (wish_id, profile_id)
+);
+create table if not exists public.xmas_wish_reports (
+  wish_id bigint not null references public.xmas_wishes(id) on delete cascade,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (wish_id, profile_id)
+);
+alter table public.xmas_wishes enable row level security;
+alter table public.xmas_wish_likes enable row level security;
+alter table public.xmas_wish_reports enable row level security;
+revoke all on public.xmas_wishes, public.xmas_wish_likes, public.xmas_wish_reports from anon, authenticated;
+grant all on public.xmas_wishes, public.xmas_wish_likes, public.xmas_wish_reports to service_role;
+
+-- 쓸 수 있는 회원인가(문 · 정지 · 탈퇴)
+create or replace function public._xw_can()
+returns boolean language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); g jsonb;
+begin
+  if me is null then return false; end if;
+  if exists(select 1 from profiles where id = me and (suspended_at is not null or deleted_at is not null)) then return false; end if;
+  g := public.town_gate();
+  return coalesce((g->>'open')::boolean, false) or coalesce((g->>'tester')::boolean, false);
+end $$;
+revoke all on function public._xw_can() from public, anon, authenticated;
+
+-- 칭찬 나무 읽기: 내 쪽지(전부) + 이웃 쪽지(새 것부터 p_limit 장, p_after 를 주면 그 번호보다 새로 걸린 것만 — 마을에 있는 동안 1분마다)
+-- (처음 올린 xmas_wish_list(int) 는 s222b 에서 지우고 이 모양으로 바꿈 — 쪽지가 모두 트리에 한 장씩 걸리게 400장까지)
+drop function if exists public.xmas_wish_list(int);
+create or replace function public.xmas_wish_list(p_limit int default 400, p_after bigint default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); tst boolean; adm boolean; today date := (now() at time zone 'Asia/Seoul')::date; mine jsonb; others jsonb; n int;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  select coalesce(is_test, false) into tst from profiles where id = me;
+  adm := exists(select 1 from admins where profile_id = me);
+  select coalesce(jsonb_agg(x order by (x->>'id')::bigint desc), '[]'::jsonb) into mine from (
+    select jsonb_build_object('id', w.id, 't', w.body, 'c', w.paper, 's', w.deco, 'a', w.ang, 'at', w.created_at,
+      'today', w.kday = today, 'hid', w.hidden_at is not null,
+      'likes', (select count(*) from xmas_wish_likes l where l.wish_id = w.id)) x
+    from xmas_wishes w where w.profile_id = me and w.deleted_at is null) s;
+  select coalesce(jsonb_agg(x order by (x->>'id')::bigint desc), '[]'::jsonb) into others from (
+    select jsonb_build_object('id', w.id, 'n', coalesce(nullif(p.nickname, ''), '이웃'), 't', w.body, 'c', w.paper, 's', w.deco,
+      'likes', (select count(*) from xmas_wish_likes l where l.wish_id = w.id),
+      'liked', exists(select 1 from xmas_wish_likes l where l.wish_id = w.id and l.profile_id = me)) x
+    from xmas_wishes w join profiles p on p.id = w.profile_id
+    where w.profile_id <> me and w.deleted_at is null and w.hidden_at is null
+      and (p_after is null or w.id > p_after)
+      and p.deleted_at is null and p.suspended_at is null
+      and (not w.is_test or tst or adm)
+      and not exists(select 1 from xmas_wish_reports r where r.wish_id = w.id and r.profile_id = me)
+    order by w.id desc limit greatest(1, least(coalesce(p_limit, 400), 1000))) s;
+  select count(*) into n from xmas_wishes w join profiles p on p.id = w.profile_id
+    where w.deleted_at is null and w.hidden_at is null and p.deleted_at is null and p.suspended_at is null and (not w.is_test or tst or adm);
+  return jsonb_build_object('mine', mine, 'others', others, 'total', n, 'after', p_after,
+    'can', public._xw_can() and not exists(select 1 from xmas_wishes where profile_id = me and kday = today));
+end $$;
+revoke all on function public.xmas_wish_list(int, bigint) from public, anon;
+grant execute on function public.xmas_wish_list(int, bigint) to authenticated, service_role;
+
+-- 쪽지 걸기(p_id 없음) · 오늘 건 내 쪽지 고치기(p_id)
+create or replace function public.xmas_wish_put(p_text text, p_paper int default 0, p_deco int default 0, p_ang real default 0, p_id bigint default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); t text; today date := (now() at time zone 'Asia/Seoul')::date; nid bigint;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  if not public._xw_can() then return jsonb_build_object('ok', false, 'why', 'closed'); end if;
+  t := left(btrim(regexp_replace(coalesce(p_text, ''), '\s+', ' ', 'g')), 40);
+  if t = '' then return jsonb_build_object('ok', false, 'why', 'empty'); end if;
+  if t ~* '([0-9][[:space:].-]?){8,}|https?:|www\.|\.com|\.kr|@|카톡|오픈[[:space:]]*채팅|텔레그램|계좌' then
+    return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+  if p_id is null then
+    if exists(select 1 from xmas_wishes where profile_id = me and kday = today) then return jsonb_build_object('ok', false, 'why', 'today'); end if;
+    insert into xmas_wishes(profile_id, body, paper, deco, ang, kday, is_test)
+    values (me, t, greatest(0, least(3, coalesce(p_paper, 0))), greatest(0, least(3, coalesce(p_deco, 0))), coalesce(p_ang, 0), today,
+            coalesce((select is_test from profiles where id = me), false))
+    on conflict (profile_id, kday) do nothing returning id into nid;
+    if nid is null then return jsonb_build_object('ok', false, 'why', 'today'); end if;
+  else
+    update xmas_wishes set body = t, paper = greatest(0, least(3, coalesce(p_paper, 0))), deco = greatest(0, least(3, coalesce(p_deco, 0))), updated_at = now()
+     where id = p_id and profile_id = me and kday = today and deleted_at is null returning id into nid;
+    if nid is null then return jsonb_build_object('ok', false, 'why', 'old'); end if;
+  end if;
+  return jsonb_build_object('ok', true, 'id', nid);
+end $$;
+revoke all on function public.xmas_wish_put(text, int, int, real, bigint) from public, anon;
+grant execute on function public.xmas_wish_put(text, int, int, real, bigint) to authenticated, service_role;
+
+-- 내 쪽지 내리기(감춤 — 지우지 않음)
+create or replace function public.xmas_wish_del(p_id bigint)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  update xmas_wishes set deleted_at = now() where id = p_id and profile_id = me and deleted_at is null;
+  return found;
+end $$;
+revoke all on function public.xmas_wish_del(bigint) from public, anon;
+grant execute on function public.xmas_wish_del(bigint) to authenticated, service_role;
+
+-- 응원(♥) 켜고 끄기 → 그 쪽지의 응원 수
+create or replace function public.xmas_wish_like(p_id bigint, p_on boolean default true)
+returns int language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); w record; tst boolean;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  select * into w from xmas_wishes where id = p_id and deleted_at is null and hidden_at is null;
+  if not found then return 0; end if;
+  select coalesce(is_test, false) into tst from profiles where id = me;
+  if w.profile_id <> me and public._xw_can() and (w.is_test or not tst) then   -- 테스트 계정의 응원은 실제 회원 쪽지에 닿지 않는다
+    if p_on then insert into xmas_wish_likes(wish_id, profile_id) values (p_id, me) on conflict do nothing;
+    else delete from xmas_wish_likes where wish_id = p_id and profile_id = me; end if;
+  end if;
+  return (select count(*) from xmas_wish_likes where wish_id = p_id);
+end $$;
+revoke all on function public.xmas_wish_like(bigint, boolean) from public, anon;
+grant execute on function public.xmas_wish_like(bigint, boolean) to authenticated, service_role;
+
+-- 신고: 나에게는 바로 가려지고, 서로 다른 세 사람이 신고하면 모두에게 가려짐
+create or replace function public.xmas_wish_report(p_id bigint)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); w record; tst boolean;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  select * into w from xmas_wishes where id = p_id;
+  if not found or w.profile_id = me then return false; end if;
+  insert into xmas_wish_reports(wish_id, profile_id) values (p_id, me) on conflict do nothing;
+  select coalesce(is_test, false) into tst from profiles where id = me;
+  if (w.is_test or not tst) and w.hidden_at is null
+     and (select count(*) from xmas_wish_reports r join profiles p on p.id = r.profile_id where r.wish_id = p_id and (w.is_test or not p.is_test)) >= 3 then
+    update xmas_wishes set hidden_at = now() where id = p_id;
+  end if;
+  return true;
+end $$;
+revoke all on function public.xmas_wish_report(bigint) from public, anon;
+grant execute on function public.xmas_wish_report(bigint) to authenticated, service_role;
