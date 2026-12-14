@@ -984,9 +984,10 @@ async function openTicket(id){
 async function tkPolish(){ const t=$('#tkText').value.trim(); if(!t) return toast('답변을 먼저 적어 주세요'); toast('다듬는 중…'); try{ const r=await jigi('polish',{text:t}); if(r.text) $('#tkText').value=r.text; else toast('다듬지 못했어요'+(r.error?': '+r.error:'')); }catch(e){ toast(e.message); } }
 async function tkSend(id, close, empty){ const t=empty?'':$('#tkText').value.trim(); if(!empty && !t) return toast('답변을 적어 주세요'); const {error}=await sb.rpc('admin_support_answer',{p_ticket:id,p_text:t,p_close:!!close}); if(error) return toast(error.message); toast(empty?'닫았어요':'회원에게 전달했어요'); closePanel(); route(); refreshBadges&&refreshBadges(); }
 // ===== 지기 문의함 › 단체방 (2026-12-14 대표 [이정표 #10]) — 지기가 들어가 있는 단체방(서포터즈-1기 등)을 읽고, '뜨개동네 지기' 이름으로 답한다
-//   읽기 = 관리자 열람 정책(rooms·room_members·messages) · 보내기 = admin_reply_support(관리자만 · 지기가 든 방만 · 보낸 관리자는 admin_logs 에 남음 · 방 사람들에게 채팅 푸시)
-//   일부러 넣지 않은 것: 사진 보내기 · 앱 안 알림(🔔) · 방 만들기·사람 넣고 빼기 — 대표 "너무 많은 기능은 해롭다"
-let GR={sel:null, rows:[], names:{}, n:0, sending:false};
+//   읽기 = 관리자 열람 정책(rooms·room_members·messages) · 보내기 = admin_group_send(관리자만 · 지기가 든 방만 · 보낸 관리자는 admin_logs 에 남음 · 방 사람들에게 채팅 푸시)
+//   12-14 대표 "뺀것 다 넣어줘"(schema 219): 사진(chat-photos 에 올린 뒤 p_photo) · 🔔 앱 안 알림(기본 꺼짐 — 지기 글은 대화로가 원칙) ·
+//   새 단체방(admin_group_create, 방장 = 지기) · 사람 넣기(admin_group_add) · 빼기(admin_group_remove = left_at 만, 지우지 않음). 모임·클래스 방은 넣고 빼기 안 됨
+let GR={sel:null, rows:[], names:{}, n:0, sending:false, mem:[]};
 async function grView(head){
   const {data:mm,error}=await sb.from('room_members').select('room_id,rooms!inner(id,kind,title)').eq('profile_id',SUPPORT_ID).is('left_at',null).eq('rooms.kind','group');
   if(error) throw error;
@@ -998,10 +999,13 @@ async function grView(head){
     const M=ms||[], k=M.findIndex(m=>m.sender_id===SUPPORT_ID);
     return {id:r.id, title:r.title||'(이름 없는 방)', people:count||0, last:M[0]||null, fresh:k<0?M.length:k};   // fresh = 지기가 마지막으로 보낸 뒤 올라온 글 수
   }));
+  const rids=GR.rows.map(r=>r.id);
+  if(rids.length){ const [{data:mt},{data:sp}]=await Promise.all([ sb.from('meetups').select('room_id').in('room_id',rids), sb.from('shop_posts').select('room_id').in('room_id',rids) ]);
+    const lk=new Set([...(mt||[]),...(sp||[])].map(x=>x.room_id)); GR.rows.forEach(r=>r.locked=lk.has(r.id)); }   // 모임·클래스 방: 넣고 빼기는 모임 화면에서
   GR.rows.sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
   const ids=[...new Set(GR.rows.map(r=>r.last?.sender_id).filter(x=>x&&x!==SUPPORT_ID&&!GR.names[x]))];
   if(ids.length){ const {data:ps}=await sb.from('profiles').select('id,nickname').in('id',ids); (ps||[]).forEach(p=>GR.names[p.id]=p.nickname); }
-  $('#main').innerHTML=`${head}<p class="muted">지기가 들어가 있는 단체방이에요 · 여기서 보낸 글은 방에 있는 모든 분께 '뜨개동네 지기' 이름으로 가요</p>
+  $('#main').innerHTML=`${head}<div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><p class="muted" style="margin:0;flex:1">지기가 들어가 있는 단체방이에요 · 여기서 보낸 글은 방에 있는 모든 분께 '뜨개동네 지기' 이름으로 가요</p><button class="p" onclick="gpOpen('new')">＋ 새 단체방</button></div>
   <div class="tkbox">
     <div class="tkl"><div class="tklist">${GR.rows.map(grCv).join('')||'<div class="tkempty">지기가 들어가 있는 단체방이 없어요</div>'}</div></div>
     <div class="tkm" id="tkMid"><div class="tkempty">왼쪽에서 단체방을 골라 주세요</div></div>
@@ -1012,7 +1016,7 @@ async function grView(head){
 function grWho(id){ return id===SUPPORT_ID?'지기':(GR.names[id]||'(탈퇴한 분)'); }
 function grCv(r){ const m=r.last;
   return `<div class="tkcv ${GR.sel===r.id?'on':''}" data-room="${r.id}" onclick="grOpen('${r.id}')"><div class="h"><b>${esc(r.title)}</b><small>${r.people}명</small>${m?`<time>${tkTm(m.created_at)}</time>`:''}</div>
-    <p>${m?`<span class="muted">${esc(grWho(m.sender_id))}: </span>${esc(m.body||(m.photo_url?'(사진)':''))}`:'<span class="muted">아직 글이 없어요</span>'}</p>${r.fresh?`<span class="tkt rd">지기 글 뒤 새 글 ${r.fresh}</span>`:''}</div>`; }
+    <p>${m?`<span class="muted">${esc(grWho(m.sender_id))}: </span>${esc(m.body||(m.photo_url?'(사진)':''))}`:'<span class="muted">아직 글이 없어요</span>'}</p>${r.locked?'<span class="tkt">모임·클래스</span>':''}${r.fresh?`<span class="tkt rd">지기 글 뒤 새 글 ${r.fresh}</span>`:''}</div>`; }
 function grMsg(m){ const sup=m.sender_id===SUPPORT_ID;
   return `<div class="msg ${sup?'sup':''} ${sup&&m.by_ai?'auto':''}">${esc(m.body||'')}${m.photo_url?`<img class="cph" data-ref="${esc(m.photo_url)}" alt="사진 불러오는 중…" style="display:block;max-width:240px;width:100%;border-radius:10px;margin-top:4px;background:#e9e9e9;min-height:60px;cursor:pointer" onclick="window.open(this.src,'_blank')">`:''}</div><div class="meta ${sup?'s':''}">${sup?(m.by_ai?'지기 · 자동':'지기'):`<span style="color:var(--ink);font-weight:700">${esc(grWho(m.sender_id))}</span>`} · ${tkHm(m.created_at)}</div>`; }
 async function grOpen(id){
@@ -1031,22 +1035,59 @@ async function grOpen(id){
   $('#tkMid').innerHTML=`<div class="tkmh"><button type="button" class="tkback" aria-label="목록으로" onclick="grBack()">‹</button><b>${esc(r.title)}</b><small>${(mem||[]).length}명</small><button type="button" style="margin-left:auto" onclick="grOpen('${id}')">새로 보기</button><button type="button" class="tkinfo" onclick="this.closest('.tkbox').classList.add('info')">참여자</button></div>
     <div class="tkth" id="tkMsgs">${M.map(grMsg).join('')||'<div class="tkempty">아직 글이 없어요</div>'}</div>
     <div class="tkcmp"><textarea id="grReply" maxlength="1000" placeholder="이 방 ${(mem||[]).length}명에게 '뜨개동네 지기' 이름으로 보낼 글"></textarea>
-      <div class="cb"><label class="muted">방에 있는 분들께 채팅 알림이 가요</label><button class="p" onclick="grSend()">보내기</button></div></div>`;
+      <div class="cb"><label title="채팅 푸시는 늘 가요. 켜면 방 사람 모두의 활동 목록에도 한 줄이 남아요"><input type="checkbox" id="grBell"> 🔔 앱 안 알림도 함께 (방 사람 모두)</label><button onclick="$('#grFile').click()">사진</button><input id="grFile" type="file" accept="image/*" hidden onchange="grPhoto(this.files[0]); this.value=''"><button class="p" onclick="grSend()">보내기</button></div></div>`;
   const box=$('#tkMsgs'); box.scrollTop=box.scrollHeight; talkImgs(box);
-  $('#tkRight').innerHTML=`<h3>참여자 ${(mem||[]).length}명</h3><div class="sub">누르면 회원 상세가 열려요</div>${(mem||[]).map(x=>x.profile_id===SUPPORT_ID?`<div class="tkitem"><span>방장</span><div><b>뜨개동네 지기</b></div></div>`:`<div class="tkitem" onclick="openUserPanel('${x.profile_id}')"><span>회원</span><div><b>${esc(x.profiles?.nickname||'(탈퇴한 분)')}</b><small>${fmtd(x.joined_at)} 들어옴</small></div><i>›</i></div>`).join('')}`;
+  GR.mem=mem||[];
+  $('#tkRight').innerHTML=`<h3>참여자 ${(mem||[]).length}명</h3><div class="sub">${r.locked?'모임·클래스 방은 넣고 빼기를 모임 화면에서 해요':'누르면 회원 상세가 열려요'}</div>${r.locked?'':`<button type="button" class="p" style="width:100%;margin:6px 0" onclick="gpOpen('add')">＋ 사람 넣기</button>`}${(mem||[]).map(x=>x.profile_id===SUPPORT_ID?`<div class="tkitem"><span>지기</span><div><b>뜨개동네 지기</b></div></div>`:`<div class="tkitem" onclick="openUserPanel('${x.profile_id}')"><span>회원</span><div><b>${esc(x.profiles?.nickname||'(탈퇴한 분)')}</b><small>${fmtd(x.joined_at)} 들어옴</small></div>${r.locked?'<i>›</i>':`<button type="button" style="margin-left:auto;padding:2px 8px;font-size:12px" data-pid="${x.profile_id}" onclick="event.stopPropagation();grKick(this.dataset.pid)">빼기</button>`}</div>`).join('')}`;
 }
 function grBack(){ const b=document.querySelector('.tkbox'); if(b) b.classList.remove('open','info'); GR.sel=null; document.querySelectorAll('.tkcv').forEach(e=>e.classList.remove('on')); }
-async function grSend(){
-  const r=GR.rows.find(x=>x.id===GR.sel); if(!r || GR.sending) return; const t=($('#grReply').value||'').trim(); if(!t) return toast('보낼 글을 적어 주세요');
-  GR.sending=true; let error; try{ ({error}=await sb.rpc('admin_reply_support',{p_room:r.id,p_body:t,p_photo:null})); }catch(e){ error=e; } GR.sending=false;
+async function grSend(photoPath){
+  const r=GR.rows.find(x=>x.id===GR.sel); if(!r || GR.sending) return; const t=($('#grReply').value||'').trim(); if(!t && !photoPath) return toast('보낼 글을 적어 주세요');
+  const bell=!!$('#grBell')?.checked;
+  GR.sending=true; let error; try{ ({error}=await sb.rpc('admin_group_send',{p_room:r.id,p_body:t||null,p_photo:photoPath||null,p_bell:bell})); }catch(e){ error=e; } GR.sending=false;
   if(error) return toast(error.message);
-  toast('보냈어요');
-  const now=new Date().toISOString(), m={id:'new'+Date.now(), body:t, photo_url:null, sender_id:SUPPORT_ID, by_ai:false, created_at:now};
+  toast(bell?'보냈어요 · 앱 안 알림도 함께':'보냈어요');
+  const now=new Date().toISOString(), m={id:'new'+Date.now(), body:photoPath?(t||''):t, photo_url:photoPath||null, sender_id:SUPPORT_ID, by_ai:false, created_at:now};
   Object.assign(r,{last:m, fresh:0});
-  const box=$('#tkMsgs'); if(box){ box.querySelectorAll('.tkempty').forEach(e=>e.remove()); box.insertAdjacentHTML('beforeend', grMsg(m)); box.scrollTop=box.scrollHeight; }
-  $('#grReply').value='';
+  const box=$('#tkMsgs'); if(box){ box.querySelectorAll('.tkempty').forEach(e=>e.remove()); box.insertAdjacentHTML('beforeend', grMsg(m)); box.scrollTop=box.scrollHeight; if(photoPath) talkImgs(box); }
+  $('#grReply').value=''; if($('#grBell')) $('#grBell').checked=false;
   const el=[...document.querySelectorAll('.tkcv')].find(e=>e.dataset.room===r.id); if(el) el.outerHTML=grCv(r);
 }
+async function grPhoto(file){ const r=GR.rows.find(x=>x.id===GR.sel); if(!file||!r) return; toast('사진 보내는 중…');
+  try{ const blob=await shrinkImage(file,1280); const path=`${me.id}/${r.id}/${Date.now()}.jpg`; const up=await sb.storage.from('chat-photos').upload(path, blob, {contentType:'image/jpeg', upsert:false}); if(up.error) throw new Error(up.error.message); await grSend(path); }catch(e){ toast('사진을 보내지 못했어요: '+e.message); } }
+async function grKick(pid){ const r=GR.rows.find(x=>x.id===GR.sel); if(!r) return; const nk=GR.names[pid]||'이 분';
+  if(!confirm(`${nk} 님을 「${r.title}」 방에서 뺄까요?\n방에 알림 글은 남기지 않아요. 지난 대화는 그대로 남고, 다시 넣을 수 있어요.`)) return;
+  const {error}=await sb.rpc('admin_group_remove',{p_room:r.id,p_id:pid}); if(error) return toast(error.message); toast(`${nk} 님을 뺐어요`); r.people=Math.max(0,r.people-1); grOpen(r.id); }
+// 회원 고르기 창(새 단체방 · 사람 넣기 함께 씀)
+let GP={mode:'new', pick:new Map(), t:null, n:0};
+function gpOpen(mode){ GP={mode, pick:new Map(), t:null, n:0}; const r=GR.rows.find(x=>x.id===GR.sel);
+  if(mode==='add' && !r) return;
+  openPanel(`<h2 style="margin-top:0">${mode==='new'?'새 단체방 만들기':`「${esc(r.title)}」에 사람 넣기`}</h2>
+    ${mode==='new'?`<label class="muted" style="display:block;margin-bottom:4px">방 이름 (40자)</label><input id="gpTitle" maxlength="40" placeholder="예: 서포터즈-1기 모임 준비" style="width:100%;box-sizing:border-box;margin-bottom:10px">`:''}
+    <p class="muted" style="margin:0 0 8px">${mode==='new'?'방장은 뜨개동네 지기예요. 만들면 방에 안내 한 줄이 남고, 고른 분들께 채팅 알림이 가요.':'넣으면 방에 「뜨개동네 지기가 ○○ 님을 초대했어요」 한 줄이 남고 채팅 알림이 가요. 들어온 뒤의 대화부터 보여요.'} 테스트 계정과 실제 회원은 한 방에 섞을 수 없어요.</p>
+    <input id="gpQ" placeholder="닉네임으로 찾기 (두 글자부터)" oninput="clearTimeout(GP.t);GP.t=setTimeout(gpFind,300)" style="width:100%;box-sizing:border-box">
+    <div id="gpRes" style="margin:6px 0 12px"></div>
+    <h3 style="margin:8px 0 4px">고른 분 <span id="gpN">0</span>명</h3><div id="gpSel" class="muted">아직 없어요</div>
+    <div class="row" style="margin-top:14px;gap:8px"><button onclick="closePanel()">취소</button><button class="p" id="gpGo" onclick="gpGo()">${mode==='new'?'방 만들기':'넣기'}</button></div>`);
+  setTimeout(()=>$('#gpTitle')?$('#gpTitle').focus():$('#gpQ').focus(),50); }
+async function gpFind(){ const q=($('#gpQ')?.value||'').trim(); const my=++GP.n; const box=$('#gpRes'); if(!box) return;
+  if(q.length<2){ box.innerHTML=''; return; }
+  const inRoom=new Set(GP.mode==='add'?GR.mem.map(x=>x.profile_id):[]);
+  const {data,error}=await sb.from('profiles').select('id,nickname,dong_name,is_test').ilike('nickname',`%${q.replace(/[%_\\]/g,m=>'\\'+m)}%`).is('deleted_at',null).is('suspended_at',null).neq('id',SUPPORT_ID).order('nickname').limit(20);
+  if(my!==GP.n || !$('#gpRes')) return; if(error){ box.innerHTML=`<div class="muted">${esc(error.message)}</div>`; return; }
+  box.innerHTML=(data||[]).map(p=>{ const here=inRoom.has(p.id), on=GP.pick.has(p.id);
+    return `<div class="tkitem" style="cursor:${here?'default':'pointer'}" data-id="${p.id}" data-nick="${esc(p.nickname||'')}" onclick="${here?'':'gpToggle(this.dataset.id,this.dataset.nick)'}"><span>${p.is_test?'테스트':'회원'}</span><div><b>${esc(p.nickname||'')}</b><small>${esc(p.dong_name||'')}</small></div><i>${here?'이미 있어요':(on?'✓ 고름':'고르기')}</i></div>`; }).join('')||'<div class="muted">찾는 분이 없어요</div>'; }
+function gpToggle(id,nick){ if(GP.pick.has(id)) GP.pick.delete(id); else { if(GP.pick.size>=(GP.mode==='new'?50:20)) return toast(GP.mode==='new'?'한 번에 50명까지예요':'한 번에 20명까지예요'); GP.pick.set(id,nick); }
+  $('#gpN').textContent=GP.pick.size;
+  $('#gpSel').innerHTML=[...GP.pick].map(([i,n])=>`<span class="chip" style="cursor:pointer" data-id="${i}" onclick="gpToggle(this.dataset.id)">${esc(n)} ✕</span>`).join(' ')||'아직 없어요';
+  document.querySelectorAll('#gpRes .tkitem').forEach(e=>{ if(e.dataset.id===id) e.querySelector('i').textContent=GP.pick.has(id)?'✓ 고름':'고르기'; }); }
+async function gpGo(){ const ids=[...GP.pick.keys()]; if(!ids.length) return toast('넣을 분을 골라 주세요'); const b=$('#gpGo'); if(b.disabled) return;
+  if(GP.mode==='new'){ const t=($('#gpTitle').value||'').trim(); if(!t) return toast('방 이름을 적어 주세요');
+    b.disabled=true; const {data,error}=await sb.rpc('admin_group_create',{p_title:t,p_ids:ids}); b.disabled=false; if(error) return toast(error.message);
+    toast('단체방을 만들었어요'); closePanel(); GR.sel=data; route(); return; }
+  const r=GR.rows.find(x=>x.id===GR.sel); if(!r) return;
+  b.disabled=true; const {data,error}=await sb.rpc('admin_group_add',{p_room:r.id,p_ids:ids}); b.disabled=false; if(error) return toast(error.message);
+  toast(data<ids.length?`${data}명을 넣었어요 (${ids.length-data}명은 이미 있거나 방 사람과 차단한 사이라 빠졌어요)`:`${data}명을 넣었어요`); closePanel(); r.people+=data; grOpen(r.id); }
 // ===== 지식 창고: 승인된 것만 지기 AI가 쓴다 =====
 const KB_KIND={faq:'자주 묻는 질문',term:'용어 사전',check:'확인 항목'};
 VIEWS.kb = async()=>{
