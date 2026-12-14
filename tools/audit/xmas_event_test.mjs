@@ -77,7 +77,7 @@ ok('이웃 창 열림', !!(await title()), await title());
 await ev(() => document.querySelector('#sheet [data-a="befriend"]').click()); await w(2700);
 s = await st(); ok('뜨친이 되면 스탬프 5', s.stamps === 5 && s.byDay[4].done.includes('friend')); await w(2200);
 s = await st(); ok('완주 선물', s.complete && s.coupons.some(c => c.from === '완주 선물') && /완주/.test(await title()), await title());
-ok('아기 루돌프 · 미니 트리(벽난로는 아님)', await ev(() => { const K = window.KN_XMAS; return K.pet.visible && K.hp.tree.visible && !K.hp.fire.visible; }));
+ok('완주에는 쿠폰만(친구·미니 트리 없음)', await ev(() => { const K = window.KN_XMAS; return !K.pet.visible && !K.hp.tree.visible && !K.hp.fire.visible; }));
 await closeS();
 // 뜨친에게 선물 → 답례
 await ev(() => { const K = window.KN_XMAS; K.st.items.hat = 2; K.api.open('item'); }); await w(300);
@@ -94,7 +94,7 @@ ok('눈 · 불 · 산타', await ev(() => { const K = window.KN_XMAS; return K.a
 for (let i = 0; i < 30 && !(await ev(() => window.KN_XMAS.sp.g.visible && window.KN_XMAS.api.snow())); i++) await w(400);
 const spp = await ev(() => ({ x: window.KN_XMAS.sp.x, z: window.KN_XMAS.sp.z, v: window.KN_XMAS.sp.g.visible })); await tp(spp.x, spp.z + 0.7);
 ok('금빛 선물박스', spp.v && /금빛/.test(await actIs(/금빛/)), 'act=' + (await act()) + ' ' + await ev(() => { const K = window.KN_XMAS, T = window.__town, p = K.player.group.position; return JSON.stringify({ v: K.sp.g.visible, sp: [K.sp.x, K.sp.z], p: [p.x, p.z], auto: !!T.S.auto, seat: !!T.S.seat, area: T.S.area, snow: K.api.snow(), bsp: K.st.box[K.st.day], sheet: document.getElementById('sheetWrap').className, actTxt: document.getElementById('act').textContent, xact: String((K.api.act(p) || {}).label) }); })); await ev(() => document.getElementById('act').click()); await w(1300);
-ok('산타 망토', (await st()).items.cape === 1, await title()); await closeS();
+ok('금빛 선물: 함께 다니는 친구', await (async () => { const t = await st(); return !!t.pet && t.items[t.pet] === 1; })(), await title()); await closeS();
 const sa = await ev(() => { const s = window.KN_XMAS.santa.group.position; return { x: s.x, z: s.z }; }); await tp(sa.x * 0.9, sa.z * 0.9);
 ok('산타 버튼', /가위바위보/.test(await actIs(/가위바위보/)), await act()); const res = [];
 for (let i = 0; i < 3; i++) { await ev(() => document.getElementById('act').click()); await w(300); await clickV('rps:0'); await w(300); res.push(await title()); await closeS(); await w(200); }

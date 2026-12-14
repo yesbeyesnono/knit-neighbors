@@ -99,8 +99,8 @@ await run(4, '카페에 앉아 뜨는 동안 크리스마스 타임이 시작됨
   ok('그동안 함뜨 미션은 됨', (await st()).byDay[0].done.includes('knit'));
   ok('카페에서 나옴', await leaveCafe()); await w(600);
   ok('나오면 산타와 눈', await ev(() => window.KN_XMAS.santa.group.visible && window.KN_XMAS.api.snow()));
-  await until(() => ev(() => window.KN_XMAS.sp.g.visible), 10); const sp = await ev(() => ({ x: window.KN_XMAS.sp.x, z: window.KN_XMAS.sp.z })); await tp(sp.x, sp.z + 0.7); ok('금빛 상자', /금빛/.test(await actIs(/금빛/)), await act()); await doAct(); await w(1300); ok('망토', (await st()).items.cape === 1);
-  ok('바로 써 보기', await clickX('wear:cape')); await w(300); await closeS(); await inv('끝');
+  await until(() => ev(() => window.KN_XMAS.sp.g.visible), 10); const sp = await ev(() => ({ x: window.KN_XMAS.sp.x, z: window.KN_XMAS.sp.z })); await tp(sp.x, sp.z + 0.7); ok('금빛 상자', /금빛/.test(await actIs(/금빛/)), await act()); await doAct(); await w(1300); ok('금빛 상자에서 친구', await (async () => { const t = await st(); return !!t.pet && t.items[t.pet] === 1; })());
+  ok('친구가 따라다님', await ev(() => window.KN_XMAS.pet.visible)); await w(300); await closeS(); await inv('끝');
 });
 
 await run(5, '산타와 가위바위보 — 단체 사진 없이(2026-12-14 [이정표 #1-24])', async () => {
@@ -125,10 +125,10 @@ await run(6, '닷새 개근: 날마다 다른 미션 → 완주 → 루돌프와
   await nextDay(); const n = await npc(); await tp(n.x + 1.2, n.z + 1.2); await w(600); await ev(() => document.querySelector('.em[data-e="wave"]').click()); await w(400); await p.focus('#chatI'); await p.keyboard.type('목도리 예뻐요'); await p.keyboard.press('Enter'); await w(500); ok('4일 인사는 미션 아님', (await st()).stamps === 3); await ev(() => window.KN_XMAS.api.hit('wish')); await w(300); ok('4일 칭찬쪽지', (await st()).stamps === 4, JSON.stringify((await st()).byDay[3]));
   await nextDay(); await ev(id => window.__town.openNpc(window.__town.people.find(n => n.id === id)), n.id); await w(300); await clickA('befriend'); await w(600); await evOpen('stamp'); await w(2300);
   let s = await st(); ok('5일 뜨친 → 스탬프 5', s.stamps === 5); ok('완주 창이 뜸(다른 창을 보고 있어도 놓치지 않음)', await until(async () => /완주/.test(await title()) || (await st()).complete, 8), await title()); await w(2500); await closeS(); await w(300); await closeS();
-  s = await st(); ok('완주 선물: 쿠폰 1장 · 루돌프', s.complete && s.coupons.filter(c => c.from === '완주 선물').length === 1 && await ev(() => window.KN_XMAS.pet.visible));
+  s = await st(); ok('완주 선물: 함뜨 30분 연장 쿠폰 1장', s.complete && s.coupons.filter(c => c.from === '완주 선물' && c.k === 'knit30').length === 1);
   await evOpen('stamp'); await w(200); await ev(() => window.KN_XMAS.api.hit('runway')); await w(300); s = await st(); ok('완주 뒤에는 스탬프가 더 늘지 않음', s.stamps === 5 && s.coupons.filter(c => c.from === '완주 선물').length === 1); await closeS();
   await ev(() => window.__town.enter('cafe')); await until(async () => (await area()) === 'cafe', 10); await w(2500);
-  ok('루돌프가 카페까지 따라옴', await ev(() => { const K = window.KN_XMAS; return K.pet.position.distanceTo(K.player.group.position) < 3; }), await ev(() => window.KN_XMAS.pet.position.distanceTo(window.KN_XMAS.player.group.position).toFixed(1)));
+  ok('친구가 카페까지 따라옴', await ev(() => { const K = window.KN_XMAS; return K.pet.position.distanceTo(K.player.group.position) < 3; }), await ev(() => window.KN_XMAS.pet.position.distanceTo(window.KN_XMAS.player.group.position).toFixed(1)));
   await ev(() => document.querySelector('.em[data-e="jump"]').click()); await w(900); await inv('끝');
 });
 

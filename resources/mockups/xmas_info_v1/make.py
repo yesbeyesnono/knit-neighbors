@@ -34,8 +34,8 @@ card(1, '언제 하나요', '12월 21일부터 25일까지가 본 행사예요. 
  '<div class="tl"><div class="bar m"><b>12.21~25</b><small>본 행사</small></div><div class="bar u"><b>26~28</b><small>보충</small></div><div class="bar k"><b>~31</b><small>함뜨만</small></div></div>'
  '<div class="tl2"><span>' + ic('chat') + '1월 4일 당첨 발표</span><span>' + ic('gift') + '1월 둘째 주 발송</span></div>')
 # 2 스탬프 미션
-card(2, '하루에 미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요. 5일이면 5개!',
- '<div class="row5">' + chip('note', '트리에 칭찬쪽지') + chip('runway', '런웨이 걷고 찰칵') + chip('knit', '온라인 함뜨 10분') + chip('friend', '동네 친구맺기') + chip('collect', '아이템 다 모으기') + '</div>'
+card(2, '미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요.',
+ '<div class="row5">' + chip('note', '트리에 칭찬쪽지') + chip('runway', '런웨이 걷고 찰칵') + chip('knit', '온라인 함뜨 10분') + chip('friend', '뜨친 맺기') + chip('collect', '선물박스') + '</div>'
  + '<div class="arrow">↓</div><div class="cen">' + stamps(3) + '</div>')
 # 3 선물박스
 card(3, '마을 곳곳의 선물박스', '하루 <b>5번</b> 열 수 있고 그중 <b>2번</b> 입는 아이템이 나와요. 다섯 가지를 다 모으면 미션 하나 완료!',
@@ -47,16 +47,15 @@ card(4, '크리스마스 타임 · 매 정각 5분', '정각이 되면 5분 동�
  '<p class="tip">마을에 있으면 정각 2분 전에 화면 위에 알려 드려요. 휴대폰 알림은 가지 않아요.</p>')
 # 5 산타 가위바위보
 card(5, '산타와 가위바위보', '산타에게 다가가 가위바위보! <b>이기면 내 집 꾸미기</b>를 하나씩 받아요. 하루 3판.',
- '<div class="flow">' + chip('santa', '산타', True) + '<div class="rps">✊ ✌️ ✋</div><div class="arw">→</div>' + chip('garland', '가랜드') + chip('bulbs', '줄 전구') + chip('fire', '벽난로') + '</div>',
- '<p class="tip">받으면 가랜드·줄 전구는 내 집 문 앞에, 벽난로는 집 안에 달리는 모습을 볼 수 있어요.</p>')
+ '<div class="flow">' + chip('santa', '산타', True) + '<div class="rps">✊ ✌️ ✋</div><div class="arw">→</div>' + chip('garland', '가랜드') + chip('bulbs', '줄 전구') + chip('fire', '벽난로') + chip('tree', '미니 트리') + '</div>',
+ '<p class="tip">아직 없는 것부터 나와요. 가랜드·줄 전구는 내 집 문 앞에, 벽난로·미니 트리는 집 안에 놓여요.</p>')
 # 6 금빛 선물박스
 card(6, '금빛 선물박스를 열면', '하루 한 번, <b>함께 다니는 친구</b>가 나와요. 금빛 상자를 열면 아기 양이 나올지도!',
  '<div class="flow">' + chip('gold', '금빛 선물박스', True) + '<div class="arw">→</div>' + pet('rudolph') + pet('puppy') + pet('lamb') + '</div>',
  '<p class="tip">아직 못 만난 친구부터 나와요. 한 번에 한 마리만 데리고 다니고, 아이템 창에서 바꿀 수 있어요.</p>')
 # 7 완주 선물
 card(7, '스탬프 5개 완주 선물', '5개를 다 모으면 모두에게 <b>함뜨 30분 연장 쿠폰</b>을 드려요.',
- '<div class="flow"><div class="cen">' + stamps(5) + '</div><div class="arw">→</div>' + chip('coupon', '함뜨 30분 연장', True) + '</div>',
- '<p class="tip">쿠폰은 1월 17일까지 쓸 수 있어요.</p>')
+ '<div class="flow"><div class="cen">' + stamps(5) + '</div><div class="arw">→</div>' + chip('coupon', '함뜨 30분 연장', True) + '</div>')
 # 8 경품 추첨
 card(8, '경품 추첨', '스탬프 <b>3개부터</b> 추첨 대상이에요. 많이 모을수록 큰 선물!',
  '<div class="pz"><div><span class="sts">' + '<i class="st ok"></i>' * 5 + '</span><b>대바늘 세트</b><small>2명</small></div><div><span class="sts">' + '<i class="st ok"></i>' * 4 + '</span><b>레벨업 쿠션</b><small>3명</small></div><div><span class="sts">' + '<i class="st ok"></i>' * 3 + '</span><b>실 구매 1만원 이용권</b><small>10명</small></div></div>')
