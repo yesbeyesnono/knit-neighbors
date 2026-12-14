@@ -760,7 +760,7 @@ body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-eve
 #ctSnow i{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:ctfall linear infinite;will-change:transform}@keyframes ctfall{0%{transform:translate(0,0)}50%{transform:translate(14px,52vh)}100%{transform:translate(-6px,104vh)}}
 @media (prefers-reduced-motion:reduce){#ctSnow i{animation:none;top:var(--y)}}
 #v-room.cth .bub{border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.10)}#v-room.cth .bub.ph{box-shadow:none}#v-room.cthd .bub.ph time{color:#C9D6E0}#v-room.cth .top{border-bottom-color:transparent}
-#v-room .kkbox textarea{flex:1;min-width:0;width:auto;display:block;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;resize:none;padding:8px 0;margin:0;font-family:inherit;font-size:16px;line-height:22px;height:38px;min-height:38px;max-height:104px;overflow-y:auto;color:inherit}
+#v-room .kkbox textarea{caret-color:var(--color-primary);flex:1;min-width:0;width:auto;display:block;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;resize:none;padding:8px 0;margin:0;font-family:inherit;font-size:16px;line-height:22px;height:38px;min-height:38px;max-height:104px;overflow-y:auto;color:inherit}
 html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app{height:var(--vvh)!important}html.vvk #v-room .compose.kk,body.kb #v-room .compose.kk{padding-bottom:8px}
 .ybr{display:block;font-size:.72rem!important;font-weight:500;color:var(--ink2);line-height:1.25}.ybr.unk{color:var(--ink3)}.plist mark,.ybr mark,.ybchip mark{background:#FFE9A6;color:inherit;border-radius:3px}
 .ybsec{font-size:.72rem;font-weight:700;color:var(--ink3);margin:12px 2px 6px}.ybchip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--chip-ink,var(--color-primary-dark));background:var(--color-primary-light);border:0;border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer}.ybchip i{font-style:normal;width:30px;height:30px;border-radius:8px;background:var(--color-primary);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:800;flex:none}.ybchip b{display:block;font-size:.93rem}.ybchip small{font-size:.75rem;opacity:.8}.ybchip em{margin-left:auto;font-style:normal;font-weight:700;color:var(--color-primary)}
@@ -1092,7 +1092,9 @@ body.kb #nav{display:none!important}
 #msgs .trow{display:flex;align-items:flex-end;gap:5px;max-width:86%;min-width:0;align-self:flex-start}#msgs .trow.me{align-self:flex-end;flex-direction:row-reverse}#msgs .trow .bub{max-width:none;min-width:0;align-self:auto}#msgs .trow .bub>time{display:none!important}#msgs .trow .bub.kdc{max-width:100%}
 #msgs .stm{flex:none;font-size:10px;white-space:nowrap;padding-bottom:2px;color:var(--color-text-muted);opacity:.8}
 #msgs .sday{align-self:center;font-size:10.5px;border-radius:99px;padding:3px 11px;margin:6px 0;background:rgba(34,54,42,.08);color:var(--color-text-muted)}
-#msgs .snew{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:10.5px;font-weight:700;color:var(--color-primary)}#msgs .snew:before,#msgs .snew:after{content:'';flex:1;height:1px;background:currentColor;opacity:.45}
+#msgs .snew{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:10.5px;font-weight:700;color:var(--color-primary)}#msgs .snew:before,#msgs .snew:after{content:'';flex:1;height:6px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3q3-3 6 0t6 0' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center/12px 6px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3q3-3 6 0t6 0' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center/12px 6px}
+/* 카톡식 상대 줄(2026-12-14 [이정표 #9-1]) · 운영진 테(#9-3) */
+#msgs .orow{display:flex;gap:7px;align-items:flex-start;min-width:0}#msgs .orow .scol{max-width:80%}#msgs .orow.cont{margin-top:-4px}#msgs .orow .bub{max-width:none;min-width:0;align-self:auto}#msgs .orow .bub>time{display:none!important}#msgs .orow .bub.kdc{max-width:100%}#msgs .oav{flex:none;width:36px;height:36px;border-radius:14px;padding:0;border:0;overflow:hidden;display:grid;place-items:center;background:var(--color-primary-light);color:var(--color-primary);cursor:pointer}#msgs .oav img{width:100%;height:100%;object-fit:cover;display:block}#msgs .oav svg{width:20px;height:20px}#msgs .oav.sp{visibility:hidden;cursor:default}#msgs .oav.staff{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--color-primary);margin:4px 4px 0}#msgs .snm em.stf{background:var(--color-primary);color:#fff}#v-room.cthd #msgs .oav.staff{box-shadow:0 0 0 2px #22384A,0 0 0 4px #CFE3D2}
 #msgs .swait{display:flex;align-items:center;gap:9px;font-size:12.5px!important;color:var(--color-text-muted)}
 .sdots{display:inline-flex;gap:4px}.sdots i{width:7px;height:7px;border-radius:50%;background:var(--color-primary);opacity:.35;animation:sdot 1.2s infinite}.sdots i:nth-child(2){animation-delay:.2s}.sdots i:nth-child(3){animation-delay:.4s}
 @keyframes sdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
@@ -4099,7 +4101,7 @@ function closePost(){ postBack=null; navBack('comm'); }
 // 주소는 이 저장소 Pages 의 chat-themes/*.svg 만 받는다(임의 URL 금지). 배경은 스크롤해도 제자리(스크롤 상자의 배경)
 const CT_IMG=/^https:\/\/yesbeyesnono\.github\.io\/knit-neighbors\/chat-themes\/[A-Za-z0-9_-]+\.svg$/;
 let chatTheme=null, chatThemeAt=0;
-async function chatThemeLoad(){ if(Date.now()-chatThemeAt<30*60*1000) return; chatThemeAt=Date.now(); try{ const { data } = await sb.from('app_config').select('value').eq('key','chat_theme').maybeSingle(); chatTheme=data?.value||null; }catch(e){} chatThemeApply(); }
+async function chatThemeLoad(){ if(Date.now()-chatThemeAt<30*60*1000) return; chatThemeAt=Date.now(); try{ const { data } = await sb.from('app_config').select('key,value').in('key',['chat_theme','chat_staff']); const by=Object.fromEntries((data||[]).map(r=>[r.key,r.value])); chatTheme=by.chat_theme||null; const ids=(by.chat_staff?.ids||[]).filter(x=>/^[0-9a-f-]{36}$/.test(String(x))); chatStaffIds=[...CHAT_STAFF0, ...ids]; }catch(e){} chatThemeApply(); }
 function chatThemeApply(){ const v=$('#v-room'); if(!v) return; const t=chatTheme, now=Date.now();
   const ok = t && t.active && CT_IMG.test(String(t.img||'')) && (!t.from || now>=Date.parse(t.from)) && (!t.until || now<Date.parse(t.until));
   if(!ok){ v.style.background=''; v.classList.remove('cth','cthd'); $('#ctSnow')?.remove(); return; }
@@ -4112,14 +4114,14 @@ function chatThemeApply(){ const v=$('#v-room'); if(!v) return; const t=chatThem
     w.innerHTML='<div>'+Array.from({length:40},()=>{ const z=r(2,3.6).toFixed(1), d=r(26,56).toFixed(1); return `<i style="left:${r(0,100).toFixed(1)}%;width:${z}px;height:${z}px;opacity:${r(.4,.78).toFixed(2)};animation-duration:${d}s;animation-delay:-${r(0,+d).toFixed(1)}s;--y:${r(2,92).toFixed(0)}vh"></i>`; }).join('')+'</div>';
     v.insertBefore(w, v.firstChild); } }
 async function openRoom(id){
-  chatThemeApply(); chatThemeLoad();
+  chatThemeApply(); const ctP=chatThemeLoad();   // 운영진 목록(chat_staff)도 함께 — 말풍선을 그리기 전에 기다림
   if(['comm','my','profile','map','chats','post'].includes(view)) roomBack=view;
   roomId=id; closeSheet();
   let { data:r } = await sb.from('rooms').select('id,kind,title,created_by,inquiry, room_members(profile_id,joined_at,left_at, profiles(id,nickname,avatar_url))').eq('id',id).single();
   if(!r) ({ data:r } = await sb.from('rooms').select('id,kind,title,created_by, room_members(profile_id, profiles(id,nickname,avatar_url))').eq('id',id).single());
   if(!r) return toast('방을 열 수 없어요');
   roomInfo=r; const others=r.room_members.map(m=>m.profiles).filter(p=>p&&p.id!==me.id);
-  supMode = isSupportRoom(r) && me.id!==SUPPORT_ID; supDay=''; supNewEl=null; supWaitOff(); $('#msgs').classList.toggle('sup', supMode);
+  supMode = isSupportRoom(r) && me.id!==SUPPORT_ID; supDay=''; supNewEl=null; chatPrev=null; supWaitOff(); $('#msgs').classList.toggle('sup', supMode);
   $('#roomTitle').textContent = r.kind==='direct'?(others[0]?.nickname||'채팅'):(r.title||others.map(p=>p.nickname).join(', ')); if(supMode) $('#roomTitle').insertAdjacentHTML('beforeend','<span class="supai">AI</span>');
   roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true; $('#kdBtn').hidden=true; $('#kdBar').hidden=true; kdInfo=null; clearInterval(kdTimer); $('#invBtn').hidden=true; roomPlain=false;
   let mtP=null; if(r.kind==='group') mtP=sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(roomMeetup.starts_at))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||r.room_members.length}명`; });
@@ -4132,17 +4134,17 @@ async function openRoom(id){
     if(roomId!==id) return;
     if(plain){ roomPlain=true; invBtnDraw(); const mj=r.kind==='group' && r.room_members.find(m=>m.profile_id===me.id)?.joined_at; if(mj) mq = mq.gte('created_at', mj); }
   }catch(e){} }
-  const { data:msgs } = await mq.order('created_at').limit(200);
-  let supRead=0; if(supMode){ try{ const { data:rm } = await sb.from('room_members').select('last_read_at').eq('room_id',id).eq('profile_id',me.id).maybeSingle(); supRead = rm?.last_read_at ? +new Date(rm.last_read_at) : 0; }catch(e){} }   // 지난번에 어디까지 봤는지(새 메시지 선)
-  $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach((m,i)=>{ if(supMode && supRead && !supNewEl && i>0 && m.sender_id!==me.id && +new Date(m.created_at)>supRead){ supNewEl=document.createElement('div'); supNewEl.className='snew'; supNewEl.textContent='여기부터 새 메시지'; $('#msgs').appendChild(supNewEl); } appendMsg(m); }); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
+  const { data:msgs } = await mq.order('created_at').limit(200); await ctP;
+  let supRead=0; { try{ const { data:rm } = await sb.from('room_members').select('last_read_at').eq('room_id',id).eq('profile_id',me.id).maybeSingle(); supRead = rm?.last_read_at ? +new Date(rm.last_read_at) : 0; }catch(e){} }   // 지난번에 어디까지 봤는지(새 메시지 선)
+  $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach((m,i)=>{ if(supRead && !supNewEl && i>0 && m.sender_id!==me.id && +new Date(m.created_at)>supRead){ supNewEl=document.createElement('div'); supNewEl.className='snew'; supNewEl.textContent='여기부터 새 메시지'; $('#msgs').appendChild(supNewEl); } appendMsg(m); }); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
   await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id);
   if(roomChan) sb.removeChannel(roomChan);
-  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ if(supMode){ supNewEl=null; if(p.new.sender_id!==me.id) supWaitOff(); } if(p.new.card?.type==='invite') roomMemReload(id); appendMsg(p.new); if(supMode && p.new.sender_id===me.id) supWait(!!p.new.photo_url); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).on('broadcast',{event:'sup'},()=>supWaitOff()).subscribe();
+  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ supNewEl=null; if(supMode){ if(p.new.sender_id!==me.id) supWaitOff(); } if(p.new.card?.type==='invite') roomMemReload(id); appendMsg(p.new); if(supMode && p.new.sender_id===me.id) supWait(!!p.new.photo_url); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).on('broadcast',{event:'sup'},()=>supWaitOff()).subscribe();
   chatDot(); chatWarns(id);
 }
 // 채팅 안전 점검(schema 96): 기계가 위험 신호를 찾은 메시지 아래에, 받는 사람에게만 주의 문구를 작게 붙인다(보낸 사람에게는 안 보임). 점검이 꺼져 있으면 아무것도 안 옴
 const CAU_TEXT={money:'⚠ 돈을 먼저 보내 달라는 요청은 사기일 수 있어요. 불안하면 신고해 주세요.', offapp:'⚠ 앱 밖으로 연락을 옮기자는 요청은 조심해 주세요. 불안하면 신고해 주세요.'};
-async function chatWarns(room){ try{ const {data}=await sb.rpc('chat_warns',{p_room:room}); if(roomId!==room) return; (data||[]).forEach(w=>{ const el=document.querySelector(`#msgs .bub[data-mid="${w.message_id}"]`); const at=el?.closest('.trow')||el; if(!el || !CAU_TEXT[w.warn] || at.nextElementSibling?.classList.contains('cau')) return; const c=document.createElement('div'); c.className='cau'; c.textContent=CAU_TEXT[w.warn]; at.after(c); }); }catch(e){} }
+async function chatWarns(room){ try{ const {data}=await sb.rpc('chat_warns',{p_room:room}); if(roomId!==room) return; (data||[]).forEach(w=>{ const el=document.querySelector(`#msgs .bub[data-mid="${w.message_id}"]`); const at=el?.closest('.trow,.orow')||el; if(!el || !CAU_TEXT[w.warn] || at.nextElementSibling?.classList.contains('cau')) return; const c=document.createElement('div'); c.className='cau'; c.textContent=CAU_TEXT[w.warn]; at.after(c); }); }catch(e){} }
 // 작가·가게 안내 카드(schema 128): 우리 홈페이지 안내만 연다
 const GUIDE_URL=/^https:\/\/app\.knitup\.co\.kr\/[a-z0-9-]+\.html$/;
 function guideCard(el){ const u=el.dataset.u||''; if(!GUIDE_URL.test(u)) return; if(isNative) CAP.Plugins.Browser.open({ url:u }); else window.open(u,'_blank','noopener'); }
@@ -4157,10 +4159,36 @@ function appendMsg(m){
   if(m.photo_url){ const img=el.querySelector('img.chatph'); resolveChatPhoto(img, m.photo_url).then(()=>{ img.onload=scrollMsgs; }); if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')){ img.dataset.u=m.card.url; img.onclick=()=>guideCard(img); } }   /* 안내 카드의 그림을 눌러도 그 안내 화면이 열림 */
   if(supMode){ el.querySelector(':scope > .who')?.remove(); return supWrap(el, m, mine); }
   /* 모든 대화방: 날짜가 바뀌면 날짜 줄, 말풍선 옆에 보낸 시간(2026-12-11 대표 — 지기 방과 같은 모양) */
+  /* 카톡처럼(2026-12-14 대표 [이정표 #9-1], 시안 chat_room_look_v1): 상대 말풍선 왼쪽에 얼굴(누르면 프로필), 단체방은 이름을 말풍선 위에.
+     같은 분이 같은 분(分)에 이어 보내면 얼굴·이름은 첫 줄에만, 시간은 마지막 줄에만 */
+  el.querySelector(':scope > .who')?.remove();
   const box=$('#msgs'), d=new Date(m.created_at||Date.now()), day=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
-  if(day!==supDay){ supDay=day; const dl=document.createElement('div'); dl.className='sday'; dl.textContent=day; box.appendChild(dl); }
-  const row=document.createElement('div'); row.className='trow'+(mine?' me':''); row.appendChild(el);
-  const tm=document.createElement('time'); tm.className='stm'; tm.textContent=d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}); row.appendChild(tm); box.appendChild(row);
+  if(day!==supDay){ supDay=day; chatPrev=null; const dl=document.createElement('div'); dl.className='sday'; dl.textContent=day; box.appendChild(dl); }
+  const tmTxt=d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}), uid=m.sender_id;
+  const cont = !!(chatPrev && chatPrev.sid===uid && chatPrev.tm===tmTxt && chatPrev.row===box.lastElementChild);
+  if(cont) chatPrev.row.querySelector('.stm')?.remove();
+  let row;
+  if(mine){ row=document.createElement('div'); row.className='trow me'; row.appendChild(el); }
+  else {
+    const grp=roomInfo?.kind==='group', staff=chatStaff(uid);
+    row=document.createElement('div'); row.className='orow'+(cont?' cont':'');
+    row.innerHTML = (cont?`<div class="oav sp${staff?' staff':''}"></div>`:chatAva(uid))+`<div class="scol">${grp&&!cont?`<div class="snm">${uid===SUPPORT_ID?(m.by_ai?'지기 AI':'뜨개동네 지기'):esc(nameOf(uid))}${staff?'<em class="stf">운영진</em>':''}</div>`:''}<div class="sln"></div></div>`;
+    row.querySelector('.sln').appendChild(el);
+  }
+  const tm=document.createElement('time'); tm.className='stm'; tm.textContent=tmTxt; (row.querySelector('.sln')||row).appendChild(tm); box.appendChild(row);
+  chatPrev={ sid:uid, tm:tmTxt, row };
+}
+let chatPrev=null;
+/* 운영진 표시(2026-12-14 대표 [이정표 #9-3]): 지기 계정과 app_config.chat_staff 의 계정은 얼굴에 한 겹 더 두른 테 + '운영진' */
+const CHAT_STAFF0=[SUPPORT_ID, 'd2917f7d-7512-466b-a8b4-c5bf814b75ea'];   // 지기 · 라우럴(관리자 계정) — 더 넣을 분은 app_config.chat_staff {ids:[…]} 로(앱을 다시 올리지 않음)
+let chatStaffIds=CHAT_STAFF0.slice();
+function chatStaff(uid){ return !!uid && chatStaffIds.includes(uid); }
+function chatAva(uid){
+  const ring=chatStaff(uid)?' staff':'';
+  if(uid===SUPPORT_ID) return `<div class="oav yarn${ring}">${ico('yarn')}</div>`;
+  const p=roomInfo?.room_members.find(x=>x.profile_id===uid)?.profiles;
+  const img=p?.avatar_url?`<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('yarn');this.replaceWith(document.createRange().createContextualFragment(ico('yarn')))">`:ico('yarn');
+  return `<button type="button" class="oav${p?.avatar_url?'':' yarn'}${ring}" data-uid="${esc(uid||'')}" onclick="if(this.dataset.uid)openProfile(this.dataset.uid)">${img}</button>`;
 }
 // 지기 채팅 화면(시안 jigi_chat_v1): 다른 대화방은 그대로, 지기와의 방만 이 모양으로 그린다
 let supMode=false, supDay='', supNewEl=null, supWaitT=null;
@@ -4322,6 +4350,9 @@ async function kdBlockDo(id){ try{ const { data:rel }=await sb.from('friendships
 window.kdBlock=async()=>{ const L=kdLive; if(!L) return; if(!(await askOk('차단하면 지도와 채팅에서 서로 보이지 않아요. 차단할까요?', '차단'))) return; await kdBlockDo(L.peer); if(kdLive===L) kdOut('차단했어요', 'chats'); };
 function scrollMsgs(){ const v=$('#v-room'); if(supNewEl && supNewEl.isConnected){ v.scrollTop += supNewEl.getBoundingClientRect().top - v.getBoundingClientRect().top - 76; return; }   /* 새 메시지 선이 있으면 그 선이 위쪽에 오게 */ v.scrollTop=v.scrollHeight; }
 // 채팅 입력칸(2026-11-15): 여러 줄(4줄까지 늘어남). 휴대폰은 엔터 = 줄바꿈·보내기는 버튼, PC 는 엔터 = 보내기·Shift+엔터 = 줄바꿈
+/* 자판이 올라오며 화면을 옮기면(scrollTo) 아이폰이 커서를 옛 자리에 그린 채 두어 안 보이던 것(2026-12-14 대표 [이정표 #9-2]) — 화면이 멈춘 뒤 커서 자리를 다시 정해 새로 그리게 한다 */
+let kkCaretT=null;
+function kkCaret(){ clearTimeout(kkCaretT); kkCaretT=setTimeout(()=>{ const el=$('#msgIn'); if(!el || document.activeElement!==el) return; const a=el.selectionStart, b=el.selectionEnd, dir=el.selectionDirection; try{ el.setSelectionRange(a===b&&a>0?a-1:b, a===b&&a>0?a-1:b); el.setSelectionRange(a, b, dir||'none'); }catch(e){} }, 320); }
 function kkGrow(){ const el=$('#msgIn'); if(!el) return; const h0=el.offsetHeight; el.style.height='38px'; if(el.value) el.style.height=Math.min(104, Math.max(38, el.scrollHeight))+'px'; if(el.offsetHeight!==h0 && view==='room') scrollMsgs(); }
 function kkKey(e){ if(e.key!=='Enter' || e.shiftKey || e.isComposing || e.keyCode===229) return; if(window.matchMedia && matchMedia('(pointer:coarse)').matches) return; e.preventDefault(); sendMsg(); }
 // 자판이 올라오면(아이폰) 화면이 통째로 위로 밀려 방 제목과 대화가 사라지고, 입력칸 아래에 빈 공간이 생기던 문제(2026-11-15 대표 제보):
@@ -4330,7 +4361,7 @@ function kkKey(e){ if(e.key!=='Enter' || e.shiftKey || e.isComposing || e.keyCod
   let base=Math.max(window.innerHeight, vv.height);   // 자판이 없을 때의 화면 높이(아이폰 앱에서는 자판이 올라오면 innerHeight 도 함께 줄어 비교가 안 됐음 — 2026-11-15)
   const fit=()=>{ const kb=document.body.classList.contains('kb'); if(!kb) base=Math.max(window.innerHeight, vv.height); const open = view==='room' && kb && (base - vv.height) > 120;
     if(open){ const h=Math.round(vv.height); root.style.setProperty('--vvh', h+'px'); const ch = !on || h!==lastH; on=true; lastH=h; root.classList.add('vvk');
-      if(window.scrollY || vv.offsetTop) window.scrollTo(0,0); if(ch) requestAnimationFrame(()=>{ try{ scrollMsgs(); }catch(e){} }); }
+      if(window.scrollY || vv.offsetTop){ window.scrollTo(0,0); kkCaret(); } if(ch){ requestAnimationFrame(()=>{ try{ scrollMsgs(); }catch(e){} }); kkCaret(); } }
     else if(on){ on=false; lastH=0; root.classList.remove('vvk'); root.style.removeProperty('--vvh'); } };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); document.addEventListener('focusin', ()=>setTimeout(fit, 250)); document.addEventListener('focusout', ()=>setTimeout(fit, 250)); })();
 async function sendMsg(txt){ $('#greetBar')?.remove();   // txt 를 주면 입력창 대신 그 글을 보낸다(서포터즈 신청·친구 초대 알리기)
