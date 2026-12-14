@@ -9,9 +9,13 @@ import { ITEMS, I, ME, NPCS, STUDIO_NPCS, CAFE_NPCS, QNA, CHAT_REPLY, WORLD, CHA
 
 try { await Promise.race([document.fonts.load('40px Jua', '뜨개 마을'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
 try { const m = await import('./works.local.js'); for (const it of ITEMS) if (m.PHOTOS[it.id]) it.photo = m.PHOTOS[it.id]; } catch (e) { /* 사진 없이도 돈다 */ }
+// [이정표 #1-33] 시험(2026-12-14 대표): 회원이 인증한 옷·모자·목도리·가방을 서버에서 읽어 옷장에 넣는다 — 서버 표 town_wear_trial 에 든 계정만(지금 대표 계정), 빼면 꺼짐. 사진은 서버 주소만(저장소에 두지 않음). 다른 기기는 이 번호를 몰라 그리지 않는다
+const TRIAL = [];
+try { const sb = window.parent !== window && window.parent.KN_TOWN_SB; if (sb) { const { data } = await sb.rpc('town_wear_trial'); for (const r of (Array.isArray(data) ? data : [])) { if (!r || !r.id || !r.photo || !['top', 'hat', 'scarf', 'bag'].includes(r.kind)) continue; const nm = String(r.name || '회원 작품'), it = { id: 'w_' + r.id, kind: r.kind, name: nm, maker: '회원', took: '', yarn: '', lv: 3, pat: 0, kit: 0, likes: 0, tex: { pattern: 'plain', c1: '#D8D2C8' }, crop: [0.2, 0.2, 0.6, 0.6], photo: r.photo, trial: 1 }; if (r.kind === 'top') it.type = /가디건|카디건|cardigan/i.test(nm) ? 'cardigan' : 'sweater'; if (r.kind === 'hat' && /버킷/.test(nm)) it.fit = { hat: 'bucket' }; I[it.id] = it; TRIAL.push(it); } } } catch (e) { /* 시험 작품 없이도 돈다 */ }
 
 const $ = id => document.getElementById(id), won = n => n.toLocaleString('ko-KR') + '원';
 const S = { coins: ME.coins, area: 'city', mine: new Set(ME.mine), pats: new Set(), cart: [], worn: { ...ME.outfit }, tryOn: {}, night: false, seat: null, voice: false, region: 'seoul', room: 2, rows: 0, sessT: 0, auto: null, walk: new Set(), lock: false };
+for (const it of TRIAL) S.mine.add(it.id);
 
 // ---------- 화면
 const canvas = $('c');
@@ -225,9 +229,9 @@ function openWeb() {
 function openCloset(tab = 'mine') {
   S.closet = tab; cam.ty = player.face; cam.td = innerWidth < 900 ? 6.4 : 5.4; cam.tp = 0.14;
   const cur = { ...S.worn, ...S.tryOn }, slot = k => `<div>${kindKo[k]}<b>${cur[k] && I[cur[k]] ? I[cur[k]].name : '—'}</b></div>`;
-  const cell = (it, cls = '') => `<div class="cell ${cur[it.kind] === it.id ? 'on' : ''} ${cls}" data-a="${S.mine.has(it.id) ? 'wear' : 'item'}" data-v="${it.id}"><img src="${thumb(it)}" alt=""><b>${it.name}</b>${S.mine.has(it.id) || !SHOP ? '' : `<small>${S.pats.has(it.id) ? '도안 보유' : '🧶 ' + it.pat}</small>`}</div>`;
+  const cell = (it, cls = '') => `<div class="cell ${cur[it.kind] === it.id ? 'on' : ''} ${cls}" data-a="${S.mine.has(it.id) ? 'wear' : 'item'}" data-v="${it.id}"><img src="${thumb(it)}" alt="" loading="lazy"><b>${it.name}</b>${S.mine.has(it.id) || !SHOP ? '' : `<small>${S.pats.has(it.id) ? '도안 보유' : '🧶 ' + it.pat}</small>`}</div>`;
   let body;
-  if (tab === 'mine') body = `<div class="grid">${ITEMS.filter(i => S.mine.has(i.id)).map(i => cell(i)).join('')}</div><p class="note">옷장에는 <b>내가 떠서 인증한 작품</b>만 들어와요. 인증할 때 올린 사진의 무늬·색이 그대로 옷이 돼요.</p>`;
+  if (tab === 'mine') body = `<div class="grid">${ITEMS.concat(TRIAL).filter(i => S.mine.has(i.id)).map(i => cell(i)).join('')}</div><p class="note">옷장에는 <b>내가 떠서 인증한 작품</b>만 들어와요. 인증할 때 올린 사진의 무늬·색이 그대로 옷이 돼요.</p>`;
   else if (tab === 'pat') body = S.pats.size ? `<div class="grid">${[...S.pats].map(id => cell(I[id], 'lock')).join('')}</div><p class="note">도안을 가진 작품이에요. 다 뜨고 인증하면 '내 작품'으로 옮겨져요.</p>` : `<p class="note" style="text-align:center;padding:26px 0">아직 산 도안이 없어요.<br>이웃이 입은 작품을 눌러 도안을 구해 보세요.</p>`;
   else if (tab === 'look') { const L = player.look, row = (t, k, arr, f) => `<p class="note" style="margin:10px 2px 6px;font-weight:800;color:#22362A">${t}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${arr.map(v => f(v, L[k] === v[0])).join('')}</div>`;
     const chip = k => (v, on) => `<button class="btn ${on ? 'p' : 'line'}" data-a="look" data-v="${k}:${v[0]}">${v[1]}</button>`, dot = k => (v, on) => `<button data-a="look" data-v="${k}:${v[0]}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${on ? '#3E6B48' : '#fff'};background:${v[0]};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`;

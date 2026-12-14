@@ -310,6 +310,8 @@ begin
   out := pg_temp.must_fail(out, 'admin_xmas_ev_list(member)', 'select public.admin_xmas_ev_list(true)');
   out := pg_temp.must_fail(out, 'admin_xmas_ev_stats(member)', 'select public.admin_xmas_ev_stats(current_date, current_date, true)');
   out := pg_temp.must_fail(out, 'admin_xmas_ev_log(member)', 'select * from public.admin_xmas_ev_log(current_date, current_date, true, 10)');
+  out := pg_temp.must_fail(out, 'town_wear_trial select direct(member)', 'select 1 from public.town_wear_trial limit 1');   -- schema 224
+  out := pg_temp.must_fail(out, 'town_wear_trial insert direct(member)', $q$insert into public.town_wear_trial(profile_id) values (auth.uid())$q$);
   out := pg_temp.must_fail(out, '_xe_fresh(내부용)', 'select public._xe_fresh(gen_random_uuid())');
   out := pg_temp.must_fail(out, '_xe_bad(내부용)', $q$select public._xe_bad('{}')$q$);
   v := public.supporter_stats(); out := out || ' | ' || case when v is null then 'supporter_stats hidden' else 'FAIL supporter_stats visible' end;
@@ -484,6 +486,7 @@ begin
   out := pg_temp.must_fail(out, 'xmas_ev(anon select)', 'select 1 from public.xmas_ev limit 1');   -- schema 223
   out := pg_temp.must_fail(out, 'xmas_ev_log(anon select)', 'select 1 from public.xmas_ev_log limit 1');
   out := pg_temp.must_fail(out, 'xmas_ev_get(anon)', 'select public.xmas_ev_get()');
+  out := pg_temp.must_fail(out, 'town_wear_trial(anon)', 'select public.town_wear_trial()');   -- schema 224
   out := pg_temp.must_fail(out, 'xmas_ev_put(anon)', $q$select public.xmas_ev_put('{}', 1)$q$);
   out := pg_temp.must_fail(out, 'xmas_ev_log_put(anon)', $q$select public.xmas_ev_log_put('[]')$q$);
   out := pg_temp.must_fail(out, 'admin_xmas_ev_list(anon)', 'select public.admin_xmas_ev_list(true)');

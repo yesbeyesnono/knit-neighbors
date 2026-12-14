@@ -4660,3 +4660,45 @@ begin
 end $$;
 revoke all on function public.admin_xmas_ev_log(date, date, boolean, int) from public, anon;
 grant execute on function public.admin_xmas_ev_log(date, date, boolean, int) to authenticated, service_role;
+
+-- 224. 뜨개 마을 옷장 시험 — 회원이 인증한 옷·모자·목도리·가방을 지정한 계정의 옷장에서만 입어 보기
+--      (2026-12-14 대표 [이정표 #1-33] "지금 내 계정에 회원들이 올린 옷, 모자, 목도리, 가방을 넣어줘봐. 내가 입어보고 이상한 조합이 나오는지 확인할께.")
+--      · 켜진 계정 = 표 town_wear_trial 에 든 계정뿐(지금 대표 계정 하나). 표에서 빼면 바로 꺼짐(앱을 다시 올리지 않음)
+--      · 사진은 서버 주소로만 넘긴다 — 저장소·홈페이지에 파일로 두지 않는다. 닉네임은 넘기지 않는다
+--      · 다른 회원의 옷장·화면은 바뀌지 않는다(다른 기기는 이 작품 번호를 몰라 그리지 않음)
+create table if not exists public.town_wear_trial (
+  profile_id uuid primary key references public.profiles(id) on delete cascade,
+  added_at timestamptz not null default now()
+);
+alter table public.town_wear_trial enable row level security;
+revoke all on public.town_wear_trial from anon, authenticated;
+grant all on public.town_wear_trial to service_role;
+
+insert into public.town_wear_trial(profile_id)
+select id from public.profiles where id = 'bfde3b69-abb7-4aa1-ae98-8a0246882fa7'
+on conflict do nothing;
+
+create or replace function public.town_wear_trial()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', w.id,
+           'kind', case w.item_type when '의류' then 'top' when '모자' then 'hat' when '목도리·숄' then 'scarf' else 'bag' end,
+           'name', left(regexp_replace(coalesce(nullif(btrim(w.title), ''), w.item_type), '\s+', ' ', 'g'), 24),
+           'photo', coalesce(nullif(w.photos[1], ''), w.photo_url)
+         ) order by w.created_at desc), '[]'::jsonb)
+  from public.works w
+  join public.profiles p on p.id = w.profile_id
+  where exists (select 1 from public.town_wear_trial t where t.profile_id = auth.uid())
+    and w.review_status = 'approved'
+    and coalesce(p.is_test, false) = false
+    and p.deleted_at is null
+    and w.item_type in ('의류', '모자', '목도리·숄', '가방·파우치')
+    and coalesce(nullif(w.photos[1], ''), w.photo_url) like 'https://api.knitup.co.kr/storage/v1/object/public/%';
+$$;
+revoke all on function public.town_wear_trial() from public, anon;
+grant execute on function public.town_wear_trial() to authenticated, service_role;
