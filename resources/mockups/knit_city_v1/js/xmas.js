@@ -112,7 +112,21 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
 #xmis li.ok{color:#3E6B48;font-weight:800}#xmis li.ok i{background:#3E6B48;border-color:#3E6B48;box-shadow:inset 0 0 0 2px #fff}
 #xmis button{display:block;width:100%;margin-top:5px;border:0;border-top:1px solid #EEE6DA;background:none;padding:7px 0 1px;font-weight:700;font-size:11.500px;color:#55604F;text-align:left;font-family:inherit}
 #xmis.fold ul,#xmis.fold button{display:none}#xmis.done{border-color:#3E6B48}#xmis.done h4{color:#3E6B48}#xmis.done h4 span i.ok{background:#3E6B48;border-color:#3E6B48}
-@media(max-width:640px){#xmis{width:172px;font-size:12px}}
+@media(max-width:640px){#xmis{font-size:12px}}
+/* 안내 탭 그림 카드(2026-12-14 [이정표 #1-27]) */
+.xi .cd{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px}.xi .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.xi .hd em{flex:none;width:24px;height:24px;border-radius:50%;background:#C8362B;color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}.xi .hd b{font-size:15.5px}
+.xi .cd>p{margin:8px 2px 0;font-size:13.5px;line-height:1.55}.xi .tip{margin:6px 2px 0!important;font-size:12px!important;color:#55604F;line-height:1.5!important}.xi .vis{background:#F8F6F0;border-radius:14px;padding:10px 6px}
+.xi .ch{text-align:center;flex:1;min-width:0}.xi .ch u{display:block;width:44px;height:44px;margin:0 auto 3px}.xi .ch u svg{width:100%;height:100%}.xi .ch small{display:block;font-size:10.5px;font-weight:700;color:#22362A;line-height:1.25}
+.xi .ch.big{flex:none;width:66px}.xi .ch.big u{width:54px;height:54px}.xi .ch.pt img{width:60px;height:60px;border-radius:50%;display:block;margin:0 auto 3px;background:#fff;box-shadow:0 0 0 3px #F6D58A}
+.xi .row5{display:flex;gap:2px}.xi .row5.sm .ch u{width:34px;height:34px}.xi .row5.sm{flex:1}.xi .flow{display:flex;align-items:center;gap:2px}.xi .arw{flex:none;font-weight:800;color:#C8362B;font-size:18px;padding:0 1px}.xi .arrow{text-align:center;color:#C8362B;font-weight:800;margin:2px 0}.xi .cen{text-align:center}
+.xi .rps{flex:none;font-size:15px;writing-mode:vertical-lr;letter-spacing:2px}.xi .sts{display:inline-flex;gap:4px}.xi .st{width:22px;height:22px;border-radius:50%;border:2.5px dashed #C9B8B0;box-sizing:border-box;display:inline-block;background:#fff}.xi .st.ok{background:#C8362B;border:0;transform:rotate(-8deg)}
+.xi .tl{display:grid;grid-template-columns:5fr 3fr 3fr;gap:4px}.xi .bar{border-radius:10px;padding:7px 4px;text-align:center;color:#fff}.xi .bar b{display:block;font-size:13px}.xi .bar small{font-size:11px;opacity:.9}.xi .bar.m{background:#C8362B}.xi .bar.u{background:#E0897E}.xi .bar.k{background:#3E6B48}
+.xi .tl2{display:flex;justify-content:space-around;margin-top:8px;font-size:12px;font-weight:800}.xi .tl2 span{display:flex;align-items:center;gap:4px}.xi .tl2 svg{width:26px;height:26px}
+.xi .pz div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #EEE6DA}.xi .pz div:last-child{border:0}.xi .pz .st{width:15px;height:15px}.xi .pz .sts{gap:2px;min-width:85px}.xi .pz b{font-size:13px}.xi .pz small{font-size:12px;color:#55604F;font-weight:700}
+/* 메뉴 버튼과 미션 칸 윗선을 맞춤(2026-12-14 대표 확정 [이정표 #1-20] — 메뉴는 조금 내리고 미션 칸은 조금 올림) */
+body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}body.xmison #xmis{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
+/* 스탬프 미션 칸(2026-12-14 대표 확정 [이정표 #1-22] v5): 제목 아래 줄에 동그라미 다섯 개 · 테두리는 글자와 동그라미에 맞춤 · 펼치면 미션 다섯 개 */
+#xmis{width:auto!important;max-width:calc(100vw - 96px)}#xmis h4{display:block;white-space:nowrap}#xmis h4 span{margin-top:5px}#xmis.fold p{display:none}#xmis li{white-space:nowrap}
 .xpaper{position:relative;border-radius:8px 8px 20px 8px;padding:34px 16px 22px;box-shadow:0 4px 0 rgba(0,0,0,.08),inset 0 0 0 1.500px rgba(0,0,0,.05);margin:2px 2px 10px;transform:rotate(-1deg)}
 .xpaper::before,.xnote::before{content:"";position:absolute;left:50%;top:10px;width:11px;height:11px;margin-left:-5.500px;border-radius:50%;background:rgba(0,0,0,.2);box-shadow:inset 0 2px 0 rgba(0,0,0,.15)}
 .xpaper .sk,.xnote .sk{position:absolute;right:10px;top:8px;width:26px;height:26px;font-style:normal}.xpaper .sk svg,.xnote .sk svg{width:100%;height:100%}
@@ -144,11 +158,11 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
   const EASY = ['wish', 'runway', 'knit', 'friend', 'collect'];
   function panel() { const ph = phase(), d = today(), need = CFG.stampNeed, fin = st.stamps >= need, cap = capOf(ph), left = !fin && ph !== 'end' && d.got < cap;
     document.body.classList.toggle('xmison', city && ph !== 'end');
-    const list = ph === 'knit' ? ['knit'] : EASY, done = list.filter(id => d.done.includes(id)), todo = list.filter(id => !d.done.includes(id)), rows = [...done.slice(0, 2), ...todo].slice(0, ph === 'knit' ? 1 : 4);
+    const list = ph === 'knit' ? ['knit'] : EASY, done = list.filter(id => d.done.includes(id)), todo = list.filter(id => !d.done.includes(id)), rows = ph === 'knit' ? ['knit'] : EASY;   // 미션이 다섯 개뿐이라 펼치면 모두 보여 줌(2026-12-14 대표 [이정표 #1-22] — '모두 보기' 줄은 뺌)
     const key = [st.day, st.stamps, d.got, d.done.join(), ph].join('|'); if (key !== misKey) { if (misKey && !left) misFold = true; misKey = key; }   // 오늘 스탬프를 받으면 한 줄로 접힌다
-    const head = fin ? '스탬프 완주!' : left ? (ph === 'knit' ? '함뜨로 스탬프 받기' : '하나만 해도 스탬프 1개') : '오늘 스탬프 완료!';
+    const head = fin ? '스탬프 완주!' : left ? (ph === 'knit' ? '함뜨로 스탬프 받기' : '하나만 해도 스탬프 1개') : '';   // '오늘 스탬프 완료!' 줄은 뺌(2026-12-14 대표 [이정표 #1-22])
     mis.className = (misFold ? 'fold ' : '') + (left ? '' : 'done');
-    mis.innerHTML = `<h4 class="j" data-m="fold">오늘의 미션 <span>${[0, 1, 2, 3, 4].slice(0, need).map(i => `<i class="${i < st.stamps ? 'ok' : ''}"></i>`).join('')}</span></h4><p>${head}</p><ul>${rows.map(id => { const m = MISSIONS.find(x => x[0] === id); return `<li class="${d.done.includes(id) ? 'ok' : ''}" data-m="${id}"><i></i>${m[1]}</li>`; }).join('')}</ul><button data-m="all">미션 ${MISSIONS.length}개 모두 보기 ›</button>`; }
+    mis.innerHTML = `<h4 class="j" data-m="fold">스탬프 미션<span>${[0, 1, 2, 3, 4].slice(0, need).map(i => `<i class="${i < st.stamps ? 'ok' : ''}"></i>`).join('')}</span></h4>${head ? `<p>${head}</p>` : ''}<ul>${rows.map(id => { const m = MISSIONS.find(x => x[0] === id); return `<li class="${d.done.includes(id) ? 'ok' : ''}" data-m="${id}"><i></i>${m[1]}</li>`; }).join('')}</ul>`; }
   mis.addEventListener('click', e => { const el = e.target.closest('[data-m]'); if (!el) return; const k = el.dataset.m; if (k === 'fold') { misFold = !misFold; mis.classList.toggle('fold', misFold); } else if (k === 'all') open('stamp'); else if (k === 'collect') open('item');   // 아이템 다 모으기는 누를 때마다 아이템 창을 연다(2026-12-14 대표 [이정표 #1-15] — 무엇을 받을 수 있는지 보이게)
     else { const m = MISSIONS.find(x => x[0] === k); toast(`${m[1]} · ${m[2].replace(/[\[\]]/g, '')}`); } });
 
@@ -272,6 +286,23 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
     if (NORMAL.every(i => st.items[i.id]) && !st.done.collect) setTimeout(() => hit('collect'), 600); }
 
   // ───────── 산타 가위바위보
+  // ───────── 안내 탭 그림 카드(2026-12-14 대표 확정 [이정표 #1-27], 시안 resources/mockups/xmas_info_v1)
+  const PETIMG = { rudolph: 'img/xmas_rudolph.png', puppy: 'img/xmas_puppy.png', lamb: 'img/xmas_lamb.png' };
+  function infoCards() { const ic = k => FX.ICON2[k] || FX.ICON[k] || '', ch = (k, t, big) => `<div class="ch${big ? ' big' : ''}"><u>${ic(k)}</u><small>${t}</small></div>`,
+      pt = k => `<div class="ch pt"><img src="${PETIMG[k]}" alt=""><small>${(ITEMS.find(i => i.id === k) || {}).name || ''}</small></div>`,
+      sts = n => '<span class="sts">' + [0, 1, 2, 3, 4].map(i => `<i class="st${i < n ? ' ok' : ''}"></i>`).join('') + '</span>', arw = '<div class="arw">→</div>',
+      cd = (no, t, line, vis, more = '') => `<div class="cd"><div class="hd"><em>${no}</em><b>${t}</b></div><div class="vis">${vis}</div><p>${line}</p>${more}</div>`, tip = t => `<p class="tip">${t}</p>`;
+    return '<div class="xi">' + [
+      cd(1, '언제 하나요', '12월 21일부터 25일까지가 본 행사예요. 놓친 날은 26~28일에 채울 수 있어요.', `<div class="tl"><div class="bar m"><b>12.21~25</b><small>본 행사</small></div><div class="bar u"><b>26~28</b><small>보충</small></div><div class="bar k"><b>~31</b><small>함뜨만</small></div></div><div class="tl2"><span>${ic('chat')}${CFG.announce.replace(/\(.\)/, '')} 당첨 발표</span><span>${ic('gift')}${CFG.ship} 발송</span></div>`),
+      cd(2, '미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div><div class="arrow">↓</div><div class="cen">${sts(3)}</div>`),
+      cd(3, '마을 곳곳의 선물박스', `하루 <b>${CFG.boxTries}번</b> 열 수 있고 그중 <b>${CFG.boxWins}번</b> 입는 아이템이 나와요. 다섯 가지를 다 모으면 미션 하나 완료!`, `<div class="flow">${ch('box', '선물박스', 1)}${arw}<div class="row5 sm">${NORMAL.map(i => ch(i.id, i.name)).join('')}</div></div>`, tip('같은 아이템이 또 나오면 뜨친에게 선물할 수 있어요.')),
+      cd(4, `크리스마스 타임 · 매 정각 ${CFG.slotMin}분`, `정각이 되면 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. <b>산타</b>가 광장을 돌아다니고 <b>금빛 선물박스</b>가 나타나요.`, `<div class="flow">${ch('clock', '매 정각', 1)}${arw}${ch('snow', '눈 · 트리 불빛')}${ch('santa', '산타')}${ch('gold', '금빛 선물박스')}</div>`, tip(`마을에 있으면 정각 ${CFG.soonMin}분 전에 화면 위에 알려 드려요. 휴대폰 알림은 가지 않아요.`)),
+      cd(5, '산타와 가위바위보', `산타에게 다가가 가위바위보! <b>이기면 내 집 꾸미기</b>를 하나씩 받아요. 하루 ${CFG.santaTries}판.`, `<div class="flow">${ch('santa', '산타', 1)}<div class="rps">✊ ✌️ ✋</div>${arw}${DECO.map(i => ch(i.id, i.name)).join('')}</div>`, tip('아직 없는 것부터 나와요. 가랜드·줄 전구는 내 집 문 앞에, 벽난로·미니 트리는 집 안에 놓여요.')),
+      cd(6, '금빛 선물박스를 열면', '하루 한 번, <b>함께 다니는 친구</b>가 나와요. 금빛 상자를 열면 아기 양이 나올지도!', `<div class="flow">${ch('gold', '금빛 선물박스', 1)}${arw}${PETS.map(i => pt(i.id)).join('')}</div>`, tip('아직 못 만난 친구부터 나와요. 한 번에 한 마리만 데리고 다니고, 아이템 창에서 바꿀 수 있어요.')),
+      cd(7, '스탬프 5개 완주 선물', '5개를 다 모으면 모두에게 <b>함뜨 30분 연장 쿠폰</b>을 드려요.', `<div class="flow"><div class="cen">${sts(5)}</div>${arw}${ch('coupon', '함뜨 30분 연장', 1)}</div>`),
+      cd(8, '경품 추첨', '스탬프 <b>3개부터</b> 추첨 대상이에요. 많이 모을수록 큰 선물!', `<div class="pz">${PRIZES.slice(0, 3).map((p, k) => `<div>${sts(5 - k).replace(/<i class="st"><\/i>/g, '')}<b>${p[2]}</b><small>${p[1].replace('추첨 ', '')}</small></div>`).join('')}</div>`),
+      cd(9, '당첨 발표', `<b>${CFG.announce}</b> 지기 채팅으로 알려 드려요. 경품 받을 주소도 그때 채팅으로 여쭤봐요.`, `<div class="flow">${ch('chat', '지기 채팅', 1)}${arw}${ch('gift', CFG.ship + ' 발송', 1)}</div>`)
+    ].join('') + '</div>'; }
   const RPS = ['가위', '바위', '보'], RE = ['✌️', '✊', '🖐️'], vs = (me, sa, win) => `<div class="xvs"><div class="${win ? 'win' : ''}"><span>${RE[me]}<small>나</small></span></div><b>VS</b><div class="${win ? '' : 'win'}"><span>${RE[sa]}<small>산타</small></span></div></div>`, santaDay = () => (st.santa[st.day] = st.santa[st.day] || { n: 0, win: Math.floor(Math.random() * CFG.santaTries) });
   function openSanta() { const d = santaDay(); santa.wave(); if (d.n >= CFG.santaTries) return santa.say('오늘은 세 판 다 했단다. 내일 또 보자꾸나!', 4);
     sheet('산타와 가위바위보', `오늘 남은 판 ${CFG.santaTries - d.n}번 · 이기면 집 꾸미기`, `<div class="xrps">${RPS.map((r, i) => `<button class="btn line" data-a="x" data-v="rps:${i}"><div><span>${RE[i]}</span>${r}</div></button>`).join('')}</div><p class="note">하루 세 판, 이기면 <b>내 집 꾸미기</b>를 하나 드려요 — ${DECO.map(i => i.name).join(' · ')} 가운데 아직 없는 것부터.</p>`); }
@@ -303,10 +334,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
       body = `<p class="note" style="margin:0 2px 10px;font-size:13px">마을 곳곳의 선물박스를 열어 보세요. 오늘 남은 기회 <b>${CFG.boxTries - d2.n}번</b></p>${GROUPS.map(([k, t]) => `<div class="xh"${k === 'wear' ? ' style="margin-top:0"' : ''}>${t}</div><div class="xg">${ITEMS.filter(i => i.kind === k).map(card).join('')}</div>`).join('')}<p class="note">같은 것이 또 나오면 <b>뜨친에게 선물</b>할 수 있어요. 산타·금빛 선물박스는 크리스마스 타임(매 정각 ${CFG.slotMin}분)에만 나와요. 친구는 한 번에 하나만 데리고 다녀요.</p>`; }
     else if (tab === 'coupon') { body = st.coupons.length ? st.coupons.map((c, i) => `<div class="xm ${c.used ? 'ok' : ''}"><i>${c.used ? '✓' : ''}</i><div><b>${COUPON[c.k][0]}</b><small>${COUPON[c.k][1]} · ${c.from}</small></div>${c.used ? '' : `<button class="btn p" data-a="x" data-v="use:${i}">사용하기</button>`}</div>`).join('') : '<p class="note" style="text-align:center;padding:26px 0;font-size:13.5px">아직 쿠폰이 없어요.<br>스탬프 5개를 모두 모으면 함뜨 30분 연장 쿠폰을 드려요.</p>';
       body += '<p class="note">쿠폰은 앞으로 나올 기능을 먼저 써 보는 체험권이에요.</p>'; }
-    else body = `<div class="xh" style="margin-top:0">경품</div><table class="xt p3">${PRIZES.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('')}</table>
-<div class="xh">일정</div><table class="xt"><tr><td>${DAYS_KO.main}</td><td>매일 미션 · 선물박스 · 크리스마스 타임</td></tr><tr><td>${DAYS_KO.makeup}</td><td>놓친 미션 보충 기간 (하루 ${CFG.makeupPerDay}개까지)</td></tr><tr><td>${DAYS_KO.knit}</td><td>온라인 함뜨 미션 연장</td></tr><tr><td>${CFG.announce}</td><td>당첨자 발표 (지기 채팅)</td></tr><tr><td>${CFG.ship}</td><td>경품 발송</td></tr></table>
-<div class="xh">크리스마스 타임</div><p class="note" style="margin-top:0;font-size:13px">이벤트 기간 <b>매 정각부터 ${CFG.slotMin}분</b> 동안 눈이 내리고 트리에 불이 켜져요. 산타와 가위바위보(이기면 집 꾸미기)와 금빛 선물박스(함께 다니는 친구)가 이때만 열려요. 마을에 있으면 시작 조금 전에 화면 위 띠로 알려 드려요.</p>
-<div class="xh">규칙</div><p class="note" style="margin-top:0;font-size:13px">스탬프는 하루에 하나, 3개부터 추첨 대상이에요. 선물박스는 하루 ${CFG.boxTries}번(그중 ${CFG.boxWins}번 아이템), 산타 게임은 하루 ${CFG.santaTries}번, 칭찬쪽지는 하루 한 장. 당첨된 분께는 경품을 보낼 주소를 지기 채팅으로 따로 여쭤봐요.</p>`;
+    else body = infoCards();   // 안내 탭은 그림 카드 아홉 장(2026-12-14 대표 확정 [이정표 #1-27] "스크롤이 길더라도 이미지가 들어가 있으면 더 생생하게" — 시안 xmas_info_v1)
     body += `<div class="xdemo"><p>시안 확인용 — 실제 앱에는 없는 버튼이에요 · 지금 <b>${CFG.days[st.day]}</b></p><div><button class="btn" data-a="x" data-v="next">다음 날로</button><button class="btn" data-a="x" data-v="slot">${slot ? '크리스마스 타임 끝내기' : '크리스마스 타임 시작'}</button><button class="btn" data-a="x" data-v="stat">운영 기록</button><button class="btn" data-a="x" data-v="reset">처음으로</button></div></div>`;
     sheet('크리스마스 이벤트', `${CFG.days[st.day]} · 스탬프 ${st.stamps}/${CFG.stampNeed}`, tabs() + body); }
   const SK = [
