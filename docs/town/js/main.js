@@ -486,6 +486,10 @@ function coverPick() { const q = +new URLSearchParams(location.search).get('cove
 function coverReady(C) { const w = [];
   w.push(new Promise(res => { const im = Cover.bg[C.bg] || (Cover.bg[C.bg] = Object.assign(new Image(), { src: `img/cover_${C.bg}.jpg` })); if (im.complete) return res(); im.addEventListener('load', res, { once: true }); im.addEventListener('error', () => { delete Cover.bg[C.bg]; res(); }, { once: true }); }));
   try { for (const f of [C.font || '800 80px "Bodoni Moda"', '700 38px "Gowun Batang"']) w.push(document.fonts.load(f, 'knitup 뜨개').catch(() => {})); } catch (e) {}
+  // 표지에 실제로 쓰는 글자(닉네임·입은 작품·도안·실·소감)의 글자 묶음까지 받아 둔다 — 안 받은 글자는 기본 글꼴로 그려져 두께가 섞인다 [이정표 #1-21]
+  try { const it = Object.values(S.worn).map(id => id && I[id]).filter(Boolean), tx = [String(new URLSearchParams(location.search).get('name') || ME.name), '뜨개동네 직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr 도안 “”…'];
+    for (const x of it) tx.push(x.name || '', x.maker || '', x.yarn || '', x.note || ''); const all = tx.join(' ');
+    for (const f of [`800 50px ${KF}`, `700 38px "Gowun Batang",${KF}`, `600 18px ${KF}`, `500 21px ${KF}`, `800 20px ${KF}`, `500 16px ${KF}`]) w.push(document.fonts.load(f, all).catch(() => {})); } catch (e) {}
   return Promise.race([Promise.all(w), new Promise(res => setTimeout(res, 3500))]); }
 // 호수 No. = 서버가 세는 런웨이 순번(앱 안에서만). 못 받으면 호수 없이 날짜만 적는다
 function runNo(scene) { let sb = null; try { sb = window.parent !== window && window.parent.KN_TOWN_SB; } catch (e) {} if (!sb) return Promise.resolve(+new URLSearchParams(location.search).get('no') || 0);
