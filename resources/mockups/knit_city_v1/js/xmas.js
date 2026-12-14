@@ -16,7 +16,8 @@ export const CFG = {
   announce: '1월 4일(월)', ship: '1월 둘째 주', couponUntil: '1월 17일',   // 발표는 함뜨 연장까지 모두 끝난 뒤
   wishPerDay: 1,          // 칭찬쪽지는 하루 한 장
   greetNear: 5, greetSec: 90,   // 인사 나누기: 5m 안 이웃에게 손을 흔들고 90초 안에 한마디
-  slots: [[12, 30], [21, 0]], slotMin: 30, pushBefore: 10,     // 지정시간: 하루 2번(낮 12:30 · 밤 9:00) 30분씩, 10분 전 알림
+  slots: Array.from({ length: 24 }, (_, h) => [h, 0]), slotMin: 30, pushBefore: 10,     // 지정시간: 이벤트 기간 매 정각부터 30분씩(2026-12-14 대표 [이정표 #1-25] "언제까지 기다리게 할 수 없으니까" — 하루 2번으로 되돌리지 말 것). 휴대폰 알림은 보내지 않고 마을 안 띠로만(soonMin 분 전)
+  soonMin: 2,
   stampNeed: 5, boxTries: 5, boxWins: 2, santaTries: 3,        // 선물박스는 하루 5번 열고 그중 2번 당첨(2026-12-14 대표 [이정표 #1-14]) · 산타 게임은 하루 3번 중 1번(기획안)
   boxOnMap: 8,            // 마을에 놓이는 선물박스 수(날마다 자리가 바뀜)
   newItemRate: 0.7,       // 당첨됐을 때 아직 없는 아이템이 나올 확률
@@ -73,7 +74,7 @@ export function initXmas(C) {
   if (q.get('evday')) st.day = Math.max(0, Math.min(CFG.days.length - 1, +q.get('evday')));
   st.m.visit++; save();
   const knitSec = q.has('real') ? CFG.knitSec : CFG.demoKnitSec;
-  let slot = null;   // 지정시간 이벤트가 열려 있으면 { t, shot, special }
+  let soonK = -1, slot = null;   // 지정시간 이벤트가 열려 있으면 { t, shot, special }
   let city = false, tab = 'stamp';
 
   // ───────── 화면(버튼 · 띠)
@@ -289,7 +290,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
       body += '<p class="note">쿠폰은 앞으로 나올 기능을 먼저 써 보는 체험권이에요.</p>'; }
     else body = `<div class="xh" style="margin-top:0">경품</div><table class="xt p3">${PRIZES.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('')}</table>
 <div class="xh">일정</div><table class="xt"><tr><td>${DAYS_KO.main}</td><td>매일 미션 · 선물박스 · 크리스마스 타임</td></tr><tr><td>${DAYS_KO.makeup}</td><td>놓친 미션 보충 기간 (하루 ${CFG.makeupPerDay}개까지)</td></tr><tr><td>${DAYS_KO.knit}</td><td>온라인 함뜨 미션 연장</td></tr><tr><td>${CFG.announce}</td><td>당첨자 발표 (지기 채팅)</td></tr><tr><td>${CFG.ship}</td><td>경품 발송</td></tr></table>
-<div class="xh">크리스마스 타임</div><p class="note" style="margin-top:0;font-size:13px">매일 <b>${CFG.slots.map(([h, m]) => `${h < 12 ? '오전' : h === 12 ? '낮' : '밤'} ${h > 12 ? h - 12 : h}시${m ? ' ' + m + '분' : ''}`).join(' · ')}</b>부터 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. 산타와 가위바위보, 금빛 선물박스가 이때만 열려요. 시작 ${CFG.pushBefore}분 전에 알림을 보내 드려요.</p>
+<div class="xh">크리스마스 타임</div><p class="note" style="margin-top:0;font-size:13px">이벤트 기간 <b>매 정각부터 ${CFG.slotMin}분</b> 동안 눈이 내리고 트리에 불이 켜져요. 산타와 가위바위보, 금빛 선물박스가 이때만 열려요. 마을에 있으면 시작 조금 전에 화면 위 띠로 알려 드려요.</p>
 <div class="xh">규칙</div><p class="note" style="margin-top:0;font-size:13px">스탬프는 하루에 하나, 3개부터 추첨 대상이에요. 선물박스는 하루 ${CFG.boxTries}번(그중 ${CFG.boxWins}번 아이템), 산타 게임은 하루 ${CFG.santaTries}번, 칭찬쪽지는 하루 한 장. 당첨된 분께는 경품을 보낼 주소를 지기 채팅으로 따로 여쭤봐요.</p>`;
     body += `<div class="xdemo"><p>시안 확인용 — 실제 앱에는 없는 버튼이에요 · 지금 <b>${CFG.days[st.day]}</b></p><div><button class="btn" data-a="x" data-v="next">다음 날로</button><button class="btn" data-a="x" data-v="slot">${slot ? '크리스마스 타임 끝내기' : '크리스마스 타임 시작'}</button><button class="btn" data-a="x" data-v="stat">운영 기록</button><button class="btn" data-a="x" data-v="reset">처음으로</button></div></div>`;
     sheet('크리스마스 이벤트', `${CFG.days[st.day]} · 스탬프 ${st.stamps}/${CFG.stampNeed}`, tabs() + body); }
@@ -371,7 +372,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       sheet('커뮤니티에 올리기', '커뮤니티 › 최신에 일반 글로 올라가요', `<div class="xpost"><div class="who"><i>나</i><b>나</b><small>방금 · 뜨개 마을에서</small></div><p>${esc(postDraft.text).replace(/\n/g, '<br>')}</p><img src="${postDraft.img}" alt=""></div><div class="buy"><button class="btn" data-a="close">취소</button><button class="btn p" data-a="x" data-v="postok">올리기</button></div>${postDraft.run ? '<p class="note">올리면 [런웨이] 미션도 함께 돼요.</p>' : ''}`); }
     else if (k === 'postok') { if (!postDraft) return; let app = false; try { app = window.parent !== window && typeof window.parent.townPost === 'function'; if (app) window.parent.townPost(postDraft.img, postDraft.text); } catch (e) { /* 앱 밖(시안) */ } const run = postDraft.run; postDraft = null; closeSheet(); if (!app) toast('커뮤니티 › 최신에 올렸어요 (시안)'); hit(run ? 'runway' : 'shot'); }   // 런웨이 표지는 [런웨이] 미션(2026-12-14 대표 [이정표 #1-16])   // 앱 안: 앱의 글쓰기 화면을 사진·글이 든 채로 연다(올리기는 회원이 누름)
     else if (k === 'next') { st.day = Math.min(CFG.days.length - 1, st.day + 1); save(); slotEnd(); layBoxes(); open('stamp'); }
-    else if (k === 'slot') { closeSheet(); if (slot) slotEnd(); else { banner(`알림 · ${CFG.pushBefore}분 뒤 큰 트리 광장에 눈이 내려요`, 3.5); setTimeout(() => slotStart(true), 3800); } }
+    else if (k === 'slot') { closeSheet(); if (slot) slotEnd(); else { banner('곧 정각 · 큰 트리 광장에 눈이 내려요', 3.5); setTimeout(() => slotStart(true), 3800); } }
     else if (k === 'reset') { st = blank(); rvHold.clear(); save(); slotEnd(); layBoxes(); nbShown = Math.min(8, NB.length); layTags(); dressMe(); applyHomeProps(); pet.visible = false; greet = null; badge(); open('stamp'); }
     else if (k === 'stat') { const m = st.m, r = (a2, b) => b ? Math.round(a2 / b * 100) + '%' : '—', row = (a2, b) => `<tr><td>${a2}</td><td>${b}</td></tr>`;
       sheet('운영 기록 (시안)', '이 기기에서 쌓인 숫자 — 실제로는 서버가 모아요', `<table class="xt">${row('마을 방문', m.visit + '번')}${row('스탬프', st.stamps + '개' + (st.complete ? ' · 완주' : ''))}${MISSIONS.map(([id, n]) => row('미션 · ' + n, (m.mission[id] || 0) + '번')).join('')}${row('선물박스', `${m.boxOpen}번 열어 ${m.boxWin}번 당첨`)}${row('뜨친에게 선물', (m.gift || 0) + '번')}${row('칭찬쪽지', `${st.wishes.length}장 · 응원 보냄 ${m.wishLike}번 · 인증샷 ${m.wishShot}번`)}${row('산타 게임', `${m.santaPlay}판 · ${m.santaWin}번 이김`)}${row('크리스마스 타임 참여', m.slot + '번')}${Object.keys(COUPON).map(k2 => row('쿠폰 · ' + COUPON[k2][0], `받음 ${m.got[k2] || 0} · 씀 ${m.used[k2] || 0} (${r(m.used[k2] || 0, m.got[k2] || 0)})`)).join('')}${row('다시 쓰고 싶다', Object.entries(m.again).map(([k2, n]) => `${k2.replace('|', ' ')} ${n}`).join(' · ') || '—')}</table><button class="btn p big" style="width:100%;margin-top:10px" data-a="x" data-v="tab:stamp">돌아가기</button>`); }
@@ -405,6 +406,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       amb.grp.visible = city && S.area === 'city'; amb.step(T, dt, !!slot && amb.grp.visible, C.camera.position); bEv.classList.toggle('tm', !!slot);
       if (!city) return;
       if (!slot && realSlot()) slotStart(false);
+      if (!slot) { const n = new Date(), k = n.getDate() * 100 + n.getHours(); if (n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() >= 21 && n.getDate() <= 25 && n.getMinutes() >= 60 - CFG.soonMin && k !== soonK && S.area === 'city') { soonK = k; banner('곧 정각 · 큰 트리 광장에 눈이 내리고 산타가 와요', 8); } }   // 매시간 휴대폰 알림은 보내지 않는다(너무 잦음) — 마을 안 띠로만
       for (const b of [...boxes, sp]) { if (b.opening) { const o = b.opening; o.t += rdt; FX.giftOpen(b.g, Math.min(1, o.t / 0.7)); if (o.t >= 0.7) { b.opening = null; b.g.visible = false; const s2 = b.g.userData.s; amb.spark(b.x, s2 * 1.4, b.z, o.win ? 70 : 14, o.win ? ['#FFE27A', '#FFFFFF', '#FF8A7A', '#9AF0A8'] : ['#E8E2D4', '#FFFFFF'], o.win ? 4.5 : 2, o.win ? 1.3 : 0.7, 3, o.win ? 2.5 : 1); } }
         else if (b.g.visible) FX.giftIdle(b.g, T, b.i || 7); }
       for (const m of tags.children) m.rotation.z = Math.sin(T * 1.6 + m.userData.i) * 0.12;
