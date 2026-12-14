@@ -110,6 +110,70 @@ def lamb():            # 아기 양(2027 양띠 해) — 크림색 곱슬 털 ·
     d.e((0, .39, .24), .04, GD, spec=.9)                                         # 금빛 방울
     return d
 
+def chibi(fur, fur2, face, ear, scarf, earType, tailCurl=False, patch=None, bell=False):   # 아기 강아지: 큰 머리 · 큰 눈 · 짧은 다리
+    d = Dog(); BL, PK = '#241A16', '#F5A0A0'
+    d.e((0, .25, -.02), (.135, .12, .165), fur); d.e((0, .22, .06), (.09, .075, .09), face)       # 작은 몸 · 배
+    for sx in (-1, 1):
+        for sz in (1, -1): d.e((sx * .075, .09, sz * .09), (.045, .075, .045), fur); d.e((sx * .075, .025, sz * .095), (.05, .03, .055), face)
+    if tailCurl: d.e((0, .36, -.16), (.05, .05, .035), fur2, rot(rx=.6)); d.e((0, .4, -.13), (.032, .032, .03), face)
+    else: d.e((.03, .33, -.18), (.03, .075, .03), fur2, rot(rx=.7, rz=-.5))                         # 흔드는 꼬리
+    H = np.array([0, .53, .05])
+    d.e(H, (.215, .19, .19), fur)                                                                    # 큰 머리
+    if patch: d.e(H + [0, .03, .1], (.06, .17, .1), patch)                                           # 얼굴 가운데 흰 줄
+    d.e(H + [0, -.07, .14], (.1, .075, .08), face)                                                   # 주둥이
+    d.e(H + [0, -.04, .215], (.032, .024, .02), BL, spec=.7)                                          # 작은 코
+    d.e(H + [0, -.1, .2], (.03, .012, .015), BL)                                                     # 입
+    for sx in (-1, 1):
+        d.e(H + [sx * .085, .02, .155], (.042, .05, .03), BL, spec=1)                                 # 크고 동그란 눈
+        d.e(H + [sx * .085 + .012, .042, .182], .013, '#FFFFFF'); d.e(H + [sx * .085 - .01, .005, .184], .006, '#FFFFFF')
+        d.e(H + [sx * .145, -.045, .13], (.038, .022, .012), PK)                                       # 볼 터치
+        if earType == 'flop': d.e(H + [sx * .2, -.03, 0], (.06, .14, .045), ear, rot(rz=sx * .25))     # 늘어진 귀
+        elif earType == 'long': d.e(H + [sx * .2, -.07, .01], (.06, .17, .04), ear, rot(rz=sx * .12))
+        else: R = rot(rx=-.1, rz=-sx * .3); d.e(H + [sx * .13, .17, 0], (.055, .07, .03), ear, R); d.e(H + [sx * .145, .225, -.005], (.03, .045, .022), ear, R); d.e(H + [sx * .157, .262, -.008], (.014, .022, .014), ear, R); d.e(H + [sx * .133, .175, .016], (.032, .045, .014), PK, R)   # 쫑긋 작은 귀
+    for i in range(16):
+        a = i / 16 * 2 * math.pi; d.e((.12 * math.cos(a), .34 + .02 * math.sin(a), .03 + .1 * math.sin(a)), .03, scarf)
+    if bell: d.e((0, .3, .14), .03, '#E9B93B', spec=.9)
+    return d
+def pupA(): return chibi('#C98A55', '#B87A45', '#F6E6CE', '#9C6436', '#C8362B', 'flop')                         # 캐러멜 · 빨간 뜨개 목도리
+def pupB(): return chibi('#E5A867', '#D9944F', '#FBF1E2', '#E5A867', '#3E6B48', 'up', tailCurl=True)            # 꿀빛(시바) · 초록 목도리
+def pupC(): return chibi('#F7F1E8', '#8A5A3A', '#F7F1E8', '#7A4A2C', '#C8362B', 'long', patch=None, bell=True)  # 하얀 몸에 갈색 긴 귀(비글풍) · 금 방울
+
+def chibiLamb(wool, wool2, face, leg, extra, seed=5):   # 아기 양(우리 그림): 몽실한 털 몸 · 진한 얼굴·다리 · 큰 눈 · 옆으로 난 작은 귀
+    d = Dog(); BL, PK = '#1E1612', '#F2A0A0'; rng = np.random.default_rng(seed)
+    d.e((0, .27, -.02), (.16, .14, .19), wool)
+    for _ in range(34):
+        a, b = rng.uniform(0, 2 * math.pi), rng.uniform(-.7, .95)
+        p = np.array([.16 * math.cos(a) * math.sqrt(1 - b * b), .27 + .14 * b, -.02 + .19 * math.sin(a) * math.sqrt(1 - b * b)])
+        d.e(p, .05 + rng.uniform(0, .012), wool if rng.random() < .65 else wool2)
+    for sx in (-1, 1):
+        for sz in (1, -1): d.e((sx * .08, .09, sz * .1), (.03, .09, .03), leg); d.e((sx * .08, .02, sz * .1), (.036, .022, .04), BL)
+    d.e((0, .34, -.21), .045, wool)
+    H = np.array([0, .5, .1])
+    for _ in range(22):                                                       # 얼굴을 둘러싼 털 모자(뒤·옆)
+        a = rng.uniform(math.pi, 2 * math.pi); b = rng.uniform(-.5, .55)          # 뒤통수 쪽에만(앞머리 털 뭉치는 두지 않음)
+        d.e(H + [.15 * math.cos(a) * math.sqrt(1 - b * b), .02 + .12 * b, -.02 + .1 * math.sin(a) * math.sqrt(1 - b * b)], .055, wool if rng.random() < .7 else wool2)
+    d.e(H + [0, -.01, .05], (.13, .14, .12), face)                             # 진한 얼굴(달걀형)
+    d.e(H + [0, -.075, .13], (.075, .055, .055), face)
+    d.e(H + [0, -.07, .18], (.022, .016, .012), PK)                             # 분홍 코
+    for sx in (-1, 1):
+        d.e(H + [sx * .062, .02, .155], (.038, .044, .025), '#FFFFFF')            # 흰자
+        d.e(H + [sx * .062, .015, .172], (.026, .032, .015), BL, spec=1)          # 큰 눈
+        d.e(H + [sx * .062 + .01, .032, .186], .009, '#FFFFFF')
+        d.e(H + [sx * .1, -.055, .14], (.026, .016, .01), PK)
+        d.e(H + [sx * .17, -.01, .03], (.075, .03, .04), face, rot(rz=sx * .3)); d.e(H + [sx * .175, -.012, .055], (.05, .018, .018), PK, rot(rz=sx * .3))
+    if extra == 'scarf':
+        for i in range(16): a = i / 16 * 2 * math.pi; d.e((.11 * math.cos(a), .36 + .02 * math.sin(a), .07 + .09 * math.sin(a)), .03, '#C8362B')
+    elif extra == 'bell':
+        for i in range(16): a = i / 16 * 2 * math.pi; d.e((.105 * math.cos(a), .36 + .02 * math.sin(a), .07 + .09 * math.sin(a)), .02, '#C8362B')
+        d.e((0, .31, .17), .032, '#E9B93B', spec=.9)
+    elif extra == 'hat':                                                       # 초록 뜨개 모자 + 방울
+        for i in range(18): a = i / 18 * 2 * math.pi; d.e(H + [.15 * math.cos(a), .12, .03 + .12 * math.sin(a)], .035, '#335A3C')
+        d.e(H + [0, .18, .03], (.15, .1, .13), '#3E6B48'); d.e(H + [0, .3, .03], .05, '#F6F4EE')
+    return d
+def lambA(): return chibiLamb('#FBF8F1', '#EFE8DA', '#4A3A34', '#4A3A34', 'scarf', 5)      # 흰 털 · 진한 밤색 얼굴 · 빨간 목도리
+def lambB(): return chibiLamb('#F6EEDB', '#E9DDC3', '#8A6E5E', '#8A6E5E', 'bell', 9)       # 크림 털 · 코코아 얼굴 · 금방울
+def lambC(): return chibiLamb('#FBF8F1', '#EFE8DA', '#2E2624', '#2E2624', 'hat', 11)       # 흰 털 · 검은 얼굴 · 초록 뜨개 모자
+
 def rudolph():         # 지금의 아기 루돌프(xmas_fx.js rudolph 를 같은 크기·색으로 옮김)
     d = Dog(); FU, CR, DK, BL, PK, RD, GD = '#B9814C', '#F4E6CC', '#6A4A30', '#2B211B', '#F2A9A0', '#C8362B', '#E9B93B'
     d.e((0, .33, 0), (.17, .156, .224), FU); d.e((0, .27, .05), (.117, .091, .15), CR); d.e((0, .4, -.23), .05, CR)
@@ -170,6 +234,12 @@ def label(im, t, sub):
     d = ImageDraw.Draw(im); f = ImageFont.truetype(FONT, 30); f2 = ImageFont.truetype(FONT, 20)
     d.text((24, 22), t, font=f, fill='#22362A', stroke_width=1, stroke_fill='#22362A'); d.text((24, 62), sub, font=f2, fill='#55604F'); return im
 
+import sys
+if 'pup' in sys.argv or 'lamb' in sys.argv:
+    for nm, dg in ([('pupA', pupA), ('pupB', pupB), ('pupC', pupC)] if 'pup' in sys.argv else [('lambA', lambA), ('lambB', lambB), ('lambC', lambC)]):
+        ss([dg()], 300, 300, cam=(1.3, .85, 2.3), look=(0, .36, 0), fov=21).save(nm + '.jpg', quality=90)
+        ss([dg()], 160, 160, cam=(1.3, .85, 2.3), look=(0, .36, 0), fov=21, bg='#FFFFFF').save('t_' + nm + '.png')
+    print('ok'); sys.exit()
 for nm, dg in [('puppy1.jpg', bichon), ('lamb.jpg', lamb), ('rudolph.jpg', rudolph)]:
     ss([dg()], 360, 360, cam=(1.6, 1.0, 2.6), look=(0, .45, 0), fov=27).save(nm, quality=90)
 for nm, dg in [('t_puppy1.png', bichon), ('t_lamb.png', lamb), ('t_rudolph.png', rudolph)]:
