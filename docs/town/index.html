@@ -126,6 +126,9 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 #joy{width:92px;height:92px;left:16px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);backdrop-filter:none;-webkit-backdrop-filter:none;opacity:.6;transition:opacity .15s}#joy i{width:38px;height:38px;margin:-19px;opacity:.85}#joy.on{opacity:1}
 #chat{display:none}#chat.on{display:flex}
 @media(max-width:640px){#chat.on{left:12px;right:14px;width:auto}#chat.on input{height:44px;font-size:14px}}
+
+/* 산타 마을 특집에서는 위쪽 마을 이름 버튼(다른 지역 고르기)을 감춘다(2026-12-14 대표 [이정표 #1-11]) */
+body.xmas #reg{display:none!important}
 </style>
 </head>
 <body>
