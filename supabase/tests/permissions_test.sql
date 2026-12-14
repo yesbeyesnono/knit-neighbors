@@ -462,6 +462,10 @@ begin
   out := pg_temp.must_fail(out, 'room_invite(anon)', $q$select public.room_invite(gen_random_uuid(), array[gen_random_uuid()])$q$);   -- schema 217
   out := pg_temp.must_fail(out, 'admin_group_create(anon)', $q$select public.admin_group_create('x', array[gen_random_uuid()])$q$);   -- schema 220
   out := pg_temp.must_fail(out, 'admin_group_send(anon)', $q$select public.admin_group_send(gen_random_uuid(), 'x', null, false)$q$);
+  out := pg_temp.must_fail(out, 'admin_invites(anon select)', 'select 1 from public.admin_invites limit 1');   -- schema 218
+  out := pg_temp.must_fail(out, 'admin_pw_proofs(anon select)', 'select 1 from public.admin_pw_proofs limit 1');   -- schema 218
+  out := pg_temp.must_fail(out, 'admin_pw_mark(anon)', 'select public.admin_pw_mark()');   -- schema 218
+  out := pg_temp.must_fail(out, 'admin_claim_invite(anon)', 'select public.admin_claim_invite()');   -- schema 218
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

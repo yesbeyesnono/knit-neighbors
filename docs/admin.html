@@ -303,6 +303,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
   <p class="muted" id="gateMsg">관리자 계정으로 로그인하세요</p>
   <button class="p" id="gateBtn" onclick="login()">Google로 로그인</button>
   <div style="margin-top:10px"><button onclick="logout()" id="gateOut" style="display:none">다른 계정으로</button></div>
+  <div id="pwBox" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);text-align:left"></div>
 </div>
 <div id="app">
   <div id="mtop"><button type="button" onclick="drawer(true)" aria-label="메뉴">☰</button><b id="mtopTitle">뜨개동네 관리자</b><span class="n" id="nModTop" hidden></span></div>
@@ -382,17 +383,58 @@ function toast(t){const el=$('#toast'); el.textContent=t; el.classList.add('on')
 let me=null, TECH={}, STATS=null;
 async function login(){ const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } }); if(error) toast(error.message); }
 async function logout(){ await sb.auth.signOut(); location.reload(); }
+// [이정표 #11] 담당자 로그인: 이메일·비밀번호 → 그 메일로 온 인증번호(schema 219). 서버 is_admin() 이 두 단계를 다 거친 세션만 관리자로 본다
+let PWF=false, PWE='';
+const pwIn=(id,ph,type,extra)=>`<input id="${id}" type="${type||'text'}" placeholder="${ph}" style="display:block;width:100%;margin:0 0 8px" ${extra||''}>`;
+function pwMsg(t,ok){ const m=$('#pwMsg'); if(m){ m.textContent=t||''; m.style.color=ok?'var(--olive)':'var(--red)'; } }
+function pwView(step,msg,ok){ const b=$('#pwBox'); if(!b) return; let h='';
+  if(step==='login') h=`<b style="font-size:15px">담당자 로그인</b><p class="muted" style="margin:4px 0 10px">이메일·비밀번호를 넣으면 그 메일로 인증번호가 가요.</p>${pwIn('pwEm','이메일','email','autocomplete="username"')}${pwIn('pwPw','비밀번호','password','autocomplete="current-password" onkeydown="if(event.key===\'Enter\')pwLogin()"')}<button class="p" style="width:100%" onclick="pwLogin()">로그인</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('first')">처음 오셨거나 비밀번호를 잊으셨나요?</a></div>`;
+  else if(step==='code') h=`<b style="font-size:15px">인증번호 넣기</b><p class="muted" style="margin:4px 0 10px">${esc(PWE)} 로 보낸 인증번호를 넣어 주세요. 10분 안에 넣어야 해요.</p>${pwIn('pwCd','인증번호','text','inputmode="numeric" autocomplete="one-time-code" maxlength="10" onkeydown="if(event.key===\'Enter\')pwCode()"')}<button class="p" style="width:100%" onclick="pwCode()">확인</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('login')">처음으로</a></div>`;
+  else if(step==='first') h=`<b style="font-size:15px">비밀번호 정하기</b><p class="muted" style="margin:4px 0 10px">초대받은 이메일을 넣으면 인증번호가 가요. 확인한 뒤 비밀번호를 직접 정해요.</p>${pwIn('pwEm','초대받은 이메일','email','autocomplete="username"')}<button class="p" style="width:100%" onclick="pwFirstSend()">인증번호 받기</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('login')">로그인으로 돌아가기</a></div>`;
+  else if(step==='firstcode') h=`<b style="font-size:15px">인증번호 넣기</b><p class="muted" style="margin:4px 0 10px">${esc(PWE)} 로 보낸 인증번호를 넣어 주세요.</p>${pwIn('pwCd','인증번호','text','inputmode="numeric" autocomplete="one-time-code" maxlength="10" onkeydown="if(event.key===\'Enter\')pwFirstCode()"')}<button class="p" style="width:100%" onclick="pwFirstCode()">확인</button><div style="margin-top:10px;text-align:center"><a style="color:var(--olive);font-size:13px;cursor:pointer" onclick="pwView('first')">다시 받기</a></div>`;
+  else if(step==='setpw') h=`<b style="font-size:15px">새 비밀번호</b><p class="muted" style="margin:4px 0 10px">8자 이상으로 정해 주세요. 다른 곳과 같은 비밀번호는 쓰지 마세요.</p>${pwIn('pwP1','새 비밀번호','password','autocomplete="new-password"')}${pwIn('pwP2','한 번 더','password','autocomplete="new-password" onkeydown="if(event.key===\'Enter\')pwSet()"')}<button class="p" style="width:100%" onclick="pwSet()">비밀번호 정하기</button>`;
+  b.innerHTML=h+'<div id="pwMsg" style="margin-top:10px;font-size:13px"></div>'; b.style.display='block';
+  if(msg) pwMsg(msg,ok); const f=b.querySelector('input'); if(f){ if(step==='login'&&PWE) f.value=PWE; f.focus(); } }
+const pwEmail=()=>($('#pwEm')?.value||'').trim().toLowerCase();
+async function pwLogin(){ const em=pwEmail(), pw=$('#pwPw')?.value||''; if(!em||!pw) return pwMsg('이메일과 비밀번호를 넣어 주세요'); pwMsg('확인 중…',true);
+  PWF=true; const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(error){ PWF=false; return pwMsg('이메일이나 비밀번호가 맞지 않아요'); }
+  const {data:ok}=await sb.rpc('admin_pw_mark'); await sb.auth.signOut({scope:'local'});
+  if(!ok){ PWF=false; return pwMsg('담당자로 등록된 계정이 아니에요'); }
+  const {error:e2}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false}});
+  if(e2){ PWF=false; return pwMsg('인증번호를 보내지 못했어요. 1분 뒤에 다시 해 주세요 ('+e2.message+')'); }
+  PWE=em; pwView('code','인증번호를 보냈어요',true); }
+async function pwCode(){ const t=($('#pwCd')?.value||'').replace(/\D/g,''); if(t.length<6) return pwMsg('인증번호를 넣어 주세요'); pwMsg('확인 중…',true);
+  PWF=true; const {error}=await sb.auth.verifyOtp({email:PWE,token:t,type:'email'});
+  if(error){ return pwMsg('인증번호가 맞지 않거나 시간이 지났어요'); }
+  const {data:ok}=await sb.rpc('is_admin');
+  if(!ok){ await sb.auth.signOut({scope:'local'}); PWF=false; return pwView('login','10분이 지났어요. 처음부터 다시 로그인해 주세요'); }
+  PWF=false; me=null; $('#pwBox').style.display='none'; init(); }
+async function pwFirstSend(){ const em=pwEmail(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return pwMsg('이메일을 확인해 주세요'); pwMsg('확인 중…',true);
+  const {data:ok}=await sb.rpc('admin_invite_check',{p_email:em}); if(!ok) return pwMsg('담당자로 초대된 주소가 아니에요');
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
+  if(error) return pwMsg('인증번호를 보내지 못했어요. 1분 뒤에 다시 해 주세요 ('+error.message+')');
+  PWE=em; pwView('firstcode','인증번호를 보냈어요',true); }
+async function pwFirstCode(){ const t=($('#pwCd')?.value||'').replace(/\D/g,''); if(t.length<6) return pwMsg('인증번호를 넣어 주세요'); pwMsg('확인 중…',true);
+  PWF=true; const {error}=await sb.auth.verifyOtp({email:PWE,token:t,type:'email'});
+  if(error){ return pwMsg('인증번호가 맞지 않거나 시간이 지났어요'); }
+  pwView('setpw'); }
+async function pwSet(){ const a=$('#pwP1')?.value||'', b=$('#pwP2')?.value||''; if(a.length<8) return pwMsg('8자 이상으로 정해 주세요'); if(a!==b) return pwMsg('두 비밀번호가 달라요'); pwMsg('저장 중…',true);
+  const {error}=await sb.auth.updateUser({password:a}); if(error) return pwMsg('비밀번호를 저장하지 못했어요 ('+error.message+')');
+  const {data:ok}=await sb.rpc('admin_claim_invite'); await sb.auth.signOut({scope:'local'}); PWF=false;
+  if(!ok) return pwView('login','비밀번호는 정했지만 담당자 등록이 안 됐어요. 대표님께 알려 주세요');
+  pwView('login','비밀번호를 정했어요. 이제 로그인해 주세요. 인증번호가 한 번 더 가요',true); }
 async function init(){
   const { data:{ session } } = await sb.auth.getSession();
-  if(!session){ return; }
-  me=session.user; $('#gateMsg').textContent='권한 확인 중… ('+me.email+')'; $('#gateOut').style.display='inline-block';
+  if(!session){ pwView('login'); return; }
+  $('#pwBox').style.display='none'; me=session.user; $('#gateMsg').textContent='권한 확인 중… ('+me.email+')'; $('#gateOut').style.display='inline-block';
   const { data:ok, error } = await sb.rpc('is_admin');
   if(error||!ok){ $('#gateMsg').textContent='이 계정('+me.email+')은 관리자가 아니에요. 설정에서 관리자로 등록된 계정으로 로그인하세요.'; $('#gateBtn').style.display='none'; return; }
   $('#gate').style.display='none'; $('#app').style.display='grid'; $('#who').textContent=me.email;
   const { data:t } = await sb.from('techniques').select('id,name_ko,craft,level,prereq,sort,hidden,extra'); (t||[]).forEach(x=>TECH[x.id]=x);
   refreshBadges(); route();
 }
-sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_IN' && !me) init(); });
+sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_IN' && !me && !PWF) init(); });
 window.addEventListener('hashchange', route);
 async function refreshBadges(){
   const [{count:a},{count:b}] = await Promise.all([sb.from('post_reports').select('*',{count:'exact',head:true}).is('reviewed_at',null), sb.from('reports').select('*',{count:'exact',head:true}).is('reviewed_at',null)]);
