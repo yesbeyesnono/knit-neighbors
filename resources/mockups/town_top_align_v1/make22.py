@@ -16,6 +16,11 @@ def px(v): return int(round(v * S))
 
 def box(new, done, stamps, open_):
     W = MS[2] - MS[0]; pad = px(11); col = GREEN if done else RED
+    if new:                                      # 바꾼 모습: 칸 너비를 글자·동그라미에 맞춤(2026-12-14 대표 "테두리는 글자와 동그라미에 맞춰서")
+        ms = ImageDraw.Draw(Image.new('L', (1, 1)))
+        ws = [ms.textlength('스탬프 미션', font=F(px(14.5))) + 6, 5 * px(11) + 4 * px(3)]
+        if open_: ws += [ms.textlength('하나만 해도 스탬프 1개', font=F(px(12))) + 4, ms.textlength('미션 5개 모두 보기 >', font=F(px(11.5))) + 4] + [px(16) + px(7) + ms.textlength(t, font=F(px(12.5))) + 6 for t in ['트리에 칭찬쪽지', '온라인 함뜨', '동네 친구맺기']]
+        W = int(2 * pad + 8 + max(ws))
     H = 2000; im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     y = pad; tf = F(px(14.5))
     title = '스탬프 미션' if new else '오늘의 미션'
@@ -66,10 +71,13 @@ def panel(card, title):
     return im.convert('RGB').resize((600, round(im.size[1] * 600 / im.size[0])))
 
 def fold_new():                               # 실제 화면의 칸 그대로(크기·글자 크기·동그라미 같음), 제목 글만 바꾸고 동그라미를 아래 줄로
-    c = src.crop(MS); d = ImageDraw.Draw(c); WH = (253, 252, 250, 255)
+    c0 = src.crop(MS); WH = (253, 252, 250, 255)
+    tw = ImageDraw.Draw(c0).textlength('스탬프 미션', font=F(37)) + 4; Wn = int(39 + max(tw, 196) + 37)   # 칸 너비 = 글자·동그라미 + 양쪽 여백(왼쪽 여백과 같게)
+    c = Image.new('RGBA', (Wn, c0.size[1])); c.paste(c0.crop((0, 0, Wn - 70, c0.size[1])), (0, 0)); c.paste(c0.crop((c0.size[0] - 70, 0, c0.size[0], c0.size[1])), (Wn - 70, 0))
+    d = ImageDraw.Draw(c)
     pix = [c.getpixel((x, y)) for x in range(40, 215) for y in range(42, 75)]; ink = (62, 104, 72)
-    dots = c.crop((258, 36, 470, 82))
-    d.rectangle([22, 28, 486, 152], fill=WH)
+    dots = c0.crop((258, 36, 470, 82))
+    d.rectangle([22, 28, Wn - 15, 152], fill=WH)
     d.text((39, 58), '스탬프 미션', font=F(37), fill=ink, anchor='lm', stroke_width=1, stroke_fill=ink)
     c.paste(dots, (39 - 8, 118 - 23))
     m = Image.new('L', c.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, c.size[0]-1, c.size[1]-1], 56, fill=255); c.putalpha(m); return c
