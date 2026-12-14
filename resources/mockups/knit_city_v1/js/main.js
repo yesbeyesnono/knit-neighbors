@@ -148,7 +148,7 @@ function tap(cx, cy) {
 
 // ---------- 창 · 알림
 let toastT; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
-function sheet(title, sub, body, opt = {}) { $('sheet').innerHTML = `<header><h3 class="j">${title}${sub ? `<small>${sub}</small>` : ''}</h3><button class="x" data-a="close">✕</button></header><div class="body">${body}</div>`; $('sheetWrap').className = 'on' + (opt.side ? ' side' : ''); S.sheetClose = opt.onClose || null; }
+function sheet(title, sub, body, opt = {}) { $('sheet').innerHTML = `<header><h3 class="j">${title}${sub ? `<small>${sub}</small>` : ''}</h3><button class="x" data-a="close">✕</button></header><div class="body">${body}</div>`; $('sheetWrap').className = 'on' + (opt.side ? ' side' : ''); const pf = S.sheetClose; S.sheetClose = opt.onClose || null; if (pf && !opt.onClose) pf(); }
 function closeSheet() { $('sheetWrap').className = ''; const f = S.sheetClose; S.sheetClose = null; if (f) f(); }
 $('sheetWrap').addEventListener('click', e => { if (e.target === $('sheetWrap')) return closeSheet(); const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v; ACT[a] && ACT[a](v, b); });
 function place(b, s) { $('placeB').textContent = b; $('placeS').textContent = s || ''; $('place').classList.add('on'); clearTimeout(place.t); place.t = setTimeout(() => $('place').classList.remove('on'), 2600); }
@@ -681,6 +681,7 @@ function frame() {
   const inn = S.area !== 'city'; if (inn) { cam.ty = Math.max(-0.75, Math.min(0.75, cam.ty)); }
   cam.tp = Math.max(0.1, Math.min(1.2, cam.tp)); cam.td = Math.max(3.2, Math.min(inn ? 11 : 17, cam.td));
   if (S.intro > 0) S.intro -= dt; const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
+  if (S.closet && !$('sheetWrap').className) { S.closet = null; cam.td = D0(); cam.tp = 0.34; }   // 옷장 창이 닫혔는데 옷장용 카메라가 남지 않게
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); camera.position.set(v3.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, v3.y + Math.sin(cam.pitch) * cam.dist, v3.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist); camera.lookAt(v3);
   fadeStep(dt, inn);
