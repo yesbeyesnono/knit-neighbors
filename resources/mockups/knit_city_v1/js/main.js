@@ -222,8 +222,21 @@ function openWeb() {
     else { w.querySelectorAll('.pk').forEach(p => p.onclick = () => { sel = +p.dataset.i; draw(); }); $('wPay').onclick = () => { $('wPay').textContent = '결제 중…'; $('wPay').disabled = true; setTimeout(() => draw(CHARGE[sel].n + (CHARGE[sel].bonus || 0)), 900); }; } };
   draw(); w.classList.add('on');
 }
+// 옷장 카메라: 캐릭터 앞이 장식·건물에 가리면 막히지 않은 쪽으로 돌려 세운다(가장 덜 도는 방향부터)
+function closetYaw() {
+  const p = player.group.position, wide = innerWidth >= 900, td = wide ? 5.4 : 6.4, ox = wide ? 1.15 : 0, oy = wide ? 0 : -1.55, ms = [];
+  scene.traverseVisible(o => { if (o.isMesh && o !== sky) { for (let q = o; q; q = q.parent) if (q === player.group) return; ms.push(o); } });
+  const a = new THREE.Vector3(), c = new THREE.Vector3(); let best = player.face, bn = 9;
+  for (const d of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
+    const y = player.face + d, tx = p.x + Math.cos(y) * ox, tz = p.z - Math.sin(y) * ox; let n = 0;
+    c.set(tx + Math.sin(y) * Math.cos(0.14) * td, Math.max(p.y + 0.45, p.y + 1.15 + oy + Math.sin(0.14) * td), tz + Math.cos(y) * Math.cos(0.14) * td);
+    for (const h of [0.25, 0.85, 1.5]) { a.set(p.x, p.y + h, p.z); const L = a.distanceTo(c); ray.near = 0; ray.far = L + 0.6; ray.set(a, c.clone().sub(a).normalize()); let hit = ray.intersectObjects(ms, false).length; if (!hit) { ray.far = L - 0.35; ray.set(c, a.sub(c).normalize()); hit = ray.intersectObjects(ms, false).length; } if (hit) n++; }   // 캐릭터→카메라(카메라가 상자 안에 든 경우까지) · 카메라→캐릭터
+    ray.far = Infinity; if (n < bn) { bn = n; best = y; } if (!n) break;
+  }
+  return best;
+}
 function openCloset(tab = 'mine') {
-  S.closet = tab; cam.ty = player.face; cam.td = innerWidth < 900 ? 6.4 : 5.4; cam.tp = 0.14;
+  if (!S.closet) { cam.y0 = cam.ty; player.face = closetYaw(); } S.closet = tab; cam.ty = player.face; cam.td = innerWidth < 900 ? 6.4 : 5.4; cam.tp = 0.14;
   const cur = { ...S.worn, ...S.tryOn }, slot = k => `<div>${kindKo[k]}<b>${cur[k] && I[cur[k]] ? I[cur[k]].name : '—'}</b></div>`;
   const cell = (it, cls = '') => `<div class="cell ${cur[it.kind] === it.id ? 'on' : ''} ${cls}" data-a="${S.mine.has(it.id) ? 'wear' : 'item'}" data-v="${it.id}"><img src="${thumb(it)}" alt=""><b>${it.name}</b>${S.mine.has(it.id) || !SHOP ? '' : `<small>${S.pats.has(it.id) ? '도안 보유' : '🧶 ' + it.pat}</small>`}</div>`;
   let body;
@@ -233,7 +246,7 @@ function openCloset(tab = 'mine') {
     const chip = k => (v, on) => `<button class="btn ${on ? 'p' : 'line'}" data-a="look" data-v="${k}:${v[0]}">${v[1]}</button>`, dot = k => (v, on) => `<button data-a="look" data-v="${k}:${v[0]}" style="width:44px;height:44px;border-radius:50%;border:4px solid ${on ? '#3E6B48' : '#fff'};background:${v[0]};cursor:pointer;box-shadow:0 3px 0 rgba(34,54,42,.12)"></button>`;
     body = row('머리 모양', 'hairStyle', [['bob', '단발'], ['long', '긴 머리'], ['bun', '똥머리'], ['pony', '묶음'], ['twin', '양갈래']], chip('hairStyle')) + row('머리 색', 'hair', ['#2E2A28', '#4A3A30', '#6B4A3A', '#8A6A4A', '#B98B5A', '#A85A4A', '#7A6A9A'].map(c => [c]), dot('hair')) + row('피부', 'skin', ['#FBE3D0', '#F4D3B8', '#E3B894', '#B98566'].map(c => [c]), dot('skin')) + row('바지', 'pants', ['#59657A', '#3F4756', '#7A6A5A', '#4E5A4A', '#B9A7C9', '#E9DFCB'].map(c => [c]), dot('pants')) + '<p class="note">얼굴·머리는 자유롭게, 옷은 <b>내가 뜬 작품</b>으로. 그래서 마을의 모든 옷에는 이야기가 있어요.</p>'; }
   else body = people.filter(p => p.home).map(n => `<div class="it" data-a="tryAll" data-v="${n.id}">${Object.values(n.av.outfit).filter(Boolean).slice(0, 2).map(it => `<img src="${thumb(it)}" style="width:58px;height:58px" alt="">`).join('')}<div><b>${n.name}님 코디</b><small>${Object.values(n.av.outfit).filter(Boolean).map(i => i.name).join(' + ')}</small><span class="tg">통째로 입어 보기</span></div></div>`).join('');
-  sheet('내 옷장', SHOP ? `인증 작품 ${S.mine.size}개 · 도안 ${S.pats.size}개` : `인증 작품 ${S.mine.size}개`, `<div class="slots">${['top', 'hat', 'scarf', 'bag'].map(slot).join('')}</div><div class="tabs"><button class="${tab === 'mine' ? 'on' : ''}" data-a="tab" data-v="mine">내 작품</button>${SHOP ? `<button class="${tab === 'pat' ? 'on' : ''}" data-a="tab" data-v="pat">뜨는 중·도안</button>` : ''}<button class="${tab === 'fit' ? 'on' : ''}" data-a="tab" data-v="fit">이웃 코디</button><button class="${tab === 'look' ? 'on' : ''}" data-a="tab" data-v="look">모습</button></div>${body}`, { side: true, onClose: () => { S.closet = null; cam.td = D0(); cam.tp = 0.34; } });
+  sheet('내 옷장', SHOP ? `인증 작품 ${S.mine.size}개 · 도안 ${S.pats.size}개` : `인증 작품 ${S.mine.size}개`, `<div class="slots">${['top', 'hat', 'scarf', 'bag'].map(slot).join('')}</div><div class="tabs"><button class="${tab === 'mine' ? 'on' : ''}" data-a="tab" data-v="mine">내 작품</button>${SHOP ? `<button class="${tab === 'pat' ? 'on' : ''}" data-a="tab" data-v="pat">뜨는 중·도안</button>` : ''}<button class="${tab === 'fit' ? 'on' : ''}" data-a="tab" data-v="fit">이웃 코디</button><button class="${tab === 'look' ? 'on' : ''}" data-a="tab" data-v="look">모습</button></div>${body}`, { side: true, onClose: () => { S.closet = null; cam.td = D0(); cam.tp = 0.34; if (cam.y0 != null) { cam.ty = cam.y0; cam.y0 = null; } } });
 }
 ACT.look = v => { const [k, val] = v.split(':'); player.restyle({ [k]: val }); openCloset('look'); };
 ACT.newWork = () => toast('knitup 앱의 완성작품 인증으로 이어져요');
@@ -681,7 +694,7 @@ function frame() {
   const inn = S.area !== 'city'; if (inn) { cam.ty = Math.max(-0.75, Math.min(0.75, cam.ty)); }
   cam.tp = Math.max(0.1, Math.min(1.2, cam.tp)); cam.td = Math.max(3.2, Math.min(inn ? 11 : 17, cam.td));
   if (S.intro > 0) S.intro -= dt; const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
-  if (S.closet && !$('sheetWrap').className) { S.closet = null; cam.td = D0(); cam.tp = 0.34; }   // 옷장 창이 닫혔는데 옷장용 카메라가 남지 않게
+  if (S.closet && !$('sheetWrap').className) { S.closet = null; cam.td = D0(); cam.tp = 0.34; if (cam.y0 != null) { cam.ty = cam.y0; cam.y0 = null; } }   // 옷장 창이 닫혔는데 옷장용 카메라가 남지 않게
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); camera.position.set(v3.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, v3.y + Math.sin(cam.pitch) * cam.dist, v3.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist); if (camera.position.y < p.y + 0.45) camera.position.y = p.y + 0.45;   /* 가까이 당겨도 바닥을 뚫지 않게 */ camera.lookAt(v3);
   fadeStep(dt, inn);
