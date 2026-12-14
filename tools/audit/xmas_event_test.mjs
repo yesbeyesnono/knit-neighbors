@@ -42,12 +42,12 @@ ok('칭찬쪽지 하루 한 장', await ev(() => !document.getElementById('xwish
 ok('쪽지 글은 그대로 글자로만 보임', await ev(() => !document.querySelector('#sheet .xw img')));
 await closeS();
 
-// ── 선물박스: 세 번 중 한 번
+// ── 선물박스: 다섯 번 중 두 번(2026-12-14 대표)
 const got = [];
-for (let i = 0; i < 4; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(1300); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
+for (let i = 0; i < 6; i++) { const bx = await ev(() => { const b = window.KN_XMAS.boxes.find(b => !b.open); return b ? { x: b.x, z: b.z } : null; }); await tp(bx.x, bx.z + 0.6); const a = await actIs(/선물박스/); await ev(() => document.getElementById('act').click()); await w(1300); got.push(a + '/' + (i < 3 ? await title() : await toastT())); await closeS(); await w(150); }
 s = await st(); const nItems = Object.values(s.items).reduce((a, n) => a + n, 0);
-ok('선물박스 3번 · 당첨 1번', s.box[0].n === 3 && nItems === 1, got.join(' | '));
-ok('네 번째는 막힘', /세 번 다/.test(got[3]), got[3]);
+ok('선물박스 5번 · 당첨 2번', s.box[0].n === 5 && nItems === 2, got.join(' | '));
+ok('여섯 번째는 막힘', /5번 다/.test(got[5]), got[5]);
 
 // ── 2일째: 옷장
 await nextDay();

@@ -17,7 +17,7 @@ export const CFG = {
   wishPerDay: 1,          // 칭찬쪽지는 하루 한 장
   greetNear: 5, greetSec: 90,   // 인사 나누기: 5m 안 이웃에게 손을 흔들고 90초 안에 한마디
   slots: [[12, 30], [21, 0]], slotMin: 30, pushBefore: 10,     // 지정시간: 하루 2번(낮 12:30 · 밤 9:00) 30분씩, 10분 전 알림
-  stampNeed: 5, boxTries: 3, santaTries: 3,                    // 하루 3번, 그중 1번만 당첨(기획안)
+  stampNeed: 5, boxTries: 5, boxWins: 2, santaTries: 3,        // 선물박스는 하루 5번 열고 그중 2번 당첨(2026-12-14 대표 [이정표 #1-14]) · 산타 게임은 하루 3번 중 1번(기획안)
   boxOnMap: 8,            // 마을에 놓이는 선물박스 수(날마다 자리가 바뀜)
   newItemRate: 0.7,       // 당첨됐을 때 아직 없는 아이템이 나올 확률
   knitSec: 300,           // 함뜨 미션: 자리에 앉아 5분
@@ -63,7 +63,7 @@ export function initXmas(C) {
     for (const [k, v] of Object.entries(obj(o.items))) if (IT[k] && int(v, 0, 99) > 0) b.items[k] = int(v, 0, 99);
     for (const [k, v] of Object.entries(obj(o.byDay))) { const d = obj(v); b.byDay[k] = { got: int(d.got, 0, CFG.makeupPerDay), done: arr(d.done).filter(i => MISSIONS.some(m => m[0] === i)) }; }
     b.stamps = Math.min(CFG.stampNeed, Object.values(b.byDay).reduce((a, d) => a + d.got, 0)); if (b.stamps < CFG.stampNeed) b.complete = false;
-    for (const [k, v] of Object.entries(obj(o.box))) { const d = obj(v); b.box[k] = { n: int(d.n, 0, CFG.boxTries), win: int(d.win, 0, CFG.boxTries - 1), opened: arr(d.opened).map(Number).filter(Number.isFinite).slice(0, CFG.boxTries), sp: !!d.sp }; }
+    for (const [k, v] of Object.entries(obj(o.box))) { const d = obj(v); b.box[k] = { n: int(d.n, 0, CFG.boxTries), win: [...new Set((Array.isArray(d.win) ? d.win : [d.win]).map(v => int(v, 0, CFG.boxTries - 1)))].slice(0, CFG.boxWins), opened: arr(d.opened).map(Number).filter(Number.isFinite).slice(0, CFG.boxTries), sp: !!d.sp }; }
     for (const [k, v] of Object.entries(obj(o.santa))) { const d = obj(v); b.santa[k] = { n: int(d.n, 0, CFG.santaTries), win: int(d.win, 0, CFG.santaTries - 1) }; }
     b.done = obj(o.done); b.wishDay = obj(o.wishDay); b.gave = obj(o.gave);
     b.wear = [...new Set(arr(o.wear))].filter(k => IT[k] && IT[k].kind === 'wear' && b.items[k]); b.coupons = arr(o.coupons).filter(c => c && COUPON[c.k]).map(c => ({ k: c.k, from: String(c.from || ''), day: int(c.day, 0, 99), used: !!c.used }));
@@ -219,10 +219,11 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
   function applyHomeProps() { hp.garland.visible = !!st.items.garland; hp.bulbs.visible = !!st.items.bulbs; hp.fire.visible = st.coupons.some(c => c.k === 'deco' && c.used); hp.tree.visible = !!st.complete; setIn(W.boxes, fireBox, hp.fire.visible); setIn(W.colliders, treeCol, hp.tree.visible); }
 
   // ───────── 선물박스
-  const boxDay = () => (st.box[st.day] = st.box[st.day] || { n: 0, win: Math.floor(Math.random() * CFG.boxTries), opened: [], sp: false });
-  function openBox(b) { const d = boxDay(); if (d.n >= CFG.boxTries) return toast('오늘은 선물박스를 세 번 다 열었어요 · 내일 또 만나요');
-    const win = d.n === d.win; d.n++; d.opened.push(b.i); b.open = true; b.opening = { t: 0, win }; st.m.boxOpen++;
-    if (!win) { save(); return later(() => sheet('빈 상자였어요', `오늘 남은 기회 ${CFG.boxTries - d.n}번`, `<div class="xrew dull"><div class="ic">${FX.ICON.empty}</div></div><p class="note" style="font-size:14px">선물박스는 하루 세 번 열 수 있고, 그 가운데 한 번은 꼭 아이템이 나와요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">다른 상자 찾으러 가기</button>`)); }
+  const boxWinPick = () => { const a = [...Array(CFG.boxTries).keys()]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, CFG.boxWins); };   // 오늘 당첨될 차례(5번 중 2번)
+  const boxDay = () => (st.box[st.day] = st.box[st.day] || { n: 0, win: boxWinPick(), opened: [], sp: false });
+  function openBox(b) { const d = boxDay(); if (d.n >= CFG.boxTries) return toast(`오늘은 선물박스를 ${CFG.boxTries}번 다 열었어요 · 내일 또 만나요`);
+    const win = d.win.includes(d.n); d.n++; d.opened.push(b.i); b.open = true; b.opening = { t: 0, win }; st.m.boxOpen++;
+    if (!win) { save(); return later(() => sheet('빈 상자였어요', `오늘 남은 기회 ${CFG.boxTries - d.n}번`, `<div class="xrew dull"><div class="ic">${FX.ICON.empty}</div></div><p class="note" style="font-size:14px">선물박스는 하루 ${CFG.boxTries}번 열 수 있고, 그 가운데 ${CFG.boxWins}번은 꼭 아이템이 나와요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">다른 상자 찾으러 가기</button>`)); }
     const lack = NORMAL.filter(i => !st.items[i.id]), it = lack.length && Math.random() < CFG.newItemRate ? lack[Math.floor(Math.random() * lack.length)] : NORMAL[Math.floor(Math.random() * NORMAL.length)];
     st.items[it.id] = (st.items[it.id] || 0) + 1; st.m.boxWin++; save(); applyHomeProps(); const left = CFG.boxTries - d.n; later(() => showGain(it.id, st.items[it.id] > 1, `오늘 남은 기회 ${left}번`)); }
   // 상자가 열리는 모습을 본 뒤에 창이 뜬다(결과는 이미 저장됨)
@@ -273,7 +274,7 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
     else body = `<div class="xh" style="margin-top:0">경품</div><table class="xt p3">${PRIZES.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('')}</table>
 <div class="xh">일정</div><table class="xt"><tr><td>${DAYS_KO.main}</td><td>매일 미션 · 선물박스 · 크리스마스 타임</td></tr><tr><td>${DAYS_KO.makeup}</td><td>놓친 미션 보충 기간 (하루 ${CFG.makeupPerDay}개까지)</td></tr><tr><td>${DAYS_KO.knit}</td><td>온라인 함뜨 미션 연장</td></tr><tr><td>${CFG.announce}</td><td>당첨자 발표 (지기 채팅)</td></tr><tr><td>${CFG.ship}</td><td>경품 발송</td></tr></table>
 <div class="xh">크리스마스 타임</div><p class="note" style="margin-top:0;font-size:13px">매일 <b>${CFG.slots.map(([h, m]) => `${h < 12 ? '오전' : h === 12 ? '낮' : '밤'} ${h > 12 ? h - 12 : h}시${m ? ' ' + m + '분' : ''}`).join(' · ')}</b>부터 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. 산타와 가위바위보, 금빛 선물박스, 트리 앞 단체 사진이 이때만 열려요. 시작 ${CFG.pushBefore}분 전에 알림을 보내 드려요.</p>
-<div class="xh">규칙</div><p class="note" style="margin-top:0;font-size:13px">스탬프는 하루에 하나, 3개부터 추첨 대상이에요. 선물박스와 산타 게임은 하루 ${CFG.boxTries}번씩, 칭찬쪽지는 하루 한 장. 당첨된 분께는 경품을 보낼 주소를 지기 채팅으로 따로 여쭤봐요.</p>`;
+<div class="xh">규칙</div><p class="note" style="margin-top:0;font-size:13px">스탬프는 하루에 하나, 3개부터 추첨 대상이에요. 선물박스는 하루 ${CFG.boxTries}번(그중 ${CFG.boxWins}번 아이템), 산타 게임은 하루 ${CFG.santaTries}번, 칭찬쪽지는 하루 한 장. 당첨된 분께는 경품을 보낼 주소를 지기 채팅으로 따로 여쭤봐요.</p>`;
     body += `<div class="xdemo"><p>시안 확인용 — 실제 앱에는 없는 버튼이에요 · 지금 <b>${CFG.days[st.day]}</b></p><div><button class="btn" data-a="x" data-v="next">다음 날로</button><button class="btn" data-a="x" data-v="slot">${slot ? '크리스마스 타임 끝내기' : '크리스마스 타임 시작'}</button><button class="btn" data-a="x" data-v="stat">운영 기록</button><button class="btn" data-a="x" data-v="reset">처음으로</button></div></div>`;
     sheet('크리스마스 이벤트', `${CFG.days[st.day]} · 스탬프 ${st.stamps}/${CFG.stampNeed}`, tabs() + body); }
   const SK = [
