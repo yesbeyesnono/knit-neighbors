@@ -763,7 +763,7 @@ try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player,
 const HV = { rts: [], cam: new THREE.PerspectiveCamera(58, 5.4 / 5, 0.5, 600), t: -99, k: 0 };
 function homeView(T) {
   const H = W.home; if (!H || !H.viewMs) return;
-  if (!HV.rts.length) for (const m of H.viewMs) { const rt = new THREE.WebGLRenderTarget(720, 666, { type: THREE.HalfFloatType }); m.map = rt.texture; m.color.set('#fff'); m.needsUpdate = true; HV.rts.push(rt); }
+  if (!HV.rts.length) for (const m of H.viewMs) { const rt = new THREE.WebGLRenderTarget(640, 592); rt.texture.colorSpace = THREE.SRGBColorSpace; m.map = rt.texture; m.color.set('#fff'); m.needsUpdate = true; HV.rts.push(rt); }
   const first = HV.t < 0; if (T - HV.t < 1.25 && !first) return; HV.t = T; const jobs = first ? [0, 1] : [HV.k = 1 - HV.k];
   const p = (S.region === 'santa' && W.places.find(q => q.id === 'xhome')) || W.places.find(q => q.id === 'home'); if (!p) return;
   const fa = p.face + Math.PI, fx = Math.sin(fa), fz = Math.cos(fa), lx = Math.cos(fa), lz = -Math.sin(fa), c = HV.cam;
