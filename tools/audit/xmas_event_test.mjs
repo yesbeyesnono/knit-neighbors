@@ -100,8 +100,8 @@ ok('산타 버튼', /가위바위보/.test(await actIs(/가위바위보/)), awai
 for (let i = 0; i < 3; i++) { await ev(() => document.getElementById('act').click()); await w(300); await clickV('rps:0'); await w(300); res.push(await title()); await closeS(); await w(200); }
 s = await st(); ok('세 판 중 한 번만 이김', res.filter(t => /이겼어요!/.test(t)).length === 1 && s.santa[4].n === 3, res.join(' | '));
 await ev(() => document.getElementById('act').click()); await w(300); ok('네 번째 판은 없음', !/가위바위보/.test(await title()), await title());
-await tp(1.5, 6.5); let shot = ''; for (let i = 0; i < 40; i++) { shot = await title(); if (/단체 사진/.test(shot)) break; await w(1000); }
-ok('트리 앞 단체 사진', /단체 사진/.test(shot), shot); await closeS();
+/* 트리 앞 단체 사진은 뺌(2026-12-14 [이정표 #1-24]) */ await tp(1.5, 6.5); let shot = ''; for (let i = 0; i < 30; i++) { shot = await title(); if (/단체 사진/.test(shot)) break; await w(1000); }
+ok('트리 앞 단체 사진이 뜨지 않음', !/단체 사진/.test(shot), shot);
 // 쿠폰 쓰기 · 다시 쓰고 싶은지
 await ev(() => window.KN_XMAS.api.open('coupon')); await w(200); ok('쿠폰 사용', await clickV('use:0')); await w(200); ok('다시 쓰고 싶은지 묻기', await clickV('again:')); await w(200);
 s = await st(); ok('사용·의향 기록', s.coupons[0].used && Object.keys(s.m.again).length === 1, JSON.stringify(s.m.again));

@@ -95,7 +95,7 @@ await run(4, '카페에 앉아 뜨는 동안 크리스마스 타임이 시작됨
   await go('?ev=reset#go'); await ev(() => window.__town.enter('cafe')); await until(async () => (await area()) === 'cafe', 10); await w(800);
   const seat = await ev(() => { const s = window.__town.W.seats.find(s => s.area === 'cafe' && !s.taken && s.kind !== 'bench'); return { x: s.x, z: s.z }; }); await tp(seat.x, seat.z); await actIs(/앉아/); await doAct(); await w(1500);
   await evOpen('stamp'); await w(200); await clickX('slot'); await w(4500); ok('타임 시작', await ev(() => window.KN_XMAS.api.snow()));
-  await w(28000); ok('앉아 있는 동안 단체 사진 창이 덮지 않음', !/단체 사진/.test(await title()), await title());
+  await w(28000); ok('앉아 있는 동안 창이 덮지 않음(단체 사진 없음)', !/단체 사진/.test(await title()), await title());
   ok('그동안 함뜨 미션은 됨', (await st()).byDay[0].done.includes('knit'));
   ok('카페에서 나옴', await leaveCafe()); await w(600);
   ok('나오면 산타와 눈', await ev(() => window.KN_XMAS.santa.group.visible && window.KN_XMAS.api.snow()));
@@ -103,15 +103,15 @@ await run(4, '카페에 앉아 뜨는 동안 크리스마스 타임이 시작됨
   ok('바로 써 보기', await clickX('wear:cape')); await w(300); await closeS(); await inv('끝');
 });
 
-await run(5, '산타와 가위바위보를 하던 중에 단체 사진 시각이 됨', async () => {
+await run(5, '산타와 가위바위보 — 단체 사진 없이(2026-12-14 [이정표 #1-24])', async () => {
   await go('?ev=reset#go'); await evOpen('stamp'); await w(200); await clickX('slot'); await w(4500);
   const sa = await ev(() => { const s = window.KN_XMAS.santa.group.position; return { x: s.x, z: s.z }; }); await tp(sa.x * 0.9, sa.z * 0.9); ok('산타 버튼', /가위바위보/.test(await actIs(/가위바위보/))); await doAct(); await w(400);
   ok('가위바위보 창', /가위바위보/.test(await title())); await w(27000);
-  ok('창을 보는 동안에는 사진 창이 덮지 않음', /가위바위보/.test(await title()), await title());
-  ok('대신 띠로 알려 줌', /창을 닫으면/.test(await ev(() => document.getElementById('xban').classList.contains('on') ? document.getElementById('xban').textContent : '')));
+  ok('창을 보는 동안 다른 창이 덮지 않음', /가위바위보/.test(await title()), await title());
+  ok('단체 사진 띠가 없음', !/단체 사진/.test(await ev(() => document.getElementById('xban').textContent)));
   await clickX('rps:1'); await w(400); const r = await title(); ok('판 결과', /이겼어요/.test(r), r); await closeS();
-  ok('닫으면 곧 단체 사진', await until(async () => /단체 사진/.test(await title()), 6), await title());
-  const s = await st(); ok('찍혔을 때만 쿠폰', (/찍혔어요/.test(await body() + await ev(() => document.querySelector('#sheet h3 small').textContent))) === s.coupons.some(c => c.from === '트리 앞 사진')); await closeS();
+  await w(6000); ok('닫아도 단체 사진은 안 뜸', !/단체 사진/.test(await title()), await title());
+  ok('쿠폰은 산타에게서만', (await st()).coupons.every(c => c.from !== '트리 앞 사진'));
   for (let i = 0; i < 2; i++) { await actIs(/가위바위보/); await doAct(); await w(300); await clickX('rps:2'); await w(300); await closeS(); await w(200); }
   const s2 = await st(); ok('세 판에 한 번 이김', s2.santa[0].n === 3 && s2.m.santaWin === 1, JSON.stringify(s2.santa)); await inv('끝');
 });
