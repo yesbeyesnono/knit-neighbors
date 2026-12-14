@@ -35,6 +35,7 @@
 
 ## 3. 구조
 - 앱: `docs/index.html` 한 파일 · 콘솔: `docs/admin.html`(관리자: knitup.official, yesbeyesnono, cocos.jay + 팀원 한 분 2026-12-07 — 각자 Google 로그인, 비밀번호 공유 없음) · 법적 문서 5개 `docs/*.html` · 뷰어 `docs/viewer.html`(직접 수정 금지, `node tools/build-viewer.js`)
+- **담당자 관리자는 이메일·비밀번호 + 메일 인증번호(2026-12-14 대표 [이정표 #11], schema 219)**: `admins.mfa_email=true` 인 관리자는 비밀번호 확인(`admin_pw_mark`) 뒤 10분 안에 메일 인증번호로 다시 로그인한 세션에서만 `is_admin()` 이 참 · 새 담당자는 `admin_invites` 에 이메일을 넣으면 콘솔의 '처음 오셨나요'에서 인증번호 → 비밀번호를 스스로 정하고 `admin_claim_invite` 로 관리자가 됨(비밀번호를 대신 정하거나 전달하지 않는다) · 권한은 다른 관리자와 같음 · 구글·애플로 들어오는 기존 관리자는 그대로
 - GitHub Pages(main `/docs`) → https://yesbeyesnono.github.io/knit-neighbors/ (웹 앱·콘솔 `…/admin.html`)
 - 홈페이지 https://app.knitup.co.kr = 저장소 `yesbeyesnono/knitup-home`. **홈페이지 수정·올리기는 이 세션에서만 — 단, 공지 카드 그림(`images/notice-*.jpg`)과 공지(`app_config.home_notices_v2`)는 cowork(Studio) 세션에서도 올리고 켤 수 있다(대표 2026-12-10).** 법적 문서 5개의 원본은 이 저장소 `docs/` — 고쳐 푸시한 날 `gh workflow run sync-legal.yml -R yesbeyesnono/knitup-home` 후 `curl` 확인. 초대장·사용법: `author-invite.html` · `authors.html` · `shops.html` · `shop-guide.html`(주소 끝 `#이름`)
 - **회원 데이터 백업**: 비공개 저장소 `yesbeyesnono/knitup-backup` 의 Actions `daily-db-backup` 이 매일 03:30 KST 전체 사본(pg_dump)을 받아 30일 보관(대표 결정 2026-11-16). 열쇠 `SUPABASE_DB_URL`·`BACKUP_PASSPHRASE` 는 대표가 넣음. **사진 파일**은 같은 실행이 새로 올라온 것만 받아 Cloudflare R2 보관함 `knitup-backup`(대표 계정, 10GB 까지 무료)에 쌓는다(2026-11-17~, 회원 사진은 같은 암호로 잠금) — 그 저장소 README

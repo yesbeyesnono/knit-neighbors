@@ -4021,3 +4021,18 @@ begin
     from public.device_tokens d where d.disabled_at is null and d.profile_id in (select profile_id from lg);
   return jsonb_build_object('title', v_title, 'body', v_body, 'kind', 'chat', 'room', m.room_id, 'support', v_sup, 'chan', 'chat', 'tokens', v_tokens);
 end $function$;
+
+-- 219. 담당자 관리자 로그인: 이메일·비밀번호 + 메일 인증번호 (2026-12-14 대표 [이정표 #11])
+--   서버의 마이그레이션 이름은 s218_admin_pw_login(같은 날 #10 이 218 을 먼저 써서 기록 번호는 219)
+--   대표: "관리자의 경우 아이디/패스워드로 가입을 우선 시키고, 이차인증으로 이메일로 보낸 인증번호를 넣는 방식" · 권한은 모든 권한
+--   · admins.mfa_email = true 인 관리자(담당자)는 is_admin() 이 '비밀번호 확인 + 그 뒤 10분 안에 메일 인증번호로 로그인한 세션'에서만 참
+--       ① 비밀번호로 로그인한 세션이 admin_pw_mark() → admin_pw_proofs 에 시각을 남김(세션의 amr 에 5분 안의 password 가 있어야 함)
+--       ② 그 세션을 이 기기에서만 닫고 메일 인증번호(signInWithOtp → verifyOtp)로 다시 로그인
+--       ③ is_admin(): 세션 amr 의 otp 시각 10분 전 ~ otp 시각 사이에 ① 기록이 있어야 참
+--     → 비밀번호만 알거나, 메일함만 열어서는(비밀번호를 새로 정하지 않는 한) 관리자 화면이 열리지 않는다
+--   · 기존 관리자(mfa_email = false — 대표·지기·팀원의 구글/애플 로그인)는 그대로
+--   · 초대: admin_invites 에 이메일을 넣어 두면(서버에서 SQL) 그 메일함으로 인증번호를 받아 비밀번호를 정한 사람이
+--     admin_claim_invite() 로 스스로 관리자(mfa_email = true)가 된다. 비밀번호를 누가 대신 정해 전달하지 않는다
+--   · 추가만: is_admin 은 같은 이름·같은 반환으로 바꿈(기존 행은 결과가 같음), 새 칼럼 기본값 false
+--   · 메일은 Supabase 인증 메일(Magic Link / Confirm signup 템플릿에 {{ .Token }})로 나간다 — 서버 메일 설정은 대표가 대시보드에서
+--   원본: supabase/admin_pw_login.sql
