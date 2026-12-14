@@ -218,7 +218,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     FX.accessories(on, a, av);
   }
   buildAcc(santa, ['hat', 'beard', 'mitt'], { head: new THREE.Group(), body: new THREE.Group(), hands: [new THREE.Group(), new THREE.Group()] });
-  FX.santaExtras(santa);
+  const santaX = FX.santaExtras(santa);
   const dressMe = () => buildAcc(player, st.wear);
   // 따라다니는 친구(완주 보상)
   // 함께 다니는 친구: 데리고 다니는 것은 한 번에 하나(st.pet) — 바꾸면 그 친구의 모양으로 갈아 끼운다
@@ -542,7 +542,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
       slot.t += rdt;
       santaA += dt * 0.11; const sx = Math.sin(santaA) * 12.5, sz = Math.cos(santaA) * 12.5, near = Math.hypot(player.group.position.x - sx, player.group.position.z - sz) < 3;
       if (!near) { santa.group.position.set(sx, 0, sz); santa.group.rotation.y = santaA + Math.PI / 2; santa.mode = 'walk'; santa.speed = 1.4; } else { santaA -= dt * 0.11; santa.mode = 'idle'; santa.group.rotation.y = Math.atan2(player.group.position.x - sx, player.group.position.z - sz); }
-      santa.update(dt); santa.group.visible = S.area === 'city';
+      santa.update(dt); santa.group.visible = S.area === 'city'; const sg = santaX.userData.sackGlow; if (sg) sg.material.opacity = 0.42 + Math.sin(T * 2.4) * 0.12;   // 주머니 빛이 천천히 숨 쉬듯
       if (slot && slot.demo && slot.t > CFG.demoSlotSec) slotEnd();
       else if (slot && !slot.demo && !realSlot()) slotEnd();
     },

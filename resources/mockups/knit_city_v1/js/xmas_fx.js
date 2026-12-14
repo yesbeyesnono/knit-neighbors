@@ -109,11 +109,12 @@ export function lamb() {
 export const PETS = { rudolph, puppy, lamb };
 
 // 산타 꾸밈: 허리띠 · 털 단 · 선물 자루
-export function santaExtras(av) { const g = new THREE.Group(), blk = std('#231C1A', { roughness: 0.4 }), gold = std('#E9B93B', { metalness: 0.5, roughness: 0.3, emissive: '#B98A10', emissiveIntensity: 0.4 }), fur = std('#F8F6F0', { roughness: 1 }), sack = std('#8A5F3C', { roughness: 0.95 });
+export function santaExtras(av) { const g = new THREE.Group(), blk = std('#231C1A', { roughness: 0.4 }), gold = std('#E9B93B', { metalness: 0.5, roughness: 0.3, emissive: '#B98A10', emissiveIntensity: 0.4 }), fur = std('#F8F6F0', { roughness: 1 }), sack = std('#C8261E', { roughness: 0.85, emissive: '#E0301F', emissiveIntensity: 0.55 });   // 선물 주머니는 크고 빨갛게, 스스로 빛나게(2026-12-14 [이정표 #1-30] — 멀리서도 산타를 찾기 쉽게)
   const b = add(new THREE.TorusGeometry(0.262, 0.036, 10, 28), blk, g, 0, 0.17, 0); b.rotation.x = Math.PI / 2; b.scale.set(1, 1, 1.5); add(roundBox(0.12, 0.11, 0.04, 0.012, 1), gold, g, 0, 0.17, 0.275, false);
   const h = add(new THREE.TorusGeometry(0.3, 0.05, 10, 28), fur, g, 0, -0.02, 0); h.rotation.x = Math.PI / 2;
   const c = add(new THREE.TorusGeometry(0.15, 0.05, 10, 24), fur, g, 0, 0.5, 0, false); c.rotation.x = Math.PI / 2;
-  const s = add(new THREE.SphereGeometry(0.27, 16, 14), sack, g, -0.12, 0.3, -0.33); s.scale.set(1, 1.15, 0.9); const n = add(new THREE.CylinderGeometry(0.05, 0.11, 0.14, 10), sack, g, -0.12, 0.62, -0.31, false); n.rotation.z = 0.2; const t = add(new THREE.TorusGeometry(0.075, 0.018, 6, 14), gold, g, -0.12, 0.57, -0.31, false); t.rotation.x = Math.PI / 2;
+  const s = add(new THREE.SphereGeometry(0.4, 18, 16), sack, g, -0.12, 0.36, -0.5); s.scale.set(1, 1.15, 0.9); const n = add(new THREE.CylinderGeometry(0.07, 0.15, 0.18, 10), sack, g, -0.12, 0.87, -0.47, false); n.rotation.z = 0.2; const t = add(new THREE.TorusGeometry(0.1, 0.024, 6, 16), gold, g, -0.12, 0.8, -0.47, false); t.rotation.x = Math.PI / 2;
+  const sg = glow('#FF4A34', 1.7, 0.5); sg.position.set(-0.12, 0.4, -0.5); g.add(sg); g.userData.sackGlow = sg;
   av.torso.add(g); return g; }
 
 // 꾸미기 아이템(머리·손·등)
