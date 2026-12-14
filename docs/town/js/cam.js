@@ -195,8 +195,9 @@ function who() {
 }
 function seatPoll() {
   clearTimeout(seatT); const sb = parentSb(), r0 = room; if (!r0 || !cb.seat || !sb) return;
-  sb.rpc('town_seat', { p_seat: r0 }).then(r => { if (room === r0 && r && !r.error && Array.isArray(r.data)) { srv = r.data; who(); } }).catch(() => {})
-    .then(() => { if (room === r0) seatT = setTimeout(seatPoll, startBox.hidden ? 30000 : 6000); });   // 기다리는 동안 6초마다, 함께 뜨는 동안은 30초마다(자리에 있다는 표시)
+  sb.rpc('town_seat', { p_seat: r0 }).then(r => { if (room === r0 && r && !r.error && Array.isArray(r.data)) { srv = r.data; who();
+      if (startBox.hidden && !had && peers.size < 1 && !srv.length) backToWait(); } }).catch(() => {})   /* [이정표 #1-38] 탁자 창을 본 뒤 들어오는 사이 모두 떠났으면 혼자 방에 두지 않고 기다리는 화면으로 */
+    .then(() => { if (room === r0) { clearTimeout(seatT); seatT = setTimeout(seatPoll, startBox.hidden && peers.size > 0 ? 30000 : 6000); } });   // 기다리는 동안 6초마다, 함께 뜨는 동안은 30초마다(자리에 있다는 표시)
 }
 function backToWait() {   // 함께 뜨던 이웃이 모두 떠나면 다시 기다리는 목록으로(카메라·마이크는 끈다)
   if (!room || !cb.seat || startBox.hidden === false || peers.size > 0) return;
