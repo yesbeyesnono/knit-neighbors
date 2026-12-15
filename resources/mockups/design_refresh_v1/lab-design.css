@@ -1,0 +1,102 @@
+/* knitup 새 글꼴·배치 규칙 — 시안용 덧씌우기 (design_refresh_v1, 2026-12-15)
+   · 이 파일은 시안을 찍을 때만 실제 앱 화면 위에 끼워 넣는다. docs/ 에는 넣지 않았다(앱에 적용 안 됨).
+   · 확정되면 Lab 판(FULL)에서만 켜지는 <style id="labDesign" media="not all"> 로 옮긴다(넓은 화면 wideCss 와 같은 방식).
+   · 규칙의 원본은 저장소 루트 DESIGN.md. 색 토큰(숲 그린 6개)은 그대로 쓴다. */
+
+body.nd{
+  /* 글자: 여섯 단계만 */
+  --fs-display:24px; --fs-title:20px; --fs-head:17px; --fs-body:17px; --fs-sub:15px; --fs-cap:13px;
+  /* 간격: 4의 배수 여섯 개만 */
+  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:32px;
+  --gut:20px;                 /* 화면 양옆 여백 */
+  --r-ctl:12px; --r-card:16px; /* 모서리 두 가지 + 알약(999) */
+  --tap:48px;                 /* 누르는 곳의 최소 높이 */
+  /* 글꼴은 기기 기본 글꼴 그대로(새 글꼴 파일을 싣지 않는다) */
+  font-size:var(--fs-body); line-height:1.55; letter-spacing:-0.01em; color:var(--ink);
+}
+body.nd #app{background:var(--bg)}
+
+/* ── 맨 윗줄: 짙은 띠 대신 바탕색 위에 제목 ── */
+body.nd .top{background:var(--bg);color:var(--ink);padding:16px var(--gut) 8px}
+body.nd .tsrch{background:transparent;color:var(--ink);width:var(--tap);height:var(--tap);margin-right:-12px}
+body.nd .tsrch svg{width:24px;height:24px}
+body.nd .top .ib{color:var(--ink);width:var(--tap);height:var(--tap);align-items:center;justify-content:center;padding:0}
+body.nd #v-my .top .ib:first-child{margin-left:-12px} body.nd #v-my .top .ib:last-child{margin-right:-12px}
+
+/* ── 탭: 알약 속 알약 대신 글자 + 밑줄 ── */
+body.nd .subtabs,body.nd #v-comm .subtabs{background:var(--bg);box-shadow:none;border-radius:0;margin:0;padding:0 var(--gut);gap:0;justify-content:space-between;border-bottom:1px solid var(--line)}
+body.nd .subtabs button{flex:none;padding:0;height:var(--tap);font-size:var(--fs-head);font-weight:600;color:var(--ink2);border-radius:0;box-shadow:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+body.nd .subtabs button.on{background:none;color:var(--ink);box-shadow:none;border-bottom-color:var(--ink)}
+body.nd .pgtabs{background:none;max-width:none;margin:0;justify-content:center;gap:var(--sp5);padding:0}
+body.nd .pgtabs button{flex:none;font-size:var(--fs-title);font-weight:700;color:var(--ink2);background:none;box-shadow:none;padding:0;height:var(--tap);letter-spacing:-0.02em}
+body.nd .pgtabs button.on{background:none;box-shadow:none;color:var(--ink)}
+
+/* ── 글 카드: 흰 판 한 장, 사이는 선 대신 여백 ── */
+body.nd .feed{gap:var(--sp2);padding-top:var(--sp2)}
+body.nd .post{display:block;position:relative;padding:var(--sp4) var(--gut) var(--sp2);border-bottom:0;background:var(--surface)}
+body.nd .post .avacol{position:absolute;left:var(--gut);top:var(--sp4)}
+body.nd .post .tline{display:none}
+body.nd .post .ava{width:40px;height:40px;font-size:var(--fs-sub);background:var(--color-primary-light);color:var(--color-primary-dark)}
+body.nd .post .who{padding-left:52px;min-height:40px;flex-wrap:wrap;align-content:center;column-gap:0;row-gap:0;line-height:1.3;margin-bottom:var(--sp3)}
+body.nd .post .who b{order:1;font-size:var(--fs-head);font-weight:600;letter-spacing:-0.01em}
+body.nd .post .who .lvb,body.nd .post .who .supb{display:none}          /* 'Lv.'는 프로필에서만 */
+body.nd .post .who .menu{order:2;margin-left:auto;width:var(--tap);height:28px;margin-right:-12px;color:var(--ink2)}
+body.nd .post .who .sub{order:3;flex-basis:auto;font-size:var(--fs-cap);font-weight:500;color:var(--ink2);margin:0}
+body.nd .post .who time{order:4;font-size:var(--fs-cap);font-weight:500;color:var(--ink2)}
+body.nd .post .who time::before{content:"·";margin:0 4px}
+body.nd .post .who::after{content:"";order:2;flex-basis:100%;height:0}   /* 이름 줄과 동네·시간 줄을 가름 */
+body.nd .post .txt{font-size:var(--fs-body);line-height:1.6;letter-spacing:-0.01em;margin:0 0 var(--sp3);color:var(--ink)}
+body.nd .pgrid{gap:var(--sp2);margin:0 calc(-1 * var(--gut)) var(--sp3) 0;padding-right:var(--gut)}
+body.nd .pgrid img{height:auto;width:84%;max-width:84%;aspect-ratio:4/3;border-radius:var(--r-ctl);border:0}
+body.nd .pgrid.n1 img{width:100%;max-width:100%;max-height:none;aspect-ratio:4/3}
+body.nd .acts{gap:var(--sp5);margin:0;color:var(--ink2)}
+body.nd .acts button{height:var(--tap);padding:0;font-size:var(--fs-sub);font-weight:500;gap:6px;color:var(--ink2)}
+body.nd .acts button svg{width:24px;height:24px;stroke-width:1.7}
+
+/* 글 안의 모임·인증: 테두리 상자 대신 옅은 바탕 한 가지 */
+body.nd .mcard,body.nd .wcard,body.nd .post .wcard{border:0;background:var(--bg);border-radius:var(--r-card);padding:var(--sp4);margin:0 0 var(--sp3)}
+body.nd .mcard .mh,body.nd .wcard .wh,body.nd .post .wcard .wh{display:flex;font-size:var(--fs-cap);font-weight:600;color:var(--color-primary);letter-spacing:0;margin:0 0 var(--sp1)}
+body.nd .mcard .kind,body.nd .mcard .mh .ico{display:none}
+body.nd .mcard b,body.nd .wcard b,body.nd .post .wcard b{display:block;font-size:var(--fs-head);font-weight:600}
+body.nd .mcard .ml,body.nd .wcard .ml,body.nd .post .wcard .ml{font-size:var(--fs-sub);color:var(--ink2);margin-top:2px}
+body.nd .mcard .mtags{display:none}                                       /* 꼬리표 여러 개 → 아래 한 줄로(시안에서는 글로 바꿔 넣음) */
+body.nd .mcard .mrow{font-size:var(--fs-sub);margin-top:var(--sp3);flex-wrap:wrap}
+body.nd .mcard .mrow .btn{width:100%;height:var(--tap);margin:var(--sp2) 0 0;border-radius:var(--r-ctl);font-size:var(--fs-head);font-weight:600;padding:0}
+body.nd .wcard .wtg{background:none;padding:0;height:28px;font-size:var(--fs-sub);font-weight:600;color:var(--color-primary)}
+
+/* ── 아래 메뉴: 그림에 이름을 붙인다 ── */
+body.nd #nav{padding-top:6px}
+body.nd #nav button[data-v]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;color:var(--ink2)}
+body.nd #nav button[data-v] svg{width:26px!important;height:26px!important;flex:none}
+body.nd #nav button[data-v].on{color:var(--ink)}
+body.nd #nav .nl{display:block;font-size:var(--fs-cap);font-weight:600;line-height:1.2;letter-spacing:-0.02em}
+body.nd #nav button[data-v="plus"]{color:#fff}
+body.nd #nav button[data-v="plus"] .nl{display:none}
+
+/* ── 마이: 모양이 제각각이던 카드를 '흰 판 + 줄' 한 가지로 ── */
+body.nd #v-my .body{padding:0 0 var(--sp5);gap:0}
+body.nd .mepro{padding:var(--sp2) var(--gut) var(--sp4);gap:var(--sp4)}
+body.nd .mepro .av,body.nd .mepro .av>*{width:56px!important;height:56px!important}
+body.nd .mepro .nm{font-size:var(--fs-title);font-weight:700}
+body.nd .mepro .nm .lvb{display:none}
+body.nd .mepro .sub{font-size:var(--fs-sub);color:var(--ink2);margin-top:2px}
+body.nd .mywave,body.nd .shopcard,body.nd .idxcard,body.nd .mycard,body.nd .myhub,body.nd .gfold,body.nd .mynews{
+  margin:0 var(--gut) var(--sp2);width:auto;border:0;border-radius:var(--r-card);background:var(--surface);padding:var(--sp4);min-height:var(--tap)}
+body.nd .mywave .h,body.nd .shopcard .sq{width:40px;height:40px;border:0;border-radius:var(--r-ctl);background:var(--color-primary-light);font-size:20px}
+body.nd .mywave b,body.nd .shopcard b,body.nd .mycard .hd b{display:block;font-size:var(--fs-head);font-weight:600}
+body.nd .mywave span,body.nd .shopcard .muted,body.nd .mycard>.muted{font-size:var(--fs-sub);color:var(--ink2);line-height:1.45}
+body.nd .mycard .hd .lvb{display:none}
+body.nd .lvrow{font-size:var(--fs-sub);margin:var(--sp2) 0}
+body.nd .lvrow .lvmini i{height:8px}
+body.nd .lvrow .st{font-weight:600}
+/* 해 볼 것: 다음에 할 일 하나만 크게 */
+body.nd .myhub.qst{padding-bottom:var(--sp2)}
+body.nd .myhub .hd{font-size:var(--fs-head);font-weight:600;margin-bottom:var(--sp3)}
+body.nd .myhub .hd a{font-size:var(--fs-sub);font-weight:600}
+body.nd .myhub .q.done{display:none}
+body.nd .myhub .q:not(.done) ~ .q:not(.done){display:none}
+body.nd .myhub .q{min-height:var(--tap);font-size:var(--fs-body);border:0;padding:var(--sp2) 0}
+body.nd .myhub .q u{font-size:var(--fs-sub);font-weight:600;color:var(--color-primary);text-decoration:none}
+body.nd #v-my p.muted{font-size:var(--fs-cap)!important}
+body.nd .idxcard .r{font-size:var(--fs-sub)} body.nd .idxcard .r span,body.nd .idxcard .tr{font-size:var(--fs-cap)}
+body.nd .mycard .muted{font-size:var(--fs-cap)!important}

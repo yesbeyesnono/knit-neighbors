@@ -1,0 +1,61 @@
+{
+  "artifacts": {
+    "candidate_design_md": {
+      "bytes": 16427,
+      "path": "DESIGN.md",
+      "sha256": "415657acb019e8e8be76745f40649ab852bd7bc16fe51639f85f68b95034bc29"
+    },
+    "candidate_graph": {
+      "bytes": 23854,
+      "path": "candidate-graph.json",
+      "sha256": "cb30fd2c5de0d5213094135eec0ed621a0b542229e4460455cd773e9590b0088"
+    },
+    "coverage": {
+      "bytes": 1955,
+      "path": "coverage.json",
+      "sha256": "e279d3fb296b28c08199dff293c6b27fb73049471b98426f73d5a8ebcbc37f00"
+    },
+    "input_graph": {
+      "bytes": 20849,
+      "path": "input-graph.json",
+      "sha256": "7d3c5ab84e3f55043033970c867524ed3190a98349cfe94e098808517fb01886"
+    },
+    "provenance": {
+      "bytes": 3941,
+      "path": "provenance.json",
+      "sha256": "20966e6befca23107f7266d9ec3a1660b86dee74251cea6a38968c962491a7e0"
+    }
+  },
+  "authority": {
+    "authority_transition_approved": false,
+    "canonical": false,
+    "state": "non-authoritative-candidate"
+  },
+  "candidate": {
+    "design_md_sha256": "415657acb019e8e8be76745f40649ab852bd7bc16fe51639f85f68b95034bc29",
+    "normalized_graph_sha256": "cb30fd2c5de0d5213094135eec0ed621a0b542229e4460455cd773e9590b0088",
+    "projection_binding": "pending-owner-review-and-compiler-adoption"
+  },
+  "inputs": {
+    "coverage_sha256": "e279d3fb296b28c08199dff293c6b27fb73049471b98426f73d5a8ebcbc37f00",
+    "graph_sha256": "7d3c5ab84e3f55043033970c867524ed3190a98349cfe94e098808517fb01886",
+    "provenance_sha256": "20966e6befca23107f7266d9ec3a1660b86dee74251cea6a38968c962491a7e0"
+  },
+  "kind": "design-md-core-review-request",
+  "loss_evidence": {
+    "migration": {
+      "required": false
+    },
+    "source": {
+      "exact_input_bytes_preserved": true,
+      "input_graph_sha256": "7d3c5ab84e3f55043033970c867524ed3190a98349cfe94e098808517fb01886"
+    }
+  },
+  "required_decision": {
+    "explicit_authority_transition": true,
+    "review_exact_candidate_preview": true,
+    "reviewer_role": "project-owner"
+  },
+  "schema_version": "2.0.0",
+  "status": "review-required"
+}

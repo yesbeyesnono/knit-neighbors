@@ -1,0 +1,93 @@
+{
+ "schema_version": "2.0.0",
+ "groups": {
+  "experience": {
+   "status": "covered",
+   "evidence": [
+    "graph.draft.json experience"
+   ]
+  },
+  "foundations": {
+   "status": "covered",
+   "evidence": [
+    "graph.draft.json foundations"
+   ]
+  },
+  "typography-assets": {
+   "status": "covered",
+   "evidence": [
+    "graph.draft.json typography-assets"
+   ]
+  },
+  "components-states": {
+   "status": "covered",
+   "evidence": [
+    "graph.draft.json components-states"
+   ]
+  },
+  "layout-platforms": {
+   "status": "covered",
+   "evidence": [
+    "graph.draft.json layout-platforms"
+   ]
+  },
+  "content-locales": {
+   "status": "covered",
+   "evidence": [
+    "graph.draft.json content-locales"
+   ]
+  },
+  "governance": {
+   "status": "covered",
+   "evidence": [
+    "graph.draft.json governance"
+   ]
+  }
+ },
+ "checks": {
+  "portable_core_structure": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "bound_system_authority": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "token_reference_closure": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "contrast": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "component_state_coverage": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "responsive_320_200": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "reduced_motion": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "assets_fonts_licenses": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "implementation_contract_complete": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "unknown_absence": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  },
+  "opaque_extension_preservation": {
+   "pass": true,
+   "method": "controller-computed-system-graph-v2"
+  }
+ }
+}

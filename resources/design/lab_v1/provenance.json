@@ -1,0 +1,115 @@
+{
+ "schema_version": "2.0.0",
+ "decisions": [
+  {
+   "path": "foundations.tokens.color.primary",
+   "source_class": "repository-fact",
+   "evidence": [
+    "docs/index.html :root 의 숲 그린 토큰",
+    "CLAUDE.md 2절 색"
+   ],
+   "value": {
+    "$type": "color",
+    "$value": "#3E6B48",
+    "$description": "누를 수 있는 것과 고른 상태에만 쓰는 숲 그린"
+   }
+  },
+  {
+   "path": "experience.summary",
+   "source_class": "prompt-fact",
+   "evidence": [
+    "대표 2026-12-15: 지금 디자인을 회원들이 복잡하게 느낀다 · 글꼴·배치 규칙을 새로"
+   ],
+   "value": "knitup 은 뜨개 하는 이웃을 만나는 동네 앱이다. 화면은 뜨개 책처럼 차분하고 글자가 크며, 한 화면에서 할 일은 하나다. 지금 앱은 글자 크기 40여 가지·카드 모양 여러 가지가 섞여 복잡하게 느껴진다는 회원 의견이 있어, 색은 그대로 두고 글꼴과 배치 규칙을 다시 잡는다."
+  },
+  {
+   "path": "identity.scope",
+   "source_class": "prompt-fact",
+   "evidence": [
+    "대표 2026-12-15: 지금 앱(main)에는 절대 적용하지 말고 Lab 같은 따로 된 버전에만"
+   ],
+   "value": "knitup Lab 판(KN_EDITION full)의 모바일 앱 화면 — 공개 앱(meet)에는 적용하지 않는다"
+  },
+  {
+   "path": "typography_assets.roles.3.size",
+   "source_class": "agent-proposed-greenfield-decision",
+   "evidence": [
+    "docs/index.html 의 글자 크기 40여 가지(가장 많이 쓰는 값 12.5px)를 세어 본 결과",
+    "resources/mockups/design_refresh_v1/compare.png"
+   ],
+   "value": "17px"
+  },
+  {
+   "path": "typography_assets.rules.0",
+   "source_class": "repository-fact",
+   "evidence": [
+    "docs/index.html body 의 font-family(기기 기본 글꼴)"
+   ],
+   "value": "글꼴은 기기 기본 글꼴을 쓴다(아이폰 Apple SD Gothic Neo · 안드로이드 Noto Sans KR). 새 글꼴 파일을 앱에 싣지 않는다."
+  },
+  {
+   "path": "foundations.tokens.space.gutter",
+   "source_class": "agent-proposed-greenfield-decision",
+   "evidence": [
+    "resources/mockups/design_refresh_v1/lab-design.css"
+   ],
+   "value": {
+    "$type": "dimension",
+    "$value": "20px",
+    "$description": "화면 양옆 여백"
+   }
+  },
+  {
+   "path": "foundations.tokens.radius.card",
+   "source_class": "agent-proposed-greenfield-decision",
+   "evidence": [
+    "docs/index.html 의 모서리 값 20가지를 세어 본 결과"
+   ],
+   "value": {
+    "$type": "dimension",
+    "$value": "16px",
+    "$description": "카드"
+   }
+  },
+  {
+   "path": "components_states.rules.2",
+   "source_class": "agent-proposed-greenfield-decision",
+   "evidence": [
+    "resources/mockups/design_refresh_v1/compare.png"
+   ],
+   "value": "할 일 목록은 다음에 할 일 하나만 펼쳐 보이고, 끝낸 것은 접는다."
+  },
+  {
+   "path": "layout_platforms.rules.0",
+   "source_class": "repository-fact",
+   "evidence": [
+    "CLAUDE.md 6절 시안 규칙(420px)"
+   ],
+   "value": "기준 폭은 420. 화면 양옆 여백은 20."
+  },
+  {
+   "path": "layout_platforms.rules.4",
+   "source_class": "repository-fact",
+   "evidence": [
+    "CLAUDE.md 7절 PC 웹용 넓은 화면은 만들지 않는다"
+   ],
+   "value": "PC 웹용 넓은 화면은 따로 만들지 않는다. 패드·폴드의 넓은 화면은 지금 틀을 그대로 쓰고 글자·카드 규칙만 같게 한다."
+  },
+  {
+   "path": "content_locales.voice.0",
+   "source_class": "repository-fact",
+   "evidence": [
+    "CLAUDE.md 1절(해요체)·6절 말"
+   ],
+   "value": "해요체"
+  },
+  {
+   "path": "experience.design_direction.2",
+   "source_class": "verified-reference-inspiration",
+   "evidence": [
+    "oh-my-design 레퍼런스 karrot · toss (2026-12-15 읽음) — 본문 크기와 여백으로 묶는 방식, 기기 기본 글꼴만 참고. 색·부품 값은 가져오지 않음"
+   ],
+   "value": "여백이 넉넉한"
+  }
+ ]
+}
