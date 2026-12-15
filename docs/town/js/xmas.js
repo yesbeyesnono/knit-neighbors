@@ -368,8 +368,8 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     const show = () => showGain(it.id, dup, `나 ${RPS[me]} · 산타 ${RPS[sa]} — 이겼어요!`, vs(me, sa, true)); if (dup) show(); else { closeSheet(); reveal(it.id, show); } }
 
   // ───────── 지정시간 이벤트
-  // [이정표 #1-23] 오늘 하루 테스트용(2026-12-14 대표 "오늘 하루는 계속 산타를 만나게"): 12-14 하루 종일 크리스마스 타임 → 산타·가위바위보. 12-15 부터는 원래대로
-  const realSlot = () => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() === 14) return true; return n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() >= 21 && n.getDate() <= 25 && CFG.slots.some(([h, mi]) => m >= h * 60 + mi && m < h * 60 + mi + CFG.slotMin); };
+  // 크리스마스 타임은 이벤트 기간(12-21~25) 매 정각 10분만(2026-12-15 대표 [이정표 #1-48] "원래 세팅대로" — 12-14 하루 시험용 #1-23 은 뺌)
+  const realSlot = () => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() >= 21 && n.getDate() <= 25 && CFG.slots.some(([h, mi]) => m >= h * 60 + mi && m < h * 60 + mi + CFG.slotMin); };
   function slotStart(demo) { if (slot) return; slot = { t: 0, demo, shot: false }; cdShown = -1; st.m.slot++; evLog('slot', { demo: demo ? 1 : 0 }); save(); W.xOn = 1; santa.group.visible = city; laySp(); sp.g.visible = !boxDay().sp; sp.opening = null; santa.group.position.set(Math.sin(santaA) * 12.5, 0, Math.cos(santaA) * 12.5);
     banner('지금 큰 트리에 불이 켜졌어요 · 눈이 내려요', 5); if (city && S.area === 'city') amb.lightUp(); setTimeout(() => { if (slot) santa.say('호호호! 메리 크리스마스!', 4); }, 2500); place('크리스마스 타임', '산타가 광장에 왔어요 · 금빛 선물박스를 찾아보세요'); }
   function slotEnd() { if (!slot) return; slot = null; W.xOn = 0.06; santa.group.visible = false; sp.g.visible = false; ban.classList.remove('on'); toast('크리스마스 타임이 끝났어요 · 다음 시간에 또 만나요'); }
