@@ -69,7 +69,7 @@ export function initXmas(C) {
     b.stamps = Math.min(CFG.stampNeed, Object.values(b.byDay).reduce((a, d) => a + d.got, 0)); if (b.stamps < CFG.stampNeed) b.complete = false;
     for (const [k, v] of Object.entries(obj(o.box))) { const d = obj(v); b.box[k] = { n: int(d.n, 0, CFG.boxTries), win: [...new Set((Array.isArray(d.win) ? d.win : [d.win]).map(v => int(v, 0, CFG.boxTries - 1)))].slice(0, CFG.boxWins), opened: arr(d.opened).map(Number).filter(Number.isFinite).slice(0, CFG.boxTries), sp: !!d.sp }; }
     for (const [k, v] of Object.entries(obj(o.santa))) { const d = obj(v); b.santa[k] = { n: int(d.n, 0, CFG.santaTries), win: int(d.win, 0, CFG.santaTries - 1) }; }
-    b.done = obj(o.done); b.wishDay = obj(o.wishDay); b.gave = obj(o.gave);
+    b.done = obj(o.done); b.wishDay = obj(o.wishDay); b.gave = obj(o.gave); if (typeof o.pd === 'string') b.pd = o.pd.slice(0, 10);
     if (b.complete && !b.items.rudolph && !('pet' in o)) { b.items.rudolph = 1; b.items.tree = b.items.tree || 1; b.pet = 'rudolph'; }   // 옛 배치(완주 선물이 루돌프·트리)로 받은 분은 그대로 둔다
     if (arr(o.coupons).some(c => c && c.k === 'deco')) b.items.fire = b.items.fire || 1;   // 옛 벽난로 쿠폰은 벽난로로 바꿔 준다
     if (typeof o.pet === 'string' && IT[o.pet] && IT[o.pet].kind === 'pet' && b.items[o.pet]) b.pet = o.pet;
@@ -585,8 +585,11 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     const score = s => (s && s.stamps || 0) * 1000 + Object.keys(s && s.items || {}).length * 10 + (s && s.coupons || []).length;
     let evDayOff = 0, evBusy = false, evPushT = 0, evFlushT = 0, evFlushing = false;
     const evDay = () => { const d = liveDay(); return d == null ? null : Math.max(0, Math.min(CFG.days.length - 1, d + evDayOff)); };
+    // 12-21 전 시험 기간에는 이벤트 날이 '첫날'에 멈춰 있어, 며칠 전에 연 상자 5번·산타 3판이 계속 오늘 것으로 세어졌다(2026-12-16 대표)
+    //   → 시험 기간에만 한국 날짜가 바뀌면 그날 몫(선물박스·금빛 상자·산타 가위바위보)을 다시 채운다. 12-21 부터는 원래대로 이벤트 날마다
+    const preFix = () => { if (liveDay() != null) return; const k = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (st.pd === k) return; st.pd = k; delete st.box[st.day]; delete st.santa[st.day]; save(); try { layBoxes(); } catch (e) { /* 화면 준비 전 */ } };
     const dayFix = () => { const d = evDay(); if (d == null || d === st.day) return; st.day = d; save(); layBoxes(); };
-    const evAdopt = (s, at) => { st = fix(s); st.at = at; evQuiet = true; save(); evQuiet = false; evSy.at = at; syKeep(); dayFix(); try { rvHold.clear(); layBoxes(); layTags(); dressMe(); applyHomeProps(); applyPet(); badge(); } catch (e) { /* 화면 준비 전 */ } };
+    const evAdopt = (s, at) => { st = fix(s); st.at = at; evQuiet = true; save(); evQuiet = false; evSy.at = at; syKeep(); dayFix(); preFix(); try { rvHold.clear(); layBoxes(); layTags(); dressMe(); applyHomeProps(); applyPet(); badge(); } catch (e) { /* 화면 준비 전 */ } };
     const evPush = async () => { clearTimeout(evPushT); if (evBusy) { evPushT = setTimeout(evPush, 3000); return; } evBusy = true;
       const at = st.at, body = JSON.parse(JSON.stringify(st)); delete body.wishes;   // 쪽지는 쪽지 표(xmas_wishes)에 따로 있음
       const r = await rpcW('xmas_ev_put', { p_st: body, p_at: at }); evBusy = false;
@@ -613,13 +616,13 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     document.addEventListener('visibilitychange', () => { if (document.hidden) bye(); else if (!evSeen) { evSeen = Date.now(); evLog('visit', { back: 1 }); evPull(); } });
     window.addEventListener('pagehide', bye);
     window.addEventListener('online', () => { evFlush(); if (st.at > evSy.at) evPush(); });
-    setInterval(dayFix, 60000);
+    setInterval(() => { dayFix(); preFix(); }, 60000);
     if (evQ.length) evFlushT = setTimeout(evFlush, 5000);
     // 뜨친 맺기: 서버가 기록한 날(12-21 부터 새로 맺은 뜨친, 상대가 받은 날)만 — 들어올 때 · 돌아올 때 · 2분마다 묻는다([이정표 #1-40])
     const evFriend = async () => { const ds = await rpcW('xmas_friend_days'); if (!Array.isArray(ds)) return; for (const dd of ds) if (dd >= 0 && dd <= st.day && !(st.byDay[dd] || { done: [] }).done.includes('friend')) friendOn(dd); };
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(evFriend, 3000); });
     setInterval(() => { if (!document.hidden) evFriend(); }, 120000);
-    dayFix(); evPull().then(evFriend);
+    dayFix(); preFix(); evPull().then(evFriend);
   }
 
   // ───────── 첫 입장 안내 창(2026-12-16 대표 "앱에 넣어" [이정표 #1-48] — 시안 resources/mockups/xmas_welcome_v1 A안)
