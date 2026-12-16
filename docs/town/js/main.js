@@ -645,7 +645,7 @@ function coverShot(hearts, C, no) { C = C || COVERS[coverPick()]; const p = play
   Object.assign(player.cur, { ll: P.ll, lr: P.lr, alx: P.alx, arx: P.arx, alz: P.alz, arz: P.arz }); player.legL.rotation.x = P.ll; player.legR.rotation.x = P.lr; player.armL.rotation.set(P.alx, 0, P.alz); player.armR.rotation.set(P.arx, 0, P.arz); player.head.rotation.z = P.hz;
   const cc = coverCut(cm, W_, H_); player.group.rotation.y = keep; player.head.rotation.z = hk; if (lab) player.label.visible = true;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W_; cv.height = H_;
-  const name = myName().slice(0, 12), d = new Date(), ISSUE = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][d.getMonth()] + ' ' + d.getFullYear() + (no ? ' · No.' + no : '');
+  const name = myName().slice(0, 24), d = new Date(), ISSUE = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][d.getMonth()] + ' ' + d.getFullYear() + (no ? ' · No.' + no : '');
   const T = (s, x, y, font, col, al) => { g.font = font; g.fillStyle = col || '#fff'; g.textAlign = al || 'left'; g.fillText(s, x, y); };
   const fit = (s, font, max) => { g.font = font; while (g.measureText(s).width > max && s.length > 4) s = s.slice(0, -2) + '…'; return s; };
   const sp = s => s.split('').join(' '), soft = on => { g.shadowColor = on ? 'rgba(0,0,0,.45)' : 'transparent'; g.shadowBlur = on ? 14 : 0; };
@@ -660,7 +660,7 @@ function coverShot(hearts, C, no) { C = C || COVERS[coverPick()]; const p = play
     const glowA = g.createRadialGradient(W_ / 2, dy + th * .45, 20, W_ / 2, dy + th * .45, th * .75); glowA.addColorStop(0, `rgba(${o.glow},.35)`); glowA.addColorStop(1, `rgba(${o.glow},0)`); g.fillStyle = glowA; g.fillRect(0, 0, W_, H_);
     soft(1); if (o.mf) { let fs = o.ms || 200; const F = sz => `${o.mst || ''} ${o.mw || 400} ${sz}px ${o.mf}`; g.font = F(fs); const mw = g.measureText('knitup').width; if (mw > W_ * .9) fs *= W_ * .9 / mw; T('knitup', W_ / 2, o.my || 198, F(fs), o.mc, 'center'); } else mast(W_ / 2, 198, 228, o.mc); soft(0);
     if (!o.mf) { g.save(); g.globalCompositeOperation = 'lighter'; mast(W_ / 2, 198, 228, 'rgba(255,220,160,.18)'); g.restore(); }
-    soft(1); T(sp(ISSUE), 50, 240, `600 14px ${SF}`, o.mc); soft(0);
+    { const h = /^#([0-9a-f]{6})$/i.exec(o.mc || ''), n = h ? parseInt(h[1], 16) : 0xffffff, dark = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 255000 < 0.45; soft(1); if (dark) { g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 8; T(sp(ISSUE), 50, 240, `600 14px ${SF}`, o.mc); } T(sp(ISSUE), 50, 240, `600 14px ${SF}`, o.mc); soft(0); }   // 제호가 어두운 색인 표지: 날짜 줄이 어두운 배경에 묻히지 않게 흰 빛 테
     if (bx1 > bx0) {
       g.save(); g.translate(0, (dy + th) * 2); g.scale(1, -1); g.globalAlpha = o.refl; g.drawImage(tc, bx0, by0, bx1 - bx0, by1 - by0, dx, dy, dw, th); g.restore();
       const fade = g.createLinearGradient(0, dy + th, 0, dy + th * 1.45); fade.addColorStop(0, 'rgba(10,8,12,0)'); fade.addColorStop(1, 'rgba(10,8,12,.85)'); g.fillStyle = fade; g.fillRect(0, dy + th, W_, H_);
@@ -675,7 +675,7 @@ function coverShot(hearts, C, no) { C = C || COVERS[coverPick()]; const p = play
   // 글: COVER STAR + 닉네임 · 입은 작품(상의 먼저) · 도안·실 · 그 작품의 완성작품 인증 글(없으면 그 줄을 비움 — 예시 문장을 넣지 않는다) · 앱 소개. 사는 동네·누적 기록은 넣지 않는다
   const it = Object.values(S.worn).map(id => id && I[id]).filter(Boolean), top = it.find(x => x.kind === 'top') || it[0], note = top && top.note ? String(top.note).replace(/\s+/g, ' ').trim() : '';
   const bt = g.createLinearGradient(0, H_ - 300, 0, H_); bt.addColorStop(0, 'rgba(8,6,10,0)'); bt.addColorStop(1, 'rgba(8,6,10,.82)'); g.fillStyle = bt; g.fillRect(0, H_ - 300, W_, 300);
-  soft(1); T('COVER STAR', 50, 330, `700 15px ${SF}`, o.ac); T(name, 50, 384, `800 50px ${KF}`, '#fff');
+  soft(1); T('COVER STAR', 50, 330, `700 15px ${SF}`, o.ac); { let fs = 50; g.font = `800 ${fs}px ${KF}`; const nw = g.measureText(name).width; if (nw > W_ - 100) fs = Math.max(26, Math.floor(fs * (W_ - 100) / nw)); T(fit(name, `800 ${fs}px ${KF}`, W_ - 100), 50, 384, `800 ${fs}px ${KF}`, '#fff'); }   // 긴 닉네임은 자르지 않고 글씨를 줄인다(2026-12-16 대표 사진 — 12글자에서 잘렸다)
   const up = note ? 0 : 36;   // 인증 글이 없으면 작품 이름·도안 줄을 그만큼 내려 빈 줄이 남지 않게
   if (top) { T(fit(top.name, `700 38px "Gowun Batang",${KF}`, W_ - 100), 50, H_ - 186 + up, `700 38px "Gowun Batang",${KF}`, '#F3E3C3'); const sub = [top.maker ? '도안 ' + top.maker : '', top.yarn || ''].filter(Boolean).join(' · '); if (sub) T(fit(sub, `600 18px ${KF}`, W_ - 100), 50, H_ - 150 + up, `600 18px ${KF}`, 'rgba(255,255,255,.82)'); }
   if (note) T(fit('“' + note + '”', `500 21px ${KF}`, W_ - 100), 50, H_ - 108, `500 21px ${KF}`, '#fff');
