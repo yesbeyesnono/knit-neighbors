@@ -44,7 +44,7 @@ function peer(m) {
   if (peers.size >= 90) return null;
   const h = parseInt(m.id, 36) || 0, name = clean(m.n, 12) || '이웃';
   const av = new Avatar({ skin: '#FBE3D0', hair: HAIR[h % HAIR.length], hairStyle: STYLE[(h >> 3) % STYLE.length], pants: PANTS[(h >> 6) % PANTS.length], shoes: '#F7F3EA', name, tag: 'real' });
-  P = { id: m.id, name, av, a: '', w: '', l: '', spin: 0, eT: 0, seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
+  P = { id: m.id, name, av, a: '', w: '', l: '', spin: 0, eT: 0, seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; av.group.userData.peer = P; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
   return P;
 }
 function recv(m) {
@@ -92,6 +92,7 @@ export const Net = {
   },
   chat(text) { if (tx) tx.send({ t: 'c', id: uid, n: o.me().n, text: String(text).slice(0, 120) }); },
   emote(e) { if (tx) tx.send({ t: 'e', id: uid, n: o.me().n, e }); },
+  who() { return rpc('town_who'); },   // 같은 마을에 지금 있는 사람(닉네임·단계·작품 수·내 뜨친 — schema 231). 눌렀을 때만 묻는다
   here(area) { return [...peers.values()].filter(P => P.a === area); },
   caps, get shard() { return shard; },
   rooms() { return rpc('town_rooms', { p_region: room }); },   // 마을 목록(번호 · 사람 수 · 내 뜨친 수)

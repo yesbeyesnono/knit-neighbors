@@ -165,7 +165,7 @@ addEventListener('keyup', e => { inp.keys[e.code] = false; });
 const ray = new THREE.Raycaster();
 function tap(cx, cy) {
   if (S.lock) return; ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), camera);
-  for (const h of ray.intersectObjects(pickables, true)) { let o = h.object; if (o.userData.cardItem) { if (!o.visible) continue; walk('look'); return openItem(o.userData.cardItem); } while (o) { if (o.userData.xtap) { if (o.userData.xtap()) return; break; } if (o.userData.npc) { const n = o.userData.npc; if (n.area !== 'in' && n.area !== S.area) break; return n.staff ? n.av.say('천천히 둘러보세요 :)') : openNpc(n); } if (o.userData.pick) return S.area === 'yarn' ? openGoods(o.userData.pick) : null; o = o.parent; } }
+  for (const h of ray.intersectObjects(pickables.concat([...Net.peers.values()].filter(P => P.av.group.visible).map(P => P.av.group)), true)) { let o = h.object; if (o.userData.cardItem) { if (!o.visible) continue; walk('look'); return openItem(o.userData.cardItem); } while (o) { if (o.userData.xtap) { if (o.userData.xtap()) return; break; } if (o.userData.peer) return openPeer(o.userData.peer); if (o.userData.npc) { const n = o.userData.npc; if (n.area !== 'in' && n.area !== S.area) break; return n.staff ? n.av.say('천천히 둘러보세요 :)') : openNpc(n); } if (o.userData.pick) return S.area === 'yarn' ? openGoods(o.userData.pick) : null; o = o.parent; } }
 }
 
 // ---------- 창 · 알림
@@ -209,7 +209,7 @@ const ACT = {
     sheet('', '', `<div class="sjp"><i>${hx([...String(x.n)][0] || '')}</i><b>${hx(x.n)}</b>${lv ? `<small>${lv}</small>` : ''}<div class="sjc"><span>완성작품 ${+x.w || 0}</span><span>뜨는 중 ${+x.k || 0}</span></div></div>`
       + (x.f ? '<p class="note sjh">내 뜨친이에요</p>' : appFn('requestFriend') ? `<button class="btn b big sjb" data-a="seatFr" data-v="${+v}">뜨친 신청</button>` : '')
       + (appFn('openProfile') ? `<button class="btn line big sjb" data-a="seatProf" data-v="${+v}">프로필 전체 보기</button>` : '')
-      + `<button class="btn big sjb" data-a="seatBack">‹ ${hx(P.s.tname || '탁자')}로 돌아가기</button>`); },
+      + (P.walk ? '<button class="btn big sjb" data-a="close">닫기</button>' : `<button class="btn big sjb" data-a="seatBack">‹ ${hx(P.s.tname || '탁자')}로 돌아가기</button>`)); },
   seatFr(v) { const P = S.peek, x = P && P.list[+v], f = appFn('requestFriend'); if (!x || !f) return; try { f(String(x.id)); } catch (e) { toast('뜨친 신청을 열지 못했어요'); } },
   seatProf(v) { const P = S.peek, x = P && P.list[+v], f = appFn('openProfile'); if (!x || !f) return; closeSheet(); try { f(String(x.id)); } catch (e) { toast('프로필을 열지 못했어요'); } },
   seatBack() { seatSheet(); },
@@ -339,6 +339,16 @@ async function seatPeek(s) {
   if (!sb || s.area === 'studio') return sit(s);   // 시안(앱 밖)·작가 자리는 그대로 바로 앉는다
   let list = []; try { const r = await sb.rpc('town_seat_peek', { p_seat: seatId(s) }); if (!r.error && Array.isArray(r.data)) list = r.data.filter(x => x && x.n).slice(0, 30); } catch (e) { /* 끊겨 있으면 빈 탁자처럼 */ }
   S.peek = { s, list }; seatSheet();
+}
+// 걸어 다니는 실제 이웃을 누르면 프로필 요약(2026-12-16 대표) — 탁자 창에서 이름을 눌렀을 때와 같은 창. 누구인지는 서버가 알려 준 '지금 이 마을에 있는 사람'에서 닉네임으로 찾는다(위치 신호에는 계정 번호가 없다)
+const peerKey = n => String(n == null ? '' : n).replace(/[<>&"'`]/g, '').slice(0, 12);
+async function openPeer(P) {
+  if (S.seat || S.auto) return; P.av.wave(); walk('look');
+  let l = null; try { l = await Net.who(); } catch (e) { /* 끊김 */ }
+  if (!Array.isArray(l)) { P.av.say('안녕하세요 🧶', 2.5); return; }   // 시안(앱 밖)에서는 인사만
+  const m = l.filter(x => x && x.n && peerKey(x.n) === P.name);
+  if (m.length !== 1) { toast(m.length ? '같은 이름의 이웃이 여럿이라 열지 못했어요' : '잠시 뒤 다시 눌러 주세요'); return; }
+  S.peek = { walk: true, s: { tname: '' }, list: m }; ACT.seatWho(0);
 }
 function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
   const rows = list.map((x, i) => `<div class="sjr" data-a="seatWho" data-v="${i}"><i>${hx([...String(x.n)][0] || '')}</i><div><b>${hx(x.n)}</b>${lvTx(x) ? `<small>${lvTx(x)}</small>` : ''}</div>${x.f ? '<em>내 뜨친</em>' : ''}<u>›</u></div>`).join('');
