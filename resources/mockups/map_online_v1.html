@@ -1,0 +1,80 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지도 — 지금 접속 중 표시 (시안)</title><meta name="claude:search" content="휴대폰 앱 지도 화면 시안. 동네 지도 위 이웃 핀에 지금 접속 중이면 녹색 점이 붙는 모습, 점 모양 두 가지 비교, 핀 카드 표시, 설정의 끄기 스위치를 세로로 보여 줌. 숲 녹색 앱 화면 모양."><style>
+html,body{margin:0;background:#E9E6DC}
+body{max-width:420px;margin:0 auto;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','NanumGothic',sans-serif;color:#22362A;letter-spacing:-.02em;padding:20px 16px 30px;box-sizing:border-box}
+h1{font-size:21px;margin:0 0 6px;line-height:1.35}.sub{color:#55604F;font-size:13px;margin-bottom:18px;line-height:1.55}
+.col{margin-bottom:26px}.cap{font-weight:800;font-size:16px;margin-bottom:3px}.desc{font-size:12.8px;color:#55604F;line-height:1.55;margin-bottom:9px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}.tag.q{background:#FFE9A8;color:#6B4A00}.tag.r{background:#DDE8D6;color:#22362A}
+.ph{border:5px solid #22362A;border-radius:26px;overflow:hidden;position:relative;background:#fff}
+.zmap{position:relative;height:440px;background:#F1EFE7;overflow:hidden}
+.zmap .rd{position:absolute;background:#fff;height:9px;border-radius:9px;transform-origin:left center}
+.zmap .pk{position:absolute;background:#DDE8D6;border-radius:40% 55% 45% 60%}
+.zmap .tx{position:absolute;font-size:12px;color:#9AA093;font-weight:700}
+.zp{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.zp .l{background:#3E6B48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-bottom:3px;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.zp .f{width:42px;height:42px;border-radius:50%;border:2.5px solid #3E6B48;display:grid;place-items:center;font-weight:800;font-size:16px;color:#22362A;box-shadow:0 2px 3px rgba(0,0,0,.25);position:relative;box-sizing:border-box}
+.zp .t{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #3E6B48;margin-top:-2px}
+.zp .h{position:absolute;right:-9px;top:-9px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid #3E6B48;display:grid;place-items:center;font-size:11px}
+.zp .on{position:absolute;right:-3px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#2DB84D;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.zp.me{z-index:8}.zp.me .l{background:#fff;color:#22362A;border:1.5px solid #3E6B48}.zp.me .f{background:#3E6B48;color:#fff}
+.zp.au .cr{background:#E2A91C;color:#3A2A00;font-size:9.5px;font-weight:800;border-radius:6px;padding:0 6px;margin-bottom:2px}.zp.au .l{background:#E2A91C;color:#3A2A00}.zp.au .f{border-color:#E2A91C;width:48px;height:48px}.zp.au .t{border-top-color:#E2A91C}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(34,54,42,.9);color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:8px 15px;white-space:nowrap;z-index:9}
+/* 확대 비교 */
+.cmp{display:flex;gap:10px}.cmp>div{flex:1;background:#fff;border-radius:16px;padding:14px 8px 12px;text-align:center;position:relative}
+.cmp .zp{position:relative;transform:none;left:auto;top:auto;display:inline-flex;margin:4px 0 8px}
+.cmp b{display:block;font-size:13.5px}.cmp small{display:block;font-size:11.5px;color:#55604F;line-height:1.5;margin-top:3px}
+.zp .l .dl{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5BE07A;margin-right:4px;vertical-align:0;box-shadow:0 0 0 1.5px #fff}
+/* 핀 카드 */
+.cardwrap{background:#F1EFE7;border-radius:20px;padding:16px 12px}
+.pcard{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:14px;display:flex;gap:12px;align-items:flex-start;position:relative}
+.pcard .av{width:48px;height:48px;border-radius:50%;background:#DCEBD8;display:grid;place-items:center;font-weight:800;font-size:18px;position:relative;flex:none}
+.pcard .av .on{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#2DB84D;border:2.5px solid #fff}
+.pcard .nm{font-weight:800;font-size:15px}.pcard .mu{color:#55604F;font-size:12.5px;line-height:1.55}
+.pcard .live{display:inline-flex;align-items:center;gap:5px;color:#1F8A3A;font-size:12px;font-weight:800;margin-left:6px}.pcard .live i{width:8px;height:8px;border-radius:50%;background:#2DB84D}
+.pcard .x{position:absolute;right:12px;top:10px;color:#9AA093;font-size:15px}
+.pcard .chips{margin-top:5px;display:flex;gap:4px}.pcard .chips span{background:#DDE8D6;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px}
+.lbl2{font-size:12px;color:#55604F;font-weight:700;margin:12px 2px 6px}
+/* 설정 */
+.set{background:#fff;border-radius:16px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #EEECE4;font-size:14.5px}.srow:last-child{border-bottom:0}
+.srow .tt{flex:1;line-height:1.45}.srow .tt small{display:block;color:#55604F;font-size:12px;margin-top:2px}
+.sw{width:46px;height:28px;border-radius:999px;background:#3E6B48;position:relative;flex:none}.sw::after{content:'';position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.sw.off{background:#CFCCC2}.sw.off::after{right:auto;left:3px}
+.srow.dim{opacity:.45}
+.box{background:#fff;border-radius:14px;padding:12px 14px;font-size:13.2px;line-height:1.75}
+.box li{margin-left:-6px}
+</style>
+<h1>지도 — '지금 접속 중' 표시</h1>
+<div class="sub">지금 앱을 열어 둔 이웃의 핀에 녹색 점을 찍어요. 한 화면 핀은 40개까지예요. 닉네임은 예시예요.</div>
+
+<div class="col"><div class="cap">① 지도에서</div><div class="desc">접속 중인 이웃만 얼굴 오른쪽 아래에 녹색 점이 붙어요. 손 든 표시(오른쪽 위)·작가 표시와 겹치지 않아요. 숫자나 '몇 분 전'은 쓰지 않아요.</div>
+ <div class="ph"><div class="zmap"><div class="pk" style="left:52%;top:18%;width:150px;height:120px"></div><div class="pk" style="left:4%;top:62%;width:90px;height:70px"></div><div class="rd" style="left:-5%;top:22%;width:120%;transform:rotate(14deg)"></div><div class="rd" style="left:-5%;top:70%;width:120%;transform:rotate(-9deg)"></div><div class="rd" style="left:38%;top:-4%;width:520px;transform:rotate(80deg)"></div><div class="tx" style="left:6%;top:33%">은평구</div><div class="tx" style="left:66%;top:90%">마포구</div><div class="zp" style="left:22%;top:20%"><div class="l">유미</div><div class="f" style="background:#F6E3C8">유<span class="on"></span></div><div class="t"></div></div><div class="zp" style="left:48%;top:24%"><div class="l">라온</div><div class="f" style="background:#DDE6F2">라</div><div class="t"></div></div><div class="zp" style="left:70%;top:30%"><div class="l">여누</div><div class="f" style="background:#E6DDF0">여<span class="on"></span></div><div class="t"></div></div><div class="zp" style="left:16%;top:47%"><div class="l">아라</div><div class="f" style="background:#FBEFC0">아</div><div class="t"></div></div><div class="zp" style="left:62%;top:52%"><div class="l">나무</div><div class="f" style="background:#DCEBD8">나<span class="h">👋</span><span class="on"></span></div><div class="t"></div></div><div class="zp" style="left:86%;top:58%"><div class="l">호두</div><div class="f" style="background:#E8F0E2">호</div><div class="t"></div></div><div class="zp" style="left:30%;top:70%"><div class="l">온유</div><div class="f" style="background:#E9EDE4">온<span class="on"></span></div><div class="t"></div></div><div class="zp" style="left:55%;top:78%"><div class="l">보리</div><div class="f" style="background:#F7DCDC">보</div><div class="t"></div></div><div class="zp" style="left:80%;top:80%"><div class="l">새봄</div><div class="f" style="background:#F7DCE6">새</div><div class="t"></div></div><div class="zp au" style="left:82%;top:13%"><div class="cr">작가</div><div class="l">올드랭</div><div class="f" style="background:#FBEFC0">올<span class="on"></span></div><div class="t"></div></div><div class="zp me" style="left:42%;top:50%"><div class="l">나</div><div class="f">나</div><div class="t"></div></div><div class="hint">확대하면 이웃이 더 보여요</div></div></div></div>
+
+<div class="col"><div class="cap">② 점 모양 — 둘 중 하나<span class="tag q">고를 것</span></div><div class="desc">크게 보면 이래요.</div>
+ <div class="cmp">
+  <div><div class="zp"><div class="l">나무</div><div class="f" style="background:#DCEBD8">나<span class="on"></span></div><div class="t"></div></div><b>A. 얼굴에 점</b><small>페이스북·카톡처럼 익숙해요<br>(권해요)</small></div>
+  <div><div class="zp"><div class="l"><span class="dl"></span>나무</div><div class="f" style="background:#DCEBD8">나</div><div class="t"></div></div><b>B. 이름표에 점</b><small>얼굴 사진을 가리지 않아요<br>대신 작게 보여요</small></div>
+ </div></div>
+
+<div class="col"><div class="cap">③ 핀을 눌렀을 때</div><div class="desc">이름 옆에 '지금 접속 중'. 접속 중이 아니면 아무것도 쓰지 않아요.</div>
+ <div class="cardwrap">
+  <div class="pcard"><div class="av">나<span class="on"></span></div><div style="flex:1;min-width:0"><div><span class="nm">나무</span><span class="live"><i></i>지금 접속 중</span></div><div class="mu">연남동 · 640m</div><div class="mu">대바늘 · 지금 뜨는 것: 목도리</div><div class="chips"><span>3단계</span></div></div><span class="x">✕</span></div>
+  <div class="lbl2">접속 중이 아닐 때</div>
+  <div class="pcard"><div class="av" style="background:#DDE6F2">라</div><div style="flex:1;min-width:0"><div><span class="nm">라온</span></div><div class="mu">연희동 · 1.2km</div><div class="mu">코바늘 · 지금 뜨는 것: 가방</div><div class="chips"><span>2단계</span></div></div><span class="x">✕</span></div>
+ </div></div>
+
+<div class="col"><div class="cap">④ 끄는 설정<span class="tag q">넣을지 정할 것</span></div><div class="desc">마이 › 설정, '뜨친 추천 받기' 아래 한 줄. 처음에는 켜져 있어요.</div>
+ <div class="set">
+  <div class="srow dim"><div class="tt">뜨친 추천 받기<small>하루 한 명, 가까운 뜨개 이웃을 소개해요</small></div><div class="sw"></div></div>
+  <div class="srow"><div class="tt">지금 접속 중 표시<small>끄면 이웃에게 내가 접속 중인지 보이지 않아요. 나도 다른 이웃의 접속 표시를 볼 수 없어요</small></div><div class="sw"></div></div>
+ </div>
+ <div class="lbl2">끈 모습</div>
+ <div class="set"><div class="srow"><div class="tt">지금 접속 중 표시<small>끄면 이웃에게 내가 접속 중인지 보이지 않아요. 나도 다른 이웃의 접속 표시를 볼 수 없어요</small></div><div class="sw off"></div></div></div>
+</div>
+
+<div class="col"><div class="cap">언제 켜지고 꺼지나</div>
+ <div class="box"><ul style="margin:0;padding-left:18px">
+  <li>앱을 열어 화면에 띄워 둔 동안만 '접속 중'이에요.</li>
+  <li>앱을 닫거나 내리면 1분 안에 점이 사라져요.</li>
+  <li>지도와 핀 카드에만 보여요. 채팅·프로필은 그대로예요.</li>
+  <li>테스트 계정은 실제 회원에게 접속 표시가 보이지 않아요.</li>
+ </ul></div></div>
