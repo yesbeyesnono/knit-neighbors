@@ -6,7 +6,7 @@
 <title>knitup town — 뜨개 마을 (시안)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&family=Cinzel+Decorative:wght@700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@1,500&family=Bodoni+Moda:wght@800&family=Anton&family=Shrikhand&family=Abril+Fatface&family=Italiana&family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+
 <script>if(new URLSearchParams(location.search).get("app"))document.documentElement.classList.add("inapp")</script>
 <style>.inapp #coin{right:64px}</style>
 <script>window.__z=1;(function(){function f(){window.__z=Math.min(1,innerWidth/390);document.documentElement.style.setProperty("--z",window.__z)}f();addEventListener("resize",f)})()</script>
@@ -172,6 +172,15 @@ body.xmas #reg{display:none!important}
 <div id="web"></div>
 <div id="fade"></div><div id="toast"></div>
 <div id="load"><div><div class="yb"></div><h1 class="j">knitup <span>town</span></h1><p>뜨개 이웃들이 모여 사는 마을</p><div class="link"><i></i>knitup 계정 · 인증 작품이 그대로 이어져요</div><br><button class="btn p big j" id="bStart" disabled>마을 짓는 중…</button></div></div>
-<script type="module" src="js/main.js"></script>
+<script>
+/* 올릴 때마다 바로 새 파일이 뜨게(2026-12-16 대표): 웹에서는 배포 시각을 물어 js 주소에 ?v= 를 붙인다(브라우저가 옛 파일을 10분쯤 기억하던 것). 앱에 든 파일·시험 서버에서는 그대로 */
+(function(){var F=['avatar','cam','data','knit','main','net','wear','world','xmas','xmas_fx'];
+function go(v){var im={three:'./vendor/three.module.min.js'};if(v)F.forEach(function(f){im['./js/'+f+'.js']='./js/'+f+'.js?v='+v});
+var s=document.createElement('script');s.type='importmap';s.textContent=JSON.stringify({imports:im});document.head.appendChild(s);
+var m=document.createElement('script');m.type='module';m.src='js/main.js'+(v?'?v='+v:'');document.body.appendChild(m)}
+if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.)/.test(location.hostname))return go('');
+var done=0,one=function(v){if(!done){done=1;go(v)}};setTimeout(function(){one('')},4000);
+fetch('js/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){one(String(Date.parse(r.headers.get('last-modified')||'')||''))}).catch(function(){one('')})})()
+</script>
 </body>
 </html>
