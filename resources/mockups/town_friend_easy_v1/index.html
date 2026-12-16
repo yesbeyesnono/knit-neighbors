@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마을에서 뜨친 쉽게 맺기 — 시안 v1</title>
+<style>
+:root{--g:#3E6B48;--gd:#22362A;--gl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--y:#F6E7A6}
+*{box-sizing:border-box}body{margin:0;background:#E9E6DC;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:var(--gd)}
+.wrap{width:420px;margin:0 auto;padding:18px 0 40px}
+h1{font-size:19px;margin:0 18px 4px}.lead{margin:0 18px 18px;font-size:13px;color:var(--mut);line-height:1.6}
+.opt{margin:0 0 26px}.opt h2{font-size:16px;margin:0 18px 4px}.opt h2 em{font-style:normal;background:var(--g);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;margin-right:6px}
+.opt h2 u{text-decoration:none;background:var(--y);border-radius:8px;padding:2px 8px;font-size:11.5px;margin-left:6px}
+.opt p{margin:0 18px 10px;font-size:13px;line-height:1.6;color:var(--mut)}
+.ph{position:relative;width:384px;height:560px;margin:0 auto;border-radius:26px;overflow:hidden;background:url(bg.jpg) center 62%/420px auto;box-shadow:0 6px 18px rgba(34,54,42,.18)}
+.dim{position:absolute;inset:0;background:rgba(34,54,42,.28)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px 16px}
+.av{width:60px;height:60px;border-radius:50%;background:var(--gl);display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--g);margin:0 auto 6px}
+.nm{text-align:center;font-weight:800;font-size:16px}.lv{text-align:center;font-size:12px;color:var(--mut);margin-top:2px}
+.ch{display:flex;gap:6px;justify-content:center;margin:8px 0 12px}.ch span{background:#fff;border-radius:12px;padding:4px 10px;font-size:12px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px 0;font:800 15px inherit;margin-top:8px;box-shadow:0 3px 0 rgba(34,54,42,.12)}
+.b{background:var(--y);color:var(--gd)}.p{background:var(--g);color:#fff}.l{background:#fff;color:var(--gd)}.done{background:var(--gl);color:var(--g)}
+.hint{text-align:center;font-size:12px;color:var(--mut);margin-top:8px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px}.row i{width:38px;height:38px;border-radius:50%;background:var(--gl);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--g);flex:none}
+.row b{font-size:14px}.row small{display:block;font-size:11.5px;color:var(--mut)}.row div{flex:1}.row button{border:0;border-radius:12px;padding:9px 12px;font:800 13px inherit;background:var(--y)}.row button.s{background:var(--gl);color:var(--g)}
+.t{font-weight:800;font-size:16px;text-align:center}.s2{text-align:center;font-size:12.5px;color:var(--mut);margin:3px 0 6px}
+.pill{position:absolute;left:14px;right:14px;bottom:86px;background:#fff;border-radius:18px;padding:11px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 16px rgba(34,54,42,.22)}
+.pill i{width:36px;height:36px;border-radius:50%;background:var(--gl);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--g);flex:none}.pill div{flex:1;font-size:13px;line-height:1.4}.pill b{display:block;font-size:14px}.pill button{border:0;border-radius:12px;padding:10px 12px;font:800 13px inherit;background:var(--y)}
+.note{margin:10px 18px 0;background:#fff;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut)}
+.sum{margin:0 18px;background:var(--gd);color:#fff;border-radius:16px;padding:14px;font-size:13px;line-height:1.7}.sum b{color:var(--y)}
+</style>
+<div class="wrap">
+<h1>마을에서 뜨친 쉽게 맺기</h1>
+<p class="lead">시안 v1 · 기능은 최소로. 세 가지 방법 가운데 골라 주세요(여러 개 골라도 돼요). 화면의 이웃 이름은 꾸민 예시예요.</p>
+
+<div class="opt"><h2><em>A</em>이웃을 누르면 한 번에 신청<u>추천</u></h2>
+<p>이웃을 누르면 뜨는 창에서 [뜨친 신청]을 누르면 <b>인사말을 적는 단계 없이 바로</b> 보내요. 인사말은 "뜨개 마을에서 만났어요 🧶"로 정해 둬요.</p>
+<div class="ph"><div class="dim"></div><div class="sheet"><div class="av">솜</div><div class="nm">솜사탕뜨개</div><div class="lv">대바늘 3단계</div><div class="ch"><span>완성작품 7</span><span>뜨는 중 2</span></div>
+<button class="btn b">뜨친 신청</button><button class="btn l">프로필 전체 보기</button><div class="hint">누르면 바로 신청이 가요 · 보낸 뒤에는 [신청을 보냈어요]로 바뀌어요</div></div></div>
+<div class="note">지금: [뜨친 신청] → 앱의 신청 창(한 줄 메시지 적기) → [보내기], 세 번 눌러야 해요. A안은 한 번.</div></div>
+
+<div class="opt"><h2><em>B</em>함께 뜬 뒤에 권하기<u>추천</u></h2>
+<p>탁자에서 함께 뜨다 일어나면, 방금 함께 뜬 이웃을 보여 주고 그 자리에서 신청해요. 함께 뜬 직후가 뜨친이 되기 가장 쉬운 때예요.</p>
+<div class="ph"><div class="dim"></div><div class="sheet"><div class="t">함께 떠서 즐거웠어요</div><div class="s2">방금 별빛 탁자에서 함께 뜬 이웃이에요</div>
+<div class="row"><i>솜</i><div><b>솜사탕뜨개</b><small>대바늘 3단계 · 12분 함께 떴어요</small></div><button>뜨친 신청</button></div>
+<div class="row"><i>모</i><div><b>모헤어구름</b><small>코바늘 2단계 · 8분 함께 떴어요</small></div><button class="s">보냈어요</button></div>
+<button class="btn l">닫기</button><div class="hint">이미 뜨친인 이웃은 이 목록에 나오지 않아요</div></div></div></div>
+
+<div class="opt"><h2><em>C</em>서로 인사하면 권하기</h2>
+<p>가까이에서 내가 [인사]를 누르고 그 이웃도 [인사]로 답하면, 아래에 한 줄이 잠깐(8초) 떠요. 누르지 않으면 그냥 사라져요.</p>
+<div class="ph"><div class="pill"><i>솜</i><div><b>솜사탕뜨개 님과 인사했어요</b>뜨친이 되어 볼까요?</div><button>뜨친 신청</button></div></div>
+<div class="note">가장 자연스럽지만 두 사람이 모두 인사해야 떠서, 실제로는 가장 드물게 보여요. A·B를 먼저 넣고 써 본 뒤에 넣는 것을 권해요.</div></div>
+
+<div class="sum"><b>공통</b><br>· 신청을 받은 분에게는 지금처럼 푸시 "뜨친 신청 · 닉네임"이 가요.<br>· 같은 분에게 다시 보내기·차단·테스트 계정 벽은 지금 규칙 그대로예요.<br>· 꾸민 이웃(자동으로 돌아다니는 캐릭터)에게는 나오지 않아요.<br>· 성탄 이벤트의 '뜨친 맺기' 미션과 그대로 이어져요.</div>
+</div>
