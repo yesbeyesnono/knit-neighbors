@@ -23,7 +23,7 @@ def phone(inner, cap):
 def pop(body, dots=None, btns=''):
     d = ''
     if dots is not None:
-        d = '<div class="dots">' + ''.join(f'<i class="{"on" if i == dots else ""}"></i>' for i in range(3)) + '</div>'
+        d = '<div class="dots">' + ''.join(f'<i class="{"on" if i == dots else ""}"></i>' for i in range(4)) + '</div>'
     return f'<div class="pop">{body}{d}<div class="btns">{btns}</div></div>'
 
 TOP = '<div class="tag">산타 마을에 오신 걸 환영해요</div>'
@@ -31,9 +31,19 @@ A1 = pop(TOP + '<h3>미션을 하면 스탬프를 받아요</h3><p>12월 21일�
          '<p class="tip">뜨친 맺기는 마을 밖에서 맺어도 돼요.</p>', 0, '<button class="ghost">건너뛰기</button><button class="go">다음</button>')
 A2 = pop(TOP + '<h3>스탬프로 선물 받기</h3><p>3개부터 추첨, 5개를 다 모으면 모두에게 할인이에요. 1월 4일 지기 채팅으로 알려 드려요.</p><div class="vis">' + PRIZE + '</div>',
          1, '<button class="ghost">이전</button><button class="go">다음</button>')
-A3 = pop(TOP + '<h3>여기서 온라인 함뜨도 해요</h3><p>천막 탁자에 앉으면 같은 자리 이웃과 <b>카메라로 함께 떠요</b>. 혼자면 뜨친을 불러도 돼요.</p><div class="vis">' + HAMTTEU + '</div>'
+# 내가 뜬 옷(#13 입힌 옷 자동 생성 — 인증 승인된 옷·모자·목도리·가방)
+SW = 'M14 18l10-6h16l10 6 6 14-8 3v22H16V35l-8-3z'
+PHOTO = g['S']('<rect x="4" y="6" width="56" height="52" rx="6" fill="#fff" stroke="#C9B8B0" stroke-width="2.5"/><path d="' + SW + '" transform="translate(6 4) scale(.82)" fill="#C8362B"/><path d="M18 26h28M18 33h28M18 40h28" stroke="#F6D58A" stroke-width="2" transform="translate(0 2)"/><circle cx="50" cy="14" r="5" fill="#E9B93B"/><path d="M47 14l2 2 4-4" stroke="#fff" stroke-width="2"/>')
+AVA = g['S']('<circle cx="32" cy="14" r="9" fill="#F4D3B8"/><path d="M23 12c1-7 17-7 18 0" fill="#5A3A2A"/><path d="M18 26l8-4h12l8 4 4 12-6 2v18H20V40l-6-2z" fill="#C8362B"/><path d="M22 34h20M22 40h20M22 46h20" stroke="#F6D58A" stroke-width="2"/><path d="M24 58v4M40 58v4" stroke="#22362A" stroke-width="4"/>')
+CLOSET = g['S']('<rect x="10" y="6" width="44" height="54" rx="4" fill="#8A5A3A"/><rect x="14" y="10" width="17" height="46" rx="2" fill="#A97452"/><rect x="33" y="10" width="17" height="46" rx="2" fill="#A97452"/><circle cx="29" cy="34" r="2" fill="#F6D58A"/><circle cx="35" cy="34" r="2" fill="#F6D58A"/>')
+def svgchip(svg, t, big=False): return f'<div class="ch{" big" if big else ""}"><u>{svg}</u><small>{t}</small></div>'
+WEARV = '<div class="flow">' + svgchip(PHOTO, '완성작품 인증', True) + '<div class="arw">→</div>' + svgchip(CLOSET, '마을 옷장에 쏙') + '<div class="arw">→</div>' + svgchip(AVA, '입고 산책', True) + '</div>'
+A3 = pop(TOP + '<h3>내가 뜬 옷을 입고 다녀요</h3><p>인증한 <b>옷·모자·목도리·가방</b>이 마을 옷장에 저절로 들어와요. 내 캐릭터가 입고 마을을 걸어요.</p><div class="vis">' + WEARV + '</div>'
+         '<p class="tip">사진을 보고 만든 옷이라 똑같지는 않아도, 내 작품 색과 무늬가 살아 있어요. 인증한 작품이 없으면 기본 니트를 입어요.</p>',
+         2, '<button class="ghost">이전</button><button class="go">다음</button>')
+A4 = pop(TOP + '<h3>여기서 온라인 함뜨도 해요</h3><p>천막 탁자에 앉으면 같은 자리 이웃과 <b>카메라로 함께 떠요</b>. 혼자면 뜨친을 불러도 돼요.</p><div class="vis">' + HAMTTEU + '</div>'
          '<p class="tip">함께 10분 뜨면 그날 미션 하나 완료예요. 카메라·마이크는 직접 켜야 켜져요.</p>',
-         2, '<button class="ghost">자세히 보기</button><button class="go">마을 둘러보기</button>')
+         3, '<button class="ghost">자세히 보기</button><button class="go">마을 둘러보기</button>')
 
 B = pop(TOP + '<h3>여기서 할 수 있는 두 가지</h3>'
         '<div class="two"><div class="r"><u>' + ic('gift') + '</u><div><b>미션하고 선물 받기</b><span>12월 21~25일, 하루 미션 하나에 스탬프 1개. 3개부터 선물 추첨이에요.</span></div></div>'
@@ -63,10 +73,11 @@ figure{{margin:0 0 18px}}figcaption{{text-align:center;font-size:12.5px;color:#5
 </style></head><body><main>
 <div class="hd0"><h1>산타 마을 · 첫 입장 안내 창</h1><p>2026-12-15 · 시안 v2(12-16) · 마을에 처음 들어온 분께 "여기서 무엇을 하는 곳인지"를 한 번 알려 드리는 창이에요. 그림과 문구는 이벤트 안내 탭(#1-27)과 미션 목록(#1-45)·선물(#1-46)에 맞췄어요. 뒤 화면은 앱 마을 광장(밤)이에요.</p></div>
 
-<h2>A안 · 세 장을 넘기며 보기 (v2 — 완주 선물을 레벨업쿠션 할인으로, #1-49)</h2><p>미션 → 선물 → 온라인 함뜨 순서로 한 장씩. 옆으로 밀거나 [다음]으로 넘겨요.</p>
+<h2>A안 · 네 장을 넘기며 보기 (v2 — 완주 선물을 레벨업쿠션 할인으로, #1-49)</h2><p>미션 → 선물 → 내가 뜬 옷 → 온라인 함뜨 순서로 한 장씩. 옆으로 밀거나 [다음]으로 넘겨요.</p>
 {phone(A1, 'A-1 · 미션 하나 = 스탬프 1개')}
 {phone(A2, 'A-2 · 스탬프로 선물')}
-{phone(A3, 'A-3 · 온라인 함뜨')}
+{phone(A3, 'A-3 · 내가 뜬 옷 입고 다니기')}
+{phone(A4, 'A-4 · 온라인 함뜨')}
 
 <div class="cmp"><h3>이렇게 떠요</h3><ul>
 <li>마을에 처음 들어올 때 한 번만 떠요(그 계정 기준). 닫은 뒤에는 옆의 [이벤트] 버튼 › 안내 탭에서 다시 볼 수 있어요.</li>
