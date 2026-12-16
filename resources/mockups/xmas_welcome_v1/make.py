@@ -14,7 +14,7 @@ MISSION = ('<div class="row5">' + chip('note', '트리에 칭찬쪽지') + chip(
 PRIZE = ('<div class="pz"><div>' + stamps(5) + '<b>대바늘 세트</b><small>추첨 2명</small></div><div>' + stamps(4) + '<b>레벨업 쿠션</b><small>추첨 3명</small></div>'
          '<div>' + stamps(3) + '<b>실 구매 5천원 이용권</b><small>추첨 10명</small></div></div>'
          '<p class="all">' + stamps(5) + ' 다 모으면 모두에게 <b>레벨업쿠션 1만원 할인</b></p>'
-         '<p class="cu">78,900원 → <b>68,900원</b> · 1월 4일 발표 때 할인 링크를 보내 드려요 · 발표일부터 1주일 동안 쓸 수 있어요</p>')
+         '<p class="cu">1월 4일 발표 때 할인 링크를 보내 드려요 · 발표일부터 1주일 동안 쓸 수 있어요</p>')
 HAMTTEU = ('<div class="flow">' + chip('knit', '탁자·카페에 앉기', True) + '<div class="arw">→</div>' + chip('friend', '이웃과 카메라로') + chip('chat', '글로 이야기') + '</div>')
 
 def phone(inner, cap):
