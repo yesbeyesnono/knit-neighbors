@@ -290,7 +290,7 @@ function pubRedo() { const p = S.pub; if (p) { S.pub = null; try { p.pc.close();
 // 마이크 지킴이(2026-12-16 대표: 화면은 되는데 소리가 상대에게 안 감 — 서버 기록으로는 소리 줄이 한 번도 나가지 않았다).
 // 마이크를 켠 뒤 소리가 실제로 나가는지 세어 보고, 안 나가면 ① 연결을 새로 만들고 ② 마이크를 다시 잡는다
 let micFix = 0, micTok = 0;
-async function micSent(pub) { try { let n = 0, ok = false; (await pub.pc.getStats()).forEach(r => { if (r.type === 'outbound-rtp' && (r.kind === 'audio' || r.mediaType === 'audio')) { ok = true; n += r.packetsSent || 0; } }); return ok ? n : -1; } catch (e) { return -1; } }
+async function micSent(pub) { try { let n = 0, ok = false; (await pub.pc.getStats()).forEach(r => { if (r.type === 'outbound-rtp' && (r.kind === 'audio' || r.mediaType === 'audio')) { ok = true; n += r.packetsSent || 0; } }); return ok ? n : 0; } catch (e) { return -1; } }   // 소리 줄 기록이 아예 없으면 0(안 나감)으로 본다
 async function micWatch(pub) {
   const k = ++micTok, live = () => k === micTok && S.pub === pub && pub.ready && !!local.mic && !!room;
   await linked(pub.pc); if (!live()) return; const a = await micSent(pub); await new Promise(r => setTimeout(r, 2500)); if (!live()) return; const b = await micSent(pub);
