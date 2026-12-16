@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지도 핀 40 → 60개 (시안)</title><style>
+html,body{margin:0;background:#E9E6DC}
+body{max-width:420px;margin:0 auto;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','NanumGothic','Noto Sans CJK KR',sans-serif;color:#22362A;letter-spacing:-.02em;padding:20px 16px 30px;box-sizing:border-box}
+h1{font-size:21px;margin:0 0 6px;line-height:1.35}.sub{color:#55604F;font-size:13px;margin-bottom:18px;line-height:1.55}
+.col{margin-bottom:26px}.cap{font-weight:800;font-size:16px;margin-bottom:3px}.desc{font-size:12.8px;color:#55604F;line-height:1.55;margin-bottom:9px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}.tag.q{background:#FFE9A8;color:#6B4A00}.tag.r{background:#DDE8D6;color:#22362A}
+.ph{border:5px solid #22362A;border-radius:26px;overflow:hidden;position:relative;background:#fff}
+.zmap{position:relative;height:600px;background:#F1EFE7;overflow:hidden}
+.zmap .rd{position:absolute;background:#fff;height:9px;border-radius:9px;transform-origin:left center}
+.zmap .pk{position:absolute;background:#DDE8D6;border-radius:40% 55% 45% 60%}
+.zp{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.zp .l{background:#3E6B48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-bottom:3px;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.zp .f{width:42px;height:42px;border-radius:50%;border:2.5px solid #3E6B48;display:grid;place-items:center;font-weight:800;font-size:16px;color:#22362A;box-shadow:0 2px 3px rgba(0,0,0,.25);box-sizing:border-box}
+.zp .t{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #3E6B48;margin-top:-2px}
+.zp.me{z-index:900!important}.zp.me .l{background:#fff;color:#22362A;border:1.5px solid #3E6B48}.zp.me .f{background:#3E6B48;color:#fff}
+.zp.au .l{background:#E2A91C;color:#3A2A00}.zp.au .f{border-color:#E2A91C;width:48px;height:48px}.zp.au .t{border-top-color:#E2A91C}
+.zp.mt .f{display:none}.zp.mt .l{background:#FFE27A;color:#3A2A00;border-radius:10px;padding:5px 9px;font-size:12px;line-height:1.25;text-align:center;font-weight:800}.zp.mt .t{border-top-color:#FFE27A}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(34,54,42,.9);color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:8px 15px;white-space:nowrap;z-index:999}
+.cnt{position:absolute;left:10px;top:10px;background:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800;z-index:999;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.note{background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6}
+</style>
+<h1>지도 핀 — 적용안(중간)</h1><div class="sub">같은 동네(이웃 200명 · 모임 2 · 가게·작가 5)를 같은 화면 크기로 그린 예시예요. 왼쪽 위 숫자는 실제로 그려진 핀 수(시안에만 있는 표시).</div>
+<div class="col"><div class="cap">① 지금 <span class="tag r">한도 40개</span></div><div class="desc">핀끼리 겹치지 않게 띄우는 규칙 때문에, 휴대폰 한 화면에는 한도 40개가 다 차지 않고 20~30개쯤 보여요.</div><div class="ph"><div class="zmap" id="m1"></div></div></div>
+<div class="col"><div class="cap">② 적용안 · 중간 <span class="tag q">간격 60 → 46</span></div><div class="desc">한도는 40개 그대로, 핀끼리 조금 더 붙게 해서 40개 가까이 보여요.</div><div class="ph"><div class="zmap" id="m3"></div></div></div>
+<div class="note"><b>달라지지 않는 것</b><br>순위(모임 → 가게·작가 → 손 든 이웃 → 내 뜨친 → …) · 확대하면 다음 순위가 나타남 · '나'는 늘 보임 · 서버에서 받는 수(200명)</div>
+<script>
+let seed=20261216; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, gs=()=>{let s=0;for(let i=0;i<4;i++)s+=rnd();return (s-2)/1.0;};
+const W=378,H=600, NAMES='솜사탕 코바늘곰 털실이 뜨개냥 니트봄 실타래 한코두코 모헤어 포근이 메리노 꽈배기 겉뜨기 안뜨기 방울이 담요 조끼 바늘이 양말 목도리 가디건'.split(' ');
+const C=[[190,300,95],[90,140,60],[300,470,70],[310,150,55]]; const cand=[];
+for(let i=0;i<200;i++){ const c=C[i%7<4?0:(i%3)+1]; let x=c[0]+gs()*c[2], y=c[1]+gs()*c[2]*1.3; if(i%2===0){x=rnd()*W;y=rnd()*H;} cand.push({x,y,pri:i<8?3:i<20?4:i<70?5:i<95?6:7,ord:i,n:NAMES[i%NAMES.length]+(i>19?(i%7):'')}); }
+[[150,210],[280,380]].forEach((p,i)=>cand.push({x:p[0],y:p[1],pri:1,ord:i,mt:1})); [[70,330],[250,250],[330,300],[120,480],[220,90]].forEach((p,i)=>cand.push({x:p[0],y:p[1],pri:2,ord:i,au:1,n:['실가게','공방','작가','뜨개방','털실점'][i]}));
+const me={x:195,y:330};
+function draw(id,MAX,GAP){ const el=document.getElementById(id); let h='';
+  for(const [x,y,w,a] of [[-20,120,460,8],[-20,400,460,-6],[120,-20,640,82],[290,-20,640,96],[-20,520,460,3]]) h+=`<div class="rd" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${a}deg)"></div>`;
+  h+='<div class="pk" style="left:20px;top:210px;width:90px;height:70px"></div><div class="pk" style="left:250px;top:520px;width:120px;height:60px"></div>';
+  const inV=cand.filter(c=>c.x>-10&&c.x<W+10&&c.y>20&&c.y<H+10).sort((a,b)=>(a.pri-b.pri)||(a.ord-b.ord)), near=(a,b,g)=>Math.hypot(b.x-a.x,(b.y-a.y)*.75)<g, pk=[];
+  for(const c of inV){ if(pk.length>=MAX) break; if(c.pri>=3&&near(me,c,GAP)) continue; if(pk.some(q=>near(q,c,(q.mt||c.mt)?GAP+8:GAP))) continue; pk.push(c); }
+  for(const c of pk){ const z=Math.round(c.y)+(c.pri<3?300:0); h+= c.mt?`<div class="zp mt" style="left:${c.x}px;top:${c.y}px;z-index:${z}"><span class="l">모임<br>12월 19일</span><i class="t"></i></div>` : `<div class="zp ${c.au?'au':''}" style="left:${c.x}px;top:${c.y}px;z-index:${z}"><span class="l">${c.n}</span><span class="f" style="background:${['#F6E3D2','#E3EDF6','#F3E6F2','#E8F1DD','#FBEFC9'][c.ord%5]}">${c.n[0]}</span><i class="t"></i></div>`; }
+  h+=`<div class="zp me" style="left:${me.x}px;top:${me.y}px"><span class="l">나</span><span class="f">나</span><i class="t"></i></div><div class="hint">확대하면 이웃이 더 보여요</div><div class="cnt">핀 ${pk.length}개</div>`; el.innerHTML=h; return pk.length; }
+window.__n=[draw('m1',40,60),draw('m3',40,46)];
+</script>

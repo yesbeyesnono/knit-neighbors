@@ -2547,7 +2547,7 @@ function pinFar(a, b){ const k=Math.cos(a.lat*Math.PI/180)||1; return Math.hypot
 // 지도 핀(2026-12-02 대표 확정 시안 map_limit_v2 · 2026-12-15 대표: 20 → 40명 [이정표 #15]): 원으로 벌리지 않는다. 한 화면에 40개까지, 겹치는 자리는 순위 높은 핀만 — 확대하면 다음 순위가 나타난다.
 // 순위: 1 모임 · 2 가게·작가 · 3 손 든 이웃 · 4 내 뜨친 · 5 요즘 활동 많은 이웃 · 6 새로 가입 · 7 나머지 · 8 오래 미접속(서버 nearby_profiles_v2 의 pri, schema 180)
 // 지도를 움직여도 받아 둔 목록(5분 · 2.5km 안)에서 골라 그리기만 한다 — 서버를 다시 부르지 않는다
-const PIN_MAX=40, PIN_GAP=60;
+const PIN_MAX=40, PIN_GAP=46;   // 간격 60 → 46(2026-12-16 대표 확정 시안 map_pins_60_v1 '중간') — 60 일 때는 휴대폰 한 화면에 20~30개만 들어가 한도 40이 차지 않았다
 function pinHash(id){ let h=2166136261; const t=String(id); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 async function fetchPins(){
   const c = MapAdapter.center(), seq=++pinSeq, fresh=pinFresh; pinFresh=false;
