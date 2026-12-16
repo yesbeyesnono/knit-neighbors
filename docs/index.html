@@ -700,6 +700,7 @@ body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-eve
 .cmore{display:block;margin:0 0 6px 62px;border:0;background:none;font:inherit;font-size:.78rem;font-weight:700;color:var(--color-primary);padding:2px 0;cursor:pointer}
 .opbadge{font-size:.62rem;font-weight:700;background:var(--color-primary-dark);color:#fff;border-radius:999px;padding:0 6px;line-height:1.6}
 .lnk{color:var(--color-primary);text-decoration:underline;text-underline-offset:2px;cursor:pointer;word-break:break-all}
+.bub.me .lnk{color:#fff;text-decoration-color:rgba(255,255,255,.7)}
 #replyBar{flex:none;background:var(--color-surface)}#replyTo{display:flex;justify-content:space-between;align-items:center;background:var(--chip);color:var(--chip-ink,var(--color-primary-dark));font-size:.8rem;font-weight:700;padding:6px 14px}#replyTo button{border:0;background:none;font:inherit;color:inherit;padding:0 4px;cursor:pointer}
 #replyPv{display:flex;align-items:center;gap:8px;padding:8px 14px 0}#replyPv img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}#replyPv button{border:0;background:none;font:inherit;color:var(--color-text-muted);font-size:.8rem;cursor:pointer}
 /* 채팅 목록 정리(schema 106): 왼쪽으로 밀면 [보관][나가기] · 맨 아래 '보관한 대화' · 되돌리기 띠 */
@@ -4180,7 +4181,7 @@ function nameOf(uid){ const m=roomInfo?.room_members.find(m=>m.profile_id===uid)
 function appendMsg(m){
   if(m.card?.type==='invite' && m.body && !supMode){ const s=document.createElement('div'); s.className='sday inv'; s.textContent=m.body; $('#msgs').appendChild(s); return; }   /* 초대 안내 줄(schema 217) */
   const mine=m.sender_id===me.id; const el=document.createElement('div'); el.className='bub'+(mine?' me':''); if(m.id!=null) el.dataset.mid=m.id;
-  let body = m.body?(supMode?supText(m.body,!mine):esc(m.body)):''; if(m.place) body += `<div>${ico('location')} ${esc(m.place.name)}${m.place.address?`<div class="muted">${esc(m.place.address)}</div>`:''}</div>`; if(m.photo_url){ body+=`<img class="chatph" alt="" onclick="openPhoto(this.src)">`; if(!m.body) el.classList.add('ph'); }
+  let body = m.body?(supMode?supText(m.body,!mine):linkify(esc(m.body),'채팅에서 받은 링크')):'';   /* 채팅 글 속 주소도 눌러서 열기(확인 창 뒤) [이정표 #9-5] */ if(m.place) body += `<div>${ico('location')} ${esc(m.place.name)}${m.place.address?`<div class="muted">${esc(m.place.address)}</div>`:''}</div>`; if(m.photo_url){ body+=`<img class="chatph" alt="" onclick="openPhoto(this.src)">`; if(!m.body) el.classList.add('ph'); }
   if(m.card?.type==='supporters') body += `<div class="card-btns"><button onclick="joinSupporters()">시작하기</button><button class="o" onclick="openSupporterIntro()">자세히 보기</button></div>`; else if(m.card?.type==='supporters_full') body += `<div class="card-btns"><button onclick="joinWaitlist()">2기 알림 신청</button></div>`; else if(m.card?.type==='guide' && GUIDE_URL.test(m.card.url||'')) body += `<div class="card-btns"><button data-u="${esc(m.card.url)}" onclick="guideCard(this)">${esc(m.card.label||'안내 보기')}</button></div>`; else if(m.card?.type==='go' && SUP_GO.includes(m.card.view)) body += `<div class="card-btns"><button data-v="${esc(m.card.view)}" data-id="${esc(m.card.id||'')}" onclick="supGo(this)">${esc(m.card.label||'바로 가기')}</button></div>`;   /* 지기 AI 답의 바로 가기 버튼(1.0.16~) */
   if(m.card?.type==='tseat' && /^[0-9a-f-]{36}$/.test(m.card.id||'')){   // [이정표 #1-39] 마을 탁자 초대 카드(schema 227) — 옛 앱·마을이 없는 웹에서는 글 한 줄로 보임
     const wh=String(m.card.where||''), k=wh.indexOf(' '), t1=k>0?wh.slice(0,k):'뜨개 마을', t2=k>0?wh.slice(k+1):wh, old=Date.now()-new Date(m.created_at).getTime()>3*3600e3;
@@ -4612,7 +4613,7 @@ async function loadMentionNames(rows){
 }
 // 본문의 @닉네임을 링크로. 닉네임이 바뀌었으면 현재 닉네임으로 바꿔 보여줌(저장된 id 기준)
 // 글 속 주소(http/https)는 초록 글자로 — 누르면 '외부 사이트로 이동해요' 확인 시트(openExt)를 거친다. 앱이 바로 열지 않는다
-function linkify(html){ return html.replace(/(^|[\s(>])(https?:\/\/[^\s<]{4,300})/g, (m,pre,u)=>{ const tail=(u.match(/(&amp;|&quot;|&#39;|[.,!?)\]}:;])+$/)||[''])[0]; const url=tail?u.slice(0,-tail.length):u; if(url.length<10) return m; const show=url.replace(/^https?:\/\//,''); return `${pre}<span class="lnk" data-u="${url}" onclick="event.stopPropagation();openExt(this.dataset.u,'회원이 올린 링크')">${show.length>46?show.slice(0,44)+'…':show}</span>${tail}`; }); }
+function linkify(html, what){ return html.replace(/(^|[\s(>])(https?:\/\/[^\s<]{4,300})/g, (m,pre,u)=>{ const tail=(u.match(/(&amp;|&quot;|&#39;|[.,!?)\]}:;])+$/)||[''])[0]; const url=tail?u.slice(0,-tail.length):u; if(url.length<10) return m; const show=url.replace(/^https?:\/\//,''); return `${pre}<span class="lnk" data-u="${url}" onclick="event.stopPropagation();openExt(this.dataset.u,'${what||'회원이 올린 링크'}')">${show.length>46?show.slice(0,44)+'…':show}</span>${tail}`; }); }
 function bodyHtml(p){ return linkify(bodyHtml0(p)); }
 function bodyHtml0(p){
   let html = esc(p.body||'');
