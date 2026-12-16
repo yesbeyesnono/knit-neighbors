@@ -18,9 +18,9 @@ export const CFG = {
   greetNear: 5, greetSec: 90,   // 인사 나누기: 5m 안 이웃에게 손을 흔들고 90초 안에 한마디
   slots: Array.from({ length: 24 }, (_, h) => [h, 0]), slotMin: 10, pushBefore: 10,     // 지정시간: 이벤트 기간 매 정각부터 10분씩(2026-12-14 대표 [이정표 #1-25] "언제까지 기다리게 할 수 없으니까" · [이정표 #1-35] "출현이 5분 인것은 너무 짧다. 10분으로 늘리자." — 하루 2번·30분으로 되돌리지 말 것). 산타·눈·트리 불빛·금빛 선물박스 모두 이 10분. 휴대폰 알림은 보내지 않고 마을 안 띠로만(soonMin 분 전)
   soonMin: 2,
-  stampNeed: 5, boxTries: 5, boxWins: 2, santaTries: 3,        // 선물박스는 하루 5번 열고 그중 2번 당첨(2026-12-14 대표 [이정표 #1-14]) · 산타 게임은 하루 3번 중 1번(기획안)
-  boxOnMap: 8,            // 마을에 놓이는 선물박스 수(날마다 자리가 바뀜)
-  newItemRate: 0.7,       // 당첨됐을 때 아직 없는 아이템이 나올 확률
+  stampNeed: 5, boxTries: 7, boxWins: 3, santaTries: 3,        // 선물박스는 하루 7번 열고 그중 3번 당첨(2026-12-16 대표 — 다섯 가지가 이틀째에 모이게: 하루에는 못 끝나고 다음 날 다시 와야 함. 그 전 5번·2번 [이정표 #1-14]) · 산타 게임은 하루 3번 중 1번(기획안)
+  boxOnMap: 11,           // 마을에 놓이는 선물박스 수(날마다 자리가 바뀜 · 2026-12-16 대표 '박스 갯수를 늘리고' 8 → 11)
+  newItemRate: 1,         // 당첨되면 아직 없는 아이템부터(2026-12-16 대표 — 이틀이면 다섯 가지가 꼭 모이게. 다 모은 뒤에는 아무거나 → 뜨친에게 선물)
   knitSec: 600,           // 함뜨 미션: 자리에 앉아 10분(2026-12-14 대표 [이정표 #1-18])
   demoKnitSec: 20,        // 시안에서 확인할 때는 20초
   wishMax: 40, shotRadius: 10, shotAfter: 600, demoShotAfter: 25, demoSlotSec: 120, // 트리 앞 사진 값은 쓰지 않음(아래 [이정표 #1-24])
@@ -49,7 +49,7 @@ const MISSIONS = [
 ];
 const COUPON = { knit30: ['함뜨 30분 연장', '온라인 함뜨 하루 30분에 30분을 더해요'], cushion: ['레벨업쿠션 1만원 할인', '12월 25일 밤 12시 발표 때 지기 채팅으로 할인 링크를 보내 드려요'] };   // 완주 선물(2026-12-16 대표 [이정표 #1-49]) — 가격은 적지 않는다. knit30 은 옛 시험 기록용   // 벽난로 쿠폰은 없앰 — 벽난로는 산타 게임의 집 꾸미기로([이정표 #1-26])
 const DAYS_KO = { main: '12.21(월)~25(금)', makeup: '12.26(토)~28(월)', knit: '~12.31(목)' };
-const PRIZES = [['스탬프 5개 (완주)', '추첨 2명', '대바늘 세트'], ['스탬프 4개부터', '추첨 3명', '레벨업 쿠션'], ['스탬프 3개부터', '추첨 10명', '실 구매 5천원 이용권'], ['완주한 분 모두', '전원', '레벨업쿠션 1만원 할인']];
+const PRIZES = [['완주한 분 중', '추첨 2명', '대바늘 세트'], ['완주한 분 중', '추첨 3명', '레벨업 쿠션'], ['완주한 분 중', '추첨 10명', '실 구매 5천원 이용권'], ['완주한 분 모두', '전원', '레벨업쿠션 1만원 할인']];
 const WISHES = [['솜사탕', '첫 스웨터를 끝까지 뜬 나, 정말 장해'], ['모과', '풀고 또 풀어도 포기 안 한 나 칭찬해'], ['보리차', '올해 뜨친을 사귄 용기에 박수'], ['달무리', '아픈 손목 달래 가며 여기까지 왔어'], ['콩떡', '문어발 하나를 드디어 끝냈다, 잘했어'], ['도토리', '엄마 목도리 선물한 나, 기특해'], ['유자', '코 빠뜨려도 웃어넘긴 나 멋져'], ['호두', '바쁜 중에도 매일 몇 단씩 뜬 나'], ['단풍', '처음 배운 꽈배기, 해냈다'], ['모카', '서랍 속 실을 세 볼이나 썼어, 대단해'], ['하루', '도안 없이 모자 하나 완성한 나'], ['여름', '서툴러도 올해 뜨개를 시작한 나 칭찬해'], ['구름', '올 한 해 손이 참 부지런했어, 수고했어']];
 const esc = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
@@ -65,8 +65,9 @@ export function initXmas(C) {
   const fix = raw => { const b = blank(), o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), arr = v => (Array.isArray(v) ? v : []);
     b.day = int(o.day, 0, CFG.days.length - 1); b.complete = !!o.complete;
     for (const [k, v] of Object.entries(obj(o.items))) if (IT[k] && int(v, 0, 99) > 0) b.items[k] = int(v, 0, 99);
-    for (const [k, v] of Object.entries(obj(o.byDay))) { const d = obj(v); b.byDay[k] = { got: int(d.got, 0, CFG.makeupPerDay), done: arr(d.done).filter(i => MISSIONS.some(m => m[0] === i)) }; }
-    b.stamps = Math.min(CFG.stampNeed, Object.values(b.byDay).reduce((a, d) => a + d.got, 0)); if (b.stamps < CFG.stampNeed) b.complete = false;
+    for (const [k, v] of Object.entries(obj(o.byDay))) { const d = obj(v); b.byDay[k] = { got: int(d.got, 0, CFG.stampNeed), done: arr(d.done).filter(i => MISSIONS.some(m => m[0] === i)) }; }
+    { const seen = new Set(); for (const k of Object.keys(b.byDay).sort((x, y) => x - y)) { const d = b.byDay[k]; let g = 0; for (const i of d.done) if (!seen.has(i)) { seen.add(i); g++; } d.got = g; } b.stamps = Math.min(CFG.stampNeed, seen.size); }   // 스탬프 = 한 번이라도 해 본 미션 가짓수(옛 '하루 하나' 기록도 이 기준으로 다시 셈)
+    if (b.stamps < CFG.stampNeed) b.complete = false;
     for (const [k, v] of Object.entries(obj(o.box))) { const d = obj(v); b.box[k] = { n: int(d.n, 0, CFG.boxTries), win: [...new Set((Array.isArray(d.win) ? d.win : [d.win]).map(v => int(v, 0, CFG.boxTries - 1)))].slice(0, CFG.boxWins), opened: arr(d.opened).map(Number).filter(Number.isFinite).slice(0, CFG.boxTries), sp: !!d.sp }; }
     for (const [k, v] of Object.entries(obj(o.santa))) { const d = obj(v); b.santa[k] = { n: int(d.n, 0, CFG.santaTries), win: int(d.win, 0, CFG.santaTries - 1) }; }
     b.done = obj(o.done); b.wishDay = obj(o.wishDay); b.gave = obj(o.gave); if (typeof o.pd === 'string') b.pd = o.pd.slice(0, 10);
@@ -184,14 +185,14 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
   const badge = () => { document.getElementById('evN').textContent = st.stamps || ''; panel(); };
   // ───────── 오늘의 미션(왼쪽 위 칸 — '오늘의 산책' 자리) : 하나만 해도 오늘 스탬프 1개
   const mis = document.createElement('div'); mis.id = 'xmis'; document.getElementById('walk').after(mis); let misFold = false, misKey = '';
-  const EASY = ['wish', 'runway', 'knit', 'friend', 'collect'];
-  function panel() { const ph = phase(), d = today(), need = CFG.stampNeed, fin = st.stamps >= need, cap = capOf(ph), left = !fin && ph !== 'end' && d.got < cap;
+  const EASY = ['wish', 'runway', 'knit', 'friend', 'collect'], ever = id => Object.values(st.byDay).some(x => x && x.done && x.done.includes(id));   // ever = 이 미션 스탬프를 이미 받았는지(어느 날이든)
+  function panel() { const ph = phase(), d = today(), need = CFG.stampNeed, fin = st.stamps >= need, left = !fin && ph !== 'end';
     document.body.classList.toggle('xmison', city && ph !== 'end');
-    const list = ph === 'knit' ? ['knit'] : EASY, done = list.filter(id => d.done.includes(id)), todo = list.filter(id => !d.done.includes(id)), rows = ph === 'knit' ? ['knit'] : EASY;   // 미션이 다섯 개뿐이라 펼치면 모두 보여 줌(2026-12-14 대표 [이정표 #1-22] — '모두 보기' 줄은 뺌)
+    const list = ph === 'knit' ? ['knit'] : EASY, done = list.filter(ever), todo = list.filter(id => !ever(id)), rows = ph === 'knit' ? ['knit'] : EASY;   // 미션이 다섯 개뿐이라 펼치면 모두 보여 줌(2026-12-14 대표 [이정표 #1-22] — '모두 보기' 줄은 뺌)
     const key = [st.day, st.stamps, d.got, d.done.join(), ph].join('|'); if (key !== misKey) { if (misKey && !left) misFold = true; misKey = key; }   // 오늘 스탬프를 받으면 한 줄로 접힌다
-    const head = fin ? '스탬프 완주!' : left ? (ph === 'knit' ? '함뜨로 스탬프 받기' : '하나만 해도 스탬프 1개') : '';   // '오늘 스탬프 완료!' 줄은 뺌(2026-12-14 대표 [이정표 #1-22])
+    const head = fin ? '스탬프 완주!' : left ? '다섯 가지를 모두 하면 완주' : '';   // '오늘 스탬프 완료!' 줄은 뺌(2026-12-14 대표 [이정표 #1-22])
     mis.className = (misFold ? 'fold ' : '') + (left ? '' : 'done');
-    mis.innerHTML = `<h4 class="j" data-m="fold">스탬프 미션<span>${[0, 1, 2, 3, 4].slice(0, need).map(i => `<i class="${i < st.stamps ? 'ok' : ''}"></i>`).join('')}</span></h4>${head ? `<p>${head}</p>` : ''}<ul>${rows.map(id => { const m = MISSIONS.find(x => x[0] === id); return `<li class="${d.done.includes(id) ? 'ok' : ''}" data-m="${id}"><i></i>${m[1]}</li>`; }).join('')}</ul>`; }
+    mis.innerHTML = `<h4 class="j" data-m="fold">스탬프 미션<span>${[0, 1, 2, 3, 4].slice(0, need).map(i => `<i class="${i < st.stamps ? 'ok' : ''}"></i>`).join('')}</span></h4>${head ? `<p>${head}</p>` : ''}<ul>${rows.map(id => { const m = MISSIONS.find(x => x[0] === id); return `<li class="${ever(id) ? 'ok' : ''}" data-m="${id}"><i></i>${m[1]}</li>`; }).join('')}</ul>`; }
   mis.addEventListener('click', e => { const el = e.target.closest('[data-m]'); if (!el) return; const k = el.dataset.m; if (k === 'fold') { misFold = !misFold; mis.classList.toggle('fold', misFold); } else if (k === 'all') open('stamp'); else if (k === 'collect') open('item');   // 아이템 다 모으기는 누를 때마다 아이템 창을 연다(2026-12-14 대표 [이정표 #1-15] — 무엇을 받을 수 있는지 보이게)
     else { const m = MISSIONS.find(x => x[0] === k); toast(`${m[1]} · ${m[2].replace(/[\[\]]/g, '')}`); } });
 
@@ -205,18 +206,18 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     const ph = phase(); if (ph === 'end') return;   // 끝난 뒤에는 세지 않는다
     const mi = MISSIONS.find(m => m[0] === id); if (!mi) return;   // 없는 미션(뺀 것)은 세지 않는다
     if (id === 'friend' && !srvOk) return;   // 뜨친 맺기는 서버 기록(xmas_friend_days)으로만 — 꾸민 이웃의 자동 수락으로는 세지 않는다([이정표 #1-40])
-    const d = today(), first = !d.done.includes(id), name = mi[1];
+    const d = today(), first = !d.done.includes(id), had = ever(id), name = mi[1];
     st.m.mission[id] = (st.m.mission[id] || 0) + 1; st.done[id] = (st.done[id] || 0) + 1; if (first) d.done.push(id); evLog('mission', { id, first: first ? 1 : 0 });
-    if (st.stamps < CFG.stampNeed && d.got < capOf(ph, id)) { d.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id }); save(); badge(); burst(player.group.position, 10); FX.confetti(st.stamps >= CFG.stampNeed ? 140 : 70); amb.spark(player.group.position.x, player.group.position.y + 1.6, player.group.position.z, 40, ['#FFE27A', '#FFFFFF', '#FF8A7A'], 3.2, 1.1, 1.5, 1.5); banner(`스탬프 ${st.stamps}개째 · ${name}`, 4);
+    if (st.stamps < CFG.stampNeed && !had) { d.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id }); save(); badge(); burst(player.group.position, 10); FX.confetti(st.stamps >= CFG.stampNeed ? 140 : 70); amb.spark(player.group.position.x, player.group.position.y + 1.6, player.group.position.z, 40, ['#FFE27A', '#FFFFFF', '#FF8A7A'], 3.2, 1.1, 1.5, 1.5); banner(`스탬프 ${st.stamps}개째 · ${name}`, 4);
       if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
-    else { save(); if (first && st.stamps < CFG.stampNeed) toast(ph === 'knit' ? `${name} 완료 · 지금은 온라인 함뜨만 스탬프가 돼요` : `${name} 완료 · 오늘 스탬프는 다 받았어요, 내일 또 만나요`); }
+    else { save(); if (first && st.stamps < CFG.stampNeed) toast(`${name} · 이 미션 스탬프는 이미 받았어요, 다른 미션을 해 보세요`); }
   }
   // 서버가 '그날 새 뜨친이 맺어졌다'고 알려 준 날을 인정 — 오늘이면 보통 미션처럼, 지난날(마을에 없을 때 상대가 받은 날)이면 그날 칸에
   function friendOn(dd) { if (dd === st.day) { hit('friend', 1); return; }
     const ph = phaseAt(dd); if (ph === 'end' || dd > st.day) return;
     const b = st.byDay[dd] = st.byDay[dd] || { got: 0, done: [] }; if (b.done.includes('friend')) return;
-    b.done.push('friend'); st.m.mission.friend = (st.m.mission.friend || 0) + 1; st.done.friend = (st.done.friend || 0) + 1; evLog('mission', { id: 'friend', first: 1, day: dd });
-    if (st.stamps < CFG.stampNeed && b.got < capOf(ph, 'friend')) { b.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id: 'friend' }); banner(`스탬프 ${st.stamps}개째 · 뜨친 맺기`, 4); if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
+    const had = ever('friend'); b.done.push('friend'); st.m.mission.friend = (st.m.mission.friend || 0) + 1; st.done.friend = (st.done.friend || 0) + 1; evLog('mission', { id: 'friend', first: 1, day: dd });
+    if (st.stamps < CFG.stampNeed && !had) { b.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id: 'friend' }); banner(`스탬프 ${st.stamps}개째 · 뜨친 맺기`, 4); if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
     save(); badge(); }
   function complete() { st.complete = true; evLog('complete', {}); grantCoupon('cushion', '완주 선물'); save();   // 완주 선물은 레벨업쿠션 1만원 할인 1장뿐(2026-12-16 대표 [이정표 #1-49] — 그 전 함뜨 30분 연장 쿠폰 [이정표 #1-26]. 할인 링크는 1월 4일 대표가 지기 채팅으로 보냄)
     sheet('축하합니다!', '미션 5개를 모두 완료했어요', `${stampRow(false)}<div class="xrew"><div class="ic">${FX.ICON2.gift}</div></div><p class="note" style="font-size:14.5px;text-align:center;color:#22362A;line-height:1.6">미션 5개를 모두 완료했어요.<br><b>레벨업쿠션 1만원 할인 쿠폰</b>은<br><b>12월 25일 밤 12시 발표 때 지기 채팅으로</b> 보내 드려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`); /* 확정 시안 xmas_coupon_v1 ②(2026-12-16 대표) */ burst(player.group.position, 16); FX.confetti(160); const pp = player.group.position; amb.firework(pp.x, pp.y + 5, pp.z); amb.after(0.5, () => amb.firework(pp.x + 2, pp.y + 6.5, pp.z - 1)); }
@@ -344,7 +345,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     for (const k of rvHold) { if (!rvHere(k)) continue; if (k === 'garland' || k === 'bulbs') { const w = H.door.getWorldPosition(new THREE.Vector3()); if (Math.hypot(p.x - w.x, p.z - w.z) > 14) continue; } rvStart(k, () => toast({ garland: '가랜드가 내 집 문 앞에 달렸어요', bulbs: '줄 전구가 내 집 문 앞에 달렸어요', fire: '내 집에 벽난로가 놓였어요', tree: '내 집에 미니 트리가 놓였어요' }[k])); return; } }
 
   // ───────── 선물박스
-  const boxWinPick = () => { const a = [...Array(CFG.boxTries).keys()]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, CFG.boxWins); };   // 오늘 당첨될 차례(5번 중 2번)
+  const boxWinPick = () => { const a = [...Array(CFG.boxTries).keys()]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, CFG.boxWins); };   // 오늘 당첨될 차례(7번 중 3번)
   const boxDay = () => (st.box[st.day] = st.box[st.day] || { n: 0, win: boxWinPick(), opened: [], sp: false });
   function openBox(b) { const d = boxDay(); if (d.n >= CFG.boxTries) return toast(`오늘은 선물박스를 ${CFG.boxTries}번 다 열었어요 · 내일 또 만나요`);
     const win = d.win.includes(d.n); d.n++; d.opened.push(b.i); b.open = true; b.opening = { t: 0, win }; st.m.boxOpen++;
@@ -370,13 +371,13 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
       cd = (no, t, line, vis, more = '') => `<div class="cd"><div class="hd"><em>${no}</em><b>${t}</b></div><div class="vis">${vis}</div><p>${line}</p>${more}</div>`, tip = t => `<p class="tip">${t}</p>`;
     return '<div class="xi">' + [
       cd(1, '언제 하나요', '<b>12월 21일(월)부터 25일(금)까지</b> 닷새 동안이에요.', `<div class="tl one"><div class="bar m"><b>12.21(월) ~ 25(금)</b><small>이벤트 기간</small></div></div><div class="tl2"><span>${ic('gift')}12월 25일 밤 12시 · 트리 앞에서 당첨 발표</span></div>`),
-      cd(2, '미션 하나 = 스탬프 1개', '다섯 가지 중 <b>아무거나 하나</b>만 해도 그날 스탬프를 받아요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div><div class="arrow">↓</div><div class="cen">${sts(3)}</div>`, tip('뜨친 맺기는 마을 밖에서 맺어도 돼요. 12월 21일부터 새로 맺은 뜨친만 쳐요.')),
-      cd(3, '마을 곳곳의 선물박스', `하루 <b>${CFG.boxTries}번</b> 열 수 있고 그중 <b>${CFG.boxWins}번</b> 입는 아이템이 나와요. 다섯 가지를 다 모으면 미션 하나 완료!`, `<div class="flow">${ch('box', '선물박스', 1)}${arw}<div class="row5 sm">${NORMAL.map(i => ch(i.id, i.name)).join('')}</div></div>`, tip('같은 아이템이 또 나오면 뜨친에게 선물할 수 있어요.')),
+      cd(2, '미션 하나 = 스탬프 1개', '미션은 다섯 가지예요. <b>하나씩 모두</b> 하면 스탬프 5개 완주! 하루에 여러 개 해도 돼요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div><div class="arrow">↓</div><div class="cen">${sts(5)}</div>`, tip('같은 미션을 또 해도 스탬프는 한 번만 찍혀요. 뜨친 맺기는 마을 밖에서 맺어도 되고, 12월 21일부터 새로 맺은 뜨친만 쳐요.')),
+      cd(3, '마을 곳곳의 선물박스', `하루 <b>${CFG.boxTries}번</b> 열 수 있고 그중 <b>${CFG.boxWins}번</b> 입는 아이템이 나와요. 다섯 가지를 다 모으면 미션 하나 완료!`, `<div class="flow">${ch('box', '선물박스', 1)}${arw}<div class="row5 sm">${NORMAL.map(i => ch(i.id, i.name)).join('')}</div></div>`, tip('아직 없는 것부터 나와서 이틀이면 다섯 가지가 모여요. 다 모은 뒤에 또 나오면 뜨친에게 선물할 수 있어요.')),
       cd(4, `크리스마스 타임 · 매 정각 ${CFG.slotMin}분`, `정각이 되면 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. <b>산타</b>가 광장을 돌아다니고 <b>금빛 선물박스</b>가 나타나요.`, `<div class="flow">${ch('clock', '매 정각', 1)}${arw}${ch('snow', '눈 · 트리 불빛')}${ch('santa', '산타')}${ch('gold', '금빛 선물박스')}</div>`, tip(`마을에 있으면 정각 ${CFG.soonMin}분 전에 화면 위에 알려 드려요. 휴대폰 알림은 가지 않아요.`)),
       cd(5, '산타와 가위바위보', `산타에게 다가가 가위바위보! <b>이기면 내 집 꾸미기</b>를 하나씩 받아요. 하루 ${CFG.santaTries}판.`, `<div class="flow">${ch('santa', '산타', 1)}<div class="rps">✊ ✌️ ✋</div>${arw}${DECO.map(i => ch(i.id, i.name)).join('')}</div>`, tip('아직 없는 것부터 나와요. 가랜드·줄 전구는 내 집 문 앞에, 벽난로·미니 트리는 집 안에 놓여요.')),
       cd(6, '금빛 선물박스를 열면', '하루 한 번, <b>함께 다니는 친구</b>가 나와요. 금빛 상자를 열면 아기 양이 나올지도!', `<div class="flow">${ch('gold', '금빛 선물박스', 1)}${arw}${PETS.map(i => pt(i.id)).join('')}</div>`, tip('아직 못 만난 친구부터 나와요. 한 번에 한 마리만 데리고 다니고, 아이템 창에서 바꿀 수 있어요.')),
       cd(7, '스탬프 5개 완주 선물', '5개를 다 모으면 모두에게 <b>레벨업쿠션 1만원 할인</b>을 드려요.', `<div class="flow"><div class="cen">${sts(5)}</div>${arw}${ch('gift', '레벨업쿠션<br>할인', 1)}</div>`, tip(`${CFG.announce} 발표 때 지기 채팅으로 할인 링크를 보내 드려요. 그 링크에서 구매하시면 1만원 할인된 가격으로 사실 수 있어요(${CFG.couponUntil}까지).`)),
-      cd(8, '경품 추첨', `<b>${CFG.announce}</b>, 큰 트리 앞에서 산타가 발표해요. 스탬프 <b>3개부터</b> 추첨 대상이에요.`, `<div class="pz">${PRIZES.slice(0, 3).map((p, k) => `<div>${sts(5 - k).replace(/<i class="st"><\/i>/g, '')}<b>${p[2]}</b><small>${k ? (5 - k) + '개부터 · ' : '5개 · '}${p[1].replace('추첨 ', '')}</small></div>`).join('')}</div>`, tip('많이 모을수록 큰 선물에 먼저 추첨돼요. 한 분이 경품 하나만 받아요.')),
+      cd(8, '경품 추첨', `<b>스탬프 5개를 모두 모은 분</b> 중에서 추첨해요. <b>${CFG.announce}</b>, 큰 트리 앞에서 산타가 발표해요.`, `<div class="pz">${PRIZES.slice(0, 3).map(p => `<div>${sts(5)}<b>${p[2]}</b><small>${p[1].replace('추첨 ', '')}</small></div>`).join('')}</div>`, tip('한 분이 경품 하나만 받아요. 완주한 분이 적으면 있는 만큼만 뽑아요.')),
       cd(9, '당첨 발표', '당첨자는 <b>닉네임으로</b> 발표되고, 당첨된 분께는 지기 채팅으로 안내를 보내 드려요.', `<div class="flow">${ch('santa', '트리 앞 발표', 1)}${arw}${ch('chat', '지기 채팅', 1)}</div>`, tip('그때 못 본 분은 이벤트 창의 [당첨 발표 보기]로 다시 볼 수 있어요.'))
     ].join('') + '</div>'; }
   const RPS = ['가위', '바위', '보'], RE = ['✌️', '✊', '🖐️'], vs = (me, sa, win) => `<div class="xvs"><div class="${win ? 'win' : ''}"><span>${RE[me]}<small>나</small></span></div><b>VS</b><div class="${win ? '' : 'win'}"><span>${RE[sa]}<small>산타</small></span></div></div>`, santaDay = () => (st.santa[st.day] = st.santa[st.day] || { n: 0, win: Math.floor(Math.random() * CFG.santaTries) });
@@ -401,7 +402,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
   //   추첨은 서버가 12-25 밤 12시에 한 번(xmas_draw_run). 앱은 결과(닉네임만)를 받아 큰 트리 앞에서 산타가 부르는 장면으로 보여 준다 — 이용권 → 쿠션 → 대바늘 순서
   //   그때 마을에 있던 분은 1분 안에 저절로, 못 본 분은 다음에 들어올 때 한 번 + 이벤트 창 [당첨 발표 보기]로 언제든 다시. 테스터에게는 실제 추첨 전까지 리허설 결과가 보인다
   let draw = null, drawOn = false, drawTm = [];
-  const DRAWK = 'xmasDrawSeen_v1', DNEED = { needle: '스탬프 5개', cushion: '스탬프 4개부터', voucher: '스탬프 3개부터' };
+  const DRAWK = 'xmasDrawSeen_v1', DNEED = { needle: '완주한 분 중', cushion: '완주한 분 중', voucher: '완주한 분 중' };
   const dwrap = document.createElement('div'); dwrap.id = 'xdraw'; document.body.appendChild(dwrap);
   const drawKey = () => (draw && draw.test ? 't' : 'r') + (draw && draw.tiers || []).map(t => t.names.join('|')).join('/').length;
   const drawSeen = () => { try { return localStorage.getItem(DRAWK) === drawKey(); } catch (e) { return false; } };
@@ -434,9 +435,9 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     if (tab === 'stamp') {
       body = `${draw && draw.done ? '<button class="btn p big" style="width:100%;margin-bottom:10px" data-a="x" data-v="draw">당첨 발표 보기</button>' : ''}${stampRow(stampNew)}<div class="xbar"><b style="width:${st.stamps / CFG.stampNeed * 100}%"></b></div>`; stampNew = false;
       body += st.complete ? `<div class="xgift ok"><u>🎉</u><div><b>완주했어요!</b><small>레벨업쿠션 1만원 할인 쿠폰 · ${draw && draw.done ? '지기 채팅으로 보내 드려요' : CFG.announce + ' 발표 때 지기 채팅으로 보내 드려요'}</small></div></div>` : `<div class="xgift"><u>🎁</u><div><b>5개를 모으면 레벨업쿠션 1만원 할인</b><small>${CFG.announce} 발표 때 지기 채팅으로 보내 드려요</small></div></div>`; body += `
-<p class="note" style="margin:0 2px 10px;font-size:13px">${ph === 'end' ? (draw && draw.done ? '이벤트가 끝났어요 · 위의 <b>[당첨 발표 보기]</b>로 발표를 다시 볼 수 있어요' : `이벤트가 끝났어요 · 당첨 발표는 <b>${CFG.announce}</b>, 큰 트리 앞에서 산타가 해요`) : st.complete ? `미션을 모두 마쳤어요 · 추첨 발표는 <b>${CFG.announce}</b>, 큰 트리 앞에서!` : `미션을 <b>하나</b> 하면 스탬프 한 개 — 오늘 ${d.got ? '받았어요' : '아직이에요'}`}</p>`
-        + MISSIONS.map(([id, name, how]) => { const ok = d.done.includes(id), off = ph === 'end' || (ph === 'knit' && id !== 'knit'); return `<div class="xm ${ok ? 'ok' : ''}" style="${off ? 'opacity:.45' : ''}"><i>${ok ? '✓' : ''}</i><div><b>${name}</b><small>${how}${id === 'collect' ? ` · ${NORMAL.filter(i => st.items[i.id]).length}/${NORMAL.length}` : ''}</small></div>${id === 'collect' ? '<button class="btn b" data-a="x" data-v="tab:item">아이템 보기</button>' : ''}</div>`; }).join('')
-        + `<p class="note">스탬프 3개부터 경품 추첨 대상이에요. 자세한 것은 [안내]에서.</p>`; }
+<p class="note" style="margin:0 2px 10px;font-size:13px">${ph === 'end' ? (draw && draw.done ? '이벤트가 끝났어요 · 위의 <b>[당첨 발표 보기]</b>로 발표를 다시 볼 수 있어요' : `이벤트가 끝났어요 · 당첨 발표는 <b>${CFG.announce}</b>, 큰 트리 앞에서 산타가 해요`) : st.complete ? `미션을 모두 마쳤어요 · 추첨 발표는 <b>${CFG.announce}</b>, 큰 트리 앞에서!` : `미션 하나에 스탬프 한 개 — <b>다섯 가지를 모두</b> 하면 완주예요`}</p>`
+        + MISSIONS.map(([id, name, how]) => { const ok = ever(id), off = ph === 'end' || (ph === 'knit' && id !== 'knit'); return `<div class="xm ${ok ? 'ok' : ''}" style="${off ? 'opacity:.45' : ''}"><i>${ok ? '✓' : ''}</i><div><b>${name}</b><small>${how}${id === 'collect' ? ` · ${NORMAL.filter(i => st.items[i.id]).length}/${NORMAL.length}` : ''}</small></div>${id === 'collect' ? '<button class="btn b" data-a="x" data-v="tab:item">아이템 보기</button>' : ''}</div>`; }).join('')
+        + `<p class="note">하루에 여러 개 해도 돼요. 스탬프 5개를 모두 모은 분 중에서 경품을 추첨해요. 자세한 것은 [안내]에서.</p>`; }
     else if (tab === 'item') { const d2 = boxDay();
       const card = it => { const n = st.items[it.id] || 0, on = it.kind === 'wear' ? st.wear.includes(it.id) : st.pet === it.id; return `<div class="xc ${n ? '' : 'no'}${it.special ? ' sp' : ''}"><u>${FX.ICON[it.id]}</u><b>${it.name}</b><small>${it.kind === 'pet' ? '따라다니는 친구' : it.kind === 'room' ? (it.id === 'garland' || it.id === 'bulbs' ? '내 집 문 앞' : '내 집 안') : '캐릭터'}</small>${n > 1 ? `<em>${n}</em>` : ''}${n && it.kind === 'wear' ? `<button class="btn ${on ? 'p' : 'line'}" data-a="x" data-v="wear:${it.id}">${on ? '쓰는 중' : '쓰기'}</button>` : ''}${n && it.kind === 'pet' ? `<button class="btn ${on ? 'p' : 'line'}" data-a="x" data-v="pet:${it.id}">${on ? '함께 다니는 중' : '데리고 다니기'}</button>` : ''}${n > 1 ? `<button class="btn b" data-a="x" data-v="giftPick:${it.id}">선물하기</button>` : ''}</div>`; };
       body = `<p class="note" style="margin:0 2px 10px;font-size:13px">마을 곳곳의 선물박스를 열어 보세요. 오늘 남은 기회 <b>${CFG.boxTries - d2.n}번</b></p>${GROUPS.map(([k, t]) => `<div class="xh"${k === 'wear' ? ' style="margin-top:0"' : ''}>${t}</div><div class="xg">${ITEMS.filter(i => i.kind === k).map(card).join('')}</div>`).join('')}<p class="note">같은 것이 또 나오면 <b>뜨친에게 선물</b>할 수 있어요. 산타·금빛 선물박스는 크리스마스 타임(매 정각 ${CFG.slotMin}분)에만 나와요. 친구는 한 번에 하나만 데리고 다녀요.</p>`; }
@@ -679,10 +680,10 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
   function welPages() { const ic = k => FX.ICON2[k] || FX.ICON[k] || '', ch = (k, t, big) => `<div class="ch${big ? ' big' : ''}"><u>${k.startsWith('<svg') ? k : ic(k)}</u><small>${t}</small></div>`, arw = '<div class="arw">→</div>',
       sts = n => '<span class="sts">' + [0, 1, 2, 3, 4].map(i => `<i class="st${i < n ? ' ok' : ''}"></i>`).join('') + '</span>', tip = t => `<p class="tip">${t}</p>`;
     return [
-      ['미션을 하면 스탬프를 받아요', '12월 21일부터 25일까지, 하루에 <b>아무거나 하나</b>만 해도 스탬프 1개예요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div>`, tip('뜨친 맺기는 마을 밖에서 맺어도 돼요.')],
-      ['스탬프로 선물 받기', `3개부터 추첨, 5개를 다 모으면 모두에게 할인이에요. <b>${CFG.announce}</b>, 큰 트리 앞에서 산타가 발표해요.`, `<div class="pz">${PRIZES.slice(0, 3).map((p, k) => `<div>${sts(5 - k)}<b>${p[2]}</b><small>${p[1]}</small></div>`).join('')}</div><p class="all">${sts(5)} 다 모으면 모두에게 <b>레벨업쿠션 1만원 할인</b></p><p class="cu">발표 때 지기 채팅으로 할인 링크를 보내 드려요</p>`, ''],
+      ['미션을 하면 스탬프를 받아요', '12월 21일부터 25일까지, 미션 다섯 가지를 <b>하나씩 모두</b> 하면 스탬프 5개예요. 하루에 여러 개 해도 돼요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div>`, tip('뜨친 맺기는 마을 밖에서 맺어도 돼요.')],
+      ['스탬프로 선물 받기', `5개를 다 모은 분 중에서 추첨하고, 모두에게 할인도 드려요. <b>${CFG.announce}</b>, 큰 트리 앞에서 산타가 발표해요.`, `<div class="pz">${PRIZES.slice(0, 3).map(p => `<div>${sts(5)}<b>${p[2]}</b><small>${p[1]}</small></div>`).join('')}</div><p class="all">${sts(5)} 다 모으면 모두에게 <b>레벨업쿠션 1만원 할인</b></p><p class="cu">발표 때 지기 채팅으로 할인 링크를 보내 드려요</p>`, ''],
       ['내가 뜬 옷을 입고 다녀요', '인증한 <b>옷·모자·목도리·가방</b>이 마을 옷장에 저절로 들어와요. 내 캐릭터가 입고 마을을 걸어요.', `<div class="flow">${ch(WPHOTO, '완성작품 인증', 1)}${arw}${ch(WCLOSET, '마을 옷장에 쏙')}${arw}${ch(WAVA, '입고 산책', 1)}</div>`, tip('사진을 보고 만든 옷이라 똑같지는 않아도, 내 작품 색과 무늬가 살아 있어요. 인증한 작품이 없으면 기본 니트를 입어요.')],
-      ['여기서 온라인 함뜨도 해요', '천막 탁자에 앉으면 같은 자리 이웃과 <b>카메라로 함께 떠요</b>. 혼자면 뜨친을 불러도 돼요.', `<div class="flow">${ch('knit', '천막 탁자에 앉기', 1)}${arw}${ch('friend', '이웃과 카메라로')}${ch('chat', '글로 이야기')}</div>`, tip('함께 10분 뜨면 그날 미션 하나 완료예요. 카메라·마이크는 직접 켜야 켜져요.')],
+      ['여기서 온라인 함뜨도 해요', '천막 탁자에 앉으면 같은 자리 이웃과 <b>카메라로 함께 떠요</b>. 혼자면 뜨친을 불러도 돼요.', `<div class="flow">${ch('knit', '천막 탁자에 앉기', 1)}${arw}${ch('friend', '이웃과 카메라로')}${ch('chat', '글로 이야기')}</div>`, tip('함께 10분 뜨면 미션 하나 완료예요. 카메라·마이크는 직접 켜야 켜져요.')],
     ]; }
   function welDraw() { const pg = welPages(), [h, p, vis, more] = pg[welP], last = welP === pg.length - 1;
     wel.innerHTML = `<div class="pop" role="dialog" aria-modal="true"><div class="tag">산타 마을에 오신 걸 환영해요</div><h3>${h}</h3><p>${p}</p><div class="vis">${vis}</div>${more}<div class="dots">${pg.map((_, i) => `<i class="${i === welP ? 'on' : ''}"></i>`).join('')}</div>`

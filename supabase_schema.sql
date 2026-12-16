@@ -5424,3 +5424,49 @@ grant execute on function public.admin_xmas_draw_done(uuid, text) to authenticat
 -- 12-26 0시(한국) 추첨 · 12-26~31 아침 9시 알림
 select cron.schedule('xmas-draw', '0 15 25 12 *', $$select public.xmas_draw_run('real', true)$$);
 select cron.schedule('xmas-draw-push', '0 0 26-31 12 *', $$select public.xmas_draw_push()$$);
+
+-- ============================================================
+-- 233. 크리스마스 이벤트 규칙 바꿈 (2026-12-16 대표): 미션 다섯 가지를 하나씩 모두 해야 완주(날짜 제한 없음, 같은 미션은 한 번만) ·
+--   선물박스 하루 7번·당첨 3번 · 경품은 완주한(스탬프 5개) 분 중에서만 추첨(대바늘 2 → 쿠션 3 → 이용권 10, 모자라면 있는 만큼)
+--   _xe_bad: 하루 got 5 까지 · box n·opened 7 · win 3   /   _xd_pool: stamps >= 5
+-- ============================================================
+create or replace function public._xe_bad(s jsonb)
+returns text language plpgsql stable set search_path = public as $$
+declare k text; v jsonb; tot int := 0; today int := public._xe_day();
+begin
+  if jsonb_typeof(s) <> 'object' then return 'shape'; end if;
+  if coalesce((s->>'stamps')::numeric, 0) > 5 then return 'stamps'; end if;
+  for k, v in select * from jsonb_each(coalesce(s->'byDay', '{}'::jsonb)) loop
+    if k !~ '^[0-9]{1,2}$' then return 'day'; end if;
+    if today is not null and k::int > today then return 'future'; end if;
+    if coalesce((v->>'got')::numeric, 0) > 5 then return 'got'; end if;
+    tot := tot + coalesce((v->>'got')::int, 0);
+  end loop;
+  if tot < coalesce((s->>'stamps')::int, 0) then return 'stamps'; end if;
+  for k, v in select * from jsonb_each(coalesce(s->'box', '{}'::jsonb)) loop
+    if k !~ '^[0-9]{1,2}$' then return 'day'; end if;
+    if today is not null and k::int > today then return 'future'; end if;
+    if coalesce((v->>'n')::numeric, 0) > 7 or jsonb_array_length(coalesce(nullif(v->'opened', 'null'::jsonb), '[]'::jsonb)) > 7
+       or (jsonb_typeof(v->'win') = 'array' and jsonb_array_length(v->'win') > 3) then return 'box'; end if;
+  end loop;
+  for k, v in select * from jsonb_each(coalesce(s->'santa', '{}'::jsonb)) loop
+    if k !~ '^[0-9]{1,2}$' then return 'day'; end if;
+    if today is not null and k::int > today then return 'future'; end if;
+    if coalesce((v->>'n')::numeric, 0) > 3 then return 'santa'; end if;
+  end loop;
+  return null;
+exception when others then return 'shape';
+end $$;
+revoke all on function public._xe_bad(jsonb) from public, anon, authenticated;
+
+create or replace function public._xd_pool(p_kind text) returns table(profile_id uuid, stamps smallint)
+language sql stable security definer set search_path = public as $$
+  select e.profile_id, e.stamps from xmas_ev e join profiles p on p.id = e.profile_id
+   where e.stamps >= 5 and p.deleted_at is null and p.suspended_at is null
+     and case when p_kind = 'real'
+           then not e.is_test and not coalesce(p.is_test, false) and not exists(select 1 from admins a where a.profile_id = e.profile_id)
+                and e.updated_at >= timestamptz '2026-12-21 00:00 Asia/Seoul'
+           else public._xd_tester(e.profile_id) end;
+$$;
+revoke all on function public._xd_pool(text) from public, anon, authenticated;
+
