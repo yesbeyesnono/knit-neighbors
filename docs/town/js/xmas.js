@@ -26,7 +26,7 @@ export const CFG = {
   wishMax: 40, shotRadius: 10, shotAfter: 600, demoShotAfter: 25, demoSlotSec: 120, // 트리 앞 사진 값은 쓰지 않음(아래 [이정표 #1-24])
 };
 // 선물 배치(2026-12-14 대표 [이정표 #1-26] — "의복이 겹치는 것 같아서"): 일반 선물박스 = 캐릭터 꾸미기 5가지(산타 망토 포함) · 산타 가위바위보를 이기면 = 집 꾸미기 4가지(미니 트리 포함, 아직 없는 것부터) ·
-// 금빛 선물박스 = 함께 다니는 친구 3(아기 루돌프 · 아기 강아지 · 아기 양 — 아직 없는 친구부터, 데리고 다니는 것은 한 번에 하나) · 완주 선물은 함뜨 30분 연장 쿠폰 1장뿐. 옷을 산타·금빛 상자로 되돌리지 말 것
+// 금빛 선물박스 = 함께 다니는 친구 3(아기 루돌프 · 아기 강아지 · 아기 양 — 아직 없는 친구부터, 데리고 다니는 것은 한 번에 하나) · 완주 선물은 레벨업쿠션 1만원 할인 1장뿐(2026-12-16 대표 [이정표 #1-49] — 함뜨 30분 연장 쿠폰에서 바꿈, 할인 링크는 1월 4일 발표 때 지기 채팅으로). 옷을 산타·금빛 상자로 되돌리지 말 것
 const ITEMS = [
   { id: 'hat', name: '산타 모자', kind: 'wear', c: '#C8362B' }, { id: 'band', name: '루돌프 머리띠', kind: 'wear', c: '#8A5A3A' },
   { id: 'beard', name: '산타 수염', kind: 'wear', c: '#F4F4F0' }, { id: 'mitt', name: '빨간 장갑', kind: 'wear', c: '#C8362B' },
@@ -47,9 +47,9 @@ const MISSIONS = [
   ['knit', '온라인 함뜨', '카페·공방 자리나 뜨친과의 함뜨 방에서 10분 함께 뜨기'],
   ['collect', '선물박스', `선물박스에서 ${NORMAL.length}가지 모두 모으기`],
 ];
-const COUPON = { knit30: ['함뜨 30분 연장', '온라인 함뜨 하루 30분에 30분을 더해요'] };   // 벽난로 쿠폰은 없앰 — 벽난로는 산타 게임의 집 꾸미기로([이정표 #1-26])
+const COUPON = { knit30: ['함뜨 30분 연장', '온라인 함뜨 하루 30분에 30분을 더해요'], cushion: ['레벨업쿠션 1만원 할인', '1월 4일 발표 때 지기 채팅으로 할인 링크를 보내 드려요 · 발표일부터 1주일 동안 쓸 수 있어요'] };   // 완주 선물(2026-12-16 대표 [이정표 #1-49]) — 가격은 적지 않는다. knit30 은 옛 시험 기록용   // 벽난로 쿠폰은 없앰 — 벽난로는 산타 게임의 집 꾸미기로([이정표 #1-26])
 const DAYS_KO = { main: '12.21(월)~25(금)', makeup: '12.26(토)~28(월)', knit: '~12.31(목)' };
-const PRIZES = [['스탬프 5개 (완주)', '추첨 2명', '대바늘 세트'], ['스탬프 4개', '추첨 3명', '레벨업 쿠션'], ['스탬프 3개', '추첨 10명', '실 구매 5천원 이용권'], ['완주한 분 모두', '전원', '함뜨 30분 연장 쿠폰 1장']];
+const PRIZES = [['스탬프 5개 (완주)', '추첨 2명', '대바늘 세트'], ['스탬프 4개', '추첨 3명', '레벨업 쿠션'], ['스탬프 3개', '추첨 10명', '실 구매 5천원 이용권'], ['완주한 분 모두', '전원', '레벨업쿠션 1만원 할인']];
 const WISHES = [['솜사탕', '첫 스웨터를 끝까지 뜬 나, 정말 장해'], ['모과', '풀고 또 풀어도 포기 안 한 나 칭찬해'], ['보리차', '올해 뜨친을 사귄 용기에 박수'], ['달무리', '아픈 손목 달래 가며 여기까지 왔어'], ['콩떡', '문어발 하나를 드디어 끝냈다, 잘했어'], ['도토리', '엄마 목도리 선물한 나, 기특해'], ['유자', '코 빠뜨려도 웃어넘긴 나 멋져'], ['호두', '바쁜 중에도 매일 몇 단씩 뜬 나'], ['단풍', '처음 배운 꽈배기, 해냈다'], ['모카', '서랍 속 실을 세 볼이나 썼어, 대단해'], ['하루', '도안 없이 모자 하나 완성한 나'], ['여름', '서툴러도 올해 뜨개를 시작한 나 칭찬해'], ['구름', '올 한 해 손이 참 부지런했어, 수고했어']];
 const esc = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
@@ -60,7 +60,7 @@ export function initXmas(C) {
   let appEv = false; try { appEv = !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.ev); } catch (e) {}
   if (!(appEv || location.port === '8771' || (q.has('ev') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))) return null;
   const { scene, W, S, player, people, ACT, sheet, closeSheet, toast, place, log, burst } = C;
-  const KEY = 'xmasEv_v1', blank = () => ({ day: 0, stamps: 0, done: {}, byDay: {}, items: {}, wear: [], coupons: [], wishes: [], wishDay: {}, liked: {}, hide: {}, box: {}, santa: {}, gave: {}, pet: '', complete: false, at: 0, m: { visit: 1, mission: {}, boxOpen: 0, boxWin: 0, santaPlay: 0, santaWin: 0, got: {}, used: {}, again: {}, shotIn: 0, slot: 0, wishLike: 0, wishShot: 0 } });
+  const KEY = 'xmasEv_v1', blank = () => ({ day: 0, stamps: 0, done: {}, byDay: {}, items: {}, wear: [], coupons: [], wishes: [], wishDay: {}, liked: {}, hide: {}, box: {}, santa: {}, gave: {}, pet: '', complete: false, at: 0, m: { visit: 1, mission: {}, boxOpen: 0, boxWin: 0, santaPlay: 0, santaWin: 0, got: {}, used: {}, again: {}, shotIn: 0, slot: 0, wishLike: 0, wishShot: 0, welcome: 0 } });
   // 저장된 값이 깨졌거나 옛 모양이어도 이벤트가 멈추지 않게, 읽을 때 한 번 바로잡는다
   const fix = raw => { const b = blank(), o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), arr = v => (Array.isArray(v) ? v : []);
     b.day = int(o.day, 0, CFG.days.length - 1); b.complete = !!o.complete;
@@ -120,6 +120,20 @@ body.xmison #xmis{display:block}body.athome #xmis,body.atcafe #xmis{display:none
 #xmis button{display:block;width:100%;margin-top:5px;border:0;border-top:1px solid #EEE6DA;background:none;padding:7px 0 1px;font-weight:700;font-size:11.500px;color:#55604F;text-align:left;font-family:inherit}
 #xmis.fold ul,#xmis.fold button{display:none}#xmis.done{border-color:#3E6B48}#xmis.done h4{color:#3E6B48}#xmis.done h4 span i.ok{background:#3E6B48;border-color:#3E6B48}
 @media(max-width:640px){#xmis{font-size:12px}}
+/* 첫 입장 안내 창(2026-12-16 대표 "앱에 넣어" [이정표 #1-48] — 시안 resources/mockups/xmas_welcome_v1 A안 네 장) */
+#xwel{position:fixed;inset:0;z-index:52;word-break:keep-all;zoom:var(--z,1);display:none;align-items:center;justify-content:center;background:rgba(10,20,30,.45);padding:20px 14px;box-sizing:border-box}#xwel.on{display:flex}
+#xwel .pop{width:100%;max-width:392px;max-height:100%;overflow:auto;background:#F3F1EA;border-radius:22px;padding:16px 14px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#22362A;touch-action:pan-y;animation:xwin .25s}
+@keyframes xwin{from{transform:translateY(14px);opacity:0}}
+#xwel .tag{display:inline-block;background:#C8362B;color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px}
+#xwel h3{margin:9px 0 4px;font-size:18.5px}#xwel .pop>p{margin:0 0 9px;font-size:13.5px;line-height:1.55}#xwel .tip{margin:8px 2px 0;font-size:12px;color:#55604F;line-height:1.5}
+#xwel .vis{background:#fff;border-radius:14px;padding:10px 6px}
+#xwel .ch{text-align:center;flex:1;min-width:0}#xwel .ch u{display:block;width:40px;height:40px;margin:0 auto 3px}#xwel .ch u svg{width:100%;height:100%}#xwel .ch small{display:block;font-size:10.5px;font-weight:700;line-height:1.25}
+#xwel .ch.big{flex:none;width:72px}#xwel .ch.big u{width:50px;height:50px}#xwel .row5{display:flex;gap:2px}#xwel .flow{display:flex;align-items:center;gap:2px}#xwel .arw{flex:none;font-weight:800;color:#C8362B;font-size:18px}
+#xwel .sts{display:inline-flex;gap:3px}#xwel .st{width:15px;height:15px;border-radius:50%;border:2px dashed #C9B8B0;box-sizing:border-box;display:inline-block;background:#fff}#xwel .st.ok{background:#C8362B;border:0;transform:rotate(-8deg)}
+#xwel .pz div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #EEE6DA}#xwel .pz .sts{min-width:84px}#xwel .pz b{font-size:13px}#xwel .pz small{font-size:11.5px;color:#55604F;font-weight:700}
+#xwel .all{margin:8px 4px 2px;font-size:12.5px;line-height:1.5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#xwel .all .st{width:11px;height:11px}#xwel .cu{margin:2px 4px 2px;font-size:12px;line-height:1.5;color:#55604F}
+#xwel .dots{display:flex;justify-content:center;gap:6px;margin:10px 0 0}#xwel .dots i{width:7px;height:7px;border-radius:50%;background:#C9C2B4;transition:.2s}#xwel .dots i.on{background:#3E6B48;width:18px;border-radius:4px}
+#xwel .btns{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:12px}#xwel .btns button{font:inherit;font-weight:800;font-size:15px;border-radius:14px;padding:12px 0;border:0;cursor:pointer}#xwel .go{background:#3E6B48;color:#fff}#xwel .ghost{background:#E9E4DA;color:#22362A}
 /* 안내 탭 그림 카드(2026-12-14 [이정표 #1-27]) */
 .xi .cd{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px}.xi .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.xi .hd em{flex:none;width:24px;height:24px;border-radius:50%;background:#C8362B;color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}.xi .hd b{font-size:15.5px}
 .xi .cd>p{margin:8px 2px 0;font-size:13.5px;line-height:1.55}.xi .tip{margin:6px 2px 0!important;font-size:12px!important;color:#55604F;line-height:1.5!important}.xi .vis{background:#F8F6F0;border-radius:14px;padding:10px 6px}
@@ -196,8 +210,8 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     b.done.push('friend'); st.m.mission.friend = (st.m.mission.friend || 0) + 1; st.done.friend = (st.done.friend || 0) + 1; evLog('mission', { id: 'friend', first: 1, day: dd });
     if (st.stamps < CFG.stampNeed && b.got < capOf(ph, 'friend')) { b.got++; st.stamps++; stampNew = true; evLog('stamp', { n: st.stamps, id: 'friend' }); banner(`스탬프 ${st.stamps}개째 · 뜨친 맺기`, 4); if (st.stamps >= CFG.stampNeed && !st.complete) setTimeout(complete, 1800); }
     save(); badge(); }
-  function complete() { st.complete = true; evLog('complete', {}); grantCoupon('knit30', '완주 선물'); save();   // 완주 선물은 함뜨 30분 연장 쿠폰 1장뿐([이정표 #1-26] — 5개를 모으면 이미 경품 추첨 기회가 있으니까)
-    sheet('스탬프 5개 완주!', '완주한 분 모두에게 드리는 선물', `${stampRow(false)}<div class="xrew"><div class="ic">${FX.ICON.coupon}</div></div><div class="xw me"><b>함뜨 30분 연장 쿠폰 1장</b><small>${COUPON.knit30[1]}</small></div><p class="note">경품 추첨 결과는 <b>${CFG.announce}</b>에 지기 채팅으로 알려 드려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`); burst(player.group.position, 16); FX.confetti(160); const pp = player.group.position; amb.firework(pp.x, pp.y + 5, pp.z); amb.after(0.5, () => amb.firework(pp.x + 2, pp.y + 6.5, pp.z - 1)); }
+  function complete() { st.complete = true; evLog('complete', {}); grantCoupon('cushion', '완주 선물'); save();   // 완주 선물은 레벨업쿠션 1만원 할인 1장뿐(2026-12-16 대표 [이정표 #1-49] — 그 전 함뜨 30분 연장 쿠폰 [이정표 #1-26]. 할인 링크는 1월 4일 대표가 지기 채팅으로 보냄)
+    sheet('스탬프 5개 완주!', '완주한 분 모두에게 드리는 선물', `${stampRow(false)}<div class="xrew"><div class="ic">${FX.ICON2.gift}</div></div><div class="xw me"><b>레벨업쿠션 1만원 할인</b><small>${COUPON.cushion[1]}</small></div><p class="note">경품 추첨 결과는 <b>${CFG.announce}</b>에 지기 채팅으로 알려 드려요.</p><button class="btn p big" style="width:100%;margin-top:10px" data-a="close">좋아요</button>`); burst(player.group.position, 16); FX.confetti(160); const pp = player.group.position; amb.firework(pp.x, pp.y + 5, pp.z); amb.after(0.5, () => amb.firework(pp.x + 2, pp.y + 6.5, pp.z - 1)); }
 
   // ───────── 쿠폰
   function grantCoupon(k, from) { st.coupons.push({ k, from, day: st.day, used: false }); st.m.got[k] = (st.m.got[k] || 0) + 1; evLog('coupon_get', { k, from }); save(); }
@@ -353,7 +367,7 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
       cd(4, `크리스마스 타임 · 매 정각 ${CFG.slotMin}분`, `정각이 되면 ${CFG.slotMin}분 동안 눈이 내리고 트리에 불이 켜져요. <b>산타</b>가 광장을 돌아다니고 <b>금빛 선물박스</b>가 나타나요.`, `<div class="flow">${ch('clock', '매 정각', 1)}${arw}${ch('snow', '눈 · 트리 불빛')}${ch('santa', '산타')}${ch('gold', '금빛 선물박스')}</div>`, tip(`마을에 있으면 정각 ${CFG.soonMin}분 전에 화면 위에 알려 드려요. 휴대폰 알림은 가지 않아요.`)),
       cd(5, '산타와 가위바위보', `산타에게 다가가 가위바위보! <b>이기면 내 집 꾸미기</b>를 하나씩 받아요. 하루 ${CFG.santaTries}판.`, `<div class="flow">${ch('santa', '산타', 1)}<div class="rps">✊ ✌️ ✋</div>${arw}${DECO.map(i => ch(i.id, i.name)).join('')}</div>`, tip('아직 없는 것부터 나와요. 가랜드·줄 전구는 내 집 문 앞에, 벽난로·미니 트리는 집 안에 놓여요.')),
       cd(6, '금빛 선물박스를 열면', '하루 한 번, <b>함께 다니는 친구</b>가 나와요. 금빛 상자를 열면 아기 양이 나올지도!', `<div class="flow">${ch('gold', '금빛 선물박스', 1)}${arw}${PETS.map(i => pt(i.id)).join('')}</div>`, tip('아직 못 만난 친구부터 나와요. 한 번에 한 마리만 데리고 다니고, 아이템 창에서 바꿀 수 있어요.')),
-      cd(7, '스탬프 5개 완주 선물', '5개를 다 모으면 모두에게 <b>함뜨 30분 연장 쿠폰</b>을 드려요.', `<div class="flow"><div class="cen">${sts(5)}</div>${arw}${ch('coupon', '함뜨 30분 연장', 1)}</div>`),
+      cd(7, '스탬프 5개 완주 선물', '5개를 다 모으면 모두에게 <b>레벨업쿠션 1만원 할인</b>을 드려요.', `<div class="flow"><div class="cen">${sts(5)}</div>${arw}${ch('gift', '레벨업쿠션<br>할인', 1)}</div>`, tip(`${CFG.announce} 발표 때 지기 채팅으로 할인 링크를 보내 드려요. 발표일부터 1주일 동안 쓸 수 있어요.`)),
       cd(8, '경품 추첨', '스탬프 <b>3개부터</b> 추첨 대상이에요. 많이 모을수록 큰 선물!', `<div class="pz">${PRIZES.slice(0, 3).map((p, k) => `<div>${sts(5 - k).replace(/<i class="st"><\/i>/g, '')}<b>${p[2]}</b><small>${p[1].replace('추첨 ', '')}</small></div>`).join('')}</div>`),
       cd(9, '당첨 발표', `<b>${CFG.announce}</b> 지기 채팅으로 알려 드려요. 경품 받을 주소도 그때 채팅으로 여쭤봐요.`, `<div class="flow">${ch('chat', '지기 채팅', 1)}${arw}${ch('gift', CFG.ship + ' 발송', 1)}</div>`)
     ].join('') + '</div>'; }
@@ -368,8 +382,8 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     const show = () => showGain(it.id, dup, `나 ${RPS[me]} · 산타 ${RPS[sa]} — 이겼어요!`, vs(me, sa, true)); if (dup) show(); else { closeSheet(); reveal(it.id, show); } }
 
   // ───────── 지정시간 이벤트
-  // [이정표 #1-23] 오늘 하루 테스트용(2026-12-14 대표 "오늘 하루는 계속 산타를 만나게"): 12-14 하루 종일 크리스마스 타임 → 산타·가위바위보. 12-15 부터는 원래대로
-  const realSlot = () => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() === 14) return true; return n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() >= 21 && n.getDate() <= 25 && CFG.slots.some(([h, mi]) => m >= h * 60 + mi && m < h * 60 + mi + CFG.slotMin); };
+  // 크리스마스 타임은 이벤트 기간(12-21~25) 매 정각 10분만(2026-12-15 대표 [이정표 #1-48] "원래 세팅대로" — 12-14 하루 시험용 #1-23 은 뺌)
+  const realSlot = () => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return n.getFullYear() === 2026 && n.getMonth() === 11 && n.getDate() >= 21 && n.getDate() <= 25 && CFG.slots.some(([h, mi]) => m >= h * 60 + mi && m < h * 60 + mi + CFG.slotMin); };
   function slotStart(demo) { if (slot) return; slot = { t: 0, demo, shot: false }; cdShown = -1; st.m.slot++; evLog('slot', { demo: demo ? 1 : 0 }); save(); W.xOn = 1; santa.group.visible = city; laySp(); sp.g.visible = !boxDay().sp; sp.opening = null; santa.group.position.set(Math.sin(santaA) * 12.5, 0, Math.cos(santaA) * 12.5);
     banner('지금 큰 트리에 불이 켜졌어요 · 눈이 내려요', 5); if (city && S.area === 'city') amb.lightUp(); setTimeout(() => { if (slot) santa.say('호호호! 메리 크리스마스!', 4); }, 2500); place('크리스마스 타임', '산타가 광장에 왔어요 · 금빛 선물박스를 찾아보세요'); }
   function slotEnd() { if (!slot) return; slot = null; W.xOn = 0.06; santa.group.visible = false; sp.g.visible = false; ban.classList.remove('on'); toast('크리스마스 타임이 끝났어요 · 다음 시간에 또 만나요'); }
@@ -386,8 +400,8 @@ body.xmison #side{top:calc(max(12px,env(safe-area-inset-top)) + 20px)!important}
     else if (tab === 'item') { const d2 = boxDay();
       const card = it => { const n = st.items[it.id] || 0, on = it.kind === 'wear' ? st.wear.includes(it.id) : st.pet === it.id; return `<div class="xc ${n ? '' : 'no'}${it.special ? ' sp' : ''}"><u>${FX.ICON[it.id]}</u><b>${it.name}</b><small>${it.kind === 'pet' ? '따라다니는 친구' : it.kind === 'room' ? (it.id === 'garland' || it.id === 'bulbs' ? '내 집 문 앞' : '내 집 안') : '캐릭터'}</small>${n > 1 ? `<em>${n}</em>` : ''}${n && it.kind === 'wear' ? `<button class="btn ${on ? 'p' : 'line'}" data-a="x" data-v="wear:${it.id}">${on ? '쓰는 중' : '쓰기'}</button>` : ''}${n && it.kind === 'pet' ? `<button class="btn ${on ? 'p' : 'line'}" data-a="x" data-v="pet:${it.id}">${on ? '함께 다니는 중' : '데리고 다니기'}</button>` : ''}${n > 1 ? `<button class="btn b" data-a="x" data-v="giftPick:${it.id}">선물하기</button>` : ''}</div>`; };
       body = `<p class="note" style="margin:0 2px 10px;font-size:13px">마을 곳곳의 선물박스를 열어 보세요. 오늘 남은 기회 <b>${CFG.boxTries - d2.n}번</b></p>${GROUPS.map(([k, t]) => `<div class="xh"${k === 'wear' ? ' style="margin-top:0"' : ''}>${t}</div><div class="xg">${ITEMS.filter(i => i.kind === k).map(card).join('')}</div>`).join('')}<p class="note">같은 것이 또 나오면 <b>뜨친에게 선물</b>할 수 있어요. 산타·금빛 선물박스는 크리스마스 타임(매 정각 ${CFG.slotMin}분)에만 나와요. 친구는 한 번에 하나만 데리고 다녀요.</p>`; }
-    else if (tab === 'coupon') { body = st.coupons.length ? st.coupons.map((c, i) => `<div class="xm ${c.used ? 'ok' : ''}"><i>${c.used ? '✓' : ''}</i><div><b>${COUPON[c.k][0]}</b><small>${COUPON[c.k][1]} · ${c.from}</small></div>${c.used ? '' : `<button class="btn p" data-a="x" data-v="use:${i}">사용하기</button>`}</div>`).join('') : '<p class="note" style="text-align:center;padding:26px 0;font-size:13.5px">아직 쿠폰이 없어요.<br>스탬프 5개를 모두 모으면 함뜨 30분 연장 쿠폰을 드려요.</p>';
-      body += '<p class="note">쿠폰은 앞으로 나올 기능을 먼저 써 보는 체험권이에요.</p>'; }
+    else if (tab === 'coupon') { body = st.coupons.length ? st.coupons.map((c, i) => `<div class="xm ${c.used ? 'ok' : ''}"><i>${c.used ? '✓' : ''}</i><div><b>${COUPON[c.k][0]}</b><small>${COUPON[c.k][1]} · ${c.from}</small></div>${c.used || c.k !== 'knit30' ? '' : `<button class="btn p" data-a="x" data-v="use:${i}">사용하기</button>`}</div>`).join('') : '<p class="note" style="text-align:center;padding:26px 0;font-size:13.5px">아직 쿠폰이 없어요.<br>스탬프 5개를 모두 모으면 레벨업쿠션 1만원 할인을 드려요.</p>';
+      body += `<p class="note">레벨업쿠션 할인은 ${CFG.announce} 발표 때 지기 채팅으로 링크를 보내 드려요. 발표일부터 1주일 동안 쓸 수 있어요.</p>`; }
     else body = infoCards();   // 안내 탭은 그림 카드 아홉 장(2026-12-14 대표 확정 [이정표 #1-27] "스크롤이 길더라도 이미지가 들어가 있으면 더 생생하게" — 시안 xmas_info_v1)
     if (liveDay() == null) body += `<div class="xdemo"><p>시안 확인용 — 실제 앱에는 없는 버튼이에요 · 지금 <b>${CFG.days[st.day]}</b></p><div><button class="btn" data-a="x" data-v="next">다음 날로</button><button class="btn" data-a="x" data-v="slot">${slot ? '크리스마스 타임 끝내기' : '크리스마스 타임 시작'}</button><button class="btn" data-a="x" data-v="stat">운영 기록</button><button class="btn" data-a="x" data-v="reset">처음으로</button></div></div>`;
     sheet('크리스마스 이벤트', `${CFG.days[st.day]} · 스탬프 ${st.stamps}/${CFG.stampNeed}`, tabs() + body); }
@@ -607,6 +621,38 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     setInterval(() => { if (!document.hidden) evFriend(); }, 120000);
     dayFix(); evPull().then(evFriend);
   }
+
+  // ───────── 첫 입장 안내 창(2026-12-16 대표 "앱에 넣어" [이정표 #1-48] — 시안 resources/mockups/xmas_welcome_v1 A안)
+  //   산타 마을에 처음 들어온 분께 한 번: 미션 → 선물 → 내가 뜬 옷 → 온라인 함뜨. 가격은 적지 않는다. [자세히 보기]는 [이벤트] 안내 탭으로
+  //   본 것은 계정 기록(st.m.welcome)과 이 기기(xmasWelcome_v1) 두 곳에 — 어느 쪽에든 있으면 다시 띄우지 않음. 이벤트가 켜지는 조건(테스터·12-21)은 위와 같다
+  const WELK = 'xmasWelcome_v1', wel = document.createElement('div'); wel.id = 'xwel'; document.body.appendChild(wel); let welP = 0;
+  const welSeen = () => { if (q.has('wel')) return false; if (st.m.welcome) return true; try { return !!localStorage.getItem(WELK); } catch (e) { return false; } };
+  const WSV = inner => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`, WSW = 'M14 18l10-6h16l10 6 6 14-8 3v22H16V35l-8-3z';
+  const WPHOTO = WSV(`<rect x="4" y="6" width="56" height="52" rx="6" fill="#fff" stroke="#C9B8B0" stroke-width="2.5"/><path d="${WSW}" transform="translate(6 4) scale(.82)" fill="#C8362B"/><path d="M18 26h28M18 33h28M18 40h28" stroke="#F6D58A" stroke-width="2" transform="translate(0 2)"/><circle cx="50" cy="14" r="5" fill="#E9B93B"/><path d="M47 14l2 2 4-4" stroke="#fff" stroke-width="2"/>`);
+  const WCLOSET = WSV('<rect x="10" y="6" width="44" height="54" rx="4" fill="#8A5A3A"/><rect x="14" y="10" width="17" height="46" rx="2" fill="#A97452"/><rect x="33" y="10" width="17" height="46" rx="2" fill="#A97452"/><circle cx="29" cy="34" r="2" fill="#F6D58A"/><circle cx="35" cy="34" r="2" fill="#F6D58A"/>');
+  const WAVA = WSV('<circle cx="32" cy="14" r="9" fill="#F4D3B8"/><path d="M23 12c1-7 17-7 18 0" fill="#5A3A2A"/><path d="M18 26l8-4h12l8 4 4 12-6 2v18H20V40l-6-2z" fill="#C8362B"/><path d="M22 34h20M22 40h20M22 46h20" stroke="#F6D58A" stroke-width="2"/><path d="M24 58v4M40 58v4" stroke="#22362A" stroke-width="4"/>');
+  function welPages() { const ic = k => FX.ICON2[k] || FX.ICON[k] || '', ch = (k, t, big) => `<div class="ch${big ? ' big' : ''}"><u>${k.startsWith('<svg') ? k : ic(k)}</u><small>${t}</small></div>`, arw = '<div class="arw">→</div>',
+      sts = n => '<span class="sts">' + [0, 1, 2, 3, 4].map(i => `<i class="st${i < n ? ' ok' : ''}"></i>`).join('') + '</span>', tip = t => `<p class="tip">${t}</p>`;
+    return [
+      ['미션을 하면 스탬프를 받아요', '12월 21일부터 25일까지, 하루에 <b>아무거나 하나</b>만 해도 스탬프 1개예요.', `<div class="row5">${ch('note', '트리에 칭찬쪽지')}${ch('runway', '런웨이 걷고 찰칵')}${ch('knit', '온라인 함뜨 10분')}${ch('friend', '뜨친 맺기')}${ch('collect', '선물박스')}</div>`, tip('뜨친 맺기는 마을 밖에서 맺어도 돼요.')],
+      ['스탬프로 선물 받기', `3개부터 추첨, 5개를 다 모으면 모두에게 할인이에요. ${CFG.announce.replace(/\(.*\)/, '')} 지기 채팅으로 알려 드려요.`, `<div class="pz">${PRIZES.slice(0, 3).map((p, k) => `<div>${sts(5 - k)}<b>${p[2]}</b><small>${p[1]}</small></div>`).join('')}</div><p class="all">${sts(5)} 다 모으면 모두에게 <b>레벨업쿠션 1만원 할인</b></p><p class="cu">${CFG.announce.replace(/\(.*\)/, '')} 발표 때 할인 링크를 보내 드려요 · 발표일부터 1주일 동안 쓸 수 있어요</p>`, ''],
+      ['내가 뜬 옷을 입고 다녀요', '인증한 <b>옷·모자·목도리·가방</b>이 마을 옷장에 저절로 들어와요. 내 캐릭터가 입고 마을을 걸어요.', `<div class="flow">${ch(WPHOTO, '완성작품 인증', 1)}${arw}${ch(WCLOSET, '마을 옷장에 쏙')}${arw}${ch(WAVA, '입고 산책', 1)}</div>`, tip('사진을 보고 만든 옷이라 똑같지는 않아도, 내 작품 색과 무늬가 살아 있어요. 인증한 작품이 없으면 기본 니트를 입어요.')],
+      ['여기서 온라인 함뜨도 해요', '천막 탁자에 앉으면 같은 자리 이웃과 <b>카메라로 함께 떠요</b>. 혼자면 뜨친을 불러도 돼요.', `<div class="flow">${ch('knit', '천막 탁자에 앉기', 1)}${arw}${ch('friend', '이웃과 카메라로')}${ch('chat', '글로 이야기')}</div>`, tip('함께 10분 뜨면 그날 미션 하나 완료예요. 카메라·마이크는 직접 켜야 켜져요.')],
+    ]; }
+  function welDraw() { const pg = welPages(), [h, p, vis, more] = pg[welP], last = welP === pg.length - 1;
+    wel.innerHTML = `<div class="pop" role="dialog" aria-modal="true"><div class="tag">산타 마을에 오신 걸 환영해요</div><h3>${h}</h3><p>${p}</p><div class="vis">${vis}</div>${more}<div class="dots">${pg.map((_, i) => `<i class="${i === welP ? 'on' : ''}"></i>`).join('')}</div>`
+      + `<div class="btns"><button class="ghost" data-w="${welP === 0 ? 'skip' : last ? 'info' : 'prev'}">${welP === 0 ? '건너뛰기' : last ? '자세히 보기' : '이전'}</button><button class="go" data-w="${last ? 'done' : 'next'}">${last ? '마을 둘러보기' : '다음'}</button></div></div>`; }
+  function welOpen() { welP = 0; st.m.welcome = (st.m.welcome || 0) + 1; save(); try { localStorage.setItem(WELK, '1'); } catch (e) { /* 저장이 막힌 브라우저 */ } evLog('welcome', {}); welDraw(); wel.classList.add('on'); }
+  function welClose(how) { wel.classList.remove('on'); evLog('welcome_close', { p: welP, how }); if (how === 'info') open('info'); }
+  const welGo = d => { const n = welPages().length, to = Math.max(0, Math.min(n - 1, welP + d)); if (to === welP) return; welP = to; welDraw(); };
+  wel.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; const a = b.dataset.w;
+    if (a === 'next') welGo(1); else if (a === 'prev') welGo(-1); else welClose(a); });
+  let welX = null; wel.addEventListener('pointerdown', e => { welX = e.clientX; }); wel.addEventListener('pointerup', e => { if (welX == null) return; const dx = e.clientX - welX; welX = null; if (Math.abs(dx) > 50) welGo(dx < 0 ? 1 : -1); });
+  // 마을에 들어온 뒤(첫 화면을 닫고, 카메라가 내려앉은 다음) 산타 마을 광장에서 다른 창이 없을 때 한 번
+  const welTry = () => { if (welSeen()) return; const L = document.getElementById('load'); if (L && !L.classList.contains('off') && L.style.display !== 'none') return void setTimeout(welTry, 600);
+    setTimeout(function chk() { if (welSeen() || wel.classList.contains('on')) return; const sw = document.getElementById('sheetWrap');
+      if (!city || S.area !== 'city' || (sw && sw.className) || S.seat || S.closet || S.lock || rv) return void setTimeout(chk, 1500); welOpen(); }, 3600); };
+  setTimeout(welTry, 800);
   window.KN_XMAS = { api, get st() { return st; }, boxes, sp, santa, player, W, S, hp, pet, amb };   // 시안 확인용
   if (q.get('evtab')) setTimeout(() => open(q.get('evtab')), 400);
   if (q.has('evslot')) setTimeout(() => slotStart(true), 600);

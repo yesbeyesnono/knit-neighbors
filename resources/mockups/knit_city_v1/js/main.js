@@ -763,7 +763,7 @@ try { const m = await import('./xmas.js'); X = m.initXmas({ scene, W, S, player,
 const HV = { rts: [], cam: new THREE.PerspectiveCamera(58, 5.4 / 5, 0.5, 600), t: -99, k: 0 };
 function homeView(T) {
   const H = W.home; if (!H || !H.viewMs) return;
-  if (!HV.rts.length) for (const m of H.viewMs) { const rt = new THREE.WebGLRenderTarget(720, 666, { type: THREE.HalfFloatType }); m.map = rt.texture; m.color.set('#fff'); m.needsUpdate = true; HV.rts.push(rt); }
+  if (!HV.rts.length) for (const m of H.viewMs) { const rt = new THREE.WebGLRenderTarget(640, 592); rt.texture.colorSpace = THREE.SRGBColorSpace; m.map = rt.texture; m.color.set('#fff'); m.needsUpdate = true; HV.rts.push(rt); }
   const first = HV.t < 0; if (T - HV.t < 1.25 && !first) return; HV.t = T; const jobs = first ? [0, 1] : [HV.k = 1 - HV.k];
   const p = (S.region === 'santa' && W.places.find(q => q.id === 'xhome')) || W.places.find(q => q.id === 'home'); if (!p) return;
   const fa = p.face + Math.PI, fx = Math.sin(fa), fz = Math.cos(fa), lx = Math.cos(fa), lz = -Math.sin(fa), c = HV.cam;
@@ -781,6 +781,36 @@ function homeView(T) {
   renderer.setRenderTarget(null);
   sky.visible = sv.sk; stars.visible = sv.st; stars.material.opacity = sv.so; scene.background = sv.bg; f.near = sv.fn; f.far = sv.ff; f.color.setHex(sv.fc); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.setHex(sv.sc);
   sun.position.copy(sv.sp); sun.target.position.copy(sv.tp); sun.target.updateMatrixWorld(); sky.position.copy(sv.kp); stars.position.copy(sv.rp); snowP.visible = sv.nv; snowP.position.copy(sv.np); W.nightK = sv.nk; for (const u of W.update) u(T);
+}
+// [이정표 #1-47] 내 집 창밖에 걷는 이웃 — 정해 둔 이웃 여섯이 창 밖 길을 오가며 걷는다(실제 이웃·서버와 무관, 집 안에 있을 때만 움직임 · 눈발 한 겹)
+const HW = { list: [], mats: [], snow: null };
+function homeWalkInit() {
+  const H = W.home; if (!H || HW.list.length) return; const g = H.I.g, zf = H.I.d / 2 + 0.15;
+  const lanes = [{ z: zf + 0.34, k: 0.6 }, { z: zf + 0.58, k: 0.47 }];
+  NPCS.slice(0, 6).forEach((d, i) => {
+    const sx = i % 2 ? 1 : -1, ln = lanes[(i >> 1) % 2], av = new Avatar({ ...d.look }); av.setOutfit(d.outfit || {});
+    av.group.traverse(o => { if (!o.isMesh) return; o.castShadow = false; if (o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.emissive.copy(o.material.color); HW.mats.push(o.material); } });
+    av.group.scale.setScalar(ln.k); g.add(av.group);
+    const a = sx * 1.35, b = sx * 4.65, lo = Math.min(a, b), hi = Math.max(a, b), x = lo + Math.random() * (hi - lo), dir = Math.random() < 0.5 ? -1 : 1;
+    HW.list.push({ av, z: ln.z, lo, hi, x, dir, sp: 0.55 + Math.random() * 0.4, pause: i * 0.9, waved: false });
+    av.group.position.set(x, 0.8, ln.z);
+  });
+  const N = 160, pp = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pp[i * 3] = (Math.random() - 0.5) * 9.6; pp[i * 3 + 1] = 0.8 + Math.random() * 2.2; pp[i * 3 + 2] = zf + 0.25 + Math.random() * 0.5; }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  HW.snow = new THREE.Points(sg, new THREE.PointsMaterial({ map: snowP.material.map, size: 0.07, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); g.add(HW.snow);
+}
+function homeWalk(dt) {
+  if (!HW.list.length) homeWalkInit();
+  const glow = 0.5 - night * 0.3; for (const m of HW.mats) m.emissiveIntensity = glow;
+  for (const w of HW.list) {
+    const av = w.av;
+    if (w.pause > 0) { w.pause -= dt; av.mode = 'idle'; av.speed = 0; if (w.look) { av.group.rotation.y = angLerp(av.group.rotation.y, Math.PI, 1 - Math.exp(-dt * 6)); if (!w.waved && w.pause < 1.4) { w.waved = true; av.wave(); } } }
+    else { w.look = false; w.x += w.dir * w.sp * dt; if (w.x > w.hi) { w.x = w.hi; w.dir = -1; w.pause = 0.6 + Math.random() * 2.2; } else if (w.x < w.lo) { w.x = w.lo; w.dir = 1; w.pause = 0.6 + Math.random() * 2.2; }
+      else if (Math.random() < dt * 0.05) { w.pause = 2.4 + Math.random() * 1.5; w.look = true; w.waved = false; }   // 가끔 멈춰 창 안을 보고 손을 흔든다
+      av.mode = 'walk'; av.speed = w.sp * 1.6; av.group.rotation.y = angLerp(av.group.rotation.y, w.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 1 - Math.exp(-dt * 8)); }
+    av.group.position.x = w.x; av.update(dt);
+  }
+  const a = HW.snow.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (0.35 + (i % 4) * 0.08); if (y < 0.8) y += 2.2; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.7 + i) * dt * 0.06); } a.needsUpdate = true;
 }
 function frame() {
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
@@ -825,7 +855,7 @@ function frame() {
   sun.position.set(p.x + 14, p.y + 26, p.z + 11); sun.target.position.copy(p);
   W.nightK = nn; for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
-  if (S.area === 'home') homeView(T);
+  if (S.area === 'home') { homeView(T); homeWalk(dt); }
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 frame();
