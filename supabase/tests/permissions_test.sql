@@ -311,6 +311,16 @@ begin
   out := pg_temp.must_fail(out, 'admin_xmas_ev_list(member)', 'select public.admin_xmas_ev_list(true)');
   out := pg_temp.must_fail(out, 'admin_xmas_ev_stats(member)', 'select public.admin_xmas_ev_stats(current_date, current_date, true)');
   out := pg_temp.must_fail(out, 'admin_xmas_ev_log(member)', 'select * from public.admin_xmas_ev_log(current_date, current_date, true, 10)');
+  out := pg_temp.must_fail(out, 'xmas_draw select direct(member)', 'select 1 from public.xmas_draw limit 1');   -- schema 232
+  out := pg_temp.must_fail(out, 'xmas_draw_winners select direct(member)', 'select 1 from public.xmas_draw_winners limit 1');
+  out := pg_temp.must_fail(out, 'xmas_draw_winners insert direct(member)', $q$insert into public.xmas_draw_winners(kind, profile_id, tier, stamps, ord) values ('real', auth.uid(), 'needle', 5, 1)$q$);
+  out := pg_temp.must_fail(out, 'xmas_draw_links select direct(member)', 'select 1 from public.xmas_draw_links limit 1');
+  out := pg_temp.must_fail(out, 'xmas_draw_run(member)', $q$select public.xmas_draw_run('real', true)$q$);
+  out := pg_temp.must_fail(out, 'xmas_link_send(member)', 'select public.xmas_link_send()');
+  out := pg_temp.must_fail(out, 'xmas_draw_push(member)', 'select public.xmas_draw_push()');
+  out := pg_temp.must_fail(out, '_xd_pool(member)', $q$select * from public._xd_pool('real')$q$);
+  out := pg_temp.must_fail(out, 'admin_xmas_draw(member)', 'select public.admin_xmas_draw()');
+  out := pg_temp.must_fail(out, 'admin_xmas_draw_done(member)', 'select public.admin_xmas_draw_done(auth.uid())');
   out := pg_temp.must_fail(out, 'town_wear_trial select direct(member)', 'select 1 from public.town_wear_trial limit 1');   -- schema 224
   out := pg_temp.must_fail(out, 'town_wear_trial insert direct(member)', $q$insert into public.town_wear_trial(profile_id) values (auth.uid())$q$);
   out := pg_temp.must_fail(out, 'town_wear select direct(member)', 'select 1 from public.town_wear limit 1');   -- schema 229
@@ -494,6 +504,8 @@ begin
   out := pg_temp.must_fail(out, 'xmas_ev(anon select)', 'select 1 from public.xmas_ev limit 1');   -- schema 223
   out := pg_temp.must_fail(out, 'xmas_ev_log(anon select)', 'select 1 from public.xmas_ev_log limit 1');
   out := pg_temp.must_fail(out, 'xmas_ev_get(anon)', 'select public.xmas_ev_get()');
+  out := pg_temp.must_fail(out, 'xmas_draw_get(anon)', 'select public.xmas_draw_get()');   -- schema 232
+  out := pg_temp.must_fail(out, 'xmas_draw_winners(anon select)', 'select 1 from public.xmas_draw_winners limit 1');
   out := pg_temp.must_fail(out, 'town_wear_trial(anon)', 'select public.town_wear_trial()');   -- schema 224
   out := pg_temp.must_fail(out, 'town_seat_peek(anon)', $q$select public.town_seat_peek('santa:cafe:1')$q$);   -- schema 225
   out := pg_temp.must_fail(out, 'town_who(anon)', $q$select public.town_who()$q$);   -- schema 231

@@ -1677,6 +1677,11 @@ async function certDo(action, sure, plain){   // sure = 지기 카드의 [이대
 // 여기 목록은 손으로 관리한다 — 자동 메시지를 새로 만들거나 문구·시점을 바꾸면 AUTO_MSGS 도 함께 고칠 것(CLAUDE.md §6).
 // [언제, 누구에게, 어디로, 문구(예), 예약 작업 이름(있으면), 상태(off=중단 · ev=기간 한정)]
 const AUTO_MSGS=[
+ ['크리스마스 이벤트 (12월 21~25일)', [
+  ['12월 25일 밤 12시, 서버가 경품을 추첨한 직후 (알림 소리는 아침 9시)','대바늘 세트·레벨업 쿠션 당첨자 5명','지기 채팅','🎁 경품 당첨을 축하드려요! 크리스마스 이벤트 추첨에서 「○○」에 당첨되셨어요. 보내 드리려면 아래 세 가지가 필요해요. 이 채팅에 적어 주세요. 성함 · 전화번호 · 받으실 주소. 1월 4일까지 알려 주세요. 적어 주신 내용은 경품을 보내는 데에만 쓰고, 보낸 뒤 지워요.','xmas-draw'],
+  ['같은 때','실 구매 5천원 이용권 당첨자 10명','지기 채팅','🎁 경품 당첨을 축하드려요! 크리스마스 이벤트 추첨에서 「실 구매 5천원 이용권」에 당첨되셨어요. 네이버페이 포인트로 보내 드려요. 아래 두 가지를 이 채팅에 적어 주세요. 성함 · 전화번호. 1월 4일까지 알려 주세요. 적어 주신 내용은 포인트를 보내는 데에만 쓰고, 보낸 뒤 지워요.','xmas-draw'],
+  ['같은 때 (할인 링크가 서버에 들어 있을 때만 — 없으면 일정에 할 일로 뜸)','스탬프 5개를 모은 회원 모두','지기 채팅','🎄 스탬프 5개 완주를 축하드려요! 약속드린 레벨업쿠션 1만원 할인이에요. 아래 링크에서 구매하시면 1만원 할인된 가격으로 사실 수 있어요. 1월 2일까지 쓸 수 있어요. [할인 가격으로 보러 가기]','xmas-draw'],
+ ]],
  ['가입 · 첫걸음', [
   ['가입 다음 날, 아무 활동이 없을 때','회원','알림','○○동 이웃 3명이 이번 주에 글을 올렸어요. 커뮤니티에서 인사 한 줄 남겨 볼까요?','cheer-daily'],
   ['가입 이틀 뒤, 인증도 뜨개 일기도 없을 때 (앱을 열면)','회원','지기 채팅','안녕하세요, 뜨개동네 지기예요 🧶 요즘 뜨고 계신 작품이 있나요? 뜨개 일기에 작품 이름만 적어 두면, 뜨는 동안 사진과 글을 차곡차곡 남길 수 있어요. 다 뜬 날에는 그대로 완성작품 인증으로 이어져요. 아래 ＋ 버튼 › 뜨개 일기에서 시작해요. [뜨개 일기 시작하기]'],
@@ -1795,7 +1800,8 @@ let twFrom=twToday()<'2026-12-21'?'2026-12-14':'2026-12-21', twTo=twToday(), twT
 const twKst=t=>t?new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 VIEWS.town = async()=>{
   const args={ p_from:twFrom, p_to:twTo, p_test:twTest };
-  const [a,b]=await Promise.all([sb.rpc('admin_xmas_ev_stats', args), sb.rpc('admin_xmas_ev_list', { p_test:twTest })]);
+  const [a,b,c]=await Promise.all([sb.rpc('admin_xmas_ev_stats', args), sb.rpc('admin_xmas_ev_list', { p_test:twTest }), sb.rpc('admin_xmas_draw', { p_kind: twTest?'test':'real' })]);
+  const dw=(!c.error&&c.data)||null, np=(dw&&dw.now_pool)||{};
   if(a.error||b.error||!a.data){ $('#main').innerHTML='<h1>산타마을</h1><p class="muted">불러오지 못했어요'+((a.error||b.error)?' · '+esc((a.error||b.error).message):'')+'</p>'; return; }
   const d=a.data, L=b.data||[]; window.TW_LIST=L;
   const card=(v,l,s2)=>`<div class="card"><div class="l">${l}</div><div class="v">${v}</div>${s2?`<div class="s">${s2}</div>`:''}</div>`;
@@ -1812,6 +1818,7 @@ VIEWS.town = async()=>{
     <button type="button" class="p" onclick="twFrom=$('#twF').value||twFrom;twTo=$('#twT').value||twTo;twTest=$('#twX').checked;VIEWS.town()">보기</button>
     <button type="button" onclick="twLogCsv()">행동 로그 CSV</button><button type="button" onclick="twListCsv()">기록 명단 CSV</button></div>
   <div class="cards">${card(d.people+'명','다녀간 회원',`기록 ${d.rows}줄`)}${card(done.length+'명','완주 (스탬프 5개)',`3개 이상 ${s3.length}명 · 추첨 대상`)}${card(mins(d.stay&&d.stay.avg_sec),'한 번에 머문 시간',`나간 기록 ${d.stay?d.stay.n:0}번 기준`)}${card((d.santa.n||0)+'판','산타 가위바위보',`이김 ${d.santa.win||0} · ${d.santa.people||0}명`)}${card((d.box.n||0)+'번','선물박스 열기',`당첨 ${d.box.win||0} · ${d.box.people||0}명`)}${card((d.slot.people||0)+'명','크리스마스 타임 만남',`${d.slot.n||0}번`)}${card((d.coupon.got||0)+'장','쿠폰 받음',`씀 ${d.coupon.used||0} · 사용률 ${pc(d.coupon.used||0,d.coupon.got||0)}`)}${card((d.knit.people||0)+'명','함뜨 10분 미션',`${d.knit.n||0}번`)}</div>
+  ${h2('경품 추첨','12월 25일 밤 12시(한국 시간) 서버가 한 번 뽑고 산타가 발표 · 당첨자에게는 지기 채팅으로 안내'+(twTest?' · 지금은 리허설 결과':''))}${!dw?'<p class="muted">불러오지 못했어요</p>':dw.draw?tbl(['경품','회원','스탬프','안내 글','답','처리'],(dw.winners||[]).map(w=>[esc(w.prize),esc(w.nick),w.stamps+'개',w.msg?'보냄':'-',w.replied_at?'<b>답 옴</b> '+twKst(w.replied_at):'아직',w.done_at?'보냄 '+twKst(w.done_at):`<button type="button" data-id="${esc(w.id)}" data-n="${esc(w.nick)}" onclick="twDrawDone(this)">보냈어요</button>`]),'당첨자가 없어요')+`<p class="muted" style="font-size:12.5px;line-height:1.6">추첨 ${twKst(dw.draw.ran_at)} · 대상 5개 ${dw.draw.pool.s5}명 · 4개부터 ${dw.draw.pool.s4}명 · 3개부터 ${dw.draw.pool.s3}명 · 할인 링크 ${dw.links}명에게 보냄${dw.link_set?'':' (<b>링크가 아직 없어요</b>)'}<br>당첨자의 답(성함·연락처·주소)은 지기 문의함의 그 회원 대화에서 봐요. 지기 AI 는 이 답을 읽지 않아요. 경품을 보낸 뒤 [보냈어요]를 누르면 그분이 적어 준 글이 지워져요.</p>`:`<p class="muted" style="line-height:1.6">아직 추첨 전이에요. 지금 뽑는다면 대상: 5개 <b>${np.s5||0}</b>명 · 4개부터 <b>${np.s4||0}</b>명 · 3개부터 <b>${np.s3||0}</b>명 (테스트·관리자·탈퇴·정지 계정과 12월 21일 전 시험 기록은 빼고 셈)<br>완주한 분께 보낼 할인 링크: ${dw.link_set?'넣어 둠':'<b>아직 없어요</b> — 스마트스토어 할인 링크를 Claude 에게 알려 주세요'}</p>`}
   ${h2('날짜별')}${tbl(['날짜','다녀간 회원','들어온 횟수','기록'],(d.daily||[]).map(r=>[esc(r.d),r.people+'명',r.visits,r.rows]))}
   ${h2('미션별','한 번 할 때마다 한 줄 · 사람 = 한 번이라도 한 회원')}${tbl(['미션','횟수','회원'],ord(d.mission).map(([k,v])=>[esc(TW_M[k]||k),v.n,v.people+'명']))}
   ${h2('받은 아이템','선물박스 · 산타 · 금빛 선물박스에서 나온 것')}${tbl(['아이템','나온 횟수'],ord(d.items).map(([k,v])=>[esc(TW_I[k]||k),v]))}
@@ -1823,6 +1830,7 @@ VIEWS.town = async()=>{
   ${h2('회원별 기록 · 완주자 명단','완주한 분부터 · 스탬프 3개부터 경품 추첨 대상 · 기간과 상관없이 지금 기록')}${tbl(['회원','스탬프','완주','마지막 기록','친구','아이템'],L.map(x=>[esc(x.nick)+(x.test?' <span class="chip">테스트</span>':'')+(x.out?' <span class="chip r">탈퇴·정지</span>':''),x.stamps+'개',x.complete_at?twKst(x.complete_at):'',twKst(x.updated_at),esc(TW_I[x.pet]||''),x.items+'개']),'아직 기록이 없어요')}
   <p class="muted" style="font-size:12.5px;line-height:1.6">12월 21일이 되면 그 전에 쌓인 시험 기록(스탬프·아이템)은 회원이 처음 들어올 때 비워지고 새로 시작해요. 행동 로그는 남아 있으니 기간을 21일부터로 보면 돼요. 칭찬쪽지 글은 로그에 넣지 않아요.</p>`;
 };
+async function twDrawDone(el){ const id=el.dataset.id, n=el.dataset.n; if(!confirm(n+' 님께 경품을 보냈나요?\n누르면 이분이 지기 채팅에 적어 준 성함·연락처·주소 글이 지워져요. 되돌릴 수 없어요.')) return; const { data, error }=await sb.rpc('admin_xmas_draw_done', { p_profile:id, p_kind: twTest?'test':'real' }); if(error) return toast('처리하지 못했어요 · '+error.message); toast('처리했어요 · 지운 글 '+((data&&data.wiped)||0)+'개'); VIEWS.town(); }
 async function twLogCsv(){ toast('내려받는 중…'); const all=[]; for(let i=0;i<100;i++){ const { data, error }=await sb.rpc('admin_xmas_ev_log', { p_from:twFrom, p_to:twTo, p_test:twTest, p_limit:100000 }).range(i*1000, i*1000+999); if(error){ toast('내려받지 못했어요 · '+error.message); return; } all.push(...(data||[])); if(!data||data.length<1000) break; }
   if(!all.length) return toast('이 기간에 기록이 없어요');
   download(`santa-town-log_${twFrom}_${twTo}.csv`, '﻿'+csv(all.map(r=>({ 시각:new Date(r.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}), 회원:r.nick, 행동:TW_K[r.k]||r.k, 종류:r.k, 이벤트날:r.ev_day==null?'':r.ev_day, 아이템:TW_I[(r.v||{}).item]||TW_I[(r.v||{}).id]||'', 미션:r.k==='mission'?(TW_M[(r.v||{}).id]||''):'', 세부:JSON.stringify(r.v||{}), 테스트:r.is_test?'Y':'' })), ['시각','회원','행동','종류','이벤트날','아이템','미션','세부','테스트'])); }

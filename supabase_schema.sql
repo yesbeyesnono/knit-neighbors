@@ -5177,3 +5177,250 @@ begin
 end $$;
 revoke all on function public.town_who() from public, anon;
 grant execute on function public.town_who() to authenticated, service_role;
+
+-- ============================================================
+-- 232. 크리스마스 이벤트 경품 추첨 — 12-25 밤 12시 서버가 뽑고 산타가 발표 (2026-12-16 대표 확정 시안 xmas_draw_v1 · xmas_coupon_v1 "시안대로 만들어줘")
+--   · 기간은 12-21~25 본 행사만 · 12-26 0시(한국) 크론 xmas-draw 가 한 번 뽑는다(다시 뽑지 못함)
+--     5개 2명 대바늘 세트 → 4개부터 3명 레벨업 쿠션 → 3개부터 10명 실 구매 5천원 이용권 — 떨어진 분은 아래 추첨에도, 한 사람 경품 하나
+--     테스트·관리자·탈퇴·정지 계정과 12-21 전 시험 기록은 빼고, 모자라면 있는 만큼
+--   · 당첨자에게 지기 채팅 글(대바늘·쿠션: 성함·전화번호·주소 / 이용권: 성함·전화번호) — 글은 바로, 알림은 아침 9시(xmas-draw-push)
+--   · 5개 완주한 분 모두에게 레벨업쿠션 1만원 할인 링크(jigi_config.xmas_cushion_link — 비어 있으면 보내지 않고 일정에 할 일)
+--   · 당첨자가 그 채팅에 적는 답(연락처·주소)은 지기 AI 가 집지 않는다(support_seen) — 텔레그램으로도 가지 않음. 콘솔 › 산타마을에서 [보냈어요]를 누르면 그 글을 지운다
+--   · 앱은 xmas_draw_get 으로 닉네임만 읽는다 · 리허설은 kind 'test'(테스터끼리, 테스터에게만 보임, 다시 돌릴 수 있음)
+--   · 이벤트를 모두에게 여는 날: town_gate 의 ev(app_config.xmas_ev.at = 12-21 0시)
+-- ============================================================
+create table if not exists public.xmas_draw (
+  kind text primary key check (kind in ('real','test')),
+  ran_at timestamptz not null default now(),
+  pool jsonb not null default '{}'::jsonb
+);
+create table if not exists public.xmas_draw_winners (
+  kind text not null references public.xmas_draw(kind) on delete cascade,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  tier text not null check (tier in ('needle','cushion','voucher')),
+  stamps smallint not null, ord smallint not null,
+  msg_id bigint, pushed_at timestamptz, replied_at timestamptz, hold_msgs bigint[] not null default '{}',
+  done_at timestamptz, done_by uuid,
+  primary key (kind, profile_id)
+);
+create index if not exists xmas_draw_winners_p on public.xmas_draw_winners(profile_id);
+create table if not exists public.xmas_draw_links (
+  profile_id uuid primary key references public.profiles(id) on delete cascade,
+  msg_id bigint, sent_at timestamptz not null default now(), pushed_at timestamptz
+);
+alter table public.xmas_draw enable row level security;
+alter table public.xmas_draw_winners enable row level security;
+alter table public.xmas_draw_links enable row level security;
+revoke all on public.xmas_draw, public.xmas_draw_winners, public.xmas_draw_links from public, anon, authenticated;
+grant all on public.xmas_draw, public.xmas_draw_winners, public.xmas_draw_links to service_role;
+
+insert into public.app_config(key, value) values ('xmas_ev', '{"at":"2026-12-21T00:00:00+09:00","draw_at":"2026-12-26T00:00:00+09:00"}'::jsonb) on conflict (key) do nothing;
+insert into public.jigi_config(key, value) values ('xmas_cushion_link', '') on conflict (key) do nothing;
+
+-- 마을 문: ev = 크리스마스 이벤트를 모두에게 켜는지(새 앱이 읽음 — 옛 앱은 tester 만 봄)
+create or replace function public.town_gate()
+returns jsonb language plpgsql stable security definer set search_path to 'public' as $function$
+declare me uuid := auth.uid(); t timestamptz; e timestamptz; tst boolean := false;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  begin
+    select (value->>'at')::timestamptz into t from app_config where key = 'town_open';
+  exception when others then t := null; end;
+  begin
+    select (value->>'at')::timestamptz into e from app_config where key = 'xmas_ev';
+  exception when others then e := null; end;
+  tst := exists(select 1 from admins where profile_id = me)
+      or exists(select 1 from town_testers where profile_id = me)
+      or exists(select 1 from profiles where id = me and is_test);
+  return jsonb_build_object('open', t is not null and now() >= t, 'at', t, 'tester', tst, 'ev', e is not null and now() >= e);
+end $function$;
+
+create or replace function public._xd_tester(p uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from admins where profile_id = p) or exists(select 1 from town_testers where profile_id = p) or exists(select 1 from profiles where id = p and is_test);
+$$;
+revoke all on function public._xd_tester(uuid) from public, anon, authenticated;
+
+-- 추첨 대상
+create or replace function public._xd_pool(p_kind text) returns table(profile_id uuid, stamps smallint)
+language sql stable security definer set search_path = public as $$
+  select e.profile_id, e.stamps from xmas_ev e join profiles p on p.id = e.profile_id
+   where e.stamps >= 3 and p.deleted_at is null and p.suspended_at is null
+     and case when p_kind = 'real'
+           then not e.is_test and not coalesce(p.is_test, false) and not exists(select 1 from admins a where a.profile_id = e.profile_id)
+                and e.updated_at >= timestamptz '2026-12-21 00:00 Asia/Seoul'
+           else public._xd_tester(e.profile_id) end;
+$$;
+revoke all on function public._xd_pool(text) from public, anon, authenticated;
+
+create or replace function public._xd_prize(t text) returns text language sql immutable as $$
+  select case t when 'needle' then '대바늘 세트' when 'cushion' then '레벨업 쿠션' else '실 구매 5천원 이용권' end;
+$$;
+
+-- 5개 완주한 분 모두에게 할인 링크(링크가 들어 있을 때만 · 한 사람 한 번)
+create or replace function public.xmas_link_send() returns jsonb language plpgsql security definer set search_path = public as $$
+declare sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e'; u text; r record; rid uuid; mid bigint; n int := 0;
+begin
+  if not exists(select 1 from xmas_draw where kind = 'real') then return jsonb_build_object('ok', false, 'why', 'not_drawn'); end if;
+  select btrim(value) into u from jigi_config where key = 'xmas_cushion_link';
+  if coalesce(u, '') !~ '^https://(smartstore\.naver\.com|m\.smartstore\.naver\.com|brand\.naver\.com|naver\.me)/[^\s"<>]+$' or length(u) > 300 then
+    return jsonb_build_object('ok', false, 'why', 'no_link');
+  end if;
+  for r in select q.profile_id from public._xd_pool('real') q where q.stamps >= 5 and not exists(select 1 from xmas_draw_links l where l.profile_id = q.profile_id) loop
+    rid := public._support_room(r.profile_id);
+    insert into messages(room_id, sender_id, body, by_ai, support_seen, card) values (rid, sup,
+      E'🎄 스탬프 5개 완주를 축하드려요!\n\n약속드린 레벨업쿠션 1만원 할인이에요.\n\n아래 링크에서 구매하시면 1만원 할인된 가격으로 사실 수 있어요. 1월 2일까지 쓸 수 있어요.',
+      false, true, jsonb_build_object('type', 'ext', 'url', u, 'label', '할인 가격으로 보러 가기', 'src', 'xmas_link')) returning id into mid;
+    insert into xmas_draw_links(profile_id, msg_id) values (r.profile_id, mid);
+    n := n + 1;
+  end loop;
+  return jsonb_build_object('ok', true, 'sent', n);
+end $$;
+revoke all on function public.xmas_link_send() from public, anon, authenticated;
+grant execute on function public.xmas_link_send() to service_role;
+
+-- 추첨 — real 은 한 번만(추첨 시각 뒤), test 는 리허설(다시 돌리면 새로)
+create or replace function public.xmas_draw_run(p_kind text default 'real', p_msg boolean default true) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e'; t timestamptz; r record; rid uuid; mid bigint; lk jsonb := null; pl jsonb; nw int;
+begin
+  if p_kind not in ('real', 'test') then raise exception 'kind'; end if;
+  perform pg_advisory_xact_lock(hashtext('xmas_draw'));
+  if p_kind = 'real' then
+    if exists(select 1 from xmas_draw where kind = 'real') then return jsonb_build_object('ok', false, 'why', 'already'); end if;
+    select (value->>'draw_at')::timestamptz into t from app_config where key = 'xmas_ev';
+    if t is null or now() < t then return jsonb_build_object('ok', false, 'why', 'early'); end if;
+  else
+    delete from xmas_draw where kind = 'test';
+  end if;
+  select jsonb_build_object('s5', count(*) filter (where stamps >= 5), 's4', count(*) filter (where stamps >= 4), 's3', count(*)) into pl from public._xd_pool(p_kind);
+  insert into xmas_draw(kind, pool) values (p_kind, pl);
+  insert into xmas_draw_winners(kind, profile_id, tier, stamps, ord)
+    select p_kind, q.profile_id, 'needle', q.stamps, row_number() over () from (select * from public._xd_pool(p_kind) where stamps >= 5 order by random() limit 2) q;
+  insert into xmas_draw_winners(kind, profile_id, tier, stamps, ord)
+    select p_kind, q.profile_id, 'cushion', q.stamps, row_number() over () from (select * from public._xd_pool(p_kind) x where x.stamps >= 4
+      and not exists(select 1 from xmas_draw_winners w where w.kind = p_kind and w.profile_id = x.profile_id) order by random() limit 3) q;
+  insert into xmas_draw_winners(kind, profile_id, tier, stamps, ord)
+    select p_kind, q.profile_id, 'voucher', q.stamps, row_number() over () from (select * from public._xd_pool(p_kind) x where x.stamps >= 3
+      and not exists(select 1 from xmas_draw_winners w where w.kind = p_kind and w.profile_id = x.profile_id) order by random() limit 10) q;
+  select count(*) into nw from xmas_draw_winners where kind = p_kind;
+  if p_msg then
+    for r in select * from xmas_draw_winners where kind = p_kind and msg_id is null order by tier, ord loop
+      rid := public._support_room(r.profile_id);
+      insert into messages(room_id, sender_id, body, by_ai, support_seen, card) values (rid, sup,
+        E'🎁 경품 당첨을 축하드려요!\n\n크리스마스 이벤트 추첨에서 「' || public._xd_prize(r.tier) || E'」에 당첨되셨어요.\n\n'
+        || case when r.tier = 'voucher'
+             then E'네이버페이 포인트로 보내 드려요. 아래 두 가지를 이 채팅에 적어 주세요.\n\n성함 · 전화번호\n\n1월 4일까지 알려 주세요. 적어 주신 내용은 포인트를 보내는 데에만 쓰고, 보낸 뒤 지워요.'
+             else E'보내 드리려면 아래 세 가지가 필요해요. 이 채팅에 적어 주세요.\n\n성함 · 전화번호 · 받으실 주소\n\n1월 4일까지 알려 주세요. 적어 주신 내용은 경품을 보내는 데에만 쓰고, 보낸 뒤 지워요.' end
+        || case when p_kind = 'test' then E'\n\n(리허설 글이에요 — 실제 당첨이 아니에요)' else '' end,
+        false, true, jsonb_build_object('src', 'xmas_draw:' || p_kind || ':' || r.tier)) returning id into mid;
+      update xmas_draw_winners set msg_id = mid where kind = p_kind and profile_id = r.profile_id;
+    end loop;
+  end if;
+  if p_kind = 'real' then
+    lk := public.xmas_link_send();
+    insert into ops_schedule(kind, title, note, d_start, d_end)
+      values ('todo', '크리스마스 경품 당첨자 ' || nw || '명 — 성함·연락처 받아 보내기', '콘솔 › 산타마을 › 경품 추첨에서 답을 보고, 보낸 뒤 [보냈어요]를 누르면 받은 정보가 지워져요', (now() at time zone 'Asia/Seoul')::date, date '2027-01-04');
+    if coalesce(lk->>'why', '') = 'no_link' then
+      insert into ops_schedule(kind, title, note, d_start, d_end)
+        values ('todo', '레벨업쿠션 1만원 할인 링크를 아직 못 보냈어요', '스마트스토어 할인 링크를 Claude 에게 알려 주시면 완주한 분 모두에게 지기 채팅으로 보내요', (now() at time zone 'Asia/Seoul')::date, (now() at time zone 'Asia/Seoul')::date);
+    end if;
+    begin perform cron.unschedule('xmas-draw'); exception when others then null; end;
+  end if;
+  return jsonb_build_object('ok', true, 'kind', p_kind, 'pool', pl, 'winners', nw, 'link', lk);
+end $$;
+revoke all on function public.xmas_draw_run(text, boolean) from public, anon, authenticated;
+grant execute on function public.xmas_draw_run(text, boolean) to service_role;
+
+-- 아침 9시: 밤사이 넣은 글의 알림을 한 번
+create or replace function public.xmas_draw_push() returns integer language plpgsql security definer set search_path = public as $$
+declare r record; n int := 0;
+begin
+  for r in select profile_id, msg_id from xmas_draw_winners where kind = 'real' and msg_id is not null and pushed_at is null loop
+    perform public.chat_push(r.msg_id); update xmas_draw_winners set pushed_at = now() where kind = 'real' and profile_id = r.profile_id; n := n + 1;
+  end loop;
+  for r in select profile_id, msg_id from xmas_draw_links where msg_id is not null and pushed_at is null loop
+    perform public.chat_push(r.msg_id); update xmas_draw_links set pushed_at = now() where profile_id = r.profile_id; n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.xmas_draw_push() from public, anon, authenticated;
+grant execute on function public.xmas_draw_push() to service_role;
+
+-- 앱이 읽는 결과(닉네임만) — 추첨 전에는 시각만. 테스터에게는 실제 추첨 전까지 리허설 결과가 보인다
+create or replace function public.xmas_draw_get() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); k text; t timestamptz;
+begin
+  if me is null then raise exception 'auth' using errcode = '42501'; end if;
+  begin select (value->>'draw_at')::timestamptz into t from app_config where key = 'xmas_ev'; exception when others then t := null; end;
+  if exists(select 1 from xmas_draw where kind = 'real') then k := 'real';
+  elsif public._xd_tester(me) and exists(select 1 from xmas_draw where kind = 'test') then k := 'test'; end if;
+  if k is null then return jsonb_build_object('done', false, 'at', t); end if;
+  return jsonb_build_object('done', true, 'at', t, 'test', k = 'test',
+    'mine', (select w.tier from xmas_draw_winners w where w.kind = k and w.profile_id = me),
+    'tiers', (select jsonb_agg(jsonb_build_object('k', x.tier, 'prize', public._xd_prize(x.tier),
+        'names', coalesce((select jsonb_agg(coalesce(nullif(p.nickname, ''), '이웃') order by w.ord) from xmas_draw_winners w join profiles p on p.id = w.profile_id where w.kind = k and w.tier = x.tier), '[]'::jsonb)) order by x.o)
+      from (values ('voucher', 1), ('cushion', 2), ('needle', 3)) x(tier, o)));
+end $$;
+revoke all on function public.xmas_draw_get() from public, anon;
+grant execute on function public.xmas_draw_get() to authenticated, service_role;
+
+-- 당첨자가 지기 채팅에 적는 답은 지기 AI 가 집지 않는다(연락처·주소) — 보낸 뒤 지울 글 번호도 적어 둠
+create or replace function public._xd_hold() returns trigger language plpgsql security definer set search_path = public as $$
+declare sup constant uuid := 'e120eb67-b254-4008-92d8-08c95c821e9e';
+begin
+  begin
+    if new.sender_id is not null and new.sender_id <> sup
+       and exists(select 1 from xmas_draw_winners w where w.profile_id = new.sender_id and w.msg_id is not null and w.done_at is null)
+       and now() < timestamptz '2027-01-15 00:00 Asia/Seoul'
+       and exists(select 1 from rooms r where r.id = new.room_id and r.kind = 'direct')
+       and exists(select 1 from room_members m where m.room_id = new.room_id and m.profile_id = sup) then
+      new.support_seen := true;
+      update xmas_draw_winners set replied_at = now(), hold_msgs = hold_msgs || new.id where profile_id = new.sender_id and msg_id is not null and done_at is null;
+    end if;
+  exception when others then null;
+  end;
+  return new;
+end $$;
+revoke all on function public._xd_hold() from public, anon, authenticated;
+drop trigger if exists trg_msg_xd_hold on public.messages;
+create trigger trg_msg_xd_hold before insert on public.messages for each row execute function public._xd_hold();
+
+-- 콘솔 › 산타마을 › 경품 추첨
+create or replace function public.admin_xmas_draw(p_kind text default 'real') returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'draw', (select jsonb_build_object('ran_at', d.ran_at, 'pool', d.pool) from xmas_draw d where d.kind = p_kind),
+    'at', (select value->>'draw_at' from app_config where key = 'xmas_ev'),
+    'now_pool', (select jsonb_build_object('s5', count(*) filter (where stamps >= 5), 's4', count(*) filter (where stamps >= 4), 's3', count(*)) from public._xd_pool(p_kind)),
+    'link_set', (select coalesce(btrim(value), '') <> '' from jigi_config where key = 'xmas_cushion_link'),
+    'links', (select count(*) from xmas_draw_links),
+    'winners', coalesce((select jsonb_agg(jsonb_build_object('id', w.profile_id, 'nick', coalesce(nullif(p.nickname, ''), '(닉네임 없음)'), 'tier', w.tier, 'prize', public._xd_prize(w.tier),
+        'stamps', w.stamps, 'msg', w.msg_id is not null, 'replied_at', w.replied_at, 'done_at', w.done_at, 'room', (select m.room_id from messages m where m.id = w.msg_id))
+        order by case w.tier when 'needle' then 1 when 'cushion' then 2 else 3 end, w.ord)
+      from xmas_draw_winners w join profiles p on p.id = w.profile_id where w.kind = p_kind), '[]'::jsonb));
+end $$;
+revoke all on function public.admin_xmas_draw(text) from public, anon;
+grant execute on function public.admin_xmas_draw(text) to authenticated, service_role;
+
+-- [보냈어요] — 끝냄 표시 + 그분이 적어 준 답(성함·연락처·주소)을 지운다
+create or replace function public.admin_xmas_draw_done(p_profile uuid, p_kind text default 'real') returns jsonb language plpgsql security definer set search_path = public as $$
+declare w record; n int := 0;
+begin
+  if not public.is_admin() then raise exception 'admin only' using errcode = '42501'; end if;
+  select * into w from xmas_draw_winners where kind = p_kind and profile_id = p_profile for update;
+  if not found then raise exception '당첨자가 아니에요' using errcode = 'P0001'; end if;
+  if w.done_at is not null then return jsonb_build_object('ok', true, 'wiped', 0); end if;
+  update messages set body = '(경품을 보내 드리려고 받은 정보예요 · 보낸 뒤 지웠어요)', photo_url = null, place = null
+   where id = any(w.hold_msgs) and sender_id = p_profile;
+  get diagnostics n = row_count;
+  update xmas_draw_winners set done_at = now(), done_by = auth.uid(), hold_msgs = '{}' where kind = p_kind and profile_id = p_profile;
+  insert into admin_logs(admin_id, action, target_type, target_id, detail) values (auth.uid(), 'xmas_draw_done', 'profile', p_profile::text, jsonb_build_object('kind', p_kind, 'tier', w.tier, 'wiped', n));
+  return jsonb_build_object('ok', true, 'wiped', n);
+end $$;
+revoke all on function public.admin_xmas_draw_done(uuid, text) from public, anon;
+grant execute on function public.admin_xmas_draw_done(uuid, text) to authenticated, service_role;
+
+-- 12-26 0시(한국) 추첨 · 12-26~31 아침 9시 알림
+select cron.schedule('xmas-draw', '0 15 25 12 *', $$select public.xmas_draw_run('real', true)$$);
+select cron.schedule('xmas-draw-push', '0 0 26-31 12 *', $$select public.xmas_draw_push()$$);
