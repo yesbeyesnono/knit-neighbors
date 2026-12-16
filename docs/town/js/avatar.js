@@ -40,7 +40,7 @@ export class Avatar {
   constructor(look = {}) {
     geo();
     this.look = look; this.t = Math.random() * 10; this.ph = 0; this.mode = 'idle'; this.speed = 0; this.waveT = 0;
-    this.group = new THREE.Group(); this.root = new THREE.Group(); this.group.add(this.root);
+    this.group = new THREE.Group(); this.group.userData.avatar = true; this.root = new THREE.Group(); this.group.add(this.root);
     this.cur = { ll: 0, lr: 0, alx: 0, arx: 0, alz: -0.18, arz: 0.18, y: 0 };
     this._body(); this.setOutfit(look.outfit || {});
     if (look.name) this.setName(look.name, look.tag);

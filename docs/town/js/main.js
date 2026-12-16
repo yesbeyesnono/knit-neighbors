@@ -718,6 +718,17 @@ $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !==
 
 // ---------- 매 프레임
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(); let T = 0, night = 0;
+// 카메라가 가구·벽·지붕 속으로 들어가지 않게(2026-12-16 대표 — 집 벽난로 쪽에서 가구가 화면을 가림, '다른 곳도 찾아 고칠 것'): 내 머리에서 카메라 쪽으로 선을 쏴서 큰 물체에 닿으면 그 앞까지만 물러난다.
+// 가리는 물체 목록은 2초마다 다시 만든다(보이는 것만 · 두 변이 0.6 넘는 덩어리만 — 기둥·전구·이름표·사람은 뺌 · 반투명 뺌)
+const Occ = { list: [], t: -9, area: '', ray: new THREE.Raycaster(), dir: new THREE.Vector3(), bb: new THREE.Vector3(), sc: new THREE.Vector3(), n: 0,
+  build() { const L = this.list = [], skip = new Set([player.group, sky, stars]); for (const n of people) if (n.av && n.av.group) skip.add(n.av.group);
+    const walk = o => { if (!o.visible || skip.has(o) || (o.userData && o.userData.avatar)) return; if (o.isMesh && o.geometry) { const m = o.material; if (!(m && (m.transparent || m.depthWrite === false || m.visible === false))) { const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(this.bb); o.getWorldScale(this.sc); const d = [this.bb.x * this.sc.x, this.bb.y * this.sc.y, this.bb.z * this.sc.z].sort((a, b) => b - a); if (d[1] >= 0.6 && d[0] < 200) L.push(o); } } for (const c of o.children) walk(c); };
+    walk(S.area !== 'city' && W.interiors[S.area] ? W.interiors[S.area].g : scene); },
+  // 바닥 자리(부딪힘 원·상자) 위로도 카메라가 올라가지 않게 — 탁자처럼 낮아서 선에 안 걸리는 물체 위에 카메라가 떠서 소품이 화면을 가렸다. 내가 서 있는 자리의 것은 뺀다
+  foot(px, pz, hx, hz, far) { const A = S.area, ins = (x, z, m) => { for (const c of W.colliders) { if (c.r < 0.9 || (c.area || 'city') !== A || (c.reg && c.reg !== S.region) || (c.noX && S.xmas)) continue; const dx = x - c.x, dz = z - c.z, r = c.r + m; if (dx * dx + dz * dz < r * r) return c; }
+      for (const b of W.boxes) { if ((b.area || 'city') !== A || (b.reg && b.reg !== S.region) || (b.noX && S.xmas)) continue; const dx = x - b.x, dz = z - b.z, cs = Math.cos(b.rot), sn = Math.sin(b.rot); if (Math.abs(dx * cs - dz * sn) < b.hw + m && Math.abs(dx * sn + dz * cs) < b.hd + m) return b; } return null; };
+    const own = ins(px, pz, 0.35); for (let t = 0.5; t <= far; t += 0.2) { const h = ins(px + hx * t, pz + hz * t, 0.15); if (h && h !== own) return t; } return 1e9; },
+  dist(from, ux, uy, uz, far) { if (T - this.t > 2 || this.area !== S.area) { this.t = T; this.area = S.area; this.build(); } this.dir.set(ux, uy, uz).normalize(); this.ray.set(from, this.dir); this.ray.near = 0.05; this.ray.far = far + 0.4; const h = this.ray.intersectObjects(this.list, false); return h.length ? h[0].distance : 1e9; } };
 const angLerp = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머리 위에 뜬다(여러 개면 번갈아) — 거리에서만(2026-12-10 대표: 건물 안에서는 산만함)
   if (!n.mq) return;   /* 꾸민 이웃 머리 위에는 아무것도 띄우지 않는다([이정표 #1-50]) */ const its = Object.values(n.av.outfit).filter(Boolean); if (!its.length) return;
@@ -830,7 +841,8 @@ function frame() {
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); const ux = Math.sin(cam.yaw) * Math.cos(pc), uy = Math.sin(pc), uz = Math.cos(cam.yaw) * Math.cos(pc); let cd = cam.dist;
   if (S.area === 'home') { const I = W.interiors.home, m = 0.3, lim = (v, u, lo, hi) => u > 1e-4 ? (hi - v) / u : u < -1e-4 ? (lo - v) / u : 1e9; cd = Math.max(0.35, Math.min(cd, lim(v3.x, ux, I.cx - I.w / 2 + m, I.cx + I.w / 2 - m), lim(v3.z, uz, -I.d / 2 + m, I.d / 2 - m), lim(v3.y, uy, 0.2, (I.ceil || 4) - m))); }   // [이정표 #1-41]
-  { const hid = S.area === 'home' && cd < 0.95; if (hid !== !!S.meHid) { S.meHid = hid; player.group.visible = !hid; } }
+  if (!S.closet && !cam.show && !(cam.sb > 0.02) && !(S.intro > 0)) { if ((Occ.n = (Occ.n + 1) % 2) === 0 || Occ.hit == null) { const hl = Math.hypot(ux, uz) || 1e-6; Occ.hit = Math.min(Occ.dist(v3, ux, uy, uz, cd), hl > 0.3 ? Occ.foot(v3.x, v3.z, ux / hl, uz / hl, cd * hl) / hl + 0.1 : 1e9); } const tg = Math.min(40, Math.max(0.35, Occ.hit - 0.3)); cam.oc = cam.oc == null || tg < cam.oc ? tg : cam.oc + (Math.min(tg, 40) - cam.oc) * Math.min(1, dt * 4); cd = Math.min(cd, cam.oc); } else cam.oc = null;
+  { const hid = cd < 1.6 && !S.closet; if (hid !== !!S.meHid) { S.meHid = hid; player.group.visible = !hid; } }
   camera.position.set(v3.x + ux * cd, v3.y + uy * cd, v3.z + uz * cd); if (camera.position.y < p.y + 0.45) camera.position.y = p.y + 0.45;   /* 가까이 당겨도 바닥을 뚫지 않게 */ camera.lookAt(v3.x, v3.y + uy * cd + Math.cos(pc) * cd * Math.tan(lookA), v3.z);
   fadeStep(dt, inn);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
@@ -916,4 +928,4 @@ function authorCafe(A) {
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
-window.__town = { S, player, people, W, cam, travel, enter, sit, standUp, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
+window.__town = { Occ, S, player, people, W, cam, travel, enter, sit, standUp, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
