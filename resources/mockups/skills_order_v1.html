@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>시안: 기법표 묻는 순서 v1</title>
+<meta name="claude:search" content="knitup 앱의 '내 뜨개 단계(기법표)'를 가입 때가 아니라 뜨개 일기·완성작품 인증 뒤에 묻도록 순서를 바꾸는 휴대폰 화면 시안입니다. 바꾼 순서, 일기와 인증 뒤에 뜨는 창, 앱 안 안내와 지기 채팅 글 문구를 세로로 쌓아 보여 줍니다. 모든 내용은 꾸민 예시입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--bg2:#EBE9E0;--sf:#fff;--mut:#55604F;--ink3:#8A9384;--line:#E2DFD5;--butter:#F6E7A6}
+*{box-sizing:border-box}
+html{background:#E9E6DC}
+body{margin:0 auto;width:420px;max-width:100%;background:#E9E6DC;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 14px 30px;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:18px;margin:0 0 4px}
+.lead{font-size:12.5px;color:var(--mut);margin:0;line-height:1.6}
+.rule{background:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin:12px 0 0}
+.rule b{color:var(--p)}.rule ul{margin:4px 0 0;padding-left:17px}.rule li+li{margin-top:3px}
+.rule.warn{background:#FFF6E0;border:1.5px solid #E9D48A}.rule.warn b{color:#7A5B00}
+h2{font-size:14px;margin:28px 0 5px;display:flex;align-items:center;gap:7px}
+h2 i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--p);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+h2 em{font-style:normal;font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--pl);color:var(--pd)}
+h2 em.o{background:#fff;color:var(--mut);border:1px solid var(--line)}
+.why{font-size:12px;color:var(--mut);margin:0 0 10px;line-height:1.6}
+.note{font-size:11.5px;color:var(--mut);margin:8px 2px 0;line-height:1.6}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.nums div{background:#fff;border-radius:12px;padding:10px 8px;text-align:center}
+.nums b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.nums span{font-size:10.5px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+/* 순서 */
+.flow{background:#fff;border-radius:14px;padding:12px 12px 13px}
+.flow+.flow{margin-top:9px}
+.flow .lb{font-size:11px;font-weight:800;color:var(--ink3);margin-bottom:8px}
+.flow.new .lb{color:var(--p)}
+.steps{display:flex;align-items:stretch;gap:4px}
+.st{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;font-weight:700;line-height:1.35;display:grid;place-items:center;min-width:0}
+.st small{display:block;font-weight:500;font-size:9.5px;color:var(--mut)}
+.st.x{border-style:dashed;color:var(--ink3);text-decoration:line-through}
+.st.on{background:var(--p);border-color:var(--p);color:#fff}.st.on small{color:#DDE8D6}
+.st.y{background:var(--pl);border-color:var(--pl)}
+.ar{align-self:center;color:var(--ink3);font-size:11px;flex:none}
+/* 휴대폰 */
+.ph{border-radius:22px;overflow:hidden;background:var(--bg);position:relative;border:1px solid #d9d5c8}
+.top{background:var(--bg);display:flex;align-items:center;gap:10px;padding:13px 14px 10px;font-size:16px;font-weight:800}
+.top .bk{font-size:20px;font-weight:400;color:var(--pd)}.top .t{flex:1}.top a{font-size:12.5px;font-weight:700;color:var(--p)}
+.scr{padding:4px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.dim{position:absolute;inset:0;background:rgba(20,30,22,.42)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dhd{display:flex;gap:11px;align-items:center}
+.dhd .im{width:54px;height:54px;border-radius:14px;flex:none;background:repeating-linear-gradient(45deg,#C9D9C0 0 6px,#DDE8D6 6px 12px)}
+.dhd b{font-size:15px;display:block}.dhd span{font-size:11.5px;color:var(--mut)}
+.rec{display:flex;gap:10px}
+.rec .ph2{width:64px;height:64px;border-radius:12px;flex:none;background:repeating-linear-gradient(135deg,#E6D9B8 0 7px,#F1E8CF 7px 14px)}
+.rec p{margin:0;font-size:12.5px;line-height:1.55}.rec time{font-size:10.5px;color:var(--ink3);display:block;margin-bottom:2px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--pl);color:var(--p)}
+/* 아래에서 올라오는 창 */
+.sheet{position:relative;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 18px 22px;margin-top:-150px;display:flex;flex-direction:column;gap:11px}
+.sheet .grip{width:38px;height:4px;border-radius:2px;background:#cfcbbd;margin:0 auto 4px}
+.sheet h3{margin:0;font-size:16.5px}
+.sheet p{margin:0;font-size:13px;line-height:1.6;color:var(--mut)}.sheet p b{color:var(--pd)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{font-size:11.5px;font-weight:700;background:var(--pl);color:var(--p);border-radius:999px;padding:4px 10px}
+.btn{display:block;text-align:center;background:var(--p);color:#fff;font-weight:700;font-size:14.5px;border-radius:12px;padding:13px}
+.lnk{text-align:center;font-size:12.5px;color:var(--mut);font-weight:500}
+/* 가운데 작은 창 */
+.mid{position:relative;display:grid;place-items:center;padding:90px 26px}
+.mid.s{padding:90px 26px}
+.bx{position:relative;background:#fff;border-radius:18px;padding:20px 18px 12px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.bx b.t{display:block;font-size:15.5px;margin-bottom:7px}
+.bx p{margin:0 0 4px;font-size:13px;line-height:1.6;color:var(--mut)}.bx p b{color:var(--pd)}
+.bx .tc{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 2px}
+.bx .tc span{font-size:11.5px;font-weight:700;border:1.5px solid var(--p);color:var(--p);border-radius:999px;padding:3px 9px}
+.bs{display:flex;margin-top:12px;border-top:1px solid var(--line)}
+.bs span{flex:1;text-align:center;padding:12px 0 4px;font-size:14px;color:var(--mut)}
+.bs span.rr{color:var(--p);font-weight:800;border-left:1px solid var(--line)}
+.behind{position:absolute;inset:0;padding:60px 14px 0;display:flex;flex-direction:column;gap:10px;filter:saturate(.8)}
+.bar{height:44px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.bar.t{height:120px}
+/* 기법표 */
+.tabs{display:flex;gap:8px}
+.tabs span{flex:1;text-align:center;border:1.5px solid var(--p);color:var(--p);background:#fff;font-weight:700;border-radius:10px;padding:10px;font-size:13.5px}
+.tabs span.on{background:var(--p);color:#fff}
+.lvhead{display:flex;align-items:center;gap:14px}
+.lvbig{font-size:38px;font-weight:800;line-height:1;min-width:46px;text-align:center}
+.lvbig small{display:block;font-size:10.5px;color:var(--ink3);font-weight:500;margin-top:4px}
+.lvhead b{font-size:13.5px}.lvhead .m{font-size:11.5px;color:var(--mut)}
+.lvbar{display:flex;gap:4px;margin-top:6px}.lvbar i{flex:1;height:7px;border-radius:4px;background:var(--line);overflow:hidden;display:block}.lvbar i b{display:block;height:100%;background:var(--p)}
+.leg{display:flex;gap:10px;font-size:10.5px;color:var(--mut);align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1.5px solid var(--line);vertical-align:-1px;margin-right:3px}
+.leg i.d{background:var(--p);border-color:var(--p)}.leg i.r{border-color:var(--pd);border-style:dashed}
+.board{display:grid;grid-template-columns:1fr 1fr 60px;gap:8px 14px;overflow:hidden}
+.th{text-align:center;font-size:11.5px;font-weight:700;padding:6px 0;border-radius:9px;background:var(--bg2);color:var(--mut)}
+.th.d{background:var(--p);color:#fff}
+.nd{height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;gap:6px;padding:0 9px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+.nd.d{background:var(--p);border-color:var(--p);color:#fff}.nd.d::after{content:"✓";margin-left:auto;font-weight:800}
+.nd.r{border-color:var(--pd);border-style:dashed}
+.nd.cut{border-right:0;border-radius:12px 0 0 12px;color:var(--ink3)}
+/* 채팅 */
+.chat{background:var(--bg);padding:14px 10px 16px;display:flex;flex-direction:column;gap:6px}
+.day{align-self:center;font-size:10.5px;color:var(--mut);background:#E6E3D8;border-radius:999px;padding:3px 10px;margin-bottom:4px}
+.row{display:flex;gap:7px;align-items:flex-start}
+.av{flex:none;width:36px;height:36px;border-radius:14px;background:var(--pl);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--p)}
+.col{max-width:80%}
+.nm{font-size:11.5px;font-weight:600;margin:0 0 4px 3px;color:var(--mut)}
+.nm em{font-style:normal;font-size:9.5px;font-weight:800;background:var(--pl);color:var(--pd);border-radius:6px;padding:1px 5px;margin-left:4px}
+.ln{display:flex;align-items:flex-end;gap:5px}.ln time{font-size:10px;color:var(--ink3);flex:none}
+.b{background:#fff;border-radius:18px;padding:10px 14px;font-size:13.5px;line-height:1.6;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.b p{margin:0}.b p+p{margin-top:7px}
+.b .go{display:block;margin-top:10px;text-align:center;background:var(--p);color:#fff;font-weight:700;font-size:13px;border-radius:11px;padding:9px}
+.push{background:#fff;border-radius:16px;padding:11px 13px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:10px}
+.push .ic{width:34px;height:34px;border-radius:9px;background:var(--p);flex:none;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+.push b{font-size:12.5px;display:block}.push span{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:12px;line-height:1.55}
+th,td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--bg2);font-size:11px;color:var(--mut)}
+tr:last-child td{border-bottom:0}td:first-child{font-weight:700;width:38%}
+.q{background:#fff;border:1.5px solid var(--p);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin-top:10px}
+.q b{color:var(--p)}
+</style></head><body>
+
+<h1>기법표 묻는 순서 — 시안 v1</h1>
+<p class="lead">이정표 #5 · '내 뜨개 단계(기법표)'를 뜨개 일기·완성작품 인증 때 묻고, 안 채운 분께 두 번까지 권하는 안이에요. 화면 속 이름·작품은 모두 꾸민 예시예요.</p>
+
+<div class="rule warn"><b>먼저 확인한 것</b> — 가입 때 기법표를 묻는 것은 <b>12월 2일에 이미 뺐어요</b>(1.0.14부터). 지금은 마이 화면 카드 · '해 볼 것' · 지도 '비슷한 수준'을 눌렀을 때만 물어요. 그래서 이번 일은 '가입에서 빼기'가 아니라 <b>'일기·인증 뒤에 묻기 + 권하는 안내'를 더하는 일</b>이에요.</div>
+
+<div class="nums">
+  <div><b>2,290</b><span>가입을 마친 회원<br>(탈퇴·테스트 제외)</span></div>
+  <div><b>1,701</b><span>기법을 하나라도<br>체크한 회원</span></div>
+  <div><b>589</b><span>아직 빈 회원<br>(이분들만 대상)</span></div>
+</div>
+<p class="note">12월 16일 기준. 12월 2일 뒤 가입한 1,358명 가운데 516명이 비어 있어요.</p>
+
+<h2><i>1</i>순서</h2>
+<div class="flow"><div class="lb">지금</div>
+  <div class="steps"><div class="st">가입<small>동네·닉네임</small></div><span class="ar">›</span><div class="st x">기법표<small>12-02 뺌</small></div><span class="ar">›</span><div class="st">지도·홈</div><span class="ar">›</span><div class="st y">마이 카드<small>찾아가야 보임</small></div></div>
+</div>
+<div class="flow new"><div class="lb">바꾼 뒤</div>
+  <div class="steps"><div class="st">가입<small>그대로</small></div><span class="ar">›</span><div class="st on">뜨개 일기<small>첫 기록 뒤</small></div><span class="ar">·</span><div class="st on">작품 인증<small>확인 요청 뒤</small></div><span class="ar">›</span><div class="st y">안내<small>두 번까지</small></div></div>
+</div>
+<p class="note">기법표 화면 자체는 지금 것을 그대로 써요. 저장 위치도 그대로라 서버는 바꾸지 않아요. 마이 화면 카드도 그대로 둬요.</p>
+
+<h2><i>2</i>뜨개 일기 — 첫 기록을 저장한 뒤</h2>
+<p class="why">일기 기록을 저장하면 아래에서 창이 한 번 올라와요. 단계가 빈 회원에게만, 딱 한 번.</p>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">뜨개 일기</span></div>
+  <div class="scr">
+    <div class="card dhd"><div class="im"></div><div><b>첫 목도리</b><span>뜨는 중 · 기록 1개</span></div></div>
+    <div class="card rec"><div class="ph2"></div><div><time>오늘</time><p>스무 단까지 떴어요. 가장자리가 조금 울어요.</p></div></div>
+    <div class="card" style="height:120px"></div>
+  </div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="grip"></div>
+    <h3>기록했어요. 뜨개 단계도 알려 주실래요?</h3>
+    <p>할 줄 아는 기법만 <b>톡톡 체크</b>하면 끝나요. 1분이면 돼요.</p>
+    <div class="chips"><span>비슷한 실력의 이웃 찾기</span><span>뜨친 추천이 더 잘 맞아요</span></div>
+    <div class="btn">내 단계 체크하기</div>
+    <div class="lnk">다음에 할게요</div>
+  </div>
+</div>
+
+<h2><i>3</i>완성작품 인증 — 확인 요청을 보낸 뒤</h2>
+<p class="why">인증에서 고른 기법은 승인되면 저절로 체크돼요. 그 사실을 알려 주고 나머지도 권해요.</p>
+<div class="ph">
+  <div class="behind"><div class="bar t"></div><div class="bar"></div><div class="bar"></div><div class="bar t"></div></div>
+  <div class="dim"></div>
+  <div class="mid">
+    <div class="bx">
+      <b class="t">확인 요청을 보냈어요</b>
+      <p>이번 작품의 기법은 승인되면 <b>내 뜨개 단계에 저절로 체크</b>돼요.</p>
+      <div class="tc"><span>사슬뜨기</span><span>짧은뜨기</span><span>한길 긴뜨기</span></div>
+      <p style="margin-top:8px">다른 할 줄 아는 기법도 지금 체크해 둘까요?</p>
+      <div class="bs"><span>나중에</span><span class="rr">체크하기</span></div>
+    </div>
+  </div>
+</div>
+
+<h2><i>4</i>기법표 화면 <em class="o">지금 것 그대로</em></h2>
+<p class="why">[체크하기]를 누르면 열려요. [저장하고 나가기]를 누르면 하던 화면(일기·홈)으로 돌아와요.</p>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">내 뜨개 단계</span></div>
+  <div class="scr">
+    <div class="tabs"><span class="on">코바늘</span><span>대바늘</span></div>
+    <div class="lvhead"><div class="lvbig">1<small>단계</small></div><div style="flex:1"><b>코바늘 입문</b><div class="m">2단계까지 3개 남음</div><div class="lvbar"><i><b style="width:75%"></b></i><i><b style="width:20%"></b></i><i></i><i></i><i></i></div></div></div>
+    <div class="leg"><span><i class="d"></i>할 수 있어요</span><span><i class="r"></i>다음에 배울 차례</span><span style="margin-left:auto">옆으로 밀어 보세요 →</span></div>
+    <div class="board">
+      <div class="th d">1단계 입문 3/4</div><div class="th">2단계 초급 1/5</div><div class="th" style="border-radius:9px 0 0 9px">3단</div>
+      <div class="nd d">사슬뜨기</div><div class="nd d">한길 긴뜨기</div><div class="nd cut">구슬</div>
+      <div class="nd d">짧은뜨기</div><div class="nd r">긴뜨기</div><div class="nd cut">팝콘</div>
+      <div class="nd d">빼뜨기</div><div class="nd r">코 늘리기</div><div class="nd cut">교차</div>
+      <div class="nd r">원형 시작</div><div class="nd">코 줄이기</div><div class="nd cut">피코</div>
+    </div>
+    <div class="btn">저장하고 나가기</div>
+  </div>
+</div>
+
+<h2><i>5</i>권하는 안내 A <em>추천 · 앱 안</em></h2>
+<p class="why">앱을 연 <b>둘째 날</b> 홈에서 가운데 작은 창으로. 그래도 비어 있으면 <b>7일 뒤 한 번 더</b>. 서버를 바꾸지 않고 그 기기가 횟수를 기억해요.</p>
+<div class="ph">
+  <div class="behind"><div class="bar"></div><div class="bar t"></div><div class="bar t"></div></div>
+  <div class="dim"></div>
+  <div class="mid s">
+    <div class="bx">
+      <b class="t">내 뜨개 단계를 알려 주세요</b>
+      <p>할 줄 아는 기법만 톡톡 체크하면 <b>비슷한 실력의 이웃</b>과 <b>뜨친 추천</b>이 더 잘 맞아요. 1분이면 돼요.</p>
+      <div class="bs"><span>나중에</span><span class="rr">체크하기</span></div>
+    </div>
+  </div>
+</div>
+<p class="note">↑ 첫 번째 문구 · ↓ 두 번째 문구(7일 뒤)</p>
+<div class="ph" style="margin-top:8px">
+  <div class="behind"><div class="bar"></div><div class="bar t"></div><div class="bar t"></div></div>
+  <div class="dim"></div>
+  <div class="mid s">
+    <div class="bx">
+      <b class="t">뜨개 단계가 아직 비어 있어요</b>
+      <p>체크해 두면 지도에서 <b>비슷한 수준의 이웃</b>을 바로 찾을 수 있어요. 처음이라면 '사슬뜨기' 하나만 눌러도 돼요.</p>
+      <div class="bs"><span>나중에</span><span class="rr">체크하기</span></div>
+    </div>
+  </div>
+</div>
+
+<h2><i>6</i>권하는 안내 B <em class="o">선택 · 지기 채팅 + 푸시</em></h2>
+<p class="why">앱을 안 여는 분께도 닿아요. 지기 채팅 글로 보내고 푸시는 채팅 알림 그대로. 서버에 예약 작업을 하나 더해야 해요(가입 5일째 · 12일째, 뜨개 일기 안내와 같은 날은 피함).</p>
+<div class="push"><div class="ic">knit</div><div><b>뜨개동네 지기</b><span>내 뜨개 단계를 알려 주세요. 1분이면 돼요.</span></div></div>
+<div class="ph">
+  <div class="top"><span class="bk">‹</span><span class="t">뜨개동네 지기</span></div>
+  <div class="chat">
+    <span class="day">12월 21일 월요일</span>
+    <div class="row"><div class="av">지기</div><div class="col">
+      <div class="nm">뜨개동네 지기<em>AI</em></div>
+      <div class="ln"><div class="b"><p>이웃님, 할 줄 아는 뜨개 기법을 알려 주실래요?</p><p>체크해 두면 비슷한 실력의 이웃을 찾기 쉽고, 뜨친 추천도 더 잘 맞아요. 톡톡 누르기만 하면 돼서 1분이면 끝나요.</p><span class="go">내 뜨개 단계 체크하기</span></div><time>오전 10:30</time></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="rule"><b>안내 규칙(A·B 공통)</b>
+<ul><li>한 회원에게 <b>최대 2번</b>, 사이는 7일</li><li>기법을 하나라도 체크했거나 인증이 승인된 회원은 <b>보내지 않음</b></li><li>일기·인증 뒤 창을 본 날, 시작 공지·첫 이웃 소개가 뜬 날은 건너뜀</li><li>테스트 계정 · 탈퇴 · 정지 회원 제외</li></ul></div>
+
+<h2><i>7</i>기존 회원은</h2>
+<table>
+<tr><th>회원</th><th>어떻게</th></tr>
+<tr><td>이미 체크한 1,701명</td><td>아무것도 안 바뀌어요. 묻지도, 안내하지도 않아요. 체크한 값 그대로.</td></tr>
+<tr><td>빈 589명</td><td>새 판으로 업데이트한 뒤부터 새 회원과 같아요. 다음 일기 기록·인증 뒤에 한 번, 그리고 안내 두 번까지.</td></tr>
+<tr><td>옛 앱을 쓰는 분</td><td>지금처럼 마이 화면 카드만 보여요.</td></tr>
+</table>
+
+<div class="q"><b>대표님이 정해 주실 것</b><br>① 권하는 안내 — <b>A만</b>(추천, 가장 작게) · B만 · A+B<br>② 일기에서 묻는 때 — <b>첫 기록 저장 뒤</b>(추천) · 일기를 만들 때<br>③ 문구는 이대로 괜찮은지</div>
+
+</body></html>
