@@ -846,6 +846,32 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 #pmenu{position:fixed;z-index:70;min-width:176px;background:var(--color-surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);overflow:hidden}
 #pmenu button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;height:44px;padding:0 14px;background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;font:inherit;font-size:.92rem;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
 #pmenu button:last-child{border-bottom:0}#pmenu button.r{color:#D93025}#pmenu svg,.pintag svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 기법 선택 권하기(2026-12-16 대표 [이정표 #5] 확정 시안 skills_order_v2): 길게 내려 보는 설명 화면 · 함께 선택된 칸 표시 */
+#skintro{position:fixed;inset:0;z-index:1500;background:var(--color-bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#skintro .tp{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px}
+#skintro .tp button{border:0;background:transparent;font:inherit;color:var(--color-primary);font-weight:700;font-size:.9rem;padding:8px 2px;cursor:pointer}
+#skintro .tp button.x{font-size:1.3rem;color:var(--ink);font-weight:400}
+#skintro .bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 20px;display:flex;flex-direction:column;gap:14px}
+#skintro h3{margin:6px 0 0;font-size:1.36rem;line-height:1.4}
+#skintro .sub{margin:0;font-size:.9rem;line-height:1.65;color:var(--color-text-muted)}
+#skintro .hint{text-align:center;font-size:.76rem;color:var(--ink3);margin:-4px 0 0}
+#skintro .ben{flex:none;background:var(--color-surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#skintro .ben .art{height:150px;background:var(--color-primary-light);position:relative;overflow:hidden}
+#skintro .ben .art svg{display:block;width:100%;height:100%}
+#skintro .ben .tx{padding:12px 14px 14px}
+#skintro .ben .tx b{display:block;font-size:1rem;margin-bottom:3px}
+#skintro .ben .tx p{margin:0;font-size:.86rem;line-height:1.6;color:var(--color-text-muted)}
+#skintro .ben .n{position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--color-primary);color:#fff;font-size:.78rem;font-weight:800;display:grid;place-items:center}
+#skintro .ben.later{border-style:dashed}#skintro .ben.later .art{background:var(--bg2)}
+#skintro .ben .soon{position:absolute;right:10px;top:10px;font-size:.72rem;font-weight:800;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+#skintro .recm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,86%);background:var(--color-surface);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+#skintro .recm .fa{width:46px;height:46px;border-radius:50%;flex:none;background:var(--bg2);display:grid;place-items:center}
+#skintro .recm b{font-size:.86rem;display:block}#skintro .recm .rs{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+#skintro .recm .rs span{font-size:.68rem;font-weight:700;background:var(--color-primary-light);color:var(--color-primary);border-radius:999px;padding:2px 7px}
+#skintro .ft{flex:none;padding:10px 18px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;background:var(--color-bg);border-top:1px solid var(--line)}
+#skintro .ft .lk{border:0;background:transparent;font:inherit;font-size:.86rem;color:var(--color-text-muted);padding:8px;cursor:pointer}
+.tmnode.nw{box-shadow:0 0 0 3px var(--color-primary-light)}
+.mycard .hd .tnew{font-size:.7rem;font-weight:800;background:var(--color-primary-light);color:var(--color-primary);border-radius:999px;padding:2px 8px}
 #askdlg{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:36px}
 #askdlg .bx{background:var(--color-surface);border-radius:18px;padding:20px 18px 14px;text-align:center;max-width:320px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 #askdlg .bx>b{font-size:1rem}#askdlg p{font-size:.86rem;color:var(--color-text-muted);margin:6px 0 16px;line-height:1.5}
@@ -5897,7 +5923,9 @@ async function submitCert(){
     let evDone=false; if(evId && newPost){ const r2 = await sb.rpc('link_work_event', { p_post:newPost, p_event:evId }); if(r2.error) toast('이벤트 연결 실패: '+r2.error.message); else evDone=true; }
     const leftYs=wYarns.filter(y=>y && !y.stashId && (y.name||'').trim()).map(y=>Object.assign({}, y));
     await loadMe(); sPhotos=[]; cdClear(); composeBack=null; goMy('thread','posts');   // 확인 뒤 게시(schema 133): 바로 올라가지 않는다 — 마이에서 '확인 중'으로 보임
-    askNote('확인 요청을 보냈어요', (evDone?'이벤트 인증으로 접수했어요. ':'')+'knitup 이 사진과 기법을 확인한 뒤 커뮤니티에 올려 드려요. 확인이 끝나면 알림으로 알려 드릴게요.');
+    const skAsk = skEmpty() && skLs(skKey('kn_sk_cert'))!=='1';   // 기법이 빈 회원에게 한 번: 나머지 기법도 선택해 달라고 권한다([이정표 #5])
+    if(skAsk){ skLs(skKey('kn_sk_cert'),'1'); const tn=[...wTechSel].map(techName).filter(Boolean).slice(0,3); askNote('확인 요청을 보냈어요', (evDone?'이벤트 인증으로 접수했어요. ':'')+'knitup 이 사진과 기법을 확인한 뒤 커뮤니티에 올려 드려요. 이번 작품의 기법'+(tn.length?'('+tn.join(' · ')+')':'')+'은 승인되면 내 기법에 저절로 선택돼요. 사용하고 있는 다른 뜨개 기법도 선택해 주세요.', '선택하기', skOpen); }
+    else askNote('확인 요청을 보냈어요', (evDone?'이벤트 인증으로 접수했어요. ':'')+'knitup 이 사진과 기법을 확인한 뒤 커뮤니티에 올려 드려요. 확인이 끝나면 알림으로 알려 드릴게요.');
     $('#askdlg')?.querySelector('button')?.addEventListener('click', ()=>setTimeout(async()=>{ await pushNudge('post'); if(leftYs.length) stashLeftAsk(leftYs); else showRecsAfterWork(); }, 400));
   }catch(e){ toast(e.message); }
   certCheck.busy=false; certCheck();
@@ -6800,7 +6828,7 @@ async function submitCompose(){
       const photos = await uploadPhotos(sPhotos); if(video && video.poster) photos.unshift(video.poster);   // 첫 장면 사진을 맨 앞에(옛 앱에서는 이 사진이 보인다)
       const { error } = await sb.from('posts').insert({ author_id: me.id, body: body||null, photos, mentions: mentionsFor('compose', body||''), ...(video?{ video }:{}), ...(composeLog?{ log_id: composeLog }:{}) });
       if(error) throw new Error(error.message.replace(/^.*?: /,''));
-      sPhotos=[]; vidClear(); toast(composeLog?'뜨개 일기에 남겼어요':'게시했어요'); if(composeLog){ composeLog=null; myKlogs=null; } maybeSupporterPrompt();
+      sPhotos=[]; vidClear(); toast(composeLog?'뜨개 일기에 남겼어요':'게시했어요'); if(composeLog){ composeLog=null; myKlogs=null; setTimeout(skIntroMaybe, 900); }   /* 일기 기록 뒤: 기법이 빈 회원에게 설명 화면 한 번([이정표 #5]) */ maybeSupporterPrompt();
     }
     composeBack=null; commFilter='all'; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all')); go('comm');
   }catch(e){ toast(e.message); $('#sPost').disabled=false; }
@@ -6955,7 +6983,8 @@ async function openSkills(craft){
   skills = new Set(myProfile?.skills||[]);
   skillCraft = craft || myCrafts()[0];
   openLv = null; skillsDirty=false;
-  await loadRecs();
+  await loadRecs(); skNew=new Set();
+  if(TECH.length) skLs(skKey('kn_tech_seen'), JSON.stringify(TECH.map(t=>t.id)));
   show('skills'); renderSkills();
 }
 // ===== 기법 기호 (knitup 기법 기호 라이브러리 v1.1 + 기법사전 v1.3 기준) =====
@@ -6979,10 +7008,11 @@ function renderSkills(){
       <div class="lvbar">${[1,2,3,4,5].map(l=>`<i class="${l<=lv?'done':''}"><b style="width:${st[l]?Math.round(st[l].done/st[l].total*100):0}%"></b></i>`).join('')}</div></div></div>
     <div class="tmlegend"><span><i class="k done"></i>할 수 있어요</span><span><i class="k ready"></i>다음에 배울 차례</span><span><i class="k"></i>아직</span><span style="margin-left:auto">옆으로 밀어 보세요 →</span></div>
     <div class="tmscroll" id="tmScroll" data-craft="${craft}">${bd.html}</div>
-    <div class="card soft muted">기법을 누르면 체크돼요. 위 단계 기법을 누르면 선으로 이어진 아래 기법이 함께 체크돼요. 한 단계 기법의 절반 이상을 체크하면 그 단계로 표시돼요. <b>인증</b>은 완성작품 인증으로 증명된 기법이에요.</div>
+    <div class="card soft muted">사용하고 있는 기법을 누르면 선택돼요. 위 단계 기법을 누르면 선으로 이어진 아래 기법이 함께 선택돼요. 그중 못 하는 기법은 다시 눌러 빼면 돼요. 한 단계 기법의 절반 이상을 선택하면 그 단계로 표시돼요. <b>인증</b>은 완성작품 인증으로 증명된 기법이에요.</div>
     ${recs.filter(r=>r.craft===craft).length?`<div><b>내 단계에 맞는 도안</b><div class="patlist">${recs.filter(r=>r.craft===craft).slice(0,4).map(patItem).join('')}</div></div>`:''}
     <button class="btn" onclick="finishSkills()">저장하고 나가기</button>`;
   const sc=$('#tmScroll');
+  skNew.forEach(id=>sc.querySelector(`.tmnode[onclick*="'${id}'"]`)?.classList.add('nw'));
   sc.scrollLeft = keep!==null ? keep : Math.max(0, (Math.min(5, Math.max(1, lv+1))-1)*(colW+gapX) - 24);
 }
 function switchCraft(c){ skillCraft=c; openLv=null; renderSkills(); }
@@ -7037,9 +7067,17 @@ function techPickBoard(craft, sel, onClick, readonly){
   const focus = lvs.length ? Math.min(...lvs) : Math.min(5, Math.max(1, lvOf(craft, new Set(myProfile?.skills||[]))||1));
   return { html:`<div class="tmlegend"><span><i class="k done"></i>${readonly?'이 모임에서 배워요':'골랐어요'}</span><span><i class="k ready"></i>먼저 알아야 해요</span><span style="margin-left:auto">옆으로 밀어 보세요 →</span></div><div class="tmscroll" id="tmPick" data-craft="${craft}">${bd.html}</div>`, scroll: Math.max(0, (focus-1)*(bd.colW+bd.gapX) - 24) };
 }
+// 2026-12-16 대표 [이정표 #5]: 위 기법을 누르면 이어진 아래 기법이 함께 선택되고, 못 하는 아래 기법은 눌러서 그것 하나만 뺀다(위 기법은 그대로).
+// 직접 뺀 기법은 이 기기가 기억해(kn_sk_off_<회원>) 다른 위 기법을 선택해도 저절로 다시 켜지 않는다 — 직접 누를 때만 켜짐
+const skKey=k=>k+'_'+(me?.id||'');
+const skLs=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; };
+const skOff=()=>{ try{ return new Set(JSON.parse(skLs(skKey('kn_sk_off'))||'[]')); }catch(e){ return new Set(); } };
+let skNew=new Set(), skBack=null;
 function toggleTech(id){
-  if(skills.has(id)){ skills.delete(id); dependents(id).forEach(d=>skills.delete(d)); }
-  else { prereqClosure(id, skills); }
+  const off=skOff(); skNew=new Set();
+  if(skills.has(id)){ skills.delete(id); off.add(id); }
+  else { off.delete(id); const add=[...prereqClosure(id, new Set())].filter(x=>x!==id && !skills.has(x) && !off.has(x)); skills.add(id); add.forEach(x=>{ skills.add(x); skNew.add(x); }); if(add.length) toast(`이어진 아래 기법 ${add.length}개도 함께 선택했어요`); }
+  skLs(skKey('kn_sk_off'), JSON.stringify([...off]));
   skillsDirty=true; renderSkills(); clearTimeout(skillTimer); skillTimer=setTimeout(saveSkills, 900);
 }
 async function saveSkills(){
@@ -7048,8 +7086,34 @@ async function saveSkills(){
   if(error) return toast('저장 실패: '+error.message);
   Object.assign(myProfile, data); skillsDirty=false; loadRecs(true).then(()=>{ if(view==='skills') renderSkills(); });
 }
-async function finishSkills(){ if(skillsDirty) await saveSkills(); toast(`코바늘 ${myProfile.level_crochet||0}단계 · 대바늘 ${myProfile.level_knit||0}단계로 저장했어요`); if(obReturn) return openOnboard(false, 4); go('map'); }
-async function leaveSkills(){ if(skillsDirty) await saveSkills(); if(obReturn) return openOnboard(false, 4); go('my'); }
+async function finishSkills(){ if(skillsDirty) await saveSkills(); toast(`코바늘 ${myProfile.level_crochet||0}단계 · 대바늘 ${myProfile.level_knit||0}단계로 저장했어요`); if(obReturn) return openOnboard(false, 4); const b=skBack; skBack=null; go(SK_BACK.includes(b)?b:'map'); }
+async function leaveSkills(){ if(skillsDirty) await saveSkills(); if(obReturn) return openOnboard(false, 4); const b=skBack; skBack=null; go(SK_BACK.includes(b)?b:'my'); }
+// ===== 기법 선택 권하기(2026-12-16 대표 [이정표 #5] 확정 시안 skills_order_v2) =====
+// 기법이 빈 회원에게만: 뜨개 일기 기록을 저장한 뒤 길게 내려 보는 설명 화면 한 번(skIntroMaybe) · 인증 확인 요청 뒤 창 한 번.
+// 설명 화면은 기기당 한 번만(kn_sk_intro) — 그 뒤에는 설명 없이 바로 기법 선택(skOpen). 기법을 선택한 회원에게는 아무것도 띄우지 않는다. 그림은 직접 그린 것(회원 사진 없음)
+const SK_BACK=['comm','my','map','chats','friends'];
+const skEmpty=()=>!!me && !((myProfile?.skills||[]).length) && !(myProfile?.level_crochet>0) && !(myProfile?.level_knit>0);
+function skIntroMaybe(){ if(!skEmpty() || skLs(skKey('kn_sk_intro'))==='1' || $('#askdlg') || $('#skintro')) return false; skIntro(); return true; }
+function skOpen(){ if(skLs(skKey('kn_sk_intro'))==='1'){ skBack=view; return openSkills(); } skIntro(); }
+function skIntroGo(){ $('#skintro')?.remove(); skBack=view; openSkills(); }
+function skIntro(){
+  skLs(skKey('kn_sk_intro'),'1'); $('#skintro')?.remove(); const d=document.createElement('div'); d.id='skintro';
+  const P='var(--color-primary)', D='var(--color-primary-dark)', L='var(--color-primary-light)', S='var(--color-surface)', G='var(--ink3)', B='var(--line)';
+  const yarn=(x,y,r,c)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c}"/><path d="M${-r*.7} ${-r*.2} Q0 ${-r*.9} ${r*.7} ${-r*.2} M${-r*.8} ${r*.25} Q0 ${-r*.4} ${r*.8} ${r*.25} M${-r*.5} ${r*.7} Q0 ${r*.1} ${r*.5} ${r*.7}" fill="none" stroke="${S}" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></g>`;
+  const pin=(x,y,c,t)=>`<g transform="translate(${x} ${y})"><path d="M0 16 C-13 2 -13 -16 0 -16 C13 -16 13 2 0 16Z" fill="${c}" stroke="${S}" stroke-width="2"/>${t?`<text y="-1" text-anchor="middle" font-size="9" font-weight="800" fill="${S}">${t}</text>`:`<circle cy="-3" r="4" fill="${S}"/>`}</g>`;
+  const map=`<svg viewBox="0 0 390 150" preserveAspectRatio="xMidYMid slice"><path d="M-10 112 C90 92 150 132 400 86" stroke="${S}" stroke-width="13" fill="none"/><path d="M118 -10 C128 50 96 100 132 160" stroke="${S}" stroke-width="10" fill="none"/><path d="M268 -10 C258 60 300 100 286 160" stroke="${S}" stroke-width="8" fill="none"/><circle cx="196" cy="84" r="52" fill="${P}" opacity=".12"/><circle cx="196" cy="84" r="52" fill="none" stroke="${P}" stroke-width="1.5" stroke-dasharray="4 5"/>${pin(60,104,G)}${pin(338,112,G)}${pin(318,50,G)}${pin(162,72,P,'2')}${pin(236,98,P,'2')}${pin(196,84,D,'나')}</svg>`;
+  const steps=`<svg viewBox="0 0 390 150" preserveAspectRatio="xMidYMid slice">${[0,1,2,3,4].map(i=>`<rect x="${46+i*62}" y="${96-i*14}" width="50" height="${30+i*14}" rx="8" fill="${i<2?P:S}" stroke="${i<3?P:B}" stroke-width="1.5"${i===2?' stroke-dasharray="4 4"':''}/><text x="${71+i*62}" y="${116-i*7}" text-anchor="middle" font-size="12" font-weight="800" fill="${i<2?S:G}">${i+1}</text>`).join('')}<path d="M195 44l0 -18M187 33l8 -9 8 9" stroke="${D}" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const later=`<svg viewBox="0 0 390 150" preserveAspectRatio="xMidYMid slice"><g transform="translate(86 26)"><rect width="88" height="104" rx="8" fill="${S}" stroke="${B}" stroke-width="1.5"/><path d="M12 22h64M12 36h50M12 50h58" stroke="${B}" stroke-width="5" stroke-linecap="round"/><g stroke="${P}" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="24" cy="78" r="7"/><path d="M44 71v14M37 78h14M64 71l12 14M76 71l-12 14"/></g></g><g transform="translate(214 40)"><path d="M0 22h92v60a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z" fill="${S}" stroke="${B}" stroke-width="1.5"/><path d="M-6 6h104v16H-6z" fill="${L}" stroke="${B}" stroke-width="1.5"/>${yarn(28,56,15,G)}${yarn(62,60,13,P)}<path d="M40 30l22-26M48 30l22-26" stroke="${G}" stroke-width="2.5" stroke-linecap="round"/></g></svg>`;
+  d.innerHTML=`<div class="tp"><button type="button" class="x" aria-label="닫기" onclick="$('#skintro').remove()">✕</button><button type="button" onclick="$('#skintro').remove()">다음에 할게요</button></div>
+  <div class="bd"><h3>사용하고 있는<br>뜨개 기법을 선택해 주세요</h3><p class="sub">할 줄 아는 기법을 톡톡 누르기만 하면 돼요. 1분이면 끝나고, 언제든 고칠 수 있어요.</p><p class="hint">아래로 내려 보세요 ↓</p>
+    <div class="ben"><div class="art">${map}<span class="n">1</span></div><div class="tx"><b>비슷한 실력의 이웃을 찾아요</b><p>지도에서 '비슷한 수준'을 누르면 나와 단계가 가까운 이웃만 골라 보여 드려요.</p></div></div>
+    <div class="ben"><div class="art"><span class="n">2</span><div class="recm"><div class="fa"><svg width="46" height="46" viewBox="-23 -23 46 46">${yarn(0,0,15,P)}</svg></div><div><b>오늘의 추천 뜨친</b><div class="rs"><span>단계가 비슷해요</span><span>같은 동네</span></div></div></div></div><div class="tx"><b>뜨친 추천이 더 잘 맞아요</b><p>나와 단계가 비슷한 이웃을 먼저 소개해 드려요.</p></div></div>
+    <div class="ben"><div class="art">${steps}<span class="n">3</span></div><div class="tx"><b>내 단계와 다음에 배울 기법이 보여요</b><p>지금 몇 단계인지, 다음에는 무엇을 떠 보면 좋은지 한눈에 볼 수 있어요.</p></div></div>
+    <div class="ben later"><div class="art">${later}<span class="soon">추후 · 준비 중</span></div><div class="tx"><b>나에게 딱 맞는 도안·뜨개키트 추천</b><p>추후에는 선택한 기법에 맞춰, 지금 내 실력으로 뜰 수 있는 도안과 뜨개키트를 골라 추천해 드릴 예정이에요.</p></div></div>
+  </div>
+  <div class="ft"><button type="button" class="btn" onclick="skIntroGo()">기법 선택하기</button><button type="button" class="lk" onclick="$('#skintro').remove()">다음에 할게요</button></div>`;
+  document.body.appendChild(d);
+}
 
 // 단계 표시·비교
 function lvChips(p){ const out=[]; if(p.level_crochet>0) out.push(`<span class="lvchip">코바늘 <b>${p.level_crochet}단계</b> ${LVNAME[p.level_crochet]}</span>`); if(p.level_knit>0) out.push(`<span class="lvchip">대바늘 <b>${p.level_knit}단계</b> ${LVNAME[p.level_knit]}</span>`); return out.join(' '); }
@@ -7164,8 +7228,9 @@ function myLvCard(){
   const p=myProfile||{}; const set=new Set(p.skills||[]); const crafts=myCrafts();
   const rows=crafts.map(c=>{ const lv=TECH.length?lvOf(c,set):(c==='crochet'?p.level_crochet:p.level_knit)||0; const st=TECH.length?lvStats(c,set):null; const next=st&&lv<5&&st[lv+1]?Math.max(0,Math.ceil(st[lv+1].total/2)-st[lv+1].done):0; const done=st?Object.values(st).reduce((t,x)=>t+x.done,0):set.size;
     return `<div class="lvrow"><span class="nm">${c==='crochet'?'코바늘':'대바늘'}</span><span class="lvmini">${[1,2,3,4,5].map(l=>`<i class="${l<=lv?'on':''}"></i>`).join('')}</span><span class="st">${lv?`${lv}단계 ${LVNAME[lv]}`:'아직 없음'}</span></div>${lv<5&&next?`<div class="muted" style="font-size:.75rem;margin:-2px 0 4px 54px">${lv+1}단계까지 기법 ${next}개 남음 · 익힌 기법 ${done}개</div>`:''}`; }).join('');
-  if(!set.size && !(p.level_crochet>0) && !(p.level_knit>0)) return `<div class="mycard lvnew" onclick="openSkills()"><div class="hd"><b>내 뜨개 단계를 알려 주세요</b></div><p>할 줄 아는 기법만 <b>톡톡 체크</b>하면 끝나요. 1분이면 돼요.</p><div class="why"><span>비슷한 실력의 이웃 찾기</span><span>배우고 싶은 이웃 찾기</span><span>뜨친 추천이 더 잘 맞아요</span></div><button type="button" class="btn" style="width:100%">내 단계 체크하기</button></div>`;
-  return `<div class="mycard" onclick="openSkills()"><div class="hd"><b>내 뜨개 단계</b>${lvBadge(p)}<span class="car">›</span></div>${rows}${set.size?'':'<div class="muted" style="font-size:.8rem">할 수 있는 기법을 체크하면 단계가 정해지고, 나에게 맞는 모임·클래스가 보여요</div>'}</div>`;
+  if(!set.size && !(p.level_crochet>0) && !(p.level_knit>0)) return `<div class="mycard lvnew" onclick="openSkills()"><div class="hd"><b>사용하고 있는 뜨개 기법을 선택해 주세요</b></div><p>할 줄 아는 기법만 <b>톡톡 선택</b>하면 끝나요. 1분이면 돼요.</p><div class="why"><span>비슷한 실력의 이웃 찾기</span><span>배우고 싶은 이웃 찾기</span><span>뜨친 추천이 더 잘 맞아요</span></div><button type="button" class="btn" style="width:100%">기법 선택하기</button></div>`;
+  let nw=0; try{ const seen=JSON.parse(skLs(skKey('kn_tech_seen'))||'null'); if(seen && TECH.length){ const ss=new Set(seen); nw=TECH.filter(t=>!ss.has(t.id)).length; } }catch(e){}   // 새로 생긴 기법은 창 없이 작은 표시만([이정표 #5])
+  return `<div class="mycard" onclick="openSkills()"><div class="hd"><b>내 뜨개 단계</b>${lvBadge(p)}${nw?`<span class="tnew">새 기법 ${nw}개</span>`:''}<span class="car">›</span></div>${rows}${set.size?'':'<div class="muted" style="font-size:.8rem">할 수 있는 기법을 체크하면 단계가 정해지고, 나에게 맞는 모임·클래스가 보여요</div>'}</div>`;
 }
 // ===== 마이 Dashboard: 손 들기 · 소식·사용법 · 해 볼 것 (2026-11-15 대표 확정 시안, schema 125) =====
 // 손 들기(뜨개 친구 찾기)와 공지·새 소식을 설정에서 Dashboard 맨 위로 옮김. 사용법 묶음은 서버(app_config 'guides' = {topics:[{id,title,sub,emoji,bg,cards:[{title,body,img,btn,link}]}]})에 있어

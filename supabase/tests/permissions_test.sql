@@ -288,6 +288,7 @@ begin
   out := pg_temp.must_fail(out, 'knit_says(member)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(member)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'nudge_diary_next(member)', 'select public.nudge_diary_next()');   -- schema 215
+  out := pg_temp.must_fail(out, 'nudge_skills(member)', 'select public.nudge_skills()');   -- schema 230
   out := pg_temp.must_fail(out, 'supporter_cohort_enroll(member)', 'select public.supporter_cohort_enroll(1)');   -- schema 216
   out := pg_temp.must_fail(out, 'supporter_cohort_announce(member)', 'select public.supporter_cohort_announce(1)');   -- schema 216
   out := pg_temp.must_fail(out, 'admin_knit_dates(member)', 'select public.admin_knit_dates(30)');   -- schema 195
@@ -452,6 +453,7 @@ begin
   out := pg_temp.must_fail(out, 'knit_says(anon)', 'select count(*) from public.knit_says');   -- schema 200
   out := pg_temp.must_fail(out, 'knit_date_tick(anon)', 'select public.knit_date_tick()');
   out := pg_temp.must_fail(out, 'nudge_diary_next(anon)', 'select public.nudge_diary_next()');   -- schema 215
+  out := pg_temp.must_fail(out, 'nudge_skills(anon)', 'select public.nudge_skills()');   -- schema 230
   out := pg_temp.must_fail(out, 'supporter_cohort_announce(anon)', 'select public.supporter_cohort_announce(1)');   -- schema 216
   out := pg_temp.must_fail(out, 'knit_dates_mine(anon)', 'select public.knit_dates_mine()');   -- schema 195
   out := pg_temp.must_fail(out, 'knit_date_say(anon)', $q$select public.knit_date_say(gen_random_uuid(), 'x')$q$);   -- schema 198
