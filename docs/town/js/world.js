@@ -632,7 +632,15 @@ export function buildWorld(scene, DATA) {
         // 가운데: 실타래 셋(색이 탁자마다 다름) + 소품 둘(조합이 탁자마다 다름)
         for (let k = 0; k < 3; k++) { const a = k * 2.094 + i * 0.5; add(new THREE.SphereGeometry(0.17, 12, 10), yarnBallMat(YARN[(i + k * 3) % YARN.length]), t, Math.cos(a) * 0.3, 1.13, Math.sin(a) * 0.3); }
         PROP[PAIRS[i][0]](t, -0.62, 0.12); PROP[PAIRS[i][1]](t, 0.62, -0.12);
-        if (i % 2 === 0) { const pl = new THREE.PointLight('#FFC27A', 12, 10, 1.6); pl.position.set(0, 2.5, 0); t.add(pl); }
+        // 천막 아래 조명(2026-12-16 대표 — "어둡다, 예쁜 색 조명"): 천막마다 따뜻한 등 하나 + 지붕 아래 둥글게 매단 색 전구 열 개(분홍·민트·노랑·하늘·연보라)와 가운데 등
+        { const pl = new THREE.PointLight('#FFD9A0', 16, 11, 1.4); pl.position.set(0, 2.45, 0); t.add(pl);
+          const LC = ['#FF9EB5', '#8FE3C8', '#FFE08A', '#9CCBFF', '#CDB4FF'], NL = 10, RL = 2.75;
+          W._tentBulb = W._tentBulb || LC.map(c => [new THREE.MeshBasicMaterial({ color: c }), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })]);
+          W._tentBulbG = W._tentBulbG || [new THREE.SphereGeometry(0.11, 10, 8), new THREE.SphereGeometry(0.26, 10, 8), new THREE.CylinderGeometry(0.008, 0.008, 1, 4)];
+          const [gB, gH, gS] = W._tentBulbG, strM = W._tentStr = W._tentStr || new THREE.MeshBasicMaterial({ color: '#5A4A3A' });
+          for (let k = 0; k < NL; k++) { const a = (k + 0.5) / NL * 6.283 + i * 0.3, drop = 0.42 + (k % 3) * 0.14, y = E - drop, x = Math.sin(a) * RL, z = Math.cos(a) * RL, [mb, mh] = W._tentBulb[(k + i) % LC.length];
+            const st = add(gS, strM, t, x, E - drop / 2 + 0.05, z, false); st.scale.y = drop; add(gB, mb, t, x, y, z, false); add(gH, mh, t, x, y, z, false); }
+          const [mb, mh] = W._tentBulb[2]; const st = add(gS, strM, t, 0, E + 0.1, 0, false); st.scale.y = 0.9; const cb = add(gB, mb, t, 0, E - 0.38, 0, false); cb.scale.setScalar(1.7); const ch = add(gH, mh, t, 0, E - 0.38, 0, false); ch.scale.setScalar(1.9); }
         const lb = makeLabel(name + ' 탁자', { bg: '#FBF7EF', fg: '#22362A', h: 0.54 }); lb.position.set(0, E + 0.45, RE + 0.25); t.add(lb);
         W.colliders.push({ x: tx, z: tz, r: 1.75, reg: 'santa' }); W.tents.push({ name: name + ' 탁자', col: rc.hex, shape, x: tx, z: tz });
         { const [px, pz] = at(0, RE + 1.3); W.places.push({ id: 'tent' + i, name: name + ' 탁자', sub: '천막 탁자 · 여덟 자리', x: px, z: pz, face: Math.atan2(tx - px, tz - pz), reg: 'santa', col: rc.hex, shape }); }   // 마을 지도에서 바로 가는 자리(천막 앞, 광장 쪽)
