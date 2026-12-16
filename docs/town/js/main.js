@@ -364,7 +364,7 @@ async function mateSheet(mates) {
   const rows = S.mates.map((x, i) => `<div class="sjr" style="cursor:default"><i>${hx([...String(x.n)][0] || '')}</i><div><b>${hx(x.n)}</b><small>${[lvTx(x), x.s >= 60 ? Math.floor(x.s / 60) + '분 함께 떴어요' : '방금 함께 떴어요'].filter(Boolean).join(' · ')}</small></div><button class="btn b mfr" data-a="mateFr" data-v="${i}" data-s="보냈어요">뜨친 신청</button></div>`).join('');
   sheet('함께 떠서 즐거웠어요', '방금 함께 뜬 이웃이에요', `<div class="sjl">${rows}</div><button class="btn big sjb" data-a="close">닫기</button><p class="note sjh">이미 뜨친인 이웃은 이 목록에 나오지 않아요</p>`);
 }
-const peerKey = n => String(n == null ? '' : n).replace(/[<>&"'`]/g, '').slice(0, 12);
+const peerKey = n => String(n == null ? '' : n).replace(/[<>&"'`]/g, '').slice(0, 20);
 async function openPeer(P) {
   if (S.seat || S.auto) return; P.av.wave(); walk('look');
   let l = null; try { l = await Net.who(); } catch (e) { /* 끊김 */ }

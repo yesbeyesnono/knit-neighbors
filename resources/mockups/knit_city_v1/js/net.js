@@ -42,7 +42,7 @@ function clear() { for (const P of [...peers.values()]) drop(P); }
 function peer(m) {
   let P = peers.get(m.id); if (P) return P;
   if (peers.size >= 90) return null;
-  const h = parseInt(m.id, 36) || 0, name = clean(m.n, 12) || '이웃';
+  const h = parseInt(m.id, 36) || 0, name = clean(m.n, 20) || '이웃';
   const av = new Avatar({ skin: '#FBE3D0', hair: HAIR[h % HAIR.length], hairStyle: STYLE[(h >> 3) % STYLE.length], pants: PANTS[(h >> 6) % PANTS.length], shoes: '#F7F3EA', name, tag: 'real' });
   P = { id: m.id, name, av, a: '', w: '', l: '', spin: 0, eT: 0, seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; av.group.userData.peer = P; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
   return P;
