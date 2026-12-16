@@ -548,6 +548,12 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 #v-comm.hfix.hup .subtabs{top:env(safe-area-inset-top,0px)}
 #myTop{z-index:8;transition:transform .22s ease,opacity .22s ease}   /* 홈 윗줄(z 7)이 마이 버튼을 덮지 않게 */
 body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-events:none}
+/* 아이폰 듀오 접은 바깥 화면: 오른쪽 위 카메라 구멍·시스템 표시를 비우고 마이 버튼은 제목 왼쪽으로(2026-12-16 대표 확정 B안 · 시안 duo_cover_mytop_v1 [이정표 #16], html.cutr 일 때만 — 보통 휴대폰·펼친 화면은 그대로) */
+html.cutr .top{padding-right:calc(var(--cutR) + 12px)!important}
+html.cutr body.lab #v-comm>.top,html.cutr body.lab #v-map>.top,html.cutr body.lab #v-chats>.top,html.cutr body.lab #v-my>.top{padding-left:64px!important;padding-right:calc(var(--cutR) + 12px)!important}
+html.cutr #myTop{right:auto;left:12px}
+html.cutr .subtabs{margin-right:calc(var(--cutR) + 16px)}
+html.cutr .hnotice{margin-right:calc(var(--cutR) + 16px)}
 .filters{top:0}   /* 지도는 머리(.top) 아래에 있어 노치 여백을 또 주면 칩 위가 비어 보임 */
 .mapempty{top:70px}
 .slides{padding-top:env(safe-area-inset-top,0px)}
@@ -1783,6 +1789,12 @@ const RADIUS_M = 5000;
 if(typeof supabase==='undefined'){ document.body.innerHTML='<div style="padding:40px 24px;text-align:center;font-family:sans-serif"><b>연결에 문제가 있어요</b><br><br>네트워크를 확인하고 다시 열어 주세요.<br><span style="color:#999;font-size:13px">(필수 스크립트를 불러오지 못했어요)</span></div>'; throw new Error('supabase-js not loaded'); }
 const CAP = window.Capacitor;
 const isNative = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+/* 오른쪽 위 카메라 구멍(cutR, [이정표 #16]): 아이폰 듀오 접은 바깥 화면(약 466×678, 세로)은 64px 비움 — 기기가 오른쪽 여백을 알려 주면 그 값과 큰 쪽. 폭 600 이상(펼친 화면·넓은 화면)에서는 켜지 않는다 */
+(function cutR(){ const pr=document.createElement('div'); pr.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right,0px)'; document.documentElement.appendChild(pr);
+  const run=()=>{ const ins=parseFloat(getComputedStyle(pr).paddingRight)||0, a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height), port=innerHeight>=innerWidth, narrow=innerWidth<600;
+    const duo=isNative && CAP.getPlatform && CAP.getPlatform()==='ios' && a>=445 && a<=500 && b>=640 && b<=730 && port;
+    const r=narrow ? Math.max(ins, duo?64:0) : 0, h=document.documentElement; h.style.setProperty('--cutR', r+'px'); h.classList.toggle('cutr', r>0); };
+  run(); addEventListener('resize', run); addEventListener('orientationchange', ()=>setTimeout(run,300)); })();
 // Meta 앱 이벤트(광고 측정, 1.0.2~). 플러그인 없는 옛 빌드·웹에서는 아무 일도 안 함. 개인정보(이메일·닉네임 등)는 절대 넣지 말 것
 function metaEvent(name, params){ try{ const M = isNative && CAP.Plugins && CAP.Plugins.MetaEvents; if(M) M.logEvent({ name, params: params||{} }).catch(()=>{}); }catch(e){} }
 // ===== 아이콘 =====
