@@ -132,8 +132,10 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 /* [이정표 #1-42] 집 꾸미기는 메뉴 버튼 바로 왼쪽(집 안에서만) */
 #bDecor{position:absolute;right:73px;top:max(12px,env(safe-area-inset-top));width:52px;display:none;font-size:10.5px;white-space:nowrap}body.athome #bDecor{display:grid}body.xmison #bDecor{top:calc(max(12px,env(safe-area-inset-top)) + 20px)}
 #joy{width:92px;height:92px;left:16px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);backdrop-filter:none;-webkit-backdrop-filter:none;opacity:.6;transition:opacity .15s}#joy i{width:38px;height:38px;margin:-19px;opacity:.85}#joy.on{opacity:1}
-#chat{display:none}#chat.on{display:flex}
-@media(max-width:640px){#chat.on{left:12px;right:14px;width:auto}#chat.on input{height:44px;font-size:14px}}
+#chat{display:none}#chat.on{display:flex;z-index:60}
+#chatS{flex:none;height:44px;border:0;border-radius:22px;padding:0 16px;font:800 14px inherit;background:var(--g);color:#fff;box-shadow:var(--sh);cursor:pointer}
+/* 말하기 칸은 자판 바로 위에(2026-12-16 대표 [이정표 #1-51]) — --kb 는 자판이 화면을 덮은 높이(main.js), 화면이 스스로 줄어드는 기기에서는 0 */
+@media(max-width:640px){#chat.on{left:10px;right:10px;width:auto;bottom:calc(var(--kb,0px) + 8px)}#chat.on input{height:44px;font-size:16px}}
 
 /* 산타 마을 특집에서는 위쪽 마을 이름 버튼(다른 지역 고르기)을 감춘다(2026-12-14 대표 [이정표 #1-11]) */
 body.xmas #reg{display:none!important}
@@ -163,7 +165,7 @@ body.xmas #reg{display:none!important}
   <div id="try"><span>입어 보는 중이에요 · 내 옷이 되려면 떠서 인증!</span><button class="btn b" id="bTryOff">벗기</button></div>
   <div id="joy"><i></i></div>
   <div id="log"></div>
-  <div id="chat"><input id="chatI" placeholder="이웃에게 말하기" maxlength="40" enterkeyhint="send"></div>
+  <div id="chat"><input id="chatI" placeholder="이웃에게 말하기" maxlength="40" enterkeyhint="send"><button id="chatS" type="button">보내기</button></div>
   <div id="acts"><button class="act j" id="act"></button><div id="emotes"><button class="em" id="bSay">말하기</button><button class="em" data-e="wave">인사</button><button class="em" data-e="heart">하트</button><button class="em" data-e="spin">빙글</button><button class="em" data-e="jump">점프</button></div></div>
 </div>
 <div id="sheetWrap"><div id="sheet"></div></div>

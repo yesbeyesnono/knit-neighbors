@@ -666,6 +666,12 @@ $('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.ni
 { const h = (new Date().getUTCHours() + 9) % 24; if (h >= 18 || h < 7) $('bNight').click(); }   // 들어온 때가 한국 시간 저녁 6시~아침 7시면 밤 풍경으로 시작(버튼으로 바꿀 수 있음, 2026-12-09 대표)
 $('bShot').onclick = () => { document.body.classList.add('shot'); setTimeout(() => { renderer.render(scene, camera); S.shot = canvas.toDataURL('image/png'); document.body.classList.remove('shot'); sheet('찰칵!', '내 코디를 사진으로', `<div class="hero" style="aspect-ratio:auto"><img src="${S.shot}" alt=""></div><div class="buy"><button class="btn p" data-a="save">사진 저장</button><button class="btn" data-a="close">닫기</button></div><p class="note">찍은 사진은 knitup 앱 커뮤니티에 바로 올릴 수 있게 이어져요.</p>`); }, 280); };
 $('bSay').onclick = () => { $('chat').classList.add('on'); $('chatI').focus(); }; $('chatI').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('chatI')) $('chat').classList.remove('on'); }, 150));
+// 말하기 칸을 자판 바로 위에 붙인다([이정표 #1-51]): 자판이 화면을 덮는 기기(웹·일부 기기)는 덮은 높이만큼 올리고, 화면이 줄어드는 기기(앱)는 0
+{ let W = window, F = null; try { if (window.parent !== window && window.parent.visualViewport) { W = window.parent; F = window.frameElement; } } catch (e) { W = window; F = null; }
+  const vv = W.visualViewport, kb = () => { let h = 0; try { h = (F ? F.getBoundingClientRect().bottom : W.innerHeight) - (vv.offsetTop + vv.height); } catch (e) {} document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(h)) + 'px'); };
+  if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); $('chatI').addEventListener('focus', () => { kb(); setTimeout(kb, 350); }); } }
+$('chatS').addEventListener('pointerdown', e => e.preventDefault());   // 눌러도 입력 칸이 닫히지 않게
+$('chatS').onclick = () => $('chatI').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v); X.chat(v);
   const p = player.group.position, near = people.filter(n => !n.staff && !n.mq && (n.area === S.area) && n.av.group.position.distanceTo(p) < 9)[0]; if (near) setTimeout(() => { const l = CHAT_REPLY[Math.floor(Math.random() * CHAT_REPLY.length)]; near.av.say(l); }, 1100 + Math.random() * 600); });
 
