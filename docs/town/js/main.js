@@ -667,9 +667,16 @@ $('bNight').onclick = () => { S.night = !S.night; $('nightT').textContent = S.ni
 $('bShot').onclick = () => { document.body.classList.add('shot'); setTimeout(() => { renderer.render(scene, camera); S.shot = canvas.toDataURL('image/png'); document.body.classList.remove('shot'); sheet('찰칵!', '내 코디를 사진으로', `<div class="hero" style="aspect-ratio:auto"><img src="${S.shot}" alt=""></div><div class="buy"><button class="btn p" data-a="save">사진 저장</button><button class="btn" data-a="close">닫기</button></div><p class="note">찍은 사진은 knitup 앱 커뮤니티에 바로 올릴 수 있게 이어져요.</p>`); }, 280); };
 $('bSay').onclick = () => { $('chat').classList.add('on'); $('chatI').focus(); }; $('chatI').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('chatI')) $('chat').classList.remove('on'); }, 150));
 // 말하기 칸을 자판 바로 위에 붙인다([이정표 #1-51]): 자판이 화면을 덮는 기기(웹·일부 기기)는 덮은 높이만큼 올리고, 화면이 줄어드는 기기(앱)는 0
+// [이정표 #1-52] 아이폰 앱은 자판이 올라오는 도중에 '보이는 높이'가 먼저 줄고 화면(이 창)이 나중에 줄어, 도중에 잰 높이가 남아 칸이 화면 가운데에 떴다 —
+//   칸이 열려 있는 동안 계속 다시 재고(자판 움직임이 끝난 뒤의 값으로 맞춰짐), 그동안 앱의 아래 메뉴를 숨겨 칸이 자판에 바로 붙게 한다
 { let W = window, F = null; try { if (window.parent !== window && window.parent.visualViewport) { W = window.parent; F = window.frameElement; } } catch (e) { W = window; F = null; }
-  const vv = W.visualViewport, kb = () => { let h = 0; try { h = (F ? F.getBoundingClientRect().bottom : W.innerHeight) - (vv.offsetTop + vv.height); } catch (e) {} document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(h)) + 'px'); };
-  if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); $('chatI').addEventListener('focus', () => { kb(); setTimeout(kb, 350); }); } }
+  const vv = W.visualViewport, root = document.documentElement; let last = -1, tick = 0, navOff = false;
+  const kb = () => { let h = 0; try { h = (F ? F.getBoundingClientRect().bottom : W.innerHeight) - (vv.offsetTop + vv.height); } catch (e) {} h = Math.max(0, Math.round(h)); if (h !== last) { last = h; root.style.setProperty('--kb', h + 'px'); } };
+  const nav = on => { if (!F) return; try { const b = W.document.body; if (on && !b.classList.contains('kb')) { b.classList.add('kb'); navOff = true; } else if (!on && navOff) { navOff = false; b.classList.remove('kb'); } } catch (e) {} };
+  const stop = () => { clearInterval(tick); tick = 0; nav(false); last = -1; root.style.setProperty('--kb', '0px'); };
+  if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); addEventListener('resize', kb);
+    $('chatI').addEventListener('focus', () => { nav(true); kb(); clearInterval(tick); tick = setInterval(() => { if ($('chat').classList.contains('on')) kb(); else stop(); }, 100); });
+    $('chatI').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('chatI')) stop(); }, 160)); } }
 $('chatS').addEventListener('pointerdown', e => e.preventDefault());   // 눌러도 입력 칸이 닫히지 않게
 $('chatS').onclick = () => $('chatI').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v); X.chat(v);
