@@ -135,6 +135,24 @@ tr:last-child td{border-bottom:0}td:first-child{font-weight:700;width:38%}
 .recm .rs span{font-size:10px;font-weight:700;background:var(--pl);color:var(--p);border-radius:999px;padding:2px 7px}
 .foot{position:sticky;bottom:0;margin:16px -16px 0;padding:12px 16px 16px;background:linear-gradient(#F3F1EA00,#F3F1EA 22%);display:flex;flex-direction:column;gap:9px}
 .scrollhint{text-align:center;font-size:11px;color:var(--ink3);margin:-4px 0 0}
+
+/* v2b: 함께 선택 · 해제 */
+.mini{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.mini+.mini{margin-top:9px}
+.mini .cap{font-size:12.5px;font-weight:800;margin-bottom:9px;display:flex;gap:7px;align-items:center}
+.mini .cap i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;background:var(--pd);color:#fff;font-size:11px;display:grid;place-items:center}
+.lk{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;align-items:center;gap:4px}
+.lk .a{text-align:center;color:var(--ink3);font-size:12px}
+.lk .nd{font-size:11.5px;padding:0 8px;height:40px}
+.lk .lv{font-size:10px;color:var(--ink3);text-align:center;font-weight:700}
+.nd.new{box-shadow:0 0 0 3px var(--butter)}
+.nd.tap{outline:2.5px solid var(--pd);outline-offset:2px}
+.nd.off{background:#fff;border-color:var(--line);color:var(--ink3)}
+.tst{margin-top:10px;background:var(--pd);color:#fff;font-size:12px;border-radius:999px;padding:7px 14px;display:inline-block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.cmp div{border-radius:12px;padding:9px 10px;font-size:11.5px;line-height:1.55;background:var(--bg2);color:var(--mut)}
+.cmp div b{display:block;font-size:11px;color:var(--ink3);margin-bottom:2px}
+.cmp div.n{background:var(--pl);color:var(--pd)}.cmp div.n b{color:var(--p)}
 </style></head><body>
 
 <h1>기법표 묻는 순서 — 시안 v2</h1>
@@ -220,7 +238,27 @@ tr:last-child td{border-bottom:0}td:first-child{font-weight:700;width:38%}
   </div>
 </div>
 
-<h2><i>5</i>권하는 안내 A <em>추천 · 지기 채팅 + 푸시</em></h2>
+<h2><i>5</i>함께 선택 · 해제 <em>추가 요청</em></h2>
+<p class="why"><b>지금도 이미 돼요</b> — 위 단계 기법을 누르면 선으로 이어진 아래 기법이 함께 선택돼요. 다만 <b>해제는 지금 반대로 움직여요</b>: 아래 기법을 끄면 이어진 위 기법까지 같이 꺼져요. 이것만 바꾸면 돼요. (기법 이름·연결은 예시)</p>
+<div class="mini">
+  <div class="cap"><i>1</i>3단계 '구슬뜨기'를 누르면 — 지금과 같음</div>
+  <div class="lk"><span class="lv">1단계</span><span></span><span class="lv">2단계</span><span></span><span class="lv">3단계</span>
+    <div class="nd d new">사슬뜨기</div><span class="a">›</span><div class="nd d new">한길 긴뜨기</div><span class="a">›</span><div class="nd d tap">구슬뜨기</div></div>
+  <span class="tst">이어진 아래 기법 2개도 함께 선택했어요</span>
+</div>
+<div class="mini">
+  <div class="cap"><i>2</i>못 하는 아래 기법을 눌러 해제하면 — 바꿀 곳</div>
+  <div class="lk"><span class="lv">1단계</span><span></span><span class="lv">2단계</span><span></span><span class="lv">3단계</span>
+    <div class="nd d">사슬뜨기</div><span class="a">›</span><div class="nd off tap">한길 긴뜨기</div><span class="a">›</span><div class="nd d">구슬뜨기</div></div>
+  <div class="cmp"><div><b>지금</b>'한길 긴뜨기'를 끄면 '구슬뜨기'도 같이 꺼져요</div><div class="n"><b>바꾼 뒤</b>누른 기법 하나만 꺼지고 '구슬뜨기'는 그대로</div></div>
+</div>
+<div class="mini">
+  <div class="cap"><i>3</i>끈 기법이 다시 켜질까요? — 추천</div>
+  <p style="margin:0;font-size:12.5px;line-height:1.65;color:var(--mut)"><b style="color:var(--pd)">직접 끈 기법은 저절로 다시 켜지 않아요.</b> 나중에 다른 위 기법을 선택해도 그대로 꺼져 있고, 회원이 그 기법을 직접 누를 때만 켜져요. 끈 목록은 그 기기가 기억해요(서버 변경 없음).</p>
+</div>
+<p class="note">단계 계산은 그대로예요(한 단계 기법의 절반 이상을 선택하면 그 단계). 함께 볼 것 하나: 완성작품 인증이 승인되면 서버가 그 작품의 기법과 기초 기법을 저절로 선택해요 — 이때는 직접 끈 기법도 다시 켜질 수 있어요(인증으로 증명된 것이라 그대로 두기를 추천).</p>
+
+<h2><i>6</i>권하는 안내 A <em>추천 · 지기 채팅 + 푸시</em></h2>
 <p class="why">앱에 들어온 날이 <b>이틀</b>이 되면 다음 날 아침 지기 채팅 글로 한 번, 그래도 비어 있으면 <b>7일 뒤 한 번 더</b>. 지금 있는 방식(종류별로 한 번만 가는 지기 글 + 버튼)을 그대로 써서 옛 앱에도 닿아요. 뜨개 일기 안내와 같은 날은 피해요.</p>
 <div class="push"><div class="ic">knit</div><div><b>뜨개동네 지기</b><span>사용하고 있는 뜨개 기법을 선택해 주세요. 1분이면 돼요.</span></div></div>
 <div class="ph">
@@ -234,7 +272,7 @@ tr:last-child td{border-bottom:0}td:first-child{font-weight:700;width:38%}
   </div>
 </div>
 
-<h2><i>6</i>권하는 안내 B <em class="o">선택 · 앱 안 창</em></h2>
+<h2><i>7</i>권하는 안내 B <em class="o">선택 · 앱 안 창</em></h2>
 <p class="why">지기 채팅 대신(또는 함께) 홈에서 가운데 작은 창으로. 서버를 바꾸지 않고 그 기기가 횟수를 기억해요. 새 판을 깐 분에게만 보여요.</p>
 <div class="ph">
   <div class="behind"><div class="bar"></div><div class="bar t"></div><div class="bar t"></div></div>
@@ -263,7 +301,7 @@ tr:last-child td{border-bottom:0}td:first-child{font-weight:700;width:38%}
 <div class="rule"><b>안내 규칙(A·B 공통)</b>
 <ul><li>한 회원에게 <b>최대 2번</b>, 사이는 7일</li><li>기법을 하나라도 선택했거나 인증이 승인된 회원은 <b>보내지 않음</b></li><li>일기·인증 뒤 창을 본 날, 시작 공지·첫 이웃 소개가 뜬 날은 건너뜀</li><li>테스트 계정 · 탈퇴 · 정지 회원 제외</li></ul></div>
 
-<h2><i>7</i>기존 회원은</h2>
+<h2><i>8</i>기존 회원은</h2>
 <table>
 <tr><th>회원</th><th>어떻게</th></tr>
 <tr><td>이미 체크한 1,701명</td><td>아무것도 안 바뀌어요. 묻지도, 안내하지도 않아요. 체크한 값 그대로.</td></tr>
@@ -271,7 +309,7 @@ tr:last-child td{border-bottom:0}td:first-child{font-weight:700;width:38%}
 <tr><td>옛 앱을 쓰는 분</td><td>지금처럼 마이 화면 카드만 보여요.</td></tr>
 </table>
 
-<h2><i>8</i>한 번 본 뒤에는 <em>대표님 질문의 답</em></h2>
+<h2><i>9</i>한 번 본 뒤에는 <em>대표님 질문의 답</em></h2>
 <table>
 <tr><th>회원</th><th>다음에 보여 줄 것(추천)</th></tr>
 <tr><td>설명 화면을 보고 기법을 선택한 회원</td><td><b>아무것도 띄우지 않아요.</b> 일기·인증 뒤 화면, 지기 글, 앱 안 창이 모두 멈춰요. 고치고 싶으면 마이 › 내 뜨개 단계에서 설명 없이 바로 기법 선택.</td></tr>
@@ -281,6 +319,6 @@ tr:last-child td{border-bottom:0}td:first-child{font-weight:700;width:38%}
 </table>
 <p class="note">까닭: 이미 답한 분께 같은 것을 다시 물으면 귀찮은 앱이 돼요. 한 번 묻고, 그 뒤는 스스로 찾아와 고치는 길만 열어 둬요.</p>
 
-<div class="q"><b>대표님이 정해 주실 것</b><br>① 권하는 안내 — <b>A만</b>(추천, 지기 채팅) · B만(앱 안 창) · A+B<br>② 일기에서 묻는 때 — <b>첫 기록 저장 뒤</b>(추천) · 일기를 만들 때<br>③ 8번(한 번 본 뒤에는)을 추천안대로 할지<br>④ '추후' 도안·뜨개키트 칸을 지금 넣을지(넣으면 기대가 생겨요)</div>
+<div class="q"><b>대표님이 정해 주실 것</b><br>① 권하는 안내 — <b>A만</b>(추천, 지기 채팅) · B만(앱 안 창) · A+B<br>② 일기에서 묻는 때 — <b>첫 기록 저장 뒤</b>(추천) · 일기를 만들 때<br>③ 9번(한 번 본 뒤에는)을 추천안대로 할지<br>④ '추후' 도안·뜨개키트 칸을 지금 넣을지(넣으면 기대가 생겨요)<br>⑤ 5번(해제는 하나만 · 직접 끈 기법은 다시 켜지 않음)을 추천안대로 할지</div>
 
 </body></html>
