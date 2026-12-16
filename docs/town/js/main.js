@@ -836,7 +836,7 @@ function frame() {
   const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : cam.show || cam.sb > 0.02 ? 2.6 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
   cam.lu = (cam.lu || 0) + ((xsU ? (homeV ? 0.08 : 0.26) + Math.max(0, 0.06 - cam.pitch) * 1.2 : 0) - (cam.lu || 0)) * k;
   // 산타 마을 바깥: 눈높이(카메라 자리)는 그대로 두고 고개만 위아래로(2026-12-16 대표 — 위를 볼 때 카메라가 바닥으로 내려가 땅이 들리는 듯 어지러웠다). fx 1 = 고정, 0 = 옛 방식(집·실내·앉았을 때)
-  cam.fx = (cam.fx || 0) + ((xsU && !homeV ? 1 : 0) - (cam.fx || 0)) * k; const pc0 = Math.max(0.06, cam.pitch), pc = pc0 + (Math.asin(Math.max(-0.3, Math.min(0.9, 1.15 / cam.dist))) - pc0) * cam.fx, lookA = (cam.lu - pc0) * (1 - cam.fx) + (0.46 - cam.pitch) * cam.fx;   // 카메라 높이 = 캐릭터 눈(발에서 1.3)
+  cam.fx = (cam.fx || 0) + ((xsU && !homeV ? 1 : 0) - (cam.fx || 0)) * k; const pc0 = Math.max(0.06, cam.pitch), pc = pc0 + (Math.asin(Math.max(-0.3, Math.min(0.9, 1.75 / cam.dist))) - pc0) * cam.fx, lookA = (cam.lu - pc0) * (1 - cam.fx) + (0.46 - cam.pitch) * cam.fx;   // 카메라 높이 = 캐릭터 눈(발에서 1.3)
   if (S.closet && !$('sheetWrap').className) { S.closet = null; cam.td = D0(); cam.tp = 0.34; if (cam.y0 != null) { cam.ty = cam.y0; cam.y0 = null; } }   // 옷장 창이 닫혔는데 옷장용 카메라가 남지 않게
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); const ux = Math.sin(cam.yaw) * Math.cos(pc), uy = Math.sin(pc), uz = Math.cos(cam.yaw) * Math.cos(pc); let cd = cam.dist;
