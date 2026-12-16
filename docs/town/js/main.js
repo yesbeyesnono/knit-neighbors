@@ -892,4 +892,4 @@ function authorCafe(A) {
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
-window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, runway, ACT, coverShot, coverReady, COVERS };
+window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
