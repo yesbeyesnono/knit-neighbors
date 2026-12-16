@@ -41,6 +41,15 @@ const CSS = `#camBox{--st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(s
 #camWho{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#camWho span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:12px}#camWho em{font-style:normal;font-weight:800;font-size:10.5px;background:#DDE8D6;color:#22362A;border-radius:8px;padding:1px 6px;margin-left:5px}#camWait{display:none;margin:0;font-size:13px;line-height:1.6;color:#DDE8D6}#camWait b{display:block;font-size:15px;color:#fff}#camStart.wait #camWait{display:block}#camStart.wait #camGo,#camStart.wait #camSkip,#camStart.wait p{display:none}
 #camGo,#camSkip{width:100%;max-width:320px;border:0;border-radius:16px;background:#fff;color:#22362A;padding:14px 0;font:800 15px "Noto Sans KR"}#camGo{margin-top:6px}
 #camInv{display:none;width:100%;max-width:320px;border:0;border-radius:16px;background:#fff;color:#22362A;padding:14px 0;margin-top:6px;font:800 15px "Noto Sans KR"}#camStart.wait.inv #camInv{display:block}#camSent{display:none;max-width:320px;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 14px;font-size:12.5px;line-height:1.5;color:#DDE8D6}#camStart.wait #camSent:not(:empty){display:block}   /* [이정표 #1-39] 혼자 기다릴 때 뜨친 초대 */
+/* 혼자 앉았을 때는 마을을 가리지 않는다(2026-12-16 대표 확정 시안 town_seat_wait_v1 A·B) — 아래 흰 카드만, 이웃이 앉으면 위에 노란 줄 */
+#camBox.lite.start{background:transparent;pointer-events:none}#camBox.lite.start>:not(#camStart){visibility:hidden}#camBox.lite.start #camStart{visibility:visible}
+#camBox.lite #camStart{inset:auto 12px calc(var(--sb) + 4px) 12px;background:#fff;color:#22362A;border-radius:20px;padding:14px;gap:8px;flex-flow:row wrap;justify-content:flex-start;text-align:left;pointer-events:auto;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#camBox.lite #camStart h3{width:100%;font-size:15px}#camBox.lite #camStart p{display:none}#camBox.lite #camWho{width:100%;justify-content:flex-start}#camBox.lite #camWho span{background:#DDE8D6}#camBox.lite #camStart.wait #camWho{display:none}
+#camBox.lite #camWait{width:100%;color:#55604F;font-size:12.5px}#camBox.lite #camSent{width:100%;max-width:none;box-sizing:border-box;background:#F3F1EA;color:#55604F}
+#camBox.lite #camInv,#camBox.lite #camSkip{flex:1 1 0;width:auto;max-width:none;margin:0;background:#3E6B48;color:#fff;padding:12px 0;border-radius:14px;font-size:14px}
+#camBox.lite #camBack{position:static;order:9;flex:0 0 100px;justify-content:center;background:#DDE8D6;color:#22362A;padding:12px 0;border-radius:14px;font:800 14px "Noto Sans KR"}#camBox.lite #camBack svg{display:none}#camBox.lite #camInv+#camSent{order:10}
+#camCome{display:none}#camBox.lite #camStart:not(.wait) #camCome{display:flex;position:fixed;left:12px;right:12px;top:calc(var(--st) + 50px);align-items:center;gap:10px;background:#F6E7A6;color:#22362A;border-radius:18px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.28);text-align:left}
+#camCome div{flex:1;min-width:0}#camCome b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#camCome small{font-size:12px;color:#55604F}#camCome button{flex:none;border:0;border-radius:12px;background:#3E6B48;color:#fff;padding:10px 13px;font:800 13px "Noto Sans KR"}
 #camPages{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#camPages::-webkit-scrollbar{display:none}
 .cpg{flex:none;width:100%;height:100%;scroll-snap-align:start;display:grid;gap:3px}
 .cpg.n1{grid-template:1fr/1fr}.cpg.n2{grid-template:1fr 1fr/1fr}.cpg.n3,.cpg.n4{grid-template:1fr 1fr/1fr 1fr}.cpg.n3 .ct:first-child{grid-column:1/3}.cpg.n6{grid-template:1fr 1fr 1fr/1fr 1fr}
@@ -104,7 +113,7 @@ function ui() {
   box = document.createElement('div'); box.id = 'camBox';
   box.innerHTML = '<div id="camMain"><div id="camPages"></div><div id="camBig"></div><div id="camCol"><div id="camRow"></div><button id="camRowN"></button></div><div id="camPill"><span></span></div><div id="camHint"></div><div id="camDots"></div><button id="camPeek"></button>'
     + '<div id="camBar"><button id="camMic" class="cbt" data-l="마이크" aria-label="마이크"><svg class="cic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button><button id="camOn" class="cbt" data-l="카메라" aria-label="카메라"><svg class="cic" viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/><path class="sl" d="M4 4l16 16"/></svg></button><button id="camTalkB" class="cbt" data-l="글" aria-label="글"><svg class="cic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><em></em></button><button id="camGrid" class="cbt" data-l="고르게" aria-label="고르게 보기" hidden><svg class="cic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button id="camMore" class="cbt" data-l="더 보기" aria-label="더 보기"><svg class="cic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></button><button id="camEnd" class="cbt end" data-l="나가기" aria-label="나가기"><svg class="cic" viewBox="0 0 24 24"><path d="M6 12h12" stroke-width="4"/></svg></button></div>'
-    + '<div id="camStart"><button id="camBack" aria-label="나가기"><svg class="cic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>나가기</button><h3>함께 뜨는 자리예요</h3><div id="camWho"></div><p>손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.</p><div id="camWait"><b>아직 혼자예요</b>이웃이 이 자리에 앉으면 여기에 이름이 나오고<br>그때 함께 뜰 수 있어요</div><button id="camInv">뜨친 초대하기</button><div id="camSent"></div><button id="camGo">카메라 켜고 함께 뜨기</button><button id="camSkip">켜지 않고 구경만 하기</button></div>'
+    + '<div id="camStart"><button id="camBack" aria-label="나가기"><svg class="cic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>나가기</button><h3>함께 뜨는 자리예요</h3><div id="camWho"></div><p>손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.</p><div id="camWait"><b>아직 혼자예요</b>이웃이 이 자리에 앉으면 여기에 이름이 나오고<br>그때 함께 뜰 수 있어요</div><button id="camInv">뜨친 초대하기</button><div id="camSent"></div><button id="camGo">카메라 켜고 함께 뜨기</button><button id="camSkip">켜지 않고 구경만 하기</button><div id="camCome"><div><b></b><small>카메라와 마이크는 꺼진 채로 시작해요</small></div><button>함께 뜨기</button></div></div>'
     + '<div id="camSheet"><div><button id="camFlip">카메라 앞뒤 바꾸기</button><button id="camHelp">사용법 보기</button><button id="camRep" class="red">신고하기</button><button id="camBlk" class="red">차단하고 나가기</button></div></div></div>'
     + '<div id="camTalk"><button id="camNew">↓ 새 글</button><div id="camSay"></div><div id="camTalkRow"><button id="camChat"><svg class="cic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>이웃에게 말하기</button><button id="camShut">닫기</button></div></div>'
     + '<div id="camType"><input id="camIn" maxlength="80" placeholder="같은 자리 이웃에게 말하기" enterkeyhint="send"><button id="camSend">보내기</button></div>';
@@ -122,7 +131,7 @@ function ui() {
   q('#camEnd').onclick = out; q('#camBack').onclick = out;
   bTalk.onclick = () => talkSet(true); q('#camShut').onclick = () => talkSet(false); peekB.onclick = () => talkSet(true);
   rowN.onclick = () => row.scrollBy({ top: row.clientHeight, behavior: 'smooth' });
-  q('#camGo').onclick = () => { startBox.hidden = true; box.classList.remove('start'); barShow(true); camOn(); }; q('#camInv').onclick = () => { if (cb.invite) cb.invite(); }; q('#camSkip').onclick = () => { startBox.hidden = true; box.classList.remove('start'); barShow(true); };
+  q('#camGo').onclick = () => { startBox.hidden = true; box.classList.remove('start'); hush(); barShow(true); camOn(); }; q('#camCome button').onclick = () => q('#camSkip').click(); q('#camInv').onclick = () => { if (cb.invite) cb.invite(); }; q('#camSkip').onclick = () => { startBox.hidden = true; box.classList.remove('start'); hush(); barShow(true); };
   newB = q('#camNew'); bGrid = q('#camGrid'); const bottom = () => { sayBox.scrollTop = sayBox.scrollHeight; newB.style.display = 'none'; };
   newB.onclick = bottom; sayBox.addEventListener('scroll', () => { if (sayBox.scrollHeight - sayBox.scrollTop - sayBox.clientHeight < 24) newB.style.display = 'none'; }, { passive: true });
   bGrid.onclick = () => { grid = !grid; layout(); barShow(true); };   // 여럿일 때: 고르게 나눠 보기 ↔ 한 사람 크게
@@ -187,6 +196,8 @@ function layout() {
 }
 // 함께 뜨는 자리(마을): 혼자면 바로 들어가지 않고 이 목록에서 기다린다. 같은 자리에 앉은 사람과 내 뜨친인지는 서버가 알려 준다(town_seat, schema 221 — 2026-12-14 대표 [이정표 #1-7])
 let srv = null, seatT = 0, aloneT = 0, had = false, quickT = 0;
+let lite = false, hs = true;   // lite: 탁자 자리의 시작·대기 화면을 마을 위 작은 카드로(시안 town_seat_wait_v1). hs: 마을 음악을 멈춰 둔 상태인지
+const hush = () => { const w = !(lite && startBox && !startBox.hidden); if (w !== hs) { hs = w; if (cb.hush) cb.hush(w); } };
 // 함께 뜬 이웃과 시간(이름별 초) — 일어난 뒤 '함께 떠서 즐거웠어요' 창에 쓴다(2026-12-16 시안 town_friend_easy_v1 B). 방 화면에 들어와 있는 동안만 센다
 const met = new Map(); let metT = 0;
 const metTick = () => { if (!room || !cb.seat || !startBox || !startBox.hidden) return; for (const P of peers.values()) { const n = P.T.el.querySelector('b').textContent; if (n && n !== '이웃') met.set(n, (met.get(n) || 0) + 5); } };
@@ -197,6 +208,7 @@ function who() {
   whoBox.innerHTML = ''; for (const x of list) { const c = document.createElement('span'); c.textContent = x.n; if (x.f) { const e = document.createElement('em'); e.textContent = '뜨친'; c.appendChild(e); } whoBox.appendChild(c); }
   const me = document.createElement('span'); me.textContent = '나'; whoBox.appendChild(me);
   startBox.classList.toggle('wait', !!cb.seat && !list.length && peers.size < 1);
+  if (lite) { startBox.querySelector('h3').textContent = list.length ? '이웃이 같은 탁자에 앉았어요' : '혼자 뜨는 중이에요'; if (list.length) startBox.querySelector('#camCome b').textContent = list[0].n + (list.length > 1 ? ' 님 외 ' + (list.length - 1) + '명이 앉아 있어요' : ' 님이 앉았어요'); }
 }
 function seatPoll() {
   clearTimeout(seatT); const sb = parentSb(), r0 = room; if (!r0 || !cb.seat || !sb) return;
@@ -206,7 +218,7 @@ function seatPoll() {
 }
 function backToWait() {   // 함께 뜨던 이웃이 모두 떠나면 다시 기다리는 목록으로(카메라·마이크는 끈다)
   if (!room || !cb.seat || startBox.hidden === false || peers.size > 0) return;
-  camOff(); micOff(); talkSet(false); clearTimeout(barT); box.classList.remove('bar', 'focus', 'typing'); typeBox.classList.remove('on'); startBox.hidden = false; box.classList.add('start'); had = false; who(); seatPoll();
+  camOff(); micOff(); talkSet(false); clearTimeout(barT); box.classList.remove('bar', 'focus', 'typing'); typeBox.classList.remove('on'); startBox.hidden = false; box.classList.add('start'); had = false; who(); hush(); seatPoll();
 }
 function say(nm, t, mine) {   // 글은 사라지지 않고 아래 글 칸에 쌓인다(밀어 올리면 지난 글)
   if (!sayBox) return; const stick = mine || sayBox.scrollHeight - sayBox.scrollTop - sayBox.clientHeight < 30, p = document.createElement('p');
@@ -431,6 +443,7 @@ export const Cam = {
       q('#camStart h3').textContent = dt ? '뜨친과 함께 뜨는 자리예요' : '함께 뜨는 자리예요'; q('#camStart p').innerHTML = dt ? '카메라를 켜면 손과 뜨개만 비춰 주세요.<br>켜지 않으면 내 캐릭터가 보여요.' : '손과 뜨개만 비춰 주세요.<br>같은 자리에 앉은 이웃에게만 보여요.';
       if (dt && cb.warn) { const wn = document.createElement('b'); wn.style.cssText = 'display:block;margin-top:8px;color:#F6E7A6'; wn.textContent = cb.warn; q('#camStart p').appendChild(wn); } q('#camBlk').hidden = !cb.block;
       q('#camGo').textContent = dt ? '카메라 켜고 시작하기' : '카메라 켜고 함께 뜨기'; q('#camSkip').textContent = dt ? '캐릭터로 시작하기' : '켜지 않고 구경만 하기'; /* 두 버튼은 같은 크기·같은 모양(2026-12-08 대표) */ q('#camGo').style.display = cb.quick ? 'none' : ''; if (cb.quick) { q('#camSkip').textContent = '함께 뜨기'; q('#camStart p').innerHTML = '카메라와 마이크는 꺼진 채로 시작해요'; }   /* [이정표 #1-36] 탁자 창에서 들어오면 버튼 하나(카메라·마이크 끈 채로) */ bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
+    lite = !!(cb.seat && cb.quick); hs = !lite; box.classList.toggle('lite', lite); box.querySelector('#camBack').lastChild.textContent = lite ? '일어나기' : '나가기'; if (lite) { box.querySelector('#camWait').innerHTML = '이웃이 이 탁자에 앉으면 바로 알려 드려요'; who(); } else box.querySelector('#camWait').innerHTML = '<b>아직 혼자예요</b>이웃이 이 자리에 앉으면 여기에 이름이 나오고<br>그때 함께 뜰 수 있어요';
     srv = null; had = false; clearTimeout(seatT); clearTimeout(aloneT); clearTimeout(quickT); if (cb.seat) seatT = setTimeout(seatPoll, 400);
     myT = tile('나', true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null, host: cb.host ? 1 : 0 }); });
@@ -444,11 +457,12 @@ export const Cam = {
     if (!room || !box || !Array.isArray(names) || !names.length) return;
     box.querySelector('#camSent').textContent = names.map(n => String(n).slice(0, 20)).join(' · ') + ' 님께 초대를 보냈어요';
   },
+  lite() { return !!(room && lite && startBox && !startBox.hidden); },
   mates() { return [...met].filter(x => x[1] >= 15).map(x => ({ n: x[0], s: x[1] })); },
   leave() {
     if (!room) return; clearInterval(metT); clearTimeout(seatT); clearTimeout(aloneT); clearTimeout(quickT); srv = null; had = false; if (cb.seat && parentSb()) parentSb().rpc('town_seat', { p_seat: null }).then(() => {}, () => {});
     const sh = box && box.querySelector('#camSheet'); if (sh) sh.classList.remove('on'); clearTimeout(barT); clearTimeout(peekT); try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
-    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); nids.clear(); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing', 'start', 'talk', 'bar'); hostCam(false); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
+    camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); nids.clear(); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing', 'start', 'talk', 'bar', 'lite'); lite = false; hostCam(false); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
   },
   left(mins, flash) { if (!room || !box) return; leftMin = mins == null ? null : mins; leftTx = mins == null ? '' : mins + '분 남았어요';   // 하루 30분: 위 알약에 남은 시간, 5분·1분 전에는 알약이 노란색으로
     if (flash) { flashTx = String(flash).slice(0, 30); clearTimeout(leftT); leftT = setTimeout(() => { flashTx = ''; subSet(); }, 6000); } subSet(); },
