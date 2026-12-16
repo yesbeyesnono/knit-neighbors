@@ -133,6 +133,7 @@ function ui() {
     if (cb.save) { busy = true; let ok = false; try { ok = await cb.save(t); } catch (e) { ok = false; } busy = false; if (!ok) return; }   // 함뜨 방: 대화방에 저장된 글만 보낸다
     typeIn.value = ''; Cam.chat(t); say('나', t, true); keep(name, t); if (cb.chat) cb.chat(name, t); typeIn.blur(); typing(false); };
   q('#camSend').onclick = () => send(); typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  box.addEventListener('click', () => { box.querySelectorAll('video').forEach(v => { if (v.srcObject && v.paused) v.play().catch(() => {}); }); }, true);   // 소리가 저절로 재생되지 않는 기기: 화면을 누르면 다시 재생
   pages.addEventListener('scroll', marks, { passive: true }); pages.addEventListener('scroll', look, { passive: true }); row.addEventListener('scroll', look, { passive: true });
 }
 function tile(nm, mine, id) {
@@ -267,8 +268,9 @@ function pubFeed() { const p = S.pub; if (!p) return; p.vs.replaceTrack(local.ca
 async function pubStart(g) {
   const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' });
   const vt = pc.addTransceiver('video', { direction: 'sendonly' }), at = pc.addTransceiver('audio', { direction: 'sendonly' });
-  const pub = { pc, vs: vt.sender, as: at.sender, sid: null, key: null, ready: false };
+  const pub = { pc, vs: vt.sender, as: at.sender, sid: null, key: null, ready: false, hv: !!local.cam, ha: !!local.mic };   // hv·ha: 연결을 만들 때 영상·소리 줄이 실려 있었는지
   S.pub = pub; pubFeed();
+  try {
   pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && S.pub === pub) { pc.close(); S.pub = null; if (local.cam || local.mic) pubEnsure(); } };
   await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
   const n = await fn('new'); pub.sid = n.sid; pub.key = n.key;
@@ -277,10 +279,32 @@ async function pubStart(g) {
   await pc.setRemoteDescription(r.sessionDescription);
   try { const q = pub.vs.getParameters(); if (q.encodings && q.encodings[0]) { q.encodings[0].maxBitrate = 400000; await pub.vs.setParameters(q); } } catch (e) { /* 기기가 받아 주지 않으면 그대로 */ }
   if (g !== gen || S.pub !== pub) { pc.close(); return; }
+  await linked(pc);   // 실제로 이어진 뒤에 알린다(이웃이 너무 일찍 받으러 와서 거절당하지 않게)
+  if (g !== gen || S.pub !== pub) { pc.close(); return; }
   pub.ready = true; if (tx) tx.send({ t: 'pub', id: uid, name, sid: pub.sid, cam: !!local.cam, mic: !!local.mic });
+  if (local.mic) micWatch(pub);
+  } catch (e) { try { pc.close(); } catch (x) { /* 닫힘 */ } if (S.pub === pub) { S.pub = null; throw e; } }   // 그 사이 새 연결로 바뀌었으면 조용히 끝낸다
+}
+const linked = pc => (pc.connectionState === 'connected' ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, 4000); pc.addEventListener('connectionstatechange', () => { if (['connected', 'failed', 'closed'].includes(pc.connectionState)) { clearTimeout(t); r(); } }); }));
+function pubRedo() { const p = S.pub; if (p) { S.pub = null; try { p.pc.close(); } catch (e) { /* 닫힘 */ } } pubEnsure(); }
+// 마이크 지킴이(2026-12-16 대표: 화면은 되는데 소리가 상대에게 안 감 — 서버 기록으로는 소리 줄이 한 번도 나가지 않았다).
+// 마이크를 켠 뒤 소리가 실제로 나가는지 세어 보고, 안 나가면 ① 연결을 새로 만들고 ② 마이크를 다시 잡는다
+let micFix = 0, micTok = 0;
+async function micSent(pub) { try { let n = 0, ok = false; (await pub.pc.getStats()).forEach(r => { if (r.type === 'outbound-rtp' && (r.kind === 'audio' || r.mediaType === 'audio')) { ok = true; n += r.packetsSent || 0; } }); return ok ? n : -1; } catch (e) { return -1; } }
+async function micWatch(pub) {
+  const k = ++micTok, live = () => k === micTok && S.pub === pub && pub.ready && !!local.mic && !!room;
+  await linked(pub.pc); if (!live()) return; const a = await micSent(pub); await new Promise(r => setTimeout(r, 2500)); if (!live()) return; const b = await micSent(pub);
+  if (a < 0 || b < 0) return; if (b > a) { micFix = 0; return; }
+  console.warn('[cam] mic silent', micFix);
+  if (micFix === 0) { micFix = 1; pubRedo(); return; }
+  if (micFix === 1) { micFix = 2; const r0 = room; let ms = null; try { local.mic.getTracks().forEach(t => t.stop()); ms = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); } catch (e) { ms = null; }
+    if (!room || room !== r0 || !local.mic) { if (ms) ms.getTracks().forEach(t => t.stop()); return; } if (!ms) { micOff(); note('마이크를 켤 수 없어요. 마이크 권한을 확인해 주세요'); return; } local.mic = ms; pubRedo(); return; }
+  micFix = 3; note('마이크 소리가 전달되지 않고 있어요. 마이크를 껐다가 다시 켜 주세요');
 }
 function pubEnsure() {
-  if (mode !== 'sfu') return; if (S.pub) { pubFeed(); return; }
+  if (mode !== 'sfu') return;
+  if (S.pub) { const p = S.pub; if ((local.mic && !p.ha) || (local.cam && !p.hv)) { S.pub = null; try { p.pc.close(); } catch (e) { /* 닫힘 */ } }   // 처음 연결할 때 없던 줄(카메라 뒤에 켠 마이크 등)은 그 줄을 실어 연결을 새로 만든다
+    else { pubFeed(); if (local.mic && p.ready) micWatch(p); return; } }
   pubStart(gen).catch(e => { console.warn('[cam] pub', e); if (S.pub) { try { S.pub.pc.close(); } catch (x) { /* 닫힘 */ } S.pub = null; } note('영상을 보낼 수 없어요. 잠시 뒤 다시 켜 주세요'); });
 }
 async function reneg(r) {   // 서버가 새 offer 를 주면 답해 준다
@@ -321,8 +345,10 @@ function want(P) {
     }
     await reneg(r);
     if (!bad.length) { P.tries = 0; show(P); return; }
-    if (P.tries++ < 4) setTimeout(() => { if (g === gen && peers.get(P.id) === P) want(P); }, 2500);   // 이웃이 막 켠 참이면 잠시 뒤 다시
+    const again = () => { if (g === gen && peers.get(P.id) === P) want(P); }, k = P.tries++;
+    if (k < 6) setTimeout(again, 1500);   // 이웃이 막 켠 참이면 잠시 뒤 다시
     else if (bad.includes('cam')) { P.dead = true; show(P); }
+    else if (k < 40) setTimeout(again, 4000);   // 소리만 못 받았으면 포기하지 않고 천천히 다시(이웃 쪽이 연결을 새로 만들 수 있다)
   }).catch(e => { console.warn('[cam] sub', e); names.forEach(n => { if (P.sub[n] === 1) P.sub[n] = 0; }); if (P.sid === sid) { P.dead = true; show(P); } });
 }
 function unsub(P) {
@@ -384,7 +410,7 @@ async function micOn() {
   if (micBusy || local.mic) return; micBusy = true; const r0 = room; let ms;
   try { ms = FAKE ? fakeMic() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }); }
   catch (e) { micBusy = false; local.mic = null; note('마이크를 켤 수 없어요. 마이크 권한을 확인해 주세요'); return; }
-  micBusy = false; if (!room || room !== r0) { ms.getTracks().forEach(t => t.stop()); return; } local.mic = ms;
+  micBusy = false; if (!room || room !== r0) { ms.getTracks().forEach(t => t.stop()); return; } local.mic = ms; micFix = 0;
   peers.forEach(feed); pubEnsure(); sendSt(); myT.el.classList.add('mic'); bMic.classList.add('on');
 }
 function micOff() { if (!local.mic) return; local.mic.getTracks().forEach(t => t.stop()); local.mic = null; peers.forEach(feed); pubFeed(); sendSt(); myT.el.classList.remove('mic'); bMic.classList.remove('on'); }
@@ -403,7 +429,7 @@ export const Cam = {
       if (dt && cb.warn) { const wn = document.createElement('b'); wn.style.cssText = 'display:block;margin-top:8px;color:#F6E7A6'; wn.textContent = cb.warn; q('#camStart p').appendChild(wn); } q('#camBlk').hidden = !cb.block;
       q('#camGo').textContent = dt ? '카메라 켜고 시작하기' : '카메라 켜고 함께 뜨기'; q('#camSkip').textContent = dt ? '캐릭터로 시작하기' : '켜지 않고 구경만 하기'; /* 두 버튼은 같은 크기·같은 모양(2026-12-08 대표) */ q('#camGo').style.display = cb.quick ? 'none' : ''; if (cb.quick) { q('#camSkip').textContent = '함께 뜨기'; q('#camStart p').innerHTML = '카메라와 마이크는 꺼진 채로 시작해요'; }   /* [이정표 #1-36] 탁자 창에서 들어오면 버튼 하나(카메라·마이크 끈 채로) */ bChat.lastChild.textContent = dt ? '뜨친에게 말하기' : '이웃에게 말하기'; typeIn.placeholder = dt ? '뜨친에게 말하기' : '같은 자리 이웃에게 말하기'; }
     srv = null; had = false; clearTimeout(seatT); clearTimeout(aloneT); clearTimeout(quickT); if (cb.seat) seatT = setTimeout(seatPoll, 400);
-    myT = tile(name, true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
+    myT = tile('나', true, 'me'); box.classList.add('on'); hostCam(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
     const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null, host: cb.host ? 1 : 0 }); });
       if (cb.cap) setTimeout(() => { if (room === id && peers.size >= cb.cap) { if (cb.note) cb.note('자리가 가득 찼어요. 잠시 뒤 다시 와 주세요'); (cb.leave || Cam.leave)(); } }, 2500); };   // 자리 한도(작가 자리 20명 — 서버 값)
     mode = 'p2p'; count();

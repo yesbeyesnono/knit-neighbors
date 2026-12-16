@@ -26,7 +26,9 @@ if (SB) {
 const $ = id => document.getElementById(id), won = n => n.toLocaleString('ko-KR') + '원';
 const S = { coins: ME.coins, area: 'city', mine: new Set(SB ? [] : ME.mine), pats: new Set(), cart: [], worn: SB ? {} : { ...ME.outfit }, tryOn: {}, night: false, seat: null, voice: false, region: 'seoul', room: 2, rows: 0, sessT: 0, auto: null, walk: new Set(), lock: false };
 for (const it of TRIAL) S.mine.add(it.id);
-const BASIC_ID = SB ? basicPick(new URLSearchParams(location.search).get('name') || ME.name) : null;
+// 내 닉네임: 앱이 넘겨 준 값(KN_TOWN_ME.name). 이웃에게 보이는 이름표·함뜨 방의 이름에 쓴다(내 화면의 내 이름표는 '나' 그대로) — 2026-12-16 대표: 함뜨 화면의 이름이 모두 '나'
+function myName() { const q = new URLSearchParams(location.search).get('name'); if (q) return q; try { const m = window.parent !== window && window.parent.KN_TOWN_ME; if (m && m.name) return String(m.name); } catch (e) { /* 앱 밖 */ } return ME.name; }
+const BASIC_ID = SB ? basicPick(myName()) : null;
 if (SB) {   // 처음 입는 옷: 가장 최근 인증한 윗옷, 없으면 기본 니트 + 최근 모자·목도리·가방
   for (const it of APPW.items) S.mine.add(it.id); S.mine.add(BASIC_ID);
   const by = k => APPW.items.concat(TRIAL).find(i => i.kind === k), top = by('top');
@@ -73,7 +75,7 @@ const Radio = { on: false, a: null, vol: 0.45, url: 'https://knkx-live-a.edge.au
   start() { if (Radio.on) return; Radio.on = true; if (!Radio.a) { Radio.a = new Audio(); Radio.a.preload = 'none'; Radio.a.addEventListener('error', () => { if (Radio.on) { toast('라디오가 연결되지 않아 오르골을 틀어요'); Carol.start(); } }); }
     Radio.a.src = Radio.url; Radio.a.volume = Radio.vol; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); toast('♪ Jazz24 라디오 · jazz24.org'); },
   stop() { Radio.on = false; if (Radio.a) { Radio.a.pause(); Radio.a.removeAttribute('src'); Radio.a.load(); } Carol.stop(); },
-  duck(q) { if (!Radio.a || !Radio.on) return; if (q) Radio.a.pause(); else { Radio.a.src = Radio.url; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); } } };   // 함께 뜨기 방(마을 자리·대화방 함뜨)에 들어가면 음악을 멈추고, 나오면 다시 튼다(2026-12-10 대표: 마을을 돌아다닐 때만 들리게)
+  duck(q) { if (!Radio.a || !Radio.on) return; if (q) { Radio.a.pause(); Radio.a.removeAttribute('src'); Radio.a.load(); /* 마이크를 켤 때 소리 길을 완전히 비워 둔다 */ } else { Radio.a.src = Radio.url; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); } } };   // 함께 뜨기 방(마을 자리·대화방 함뜨)에 들어가면 음악을 멈추고, 나오면 다시 튼다(2026-12-10 대표: 마을을 돌아다닐 때만 들리게)
 const hemi = new THREE.HemisphereLight('#F4F8FF', '#D9DFC4', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#FFF0D2', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
@@ -377,7 +379,7 @@ function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.s
   if (s.kind === 'bench') { toast('벤치에 앉아 한 단 떠요'); return; }
   Radio.duck(true);
   const pk = S.peek && S.peek.s === s ? S.peek : null; S.peek = null;
-  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), new URLSearchParams(location.search).get('name') || ME.name, { seat: true, quick: s.area !== 'studio' && !!pk, now: !!(pk && pk.list.length), chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', invite: s.area !== 'studio' && appFn('tsInvite') ? () => { const f = appFn('tsInvite'); if (f) f(seatId(s), s.tname || (s.area === 'cafe' ? `카페 ${(+s.table || 0) + 1}번 탁자` : '')); } : null,   /* [이정표 #1-39] 혼자 기다릴 때 [뜨친 초대하기] — 고르기 창은 앱이 띄움 */ cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
+  Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), myName(), { seat: true, quick: s.area !== 'studio' && !!pk, now: !!(pk && pk.list.length), chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', invite: s.area !== 'studio' && appFn('tsInvite') ? () => { const f = appFn('tsInvite'); if (f) f(seatId(s), s.tname || (s.area === 'cafe' ? `카페 ${(+s.table || 0) + 1}번 탁자` : '')); } : null,   /* [이정표 #1-39] 혼자 기다릴 때 [뜨친 초대하기] — 고르기 창은 앱이 띄움 */ cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
   walk('knit'); const st = s.area === 'studio', ppl = st ? studioPpl : cafePpl.filter(n => cafeSeats[n.seat].table === s.table);
   $('sessT').textContent = st ? '숲길 작가의 모임' : ppl.length ? '함께 뜨는 자리' : '혼자 뜨는 자리'; $('bAsk').style.display = st ? '' : 'none';
   $('sessP').innerHTML = '<span><i></i>나</span>'; $('sess').classList.add('on'); $('sess').classList.toggle('voice', S.voice);
@@ -591,7 +593,7 @@ function coverReady(C) { const w = [];
   w.push(new Promise(res => { const im = Cover.bg[C.bg] || (Cover.bg[C.bg] = Object.assign(new Image(), { src: `img/cover_${C.bg}.jpg` })); if (im.complete) return res(); im.addEventListener('load', res, { once: true }); im.addEventListener('error', () => { delete Cover.bg[C.bg]; res(); }, { once: true }); }));
   try { for (const f of [C.font || '800 80px "Bodoni Moda"', '700 38px "Gowun Batang"']) w.push(document.fonts.load(f, 'knitup 뜨개').catch(() => {})); } catch (e) {}
   // 표지에 실제로 쓰는 글자(닉네임·입은 작품·도안·실·소감)의 글자 묶음까지 받아 둔다 — 안 받은 글자는 기본 글꼴로 그려져 두께가 섞인다 [이정표 #1-21]
-  try { const it = Object.values(S.worn).map(id => id && I[id]).filter(Boolean), tx = [String(new URLSearchParams(location.search).get('name') || ME.name), '뜨개동네 직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr 도안 “”…'];
+  try { const it = Object.values(S.worn).map(id => id && I[id]).filter(Boolean), tx = [myName(), '뜨개동네 직접 뜬 옷으로 나도 런웨이에 · knitup.co.kr 도안 “”…'];
     for (const x of it) tx.push(x.name || '', x.maker || '', x.yarn || '', x.note || ''); const all = tx.join(' ');
     for (const f of [`800 50px ${KF}`, `700 38px "Gowun Batang",${KF}`, `600 18px ${KF}`, `500 21px ${KF}`, `800 20px ${KF}`, `500 16px ${KF}`]) w.push(document.fonts.load(f, all).catch(() => {})); } catch (e) {}
   return Promise.race([Promise.all(w), new Promise(res => setTimeout(res, 3500))]); }
@@ -621,7 +623,7 @@ function coverShot(hearts, C, no) { C = C || COVERS[coverPick()]; const p = play
   Object.assign(player.cur, { ll: P.ll, lr: P.lr, alx: P.alx, arx: P.arx, alz: P.alz, arz: P.arz }); player.legL.rotation.x = P.ll; player.legR.rotation.x = P.lr; player.armL.rotation.set(P.alx, 0, P.alz); player.armR.rotation.set(P.arx, 0, P.arz); player.head.rotation.z = P.hz;
   const cc = coverCut(cm, W_, H_); player.group.rotation.y = keep; player.head.rotation.z = hk; if (lab) player.label.visible = true;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W_; cv.height = H_;
-  const name = String(new URLSearchParams(location.search).get('name') || ME.name).slice(0, 12), d = new Date(), ISSUE = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][d.getMonth()] + ' ' + d.getFullYear() + (no ? ' · No.' + no : '');
+  const name = myName().slice(0, 12), d = new Date(), ISSUE = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][d.getMonth()] + ' ' + d.getFullYear() + (no ? ' · No.' + no : '');
   const T = (s, x, y, font, col, al) => { g.font = font; g.fillStyle = col || '#fff'; g.textAlign = al || 'left'; g.fillText(s, x, y); };
   const fit = (s, font, max) => { g.font = font; while (g.measureText(s).width > max && s.length > 4) s = s.slice(0, -2) + '…'; return s; };
   const sp = s => s.split('').join(' '), soft = on => { g.shadowColor = on ? 'rgba(0,0,0,.45)' : 'transparent'; g.shadowBlur = on ? 14 : 0; };
@@ -832,7 +834,7 @@ const wornNow = () => { const w = { ...S.worn, ...S.tryOn }; for (const k in w) 
 const lookNow = () => { const L = player.look, x = X.look ? X.look() : null; return { h: L.hairStyle || 'bob', hc: L.hair || '', sk: L.skin || '', pa: L.pants || '', x: x ? x.wear : [], p: x ? x.pet : '' }; };
 Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n; regUi(); }, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t),
   outfit: w => { const ids = {}, miss = []; for (const k of ['top', 'hat', 'scarf', 'bag', 'legs']) { const v = w[k]; if (typeof v !== 'string') continue; if (I[v]) ids[k] = v; else if (SB && v.startsWith('w_')) miss.push(v); } if (miss.length) peerWear(SB, miss).then(its => { if (!its.length) return; for (const it of its) if (!I[it.id]) I[it.id] = it; for (const P of Net.peers.values()) P.w = ''; }).catch(() => {}); return outfitOf(ids); },
-  me: () => { const p = player.group.position; return { n: new URLSearchParams(location.search).get('name') || ME.name, a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: wornNow(), l: lookNow() }; },
+  me: () => { const p = player.group.position; return { n: myName(), a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: wornNow(), l: lookNow() }; },
   burst, xpeer: (P, x) => X.peer && X.peer(P, x), xstep: (P, dt, T) => X.peerStep && X.peerStep(P, dt, T) });
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
   const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(q.get('pick') || undefined); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); } else applyRegion('santa');   // 성탄절 타운: 처음 들어오면 산타 마을(2026-12-07)
@@ -845,7 +847,7 @@ Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n
 // 온라인 함뜨(앱의 뜨친 대화방 › 약속 카드 › 입장하기): 마을을 걷지 않고 바로 그 약속의 방으로. 두 사람만 아는 번호의 방이라 다른 이웃은 들어오지 못한다
 window.KN_DATE = { join(id, peer, g) { g = g && g.group ? g : null;   /* g: 단체방 함뜨(방장의 뜨친 여럿, schema 201) */ standUp(); const up = f => { try { if (window.parent !== window && window.parent[f]) return window.parent[f]; } catch (e) { /* 시안 */ } return () => {}; };
   Radio.duck(true); X.knit(true);
-  Cam.join((g ? 'gdate:' : 'date:') + id, ME.name, { date: true, group: !!g, warn: g ? String(g.warn || '').slice(0, 60) : '', peer: g ? '' : String(peer || '').slice(0, 20), title: g ? String(peer || '함뜨 방').slice(0, 20) : '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); Radio.duck(false); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: g ? null : () => up('kdBlock')(), save: t => { const r = up('kdSay')(t); return r === undefined ? true : r; } }); } };
+  Cam.join((g ? 'gdate:' : 'date:') + id, myName(), { date: true, group: !!g, warn: g ? String(g.warn || '').slice(0, 60) : '', peer: g ? '' : String(peer || '').slice(0, 20), title: g ? String(peer || '함뜨 방').slice(0, 20) : '함뜨 방', note: toast, nid: Net.uid, pic: camPic, leave: () => { Cam.leave(); Radio.duck(false); up('kdLeft')(); }, report: lines => up('kdReport')(lines), block: g ? null : () => up('kdBlock')(), save: t => { const r = up('kdSay')(t); return r === undefined ? true : r; } }); } };
 // 작가 카페 시안(?acafe=1): 공방을 한 작가의 카페로 — 간판 · 문 옆 얼굴 · 입간판 · 안쪽 벽 액자. 작가 사진 주소는 acafe.local.js(저장소에 올리지 않음)
 function photoMat(url, w, h) { const m = new THREE.MeshStandardMaterial({ color: '#E9DFCB', roughness: 0.9 }); new THREE.TextureLoader().setCrossOrigin('anonymous').load(url, t => { t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height, fr = w / h; if (ar > fr) { t.repeat.set(fr / ar, 1); t.offset.x = (1 - fr / ar) / 2; } else { t.repeat.set(1, ar / fr); t.offset.y = (1 - ar / fr) / 2; } m.map = t; m.color.set('#fff'); m.needsUpdate = true; }); return m; }
 function authorCafe(A) {
