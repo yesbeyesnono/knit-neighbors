@@ -396,6 +396,7 @@ window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [�
   return true;
 };
 function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
+  if (/^tent/.test(s.table || '')) { cam.td = 4.2; cam.tp = 0.2; cam.ty = s.rot + Math.PI; }   // 천막 탁자: 지붕 아래에서 내 뒤로(혼자 앉으면 마을이 보이는데 카메라가 지붕 속에 들어가 있었다 — 2026-12-16 대표 사진)
   if (s.area === 'home') { player.mode = 'sit'; toast('소파에 앉아 쉬어요'); return; }   // 집은 쉬는 곳 — 뜨개·카메라 없음(2026-12-12 대표)
   if (s.kind === 'bench') { toast('벤치에 앉아 한 단 떠요'); return; }
   if (!Cam.lite()) Radio.duck(true);   // 혼자 기다리는 동안은 마을 음악을 그대로(시안 town_seat_wait_v1)
@@ -403,7 +404,7 @@ function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.s
   Cam.join(S.region + ':' + s.area + (s.table != null ? ':' + s.table : ''), myName(), { seat: true, quick: s.area !== 'studio' && !!pk, now: !!(pk && pk.list.length), chat: (n, t) => log(n.replace(/[<>&"']/g, ''), t), note: toast, leave: standUp, hush: on => Radio.duck(on), nid: Net.uid, pic: camPic, title: s.area === 'studio' ? '숲길 작가의 모임' : s.tname ? s.tname : '함께 뜨는 자리', invite: s.area !== 'studio' && appFn('tsInvite') ? () => { const f = appFn('tsInvite'); if (f) f(seatId(s), s.tname || (s.area === 'cafe' ? `카페 ${(+s.table || 0) + 1}번 탁자` : '')); } : null,   /* [이정표 #1-39] 혼자 기다릴 때 [뜨친 초대하기] — 고르기 창은 앱이 띄움 */ cap: s.area === 'studio' ? Net.caps.cafe : 0, host: s.area === 'studio' && (() => { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.author); } catch (e) { return false; } })() });   /* 카메라 방 이름에는 마을 번호를 넣지 않는다 — 어느 마을에서 들어와도 같은 카페. 작가 자리는 20명까지, 작가는 처음부터 큰 칸 */   // 같은 자리에 앉은 이웃과 카메라로 함께 뜨기
   walk('knit'); const st = s.area === 'studio', ppl = st ? studioPpl : cafePpl.filter(n => cafeSeats[n.seat].table === s.table);
   $('sessT').textContent = st ? '숲길 작가의 모임' : ppl.length ? '함께 뜨는 자리' : '혼자 뜨는 자리'; $('bAsk').style.display = st ? '' : 'none';
-  $('sessP').innerHTML = '<span><i></i>나</span>'; $('sess').classList.add('on'); $('sess').classList.toggle('voice', S.voice);
+  $('sessP').innerHTML = '<span><i></i>나</span>'; $('sess').classList.toggle('on', !(s.area !== 'studio' && pk));   /* 혼자 대기 카드가 있을 때는 위 옛 칸(+1단·음성 켜기)을 띄우지 않는다 */ $('sess').classList.toggle('voice', S.voice);
   if (st) setTimeout(() => { author.av.say('소매 코 줍는 중이에요. 막히면 물어보세요!', 6); }, 1200);
 }
 $('bRow').onclick = () => { S.rows++; $('rowN').textContent = S.rows; if (S.rows % 5 === 0) { burst(player.group.position, 5); toast(`${S.rows}단! 잘하고 있어요`); } };
