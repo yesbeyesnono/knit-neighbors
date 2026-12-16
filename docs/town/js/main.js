@@ -818,17 +818,19 @@ function frame() {
   const inn = S.area !== 'city'; if (inn && S.area !== 'home') { cam.ty = Math.max(-0.75, Math.min(0.75, cam.ty)); }   // [이정표 #1-41] 집은 한 바퀴 돌며 네 벽을 다 본다
   // 산타 마을 바깥에서는 시선을 높인다(2026-12-14 대표 [이정표 #1-12] — 트리 꼭대기·하늘이 보이게): 평소에도 조금 위를 보고, 화면을 더 끌어내리면 고개를 들어 하늘까지 본다
   const homeV = S.area === 'home' && !S.seat && !S.closet && !S.auto && !cam.show, xsU = (S.xmas && !inn && !S.seat && !S.closet && !S.auto && !cam.show) || homeV;
-  cam.tp = Math.max(xsU ? (homeV ? -0.3 : -0.45) : 0.1, Math.min(1.2, cam.tp)); cam.td = Math.max(3.2, Math.min(inn ? 11 : 17, cam.td));
+  cam.tp = Math.max(xsU ? (homeV ? -0.3 : -0.32) : 0.1, Math.min(xsU && !homeV ? 0.9 : 1.2, cam.tp)); cam.td = Math.max(3.2, Math.min(inn ? 11 : 17, cam.td));
   if (S.intro > 0) S.intro -= dt; // cam.show: 잠깐 다른 곳(내 집 장식이 달리는 문 앞 등)을 비춘다 — 그동안은 천천히 옮겨 가고 걷지 않는다(2026-12-14 [이정표 #1-19])
   if (cam.show) cam.sv = cam.show; cam.sb = (cam.sb || 0) + ((cam.show ? 1 : 0) - (cam.sb || 0)) * (1 - Math.exp(-dt * 2.6)); if (!cam.show && cam.sb < 0.002) cam.sb = 0;
   const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : cam.show || cam.sb > 0.02 ? 2.6 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
-  cam.lu = (cam.lu || 0) + ((xsU ? (homeV ? 0.08 : 0.26) + Math.max(0, 0.06 - cam.pitch) * 1.2 : 0) - (cam.lu || 0)) * k; const pc = Math.max(0.06, cam.pitch);
+  cam.lu = (cam.lu || 0) + ((xsU ? (homeV ? 0.08 : 0.26) + Math.max(0, 0.06 - cam.pitch) * 1.2 : 0) - (cam.lu || 0)) * k;
+  // 산타 마을 바깥: 눈높이(카메라 자리)는 그대로 두고 고개만 위아래로(2026-12-16 대표 — 위를 볼 때 카메라가 바닥으로 내려가 땅이 들리는 듯 어지러웠다). fx 1 = 고정, 0 = 옛 방식(집·실내·앉았을 때)
+  cam.fx = (cam.fx || 0) + ((xsU && !homeV ? 1 : 0) - (cam.fx || 0)) * k; const pc0 = Math.max(0.06, cam.pitch), pc = pc0 + (0.34 - pc0) * cam.fx, lookA = (cam.lu - pc0) * (1 - cam.fx) + (0.26 - cam.pitch) * cam.fx;
   if (S.closet && !$('sheetWrap').className) { S.closet = null; cam.td = D0(); cam.tp = 0.34; if (cam.y0 != null) { cam.ty = cam.y0; cam.y0 = null; } }   // 옷장 창이 닫혔는데 옷장용 카메라가 남지 않게
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); const ux = Math.sin(cam.yaw) * Math.cos(pc), uy = Math.sin(pc), uz = Math.cos(cam.yaw) * Math.cos(pc); let cd = cam.dist;
   if (S.area === 'home') { const I = W.interiors.home, m = 0.3, lim = (v, u, lo, hi) => u > 1e-4 ? (hi - v) / u : u < -1e-4 ? (lo - v) / u : 1e9; cd = Math.max(0.35, Math.min(cd, lim(v3.x, ux, I.cx - I.w / 2 + m, I.cx + I.w / 2 - m), lim(v3.z, uz, -I.d / 2 + m, I.d / 2 - m), lim(v3.y, uy, 0.2, (I.ceil || 4) - m))); }   // [이정표 #1-41]
   { const hid = S.area === 'home' && cd < 0.95; if (hid !== !!S.meHid) { S.meHid = hid; player.group.visible = !hid; } }
-  camera.position.set(v3.x + ux * cd, v3.y + uy * cd, v3.z + uz * cd); if (camera.position.y < p.y + 0.45) camera.position.y = p.y + 0.45;   /* 가까이 당겨도 바닥을 뚫지 않게 */ camera.lookAt(v3.x, v3.y + uy * cd + Math.cos(pc) * cd * Math.tan(cam.lu - pc), v3.z);
+  camera.position.set(v3.x + ux * cd, v3.y + uy * cd, v3.z + uz * cd); if (camera.position.y < p.y + 0.45) camera.position.y = p.y + 0.45;   /* 가까이 당겨도 바닥을 뚫지 않게 */ camera.lookAt(v3.x, v3.y + uy * cd + Math.cos(pc) * cd * Math.tan(lookA), v3.z);
   fadeStep(dt, inn);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   if (snowP.visible) { snowP.visible = !inn && X.snow(); const a = snowP.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += 34; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.6 + i) * dt * 0.25); } a.needsUpdate = true; snowP.position.set(camera.position.x, 0, camera.position.z); } else if (S.xmas && !inn) snowP.visible = true;
