@@ -209,10 +209,11 @@ const ACT = {
   seatGo() { const P = S.peek; if (!P) return closeSheet(); closeSheet(); S.peek = P; sit(P.s); },
   seatWho(v) { const P = S.peek, x = P && P.list[+v]; if (!x) return; const lv = lvTx(x);
     sheet('', '', `<div class="sjp"><i>${hx([...String(x.n)][0] || '')}</i><b>${hx(x.n)}</b>${lv ? `<small>${lv}</small>` : ''}<div class="sjc"><span>완성작품 ${+x.w || 0}</span><span>뜨는 중 ${+x.k || 0}</span></div></div>`
-      + (x.f ? '<p class="note sjh">내 뜨친이에요</p>' : appFn('requestFriend') ? `<button class="btn b big sjb" data-a="seatFr" data-v="${+v}">뜨친 신청</button>` : '')
+      + (x.f ? '<p class="note sjh">내 뜨친이에요</p>' : x.sent ? '<button class="btn line big sjb" disabled>신청을 보냈어요</button>' : appFn('requestFriend') ? `<button class="btn b big sjb" data-a="seatFr" data-v="${+v}">뜨친 신청</button>` : '')
       + (appFn('openProfile') ? `<button class="btn line big sjb" data-a="seatProf" data-v="${+v}">프로필 전체 보기</button>` : '')
       + (P.walk ? '<button class="btn big sjb" data-a="close">닫기</button>' : `<button class="btn big sjb" data-a="seatBack">‹ ${hx(P.s.tname || '탁자')}로 돌아가기</button>`)); },
-  seatFr(v) { const P = S.peek, x = P && P.list[+v], f = appFn('requestFriend'); if (!x || !f) return; try { f(String(x.id)); } catch (e) { toast('뜨친 신청을 열지 못했어요'); } },
+  seatFr(v, b) { const P = S.peek, x = P && P.list[+v]; if (x) frAsk(x, b); },
+  mateFr(v, b) { const x = S.mates && S.mates[+v]; if (x) frAsk(x, b); },
   seatProf(v) { const P = S.peek, x = P && P.list[+v], f = appFn('openProfile'); if (!x || !f) return; closeSheet(); try { f(String(x.id)); } catch (e) { toast('프로필을 열지 못했어요'); } },
   seatBack() { seatSheet(); },
   close: closeSheet, item: openItem,
@@ -307,7 +308,7 @@ function openMap() { if (S.xmas) return openXmasMap(); const live = { studio: '�
 function fade(fn) { S.lock = true; $('fade').classList.add('on'); setTimeout(() => { fn(); setTimeout(() => { $('fade').classList.remove('on'); S.lock = false; }, 120); }, 300); }
 // 일어날 자리 — 앞부터 옆·뒤 순서로, 가까운 빈 자리를 넓혀 가며 찾는다(소파처럼 앞이 탁자로 막혀도 갇히지 않게, 이정표 #1-44)
 function standOut(s, p) { for (const d of [1.05, 1.4, 1.8, 2.2, 2.6, 3.0, 3.5]) for (const a of [0, 0.8, -0.8, 1.57, -1.57, 2.3, -2.3, 3.14]) { const t = s.rot + a, x = s.x + Math.sin(t) * d, z = s.z + Math.cos(t) * d; if (!blocked(x, z, S.area)) { p.set(x, 0, z); return; } } }
-function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; Cam.leave(); Radio.duck(false); player.mode = 'idle'; standOut(s, p); p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
+function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; Cam.leave(); const mt = s.area !== 'studio' && s.table != null ? Cam.mates() : []; if (mt.length) setTimeout(() => mateSheet(mt), 900); Radio.duck(false); player.mode = 'idle'; standOut(s, p); p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
 function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); document.body.classList.toggle('atcafe', a === 'cafe'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : fogC()); }
 function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); if (id === 'home') applyHome(); player.group.position.set(it.spawn.x, 0, id === 'home' ? 1.4 : it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = id === 'home' ? 0.3 : 0.46; cam.td = id === 'home' ? 6 : 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
 function travel(id) { standUp(); fade(() => { setArea('city'); const p = id === 'plaza' ? { x: 0, z: 11, face: Math.PI } : W.places.find(p => p.id === id); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place(id === 'plaza' ? RG().plaza : p.name, p.sub); }); }
@@ -343,6 +344,26 @@ async function seatPeek(s) {
   S.peek = { s, list }; seatSheet();
 }
 // 걸어 다니는 실제 이웃을 누르면 프로필 요약(2026-12-16 대표) — 탁자 창에서 이름을 눌렀을 때와 같은 창. 누구인지는 서버가 알려 준 '지금 이 마을에 있는 사람'에서 닉네임으로 찾는다(위치 신호에는 계정 번호가 없다)
+// 마을에서 뜨친 쉽게 맺기(2026-12-16 대표 확정 시안 town_friend_easy_v1 A·B) — 누르면 인사말 창 없이 바로 신청, 버튼은 [신청을 보냈어요]로
+async function frAsk(x, b) {
+  const one = appFn('townFriendAsk'), old = appFn('requestFriend'); if (!one) { if (old) try { old(String(x.id)); } catch (e) { toast('뜨친 신청을 열지 못했어요'); } return; }
+  if (b) b.disabled = true; let r = 'err'; try { r = await one(String(x.id)); } catch (e) { /* 아래에서 안내 */ }
+  if (r === 'sent') { x.sent = true; if (b) { b.textContent = b.dataset.s || '신청을 보냈어요'; b.classList.remove('b'); b.classList.add('line'); } return; }
+  if (b) b.disabled = false;
+  if (r === 'friend') { x.f = true; if (b) { b.disabled = true; b.textContent = '내 뜨친이에요'; } return; }
+  if (r === 'theirs' && old) { try { old(String(x.id)); } catch (e) { /* 무시 */ } return; }   // 이분이 먼저 신청했으면 앱의 수락 창
+  toast(r === 'declined' ? '거절된 신청은 30일 뒤 다시 보낼 수 있어요' : r === 'blocked' ? '차단 상태라 신청할 수 없어요' : '뜨친 신청을 보내지 못했어요');
+}
+// B: 탁자에서 함께 뜨다 일어나면 방금 함께 뜬 이웃(뜨친 아닌 분만)을 보여 주고 그 자리에서 신청. 누구인지는 서버의 '지금 이 마을에 있는 사람'에서 닉네임으로 찾는다
+async function mateSheet(mates) {
+  if (!appFn('townFriendAsk') || !mates.length) return;
+  let l = null; try { l = await Net.who(); } catch (e) { /* 끊김 */ } if (!Array.isArray(l)) return;
+  const out = []; for (const m of mates) { const k = peerKey(m.n), c = l.filter(x => x && x.n && peerKey(x.n) === k); if (c.length === 1 && !c[0].f) out.push({ ...c[0], s: m.s }); }
+  if (!out.length || S.seat || S.auto || $('sheetWrap').className) return;   // 다시 앉았거나 다른 창이 떠 있으면 띄우지 않는다
+  S.mates = out.slice(0, 6);
+  const rows = S.mates.map((x, i) => `<div class="sjr" style="cursor:default"><i>${hx([...String(x.n)][0] || '')}</i><div><b>${hx(x.n)}</b><small>${[lvTx(x), x.s >= 60 ? Math.floor(x.s / 60) + '분 함께 떴어요' : '방금 함께 떴어요'].filter(Boolean).join(' · ')}</small></div><button class="btn b mfr" data-a="mateFr" data-v="${i}" data-s="보냈어요">뜨친 신청</button></div>`).join('');
+  sheet('함께 떠서 즐거웠어요', '방금 함께 뜬 이웃이에요', `<div class="sjl">${rows}</div><button class="btn big sjb" data-a="close">닫기</button><p class="note sjh">이미 뜨친인 이웃은 이 목록에 나오지 않아요</p>`);
+}
 const peerKey = n => String(n == null ? '' : n).replace(/[<>&"'`]/g, '').slice(0, 12);
 async function openPeer(P) {
   if (S.seat || S.auto) return; P.av.wave(); walk('look');
@@ -892,4 +913,4 @@ function authorCafe(A) {
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
-window.__town = { S, player, people, W, cam, travel, enter, sit, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
+window.__town = { S, player, people, W, cam, travel, enter, sit, standUp, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };

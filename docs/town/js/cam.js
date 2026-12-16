@@ -187,6 +187,9 @@ function layout() {
 }
 // 함께 뜨는 자리(마을): 혼자면 바로 들어가지 않고 이 목록에서 기다린다. 같은 자리에 앉은 사람과 내 뜨친인지는 서버가 알려 준다(town_seat, schema 221 — 2026-12-14 대표 [이정표 #1-7])
 let srv = null, seatT = 0, aloneT = 0, had = false, quickT = 0;
+// 함께 뜬 이웃과 시간(이름별 초) — 일어난 뒤 '함께 떠서 즐거웠어요' 창에 쓴다(2026-12-16 시안 town_friend_easy_v1 B). 방 화면에 들어와 있는 동안만 센다
+const met = new Map(); let metT = 0;
+const metTick = () => { if (!room || !cb.seat || !startBox || !startBox.hidden) return; for (const P of peers.values()) { const n = P.T.el.querySelector('b').textContent; if (n && n !== '이웃') met.set(n, (met.get(n) || 0) + 5); } };
 function who() {
   if (!whoBox || !room) return;
   const list = (srv || []).map(x => ({ n: String((x && x.n) || '이웃').slice(0, 20), f: !!(x && x.f) })), names = new Set(list.map(x => x.n));
@@ -421,7 +424,7 @@ function subSet() { if (!pill) return; const n = peers.size + 1, tt = String(cb.
 export const Cam = {
   get room() { return room; }, get uid() { return uid; },
   join(id, nm, callbacks = {}) {
-    if (room === id) return; if (room) Cam.leave();
+    if (room === id) return; if (room) Cam.leave(); met.clear(); clearInterval(metT); metT = setInterval(metTick, 5000);
     if (!window.RTCPeerConnection) { if (callbacks.note) callbacks.note('이 기기에서는 카메라로 함께 뜨기를 쓸 수 없어요'); return; }
     ui(); room = id; name = String(nm || '나').slice(0, 20); cb = callbacks; leftTx = ''; flashTx = ''; leftMin = null; clearTimeout(leftT); clearTimeout(barT); clearTimeout(peekT); peekB.style.display = 'none'; bTalk.classList.remove('new'); box.classList.remove('talk', 'bar', 'duo'); bFlip.disabled = true; focusId = null; pages.innerHTML = ''; big.innerHTML = ''; row.innerHTML = ''; sayBox.innerHTML = ''; startBox.hidden = false; box.classList.add('start'); startBox.classList.toggle('inv', !!(callbacks.seat && callbacks.invite)); box.querySelector('#camSent').textContent = ''; grid = false; focusNow = null; newB.style.display = 'none'; typeBox.classList.remove('on'); box.classList.remove('typing'); typeIn.value = '';
     { const dt = !!cb.date, q = s => box.querySelector(s); talk.length = 0; box.classList.toggle('date', dt); q('#camSheet').classList.remove('on'); q('#camRep').hidden = !cb.report; q('#camHelp').hidden = !cb.guide;   // 온라인 함뜨 방(뜨친 둘만): 글귀와 … 단추가 다르다
@@ -441,8 +444,9 @@ export const Cam = {
     if (!room || !box || !Array.isArray(names) || !names.length) return;
     box.querySelector('#camSent').textContent = names.map(n => String(n).slice(0, 20)).join(' · ') + ' 님께 초대를 보냈어요';
   },
+  mates() { return [...met].filter(x => x[1] >= 15).map(x => ({ n: x[0], s: x[1] })); },
   leave() {
-    if (!room) return; clearTimeout(seatT); clearTimeout(aloneT); clearTimeout(quickT); srv = null; had = false; if (cb.seat && parentSb()) parentSb().rpc('town_seat', { p_seat: null }).then(() => {}, () => {});
+    if (!room) return; clearInterval(metT); clearTimeout(seatT); clearTimeout(aloneT); clearTimeout(quickT); srv = null; had = false; if (cb.seat && parentSb()) parentSb().rpc('town_seat', { p_seat: null }).then(() => {}, () => {});
     const sh = box && box.querySelector('#camSheet'); if (sh) sh.classList.remove('on'); clearTimeout(barT); clearTimeout(peekT); try { tx.send({ t: 'bye', id: uid }); } catch (e) { /* 끊긴 뒤 */ }
     camOff(); micOff(); for (const id of [...peers.keys()]) drop(id); nids.clear(); sfuStop(); const t = tx; tx = null; room = null; setTimeout(() => { try { t.close(); } catch (e) { /* 이미 닫힘 */ } }, 150); box.classList.remove('on', 'in', 'focus', 'typing', 'start', 'talk', 'bar'); hostCam(false); focusId = null; if (document.activeElement === typeIn) typeIn.blur();
   },

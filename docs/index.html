@@ -3468,6 +3468,21 @@ async function requestFriend(id, wave){
   if(r?.status==='blocked') return toast('차단 상태라 신청할 수 없어요');
   openSheet(`<b>${wave?ico('wave')+' 인사하며 친구 신청':'친구 신청'}</b><p class="muted" style="margin:0">${wave?'뜨개 친구를 찾는 이웃이에요. 짧은 인사만으로도 충분해요':'한 줄 메시지를 함께 보내면 수락률이 올라가요 (선택, 100자)'}</p><textarea id="reqMsg" maxlength="100" placeholder="예: 저도 그 도안 뜨고 있어요">${wave?'손 드신 거 보고 인사드려요 🧶 같이 떠요!':''}</textarea><button class="btn" onclick="sendRequest('${id}')">보내기</button>`);
 }
+// 뜨개 마을에서 한 번에 뜨친 신청(2026-12-16 대표 확정 시안 town_friend_easy_v1 A·B) — 인사말 창 없이 바로 보낸다. 받는 쪽 알림·차단·테스트 벽은 보통 신청과 같다
+async function townFriendAsk(id){
+  try{
+    if(!me || !/^[0-9a-f-]{36}$/i.test(String(id)) || id===me.id) return 'err';
+    const { data:rel } = await sb.from('friendships').select('requester_id,addressee_id,status').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).limit(1);
+    const r = rel?.[0];
+    if(r?.status==='accepted') return 'friend';
+    if(r?.status==='pending') return r.requester_id===me.id ? 'sent' : 'theirs';
+    if(r?.status==='declined') return 'declined';
+    if(r?.status==='blocked') return 'blocked';
+    const { error } = await sb.from('friendships').insert({ requester_id:me.id, addressee_id:id, message:'뜨개 마을에서 만났어요 🧶' });
+    if(error) return error.code==='23505' ? 'sent' : 'err';
+    metaEvent('friend_request'); return 'sent';
+  }catch(e){ return 'err'; }
+}
 async function sendRequest(id){
   const { error } = await sb.from('friendships').insert({ requester_id:me.id, addressee_id:id, message:$('#reqMsg').value.trim()||null });
   if(error){ if(error.code==='23505') { closeSheet(); return toast('이미 친구 신청을 보냈어요. 상대가 확인할 때까지 기다려 주세요'); } return toast(error.message.replace(/^.*?: /,'')); }
