@@ -146,7 +146,7 @@ function blocked(x, z, area) {
 }
 
 // ---------- 조작
-const D0 = () => innerWidth < innerHeight ? 11.5 : 9.5;
+const D0 = () => S.xmas ? 6.5 : innerWidth < innerHeight ? 11.5 : 9.5;   // 산타 마을은 눈높이 시선이라 가까이(2026-12-16 대표 '눈높이')
 const cam = { yaw: 0, pitch: 0.34, dist: D0(), ty: 0, tp: 0.34, td: D0() }; cam.ty = cam.yaw;
 const inp = { x: 0, y: 0, keys: {} };
 { const joy = $('joy'), knob = joy.firstElementChild; let id = null;
@@ -385,7 +385,7 @@ window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [�
   if (!s) { toast('그 탁자를 찾지 못했어요'); return false; }
   closeSheet(); if (S.seat) standUp(); S.back = null;
   fade(() => {
-    if (reg !== S.region) { setArea('city'); applyRegion(reg); regUi(); }
+    if (reg !== S.region) { setArea('city'); applyRegion(reg); cam.td = D0(); regUi(); }
     if (S.area !== area) setArea(area);
     const p = player.group.position; p.set(s.x, 0, s.z + 1.6);
     for (const [f, r] of [[-1.2, 0], [0, 1.2], [0, -1.2], [1.2, 0]]) { const x = s.x + Math.sin(s.rot) * f + Math.cos(s.rot) * r, z = s.z + Math.cos(s.rot) * f - Math.sin(s.rot) * r; if (!blocked(x, z, area)) { p.set(x, 0, z); break; } }
@@ -824,7 +824,7 @@ function frame() {
   const k = 1 - Math.exp(-dt * (S.intro > 0 ? 1.7 : cam.show || cam.sb > 0.02 ? 2.6 : 9)); cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k; cam.dist += (cam.td - cam.dist) * k;
   cam.lu = (cam.lu || 0) + ((xsU ? (homeV ? 0.08 : 0.26) + Math.max(0, 0.06 - cam.pitch) * 1.2 : 0) - (cam.lu || 0)) * k;
   // 산타 마을 바깥: 눈높이(카메라 자리)는 그대로 두고 고개만 위아래로(2026-12-16 대표 — 위를 볼 때 카메라가 바닥으로 내려가 땅이 들리는 듯 어지러웠다). fx 1 = 고정, 0 = 옛 방식(집·실내·앉았을 때)
-  cam.fx = (cam.fx || 0) + ((xsU && !homeV ? 1 : 0) - (cam.fx || 0)) * k; const pc0 = Math.max(0.06, cam.pitch), pc = pc0 + (0.34 - pc0) * cam.fx, lookA = (cam.lu - pc0) * (1 - cam.fx) + (0.26 - cam.pitch) * cam.fx;
+  cam.fx = (cam.fx || 0) + ((xsU && !homeV ? 1 : 0) - (cam.fx || 0)) * k; const pc0 = Math.max(0.06, cam.pitch), pc = pc0 + (Math.asin(Math.max(-0.3, Math.min(0.9, 0.15 / cam.dist))) - pc0) * cam.fx, lookA = (cam.lu - pc0) * (1 - cam.fx) + (0.46 - cam.pitch) * cam.fx;   // 카메라 높이 = 캐릭터 눈(발에서 1.3)
   if (S.closet && !$('sheetWrap').className) { S.closet = null; cam.td = D0(); cam.tp = 0.34; if (cam.y0 != null) { cam.ty = cam.y0; cam.y0 = null; } }   // 옷장 창이 닫혔는데 옷장용 카메라가 남지 않게
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); const ux = Math.sin(cam.yaw) * Math.cos(pc), uy = Math.sin(pc), uz = Math.cos(cam.yaw) * Math.cos(pc); let cd = cam.dist;
@@ -860,7 +860,7 @@ Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n
   me: () => { const p = player.group.position; return { n: myName(), a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: wornNow(), l: lookNow() }; },
   burst, xpeer: (P, x) => X.peer && X.peer(P, x), xstep: (P, dt, T) => X.peerStep && X.peerStep(P, dt, T) });
 { // 화면 갈무리용: ?at=n4&yaw=0.5&dist=5 — 그 이웃 옆에 서서 시작
-  const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(q.get('pick') || undefined); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); } else applyRegion('santa');   // 성탄절 타운: 처음 들어오면 산타 마을(2026-12-07)
+  const q = new URLSearchParams(location.search); if (q.get('reg')) { applyRegion(q.get('reg')); $('load').style.display = 'none'; if (q.get('sheet')) openRegion(q.get('pick') || undefined); if (q.get('yaw')) cam.ty = cam.yaw = +q.get('yaw'); } else { applyRegion('santa'); cam.td = D0(); }   // 성탄절 타운: 처음 들어오면 산타 마을(2026-12-07)
   if (q.get('st')) { const s = W.streets.concat(W.xst || []).find(x => x.id === q.get('st')), d = +(q.get('s') || 30); $('load').style.display = 'none'; player.group.position.set(s.dx * d, 0, s.dz * d); player.face = s.a; cam.ty = cam.yaw = s.a + Math.PI + +(q.get('dy') || 0); cam.tp = cam.pitch = +(q.get('pitch') || 0.3); }
   if (q.get('fr')) { const n = people.find(p => !p.mq && !p.fixed && !p.src); if (q.get('fr') === '2') { S.friends.add(n.id); ACT.dm(n.id); } else { if (q.get('fr') === '3') S.friends.add(n.id); openNpc(n); } }
   if (q.get('in')) { const id = q.get('in'), it = W.interiors[id]; $('load').style.display = 'none'; setArea(id); player.group.position.set(it.spawn.x, 0, it.spawn.z - 2); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = cam.pitch = 0.42; cam.td = cam.dist = 9; if (q.get('decor')) openHome(); if (q.get('cs')) { S.cafe = +q.get('cs'); applyCafe(); if (q.get('pick')) openCafe(); } if (q.get('guest')) ACT.inviteGo('n1'); }
