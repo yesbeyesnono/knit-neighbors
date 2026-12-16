@@ -15,7 +15,7 @@ PRIZE = ('<div class="pz"><div>' + stamps(5) + '<b>대바늘 세트</b><small>�
          '<div>' + stamps(3) + '<b>실 구매 5천원 이용권</b><small>추첨 10명</small></div></div>'
          '<p class="all">' + stamps(5) + ' 다 모으면 모두에게 <b>레벨업쿠션 1만원 할인</b></p>'
          '<p class="cu">1월 4일 발표 때 할인 링크를 보내 드려요 · 발표일부터 1주일 동안 쓸 수 있어요</p>')
-HAMTTEU = ('<div class="flow">' + chip('knit', '탁자·카페에 앉기', True) + '<div class="arw">→</div>' + chip('friend', '이웃과 카메라로') + chip('chat', '글로 이야기') + '</div>')
+HAMTTEU = ('<div class="flow">' + chip('knit', '천막 탁자에 앉기', True) + '<div class="arw">→</div>' + chip('friend', '이웃과 카메라로') + chip('chat', '글로 이야기') + '</div>')
 
 def phone(inner, cap):
     return f'<figure><div class="ph"><img class="bg" src="bg.jpg" alt=""><div class="dim"></div>{inner}</div><figcaption>{cap}</figcaption></figure>'
@@ -31,13 +31,13 @@ A1 = pop(TOP + '<h3>미션을 하면 스탬프를 받아요</h3><p>12월 21일�
          '<p class="tip">뜨친 맺기는 마을 밖에서 맺어도 돼요.</p>', 0, '<button class="ghost">건너뛰기</button><button class="go">다음</button>')
 A2 = pop(TOP + '<h3>스탬프로 선물 받기</h3><p>3개부터 추첨, 5개를 다 모으면 모두에게 할인이에요. 1월 4일 지기 채팅으로 알려 드려요.</p><div class="vis">' + PRIZE + '</div>',
          1, '<button class="ghost">이전</button><button class="go">다음</button>')
-A3 = pop(TOP + '<h3>여기서 온라인 함뜨도 해요</h3><p>광장 탁자나 천막 카페에 앉으면 같은 자리 이웃과 <b>카메라로 함께 떠요</b>. 혼자면 뜨친을 불러도 돼요.</p><div class="vis">' + HAMTTEU + '</div>'
+A3 = pop(TOP + '<h3>여기서 온라인 함뜨도 해요</h3><p>천막 탁자에 앉으면 같은 자리 이웃과 <b>카메라로 함께 떠요</b>. 혼자면 뜨친을 불러도 돼요.</p><div class="vis">' + HAMTTEU + '</div>'
          '<p class="tip">함께 10분 뜨면 그날 미션 하나 완료예요. 카메라·마이크는 직접 켜야 켜져요.</p>',
          2, '<button class="ghost">자세히 보기</button><button class="go">마을 둘러보기</button>')
 
 B = pop(TOP + '<h3>여기서 할 수 있는 두 가지</h3>'
         '<div class="two"><div class="r"><u>' + ic('gift') + '</u><div><b>미션하고 선물 받기</b><span>12월 21~25일, 하루 미션 하나에 스탬프 1개. 3개부터 선물 추첨이에요.</span></div></div>'
-        '<div class="r"><u>' + ic('knit') + '</u><div><b>이웃과 온라인 함뜨</b><span>탁자나 카페에 앉으면 같은 자리 이웃과 카메라로 함께 떠요.</span></div></div></div>'
+        '<div class="r"><u>' + ic('knit') + '</u><div><b>이웃과 온라인 함뜨</b><span>천막 탁자에 앉으면 같은 자리 이웃과 카메라로 함께 떠요.</span></div></div></div>'
         '<p class="tip">무엇을 하면 스탬프인지, 어떤 선물인지는 안내에서 그림으로 볼 수 있어요.</p>',
         None, '<button class="ghost">안내 보기</button><button class="go">마을 둘러보기</button>')
 
