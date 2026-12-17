@@ -641,8 +641,9 @@ export function buildWorld(scene, DATA) {
           for (let k = 0; k < NL; k++) { const a = (k + 0.5) / NL * 6.283 + i * 0.3, drop = 0.42 + (k % 3) * 0.14, y = E - drop, x = Math.sin(a) * RL, z = Math.cos(a) * RL, [mb, mh] = W._tentBulb[(k + i) % LC.length];
             const st = add(gS, strM, t, x, E - drop / 2 + 0.05, z, false); st.scale.y = drop; add(gB, mb, t, x, y, z, false); add(gH, mh, t, x, y, z, false); }
           const [mb, mh] = W._tentBulb[2]; const st = add(gS, strM, t, 0, E + 0.1, 0, false); st.scale.y = 0.9; const cb = add(gB, mb, t, 0, E - 0.38, 0, false); cb.scale.setScalar(1.7); const ch = add(gH, mh, t, 0, E - 0.38, 0, false); ch.scale.setScalar(1.9); }
+        const roofM = new Map(), roof = []; for (const m of t.children) if (m.isMesh && m.position.y >= E - 0.06) { let c = roofM.get(m.material); if (!c) { c = m.material.clone(); roofM.set(m.material, c); } m.material = c; roof.push(m); }   /* 지붕 부품(처마 띠·주름·눈 포함): 가까이 가면 사라지게 천막마다 재질을 따로(2026-12-17 대표 — 천막이 시선을 가림) */
         const lb = makeLabel(name + ' 탁자', { bg: '#FBF7EF', fg: '#22362A', h: 0.54 }); lb.position.set(0, E + 0.45, RE + 0.25); t.add(lb);
-        W.colliders.push({ x: tx, z: tz, r: 1.75, reg: 'santa' }); W.tents.push({ name: name + ' 탁자', col: rc.hex, shape, x: tx, z: tz });
+        W.colliders.push({ x: tx, z: tz, r: 1.75, reg: 'santa' }); W.tents.push({ name: name + ' 탁자', col: rc.hex, shape, x: tx, z: tz, re: RE, roof, mats: [...roofM.values()] });
         { const [px, pz] = at(0, RE + 1.3); W.places.push({ id: 'tent' + i, name: name + ' 탁자', sub: '천막 탁자 · 여덟 자리', x: px, z: pz, face: Math.atan2(tx - px, tz - pz), reg: 'santa', col: rc.hex, shape }); }   // 마을 지도에서 바로 가는 자리(천막 앞, 광장 쪽)
         for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + 0.39, ca = Math.cos(a), sa = Math.sin(a), [x, z] = at(ca * 2.45, sa * 2.45), col = k % 2 ? '#D9CBB5' : '#C9B89D';
           stoolTop(x, 0.5, z, 1, 0, col); stoolLeg(x, 0.23, z);
