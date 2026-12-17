@@ -2147,7 +2147,7 @@ function townOk(){ const g=townGate; return FULL || !!(g && (g.tester || g.open 
 async function townKnock(){ closeSheet(); if(!townGate || Date.now()-townGateAt>10*60*1000){ try{ const { data, error } = await sb.rpc('town_gate'); if(!error && data){ townGate=data; townGateAt=Date.now(); } }catch(e){} }
   if(townOk()) return go('town'); const d=townGate&&townGate.at?new Date(townGate.at):null;
   askNote(d?`뜨개 마을은 ${d.getMonth()+1}월 ${d.getDate()}일에 열려요`:'뜨개 마을은 곧 열려요', '성탄절을 맞아 산타 마을에서 함께 떠요.\n조금만 기다려 주세요.'); }
-function go(v){ if(v==='town' && !townOk()) return townKnock(); closeSheet(); show(v); if(v==='town') townOpen(); if(['map','comm','chats','my'].includes(v)) fqSoon(); if(v==='map') initMap(); if(v==='comm'){ openComm(); wideSide(); } if(v==='friends') renderFriends(); if(v==='chats'){ renderChats(); chatDot(); } if(v==='my') renderMy(); }
+function go(v){ if(v==='town' && !townOk()) return townKnock(); if(v==='town' && !townGate && !go.tg){ go.tg=1; return townKnock(); }   /* Lab 판은 문을 묻지 않아 테스터 표시(이벤트)가 빠졌음(2026-12-17) — 처음 한 번 묻고 들어간다 */ closeSheet(); show(v); if(v==='town') townOpen(); if(['map','comm','chats','my'].includes(v)) fqSoon(); if(v==='map') initMap(); if(v==='comm'){ openComm(); wideSide(); } if(v==='friends') renderFriends(); if(v==='chats'){ renderChats(); chatDot(); } if(v==='my') renderMy(); }
 // 약관·개인정보처리방침 등 문서 5개는 홈페이지 주소(app.knitup.co.kr)로 연다 — 보이는 주소 통일(2026-11-10). 원본은 이 저장소 docs/, 홈페이지가 매일 가져감
 const DOC_BASE='https://app.knitup.co.kr/', DOC_RE=/^(privacy|terms|guidelines|support|delete-account)\.html(#.*)?$/;
 document.addEventListener('click', e => { const a=e.target.closest('a[target="_blank"]'); if(!a) return; const h=a.getAttribute('href')||''; const doc=DOC_RE.test(h);
