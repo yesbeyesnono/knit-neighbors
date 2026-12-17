@@ -2095,7 +2095,7 @@ sb.auth.onAuthStateChange(async (ev, session) => {
     likedSet=new Set(); repostSet=new Set(); feedRows=[]; myRoomIds=new Set(); curPost=null; roomId=null; expandedReplies=new Set();
     return;
   }
-  if(initStarted) return;   // TOKEN_REFRESHED·탭 복귀·OAuth 중복 이벤트: 보던 화면 유지
+  if(initStarted){ setTimeout(pushKeep, 800); return; }   // TOKEN_REFRESHED·탭 복귀·OAuth 중복 이벤트: 보던 화면 유지
   initStarted=true;
   await loadMe();
   if(myProfile?.deleted_at){ initStarted=false; openRestoreSheet(); return; }   // 삭제 유예 중(schema 77)
@@ -4086,16 +4086,35 @@ function pushNudge(kind){ return new Promise(async res=>{ try{
 async function pushBarOn(){ const st=await pushState(); if(st==='denied') return pushHow(); await pushAsk(); if(view==='activity') renderActivity(); else if(view==='chats') renderChats(); }
 if(PushN){
   PushN.addListener('registration', async ({ value }) => {
-    pushToken = value;
-    const { error } = await sb.rpc('register_device_token', { p_token:value, p_platform: PUSH_ANDROID ? 'android' : 'ios', p_bundle:(window.KN_SCHEME==='knitneighborslab'?'kr.co.firmtech.knitneighbors.lab':'kr.co.firmtech.knitneighbors'), p_version:APP_VERSION });
-    if(error) console.warn('push token', error.message);
+    pushToken = value; pushSave(0);
   });
   PushN.addListener('registrationError', e => console.warn('push reg error', e));
   PushN.addListener('pushNotificationReceived', n => { const d=n?.data||{}; if(d.kind==='chat'){ if(view==='room' && roomId===d.room) return; chatDot(); pushBuzz(); if(n?.body) toast((n.title?n.title+': ':'')+n.body); return; } refreshBadge(); if(d.kind==='friend_request'||d.kind==='friend_accept'){ pushBuzz(); if(n?.body) toast((n.title?n.title.split(' · ')[0]+' · ':'')+n.body); return; } if(n?.body) toast(n.body); });   // 앱을 보고 있을 때 온 알림
   PushN.addListener('pushNotificationActionPerformed', a => { pushTap={ d:a?.notification?.data||{}, at:Date.now() }; setTimeout(pushTapRun, 300); });   // 알림을 눌러 앱이 열렸을 때
   if(PUSH_ANDROID && PushN.createChannel) PushN.createChannel({ id:'chat', name:'채팅·뜨친', description:'뜨친의 메시지와 뜨친 신청', importance:4, visibility:1, vibration:true }).catch(()=>{});   // Android 알림 묶음: 화면 위로 뜨고 소리·진동(서버가 chan='chat' 으로 보냄, schema 213)
 }
-async function pushUnregister(){ if(!PushN || !pushToken) return; try{ await sb.rpc('unregister_device_token', { p_token:pushToken }); }catch(e){} }
+/* 알림 주소 저장(2026-12-17 대표 — 알림이 안 와 채팅이 끊긴다는 불편): 로그인이 확인된 뒤에만 보내고, 거절·통신 실패면 3초·8초·20초·60초 뒤 다시.
+   로그인 직후와 앱으로 돌아왔을 때 아직 저장되지 않았으면 다시 보낸다(pushKeep). 저장된 것은 pushSaved 에 '주소|회원' 으로 적어 둔다 */
+let pushSaved = '', pushSaving = 0, pushRegAt = 0;
+async function pushSave(n){
+  n = n||0; if(!PushN || !pushToken) return; const my = ++pushSaving, tok = pushToken; let uid = null, err = null;
+  try{ const { data } = await sb.auth.getSession(); uid = data?.session?.user?.id || null; }catch(e){}
+  if(my !== pushSaving) return;
+  if(uid){
+    try{ const r = await sb.rpc('register_device_token', { p_token:tok, p_platform: PUSH_ANDROID ? 'android' : 'ios', p_bundle:(window.KN_SCHEME==='knitneighborslab'?'kr.co.firmtech.knitneighbors.lab':'kr.co.firmtech.knitneighbors'), p_version:APP_VERSION }); err = r.error; }catch(e){ err = e; }
+    if(!err){ pushSaved = tok+'|'+uid; return; }
+    console.warn('push token', err.message||err);
+  }
+  if(my === pushSaving && n < 4) setTimeout(()=>{ if(my === pushSaving) pushSave(n+1); }, [3000,8000,20000,60000][n]);
+}
+function pushKeep(){
+  if(!PushN || !me || !myProfile?.onboarded_at) return;
+  if(pushToken){ if(pushSaved !== pushToken+'|'+me.id) pushSave(0); return; }
+  if(Date.now()-pushRegAt < 60000) return; pushRegAt = Date.now();
+  PushN.checkPermissions().then(p=>{ if(p.receive === 'granted') pushRegister(); }).catch(()=>{});
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(pushKeep, 1200); });
+async function pushUnregister(){ pushSaved = ''; pushSaving++; if(!PushN || !pushToken) return; try{ await sb.rpc('unregister_device_token', { p_token:pushToken }); }catch(e){} }
 async function pushStatusText(){ if(!PushN) return ''; try{ const p = await PushN.checkPermissions(); return p.receive==='granted' ? '켜짐' : p.receive==='denied' ? `꺼짐 · ${PUSH_OS} 설정에서 켤 수 있어요` : '아직 안 정함'; }catch(e){ return ''; } }
 
 // ============ 채팅 ============
