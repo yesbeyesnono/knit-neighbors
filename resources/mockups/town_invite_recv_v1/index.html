@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=420">
+<title>town_invite_recv_v1 — 마을 안 초대: 받은 쪽 화면</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--mut:#55604F;--but:#F6E7A6}
+*{box-sizing:border-box}body{margin:0;background:#E9E6DC;font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif;color:var(--pd);width:420px}
+h2{font-size:17px;margin:22px 16px 4px}p.d{font-size:13px;color:var(--mut);margin:0 16px 10px;line-height:1.5}
+.ph{width:388px;height:700px;margin:0 16px;border-radius:26px;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 6px 20px #0002}
+.town{background:url(bg.jpg) center/cover}
+.bar{position:absolute;left:10px;right:10px;top:92px;background:var(--but);border-radius:18px;padding:11px 12px 11px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0004}
+.bar div{flex:1;font-size:13.5px;line-height:1.35}.bar div b{display:block;font-size:14.5px}.bar .go{background:var(--pd);color:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px}.bar .x{color:#7a6a2a;font-size:18px;padding:0 2px}
+.cam{background:linear-gradient(160deg,#5d6f66,#2c3a34 60%,#1d2723)}
+.big{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff55;font-size:15px;font-weight:700}
+.face{width:150px;height:150px;border-radius:50%;background:#ffffff22;margin:0 auto 14px}
+.pill{position:absolute;left:12px;top:14px;background:#000a;color:#fff;border-radius:18px;padding:8px 14px;font-size:12.5px;font-weight:800}
+.tiles{position:absolute;right:12px;top:14px;display:flex;flex-direction:column;gap:8px}.tiles i{display:block;width:84px;height:112px;border-radius:14px;background:#ffffff26;border:2px solid #ffffff40;position:relative}.tiles i:first-child{border-color:#F6E7A6}
+.tiles i:after{content:attr(n);position:absolute;left:6px;bottom:5px;font-style:normal;font-size:11px;color:#fff;font-weight:700}
+.line{position:absolute;left:12px;top:56px;max-width:260px;background:#000b;color:#fff;border-radius:14px;padding:8px 10px 8px 12px;font-size:12.5px;display:flex;align-items:center;gap:8px}.line b{color:var(--but)}.line span{background:#ffffff2e;border-radius:9px;padding:4px 9px;font-weight:800;font-size:12px;white-space:nowrap}
+.dim{position:absolute;inset:0;background:#0007}
+.win{position:absolute;left:28px;right:28px;top:250px;background:#fff;border-radius:22px;padding:20px 18px 16px;text-align:center}.win h3{margin:0 0 6px;font-size:16.5px}.win p{margin:0 0 16px;font-size:13px;color:var(--mut);line-height:1.5}
+.win .bs{display:flex;gap:8px}.win .bs span{flex:1;border-radius:14px;padding:12px;font-weight:800;font-size:14.5px;background:var(--pl);color:var(--pd)}.win .bs span.go{background:var(--p);color:#fff}
+.note{margin:14px 16px 26px;background:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6;color:var(--mut)}.note b{color:var(--pd)}
+</style>
+<h2>가 — 마을을 걷는 중(내 집 포함)</h2><p class="d">화면 위에 노란 줄이 15초쯤 떴다 사라져요. [가기]를 누르면 그 탁자 앞으로 가서 탁자 창이 떠요.</p>
+<div class="ph town"><div class="bar"><div><b>대표 님이 함께 뜨자고 해요</b>종소리 탁자에서 기다리고 있어요</div><span class="go">가기</span><span class="x">✕</span></div></div>
+
+<h2>나 — 이미 다른 탁자에서 함께 뜨는 중</h2><p class="d">영상을 가리지 않게 위 왼쪽에 작은 한 줄만 8초쯤 나와요. 소리·진동은 없어요.</p>
+<div class="ph cam"><div class="big"><div><div class="face"></div>솜사탕 님의 영상</div></div>
+<div class="pill">루돌프 탁자 · 함께 뜨는 중</div><div class="tiles"><i n="나"></i><i n="코바늘곰"></i></div>
+<div class="line"><div><b>대표</b> 님이 종소리 탁자로 초대했어요</div><span>보기</span></div></div>
+
+<h2>나-2 — [보기]를 누르면</h2><p class="d">지금 탁자에서 일어나야 하니 한 번 물어요. 그냥 두면 줄만 사라지고, 초대는 대화방 카드에 남아요.</p>
+<div class="ph cam"><div class="big"><div><div class="face"></div>솜사탕 님의 영상</div></div>
+<div class="pill">루돌프 탁자 · 함께 뜨는 중</div><div class="tiles"><i n="나"></i><i n="코바늘곰"></i></div>
+<div class="dim"></div><div class="win"><h3>종소리 탁자로 갈까요?</h3><p>대표 님이 기다리고 있어요.<br>지금 탁자에서는 일어나게 돼요.</p><div class="bs"><span>계속 뜨기</span><span class="go">가기</span></div></div></div>
+<div class="note"><b>공통</b> · 대화방 카드와 푸시는 지금처럼 함께 가요 · 같은 뜨친에게 10분에 한 번 · 차단·테스트 계정 벽 그대로 · 닉네임·탁자 이름은 예시</div>
