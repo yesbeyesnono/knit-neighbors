@@ -55,7 +55,7 @@ function recv(m) {
     P.a = clean(m.a, 12); P.tx = num(m.x); P.ty = Math.max(-2, Math.min(30, num(m.y))); P.tz = num(m.z); P.tr = num(m.r); P.av.mode = ['idle', 'walk', 'knit', 'sit'].includes(m.m) ? m.m : 'idle';
     const w = JSON.stringify(m.w || {}).slice(0, 400); if (w !== P.w) { P.w = w; try { P.av.setOutfit(o.outfit(m.w || {})); } catch (e) {} }
     if (m.l) look(P, m.l);
-    const s = Number.isInteger(m.s) && P.a !== 'home' ? o.seats[m.s] : null;   // 집은 저마다 자기 집 — 이웃이 자기 집 소파에 앉아도 내 집 자리는 그대로
+    const s = Number.isInteger(m.s) && P.a !== 'home' ? o.seats[m.s] : null;   /* 집은 저마다 자기 집 — 이웃이 자기 집 소파에 앉아도 내 집 자리는 그대로 */
     if (s !== P.seat) { if (P.seat && P.seat.taken === P) P.seat.taken = null; P.seat = s || null; if (s && !s.taken) s.taken = P; }
     if (P.av.setBusy) P.av.setBusy(s && s.kind !== 'bench' ? '함께 뜨는 중' : '');
     if (P.fresh) { P.fresh = false; P.av.group.position.set(P.tx, P.ty, P.tz); P.av.group.rotation.y = P.tr; if (m.hi) send(true); }
@@ -84,7 +84,7 @@ export const Net = {
     if (nearT <= 0) { nearT = 0.5; const s = o.me(), l = [...peers.values()].filter(P => P.a === area && area !== 'home').map(P => [(P.tx - s.x) ** 2 + (P.tz - s.z) ** 2, P]).sort((a, b) => a[0] - b[0]); l.forEach((e, i) => { e[1].far = i >= caps.near && !e[1].seat; }); }   // 가까운 이웃만 그린다(휴대폰이 버거워하지 않게)
     for (const P of [...peers.values()]) {
       if (now - P.seen > 7000) { drop(P); continue; }
-      const g = P.av.group; g.visible = P.a === area && area !== 'home' && !P.far;   // 내 집에는 나만(2026-12-17 대표: 각자 자기 집에 있는 이웃이 내 집 소파에 함께 보였음) if (P.xpet) P.xpet.visible = g.visible && !!P.xpetM; if (!g.visible) continue;
+      const g = P.av.group; g.visible = P.a === area && area !== 'home' && !P.far;   /* 내 집에는 나만(2026-12-17 대표: 각자 자기 집에 있는 이웃이 내 집 소파에 함께 보였음) */ if (P.xpet) P.xpet.visible = g.visible && !!P.xpetM; if (!g.visible) continue;
       g.position.x += (P.tx - g.position.x) * k; g.position.y += (P.ty - g.position.y) * k; g.position.z += (P.tz - g.position.z) * k;
       if (P.spin > 0) { P.spin -= dt; g.rotation.y = P.tr + (1.1 - Math.max(0, P.spin)) / 1.1 * Math.PI * 2; } else g.rotation.y = ang(g.rotation.y, P.tr, k);   // 빙글
       P.av.speed = 3.5; P.av.update(dt); if (o.xstep) o.xstep(P, dt, now / 1000);
