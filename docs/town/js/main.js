@@ -396,14 +396,6 @@ window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [�
   return true;
 };
 // 천막 지붕은 가까이 가면 사라진다(2026-12-17 대표 — 천막 카페에서 지붕이 자주 시선을 가림): 내가 천막 곁에 있거나, 카메라가 지붕 밑·곁에 있거나, 나와 카메라 사이에 지붕이 걸리면 0.25초에 걸쳐 투명하게. 기둥·탁자·전구는 그대로
-function tentFade(dt, p, c) {
-  for (const T of W.tents) { if (!T.roof) continue;
-    let hide = Math.hypot(p.x - T.x, p.z - T.z) < T.re + 2 || Math.hypot(c.x - T.x, c.z - T.z) < T.re + 0.8;
-    if (!hide) { const ax = c.x - p.x, az = c.z - p.z, L = ax * ax + az * az; if (L > 0.01) { const u = Math.max(0, Math.min(1, ((T.x - p.x) * ax + (T.z - p.z) * az) / L)); hide = Math.hypot(p.x + ax * u - T.x, p.z + az * u - T.z) < T.re && p.y + 1.15 + (c.y - p.y - 1.15) * u > 2.4; } }
-    const to = hide ? 0 : 1; if (T.op == null) T.op = 1; if (T.op === to) continue; T.op += Math.sign(to - T.op) * Math.min(Math.abs(to - T.op), dt * 4);
-    const tr = T.op < 0.999; for (const m of T.mats) { if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; } m.opacity = T.op; }
-    const vis = T.op > 0.02; for (const m of T.roof) m.visible = vis; }
-}
 function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (/^tent/.test(s.table || '')) { cam.td = 4.2; cam.tp = 0.2; cam.ty = s.rot + Math.PI; }   // 천막 탁자: 지붕 아래에서 내 뒤로(혼자 앉으면 마을이 보이는데 카메라가 지붕 속에 들어가 있었다 — 2026-12-16 대표 사진)
   if (s.area === 'home') { player.mode = 'sit'; toast('소파에 앉아 쉬어요'); return; }   // 집은 쉬는 곳 — 뜨개·카메라 없음(2026-12-12 대표)
@@ -858,7 +850,6 @@ function frame() {
   if (S.area !== 'city' && !S.closet && !cam.show && !(cam.sb > 0.02) && !(S.intro > 0)) { if ((Occ.n = (Occ.n + 1) % 2) === 0) Occ.see(v3, ux, uy, uz, cd, cam.yaw); } else Occ.clear();
   if (S.meHid) { S.meHid = false; player.group.visible = true; }
   camera.position.set(v3.x + ux * cd, v3.y + uy * cd, v3.z + uz * cd); if (camera.position.y < p.y + 0.45) camera.position.y = p.y + 0.45;   /* 가까이 당겨도 바닥을 뚫지 않게 */ camera.lookAt(v3.x, v3.y + uy * cd + Math.cos(pc) * cd * Math.tan(lookA), v3.z);
-  if (S.area === 'city' && W.tents) tentFade(dt, p, camera.position);
   fadeStep(dt, inn);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   if (snowP.visible) { snowP.visible = !inn && X.snow(); const a = snowP.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += 34; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.6 + i) * dt * 0.25); } a.needsUpdate = true; snowP.position.set(camera.position.x, 0, camera.position.z); } else if (S.xmas && !inn) snowP.visible = true;

@@ -605,45 +605,28 @@ export function buildWorld(scene, DATA) {
       W.tents = [];
       DEGS.forEach((deg, i) => { const name = NAMES[i], [tx, tz] = P(deg, RT), t = new THREE.Group(), ry = Math.atan2(-tx, -tz); t.position.set(tx, 0, tz); t.rotation.y = ry; g.add(t);
         const c0 = Math.cos(ry), s0 = Math.sin(ry), at = (lx, lz) => [tx + lx * c0 + lz * s0, tz - lx * s0 + lz * c0];
-        for (const [qx, qz] of [[-HW, -HW], [HW, -HW], [-HW, HW], [HW, HW]]) { add(new THREE.CylinderGeometry(0.08, 0.08, 2.8, 8), wood, t, qx, 1.4, qz); const [cx, cz] = at(qx, qz); W.colliders.push({ x: cx, z: cz, r: 0.13, reg: 'santa' }); }
-        // 지붕: 모양 넷이 차례로, 색은 초록·와인 번갈아(처마 높이 2.8)
+        /* 지붕·기둥 없이(2026-12-17 대표 — 천막이 시선을 가려 뚜껑을 없애고 탁자 가운데 표식으로): 모양·색 이름은 지도와 탁자 창이 그대로 쓴다 */
         const shape = SHAPES[i % 4], rc = ROOFC[i % 2], rm = rc.m, E = 2.8, RE = shape === 'wide' ? 5.2 : 4.6;
-        const snowCone = (r, h, y) => add(new THREE.ConeGeometry(r, h, 24), snow, t, 0, y, 0, false);
-        let top;
-        if (shape === 'spike') { add(new THREE.ConeGeometry(RE, 4.0, 28), rm, t, 0, E + 2.0, 0); snowCone(RE * 0.3 + 0.06, 1.2 + 0.05, E + 4.0 - 0.6 + 0.03); top = E + 4.0; }
-        else if (shape === 'dome') { const d = add(new THREE.SphereGeometry(RE, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), rm, t, 0, E, 0); d.scale.y = 0.78;
-          const cap = add(new THREE.SphereGeometry(RE + 0.04, 28, 8, 0, Math.PI * 2, 0, 0.62), snow, t, 0, E, 0, false); cap.scale.y = 0.78;
-          add(new THREE.ConeGeometry(0.32, 1.1, 12), rm, t, 0, E + RE * 0.78 + 0.45, 0, false); top = E + RE * 0.78 + 1.0; }
-        else if (shape === 'tier') { add(new THREE.CylinderGeometry(2.7, RE, 1.3, 28, 1, true), rm, t, 0, E + 0.65, 0);
-          add(new THREE.CylinderGeometry(2.75, 2.95, 0.2, 28), snow, t, 0, E + 1.38, 0, false);
-          add(new THREE.ConeGeometry(3.1, 3.0, 28), rm, t, 0, E + 1.15 + 1.5, 0); const tb = add(new THREE.TorusGeometry(3.08, 0.08, 6, 40), trimM, t, 0, E + 1.17, 0, false); tb.rotation.x = Math.PI / 2;
-          snowCone(3.1 * 0.3 + 0.06, 0.9 + 0.05, E + 1.15 + 3.0 - 0.45 + 0.03); top = E + 4.15; }
-        else { add(new THREE.ConeGeometry(RE, 1.6, 16), rm, t, 0, E + 0.8, 0); snowCone(RE * 0.42 + 0.06, 0.67 + 0.04, E + 1.6 - 0.335 + 0.03);
-          add(new THREE.CylinderGeometry(0.04, 0.04, 2.0, 6), wood, t, 0, E + 2.6, 0, false); const fl = add(new THREE.PlaneGeometry(0.9, 0.5), trimM, t, 0.47, E + 3.35, 0, false); fl.rotation.y = 0.3; top = E + 3.6; }
-        if (shape !== 'wide') add(new THREE.SphereGeometry(0.16, 12, 10), goldM, t, 0, top + 0.12, 0, false);   // 꼭대기 금빛 구슬
-        // 처마: 크림 띠 + 크림 주름 장식 + 따뜻한 흰빛 전구(둥글게 한 바퀴)
-        { const band = add(new THREE.TorusGeometry(RE, 0.09, 6, 48), trimM, t, 0, E, 0, false); band.rotation.x = Math.PI / 2;
-          const NS = Math.round(RE * 6.2), NB = Math.round(RE * 5);
-          for (let k = 0; k < NS; k++) { const a = k / NS * 6.283, m = add(new THREE.CircleGeometry(0.4, 10, Math.PI, Math.PI), trimM, t, Math.sin(a) * (RE - 0.02), E - 0.04, Math.cos(a) * (RE - 0.02), false); m.rotation.y = a; }
-          for (let k = 0; k < NB; k++) { const a = (k + 0.5) / NB * 6.283, [bx, bz] = at(Math.sin(a) * (RE + 0.06), Math.cos(a) * (RE + 0.06)); warmI(bx, E - 0.3 - (k % 2) * 0.08, bz); } }
         // 여덟 명 탁자
         add(new THREE.CylinderGeometry(1.7, 1.7, 0.1, 36), std('#FFF6EC'), t, 0, 0.92, 0); add(new THREE.CylinderGeometry(1.76, 1.86, 0.36, 36, 1, true), clothM, t, 0, 0.73, 0); add(new THREE.CylinderGeometry(0.14, 0.22, 0.9, 10), wood, t, 0, 0.45, 0);
         const rug = add(new THREE.CircleGeometry(3.6, 40), rugM, t, 0, 0.034, 0, false); rug.rotation.x = -Math.PI / 2;
         // 가운데: 실타래 셋(색이 탁자마다 다름) + 소품 둘(조합이 탁자마다 다름)
         for (let k = 0; k < 3; k++) { const a = k * 2.094 + i * 0.5; add(new THREE.SphereGeometry(0.17, 12, 10), yarnBallMat(YARN[(i + k * 3) % YARN.length]), t, Math.cos(a) * 0.3, 1.13, Math.sin(a) * 0.3); }
         PROP[PAIRS[i][0]](t, -0.62, 0.12); PROP[PAIRS[i][1]](t, 0.62, -0.12);
-        // 천막 아래 조명(2026-12-16 대표 — "어둡다, 예쁜 색 조명"): 천막마다 따뜻한 등 하나 + 지붕 아래 둥글게 매단 색 전구 열 개(분홍·민트·노랑·하늘·연보라)와 가운데 등
-        { const pl = new THREE.PointLight('#FFD9A0', 16, 11, 1.4); pl.position.set(0, 2.45, 0); t.add(pl);
-          const LC = ['#FF9EB5', '#8FE3C8', '#FFE08A', '#9CCBFF', '#CDB4FF'], NL = 10, RL = 2.75;
+        // 탁자 가운데 표식: 가는 기둥 위에 따뜻한 등 + 탁자 색 고깔(눈 얹음) + 색 전구 다섯(분홍·민트·노랑·하늘·연보라)
+        { const pl = new THREE.PointLight('#FFD9A0', 16, 11, 1.4); pl.position.set(0, 2.7, 0); t.add(pl);
+          const LC = ['#FF9EB5', '#8FE3C8', '#FFE08A', '#9CCBFF', '#CDB4FF'];
           W._tentBulb = W._tentBulb || LC.map(c => [new THREE.MeshBasicMaterial({ color: c }), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })]);
           W._tentBulbG = W._tentBulbG || [new THREE.SphereGeometry(0.11, 10, 8), new THREE.SphereGeometry(0.26, 10, 8), new THREE.CylinderGeometry(0.008, 0.008, 1, 4)];
-          const [gB, gH, gS] = W._tentBulbG, strM = W._tentStr = W._tentStr || new THREE.MeshBasicMaterial({ color: '#5A4A3A' });
-          for (let k = 0; k < NL; k++) { const a = (k + 0.5) / NL * 6.283 + i * 0.3, drop = 0.42 + (k % 3) * 0.14, y = E - drop, x = Math.sin(a) * RL, z = Math.cos(a) * RL, [mb, mh] = W._tentBulb[(k + i) % LC.length];
-            const st = add(gS, strM, t, x, E - drop / 2 + 0.05, z, false); st.scale.y = drop; add(gB, mb, t, x, y, z, false); add(gH, mh, t, x, y, z, false); }
-          const [mb, mh] = W._tentBulb[2]; const st = add(gS, strM, t, 0, E + 0.1, 0, false); st.scale.y = 0.9; const cb = add(gB, mb, t, 0, E - 0.38, 0, false); cb.scale.setScalar(1.7); const ch = add(gH, mh, t, 0, E - 0.38, 0, false); ch.scale.setScalar(1.9); }
-        const roofM = new Map(), roof = []; for (const m of t.children) if (m.isMesh && m.position.y >= E - 0.06) { let c = roofM.get(m.material); if (!c) { c = m.material.clone(); roofM.set(m.material, c); } m.material = c; roof.push(m); }   /* 지붕 부품(처마 띠·주름·눈 포함): 가까이 가면 사라지게 천막마다 재질을 따로(2026-12-17 대표 — 천막이 시선을 가림) */
-        const lb = makeLabel(name + ' 탁자', { bg: '#FBF7EF', fg: '#22362A', h: 0.54 }); lb.position.set(0, E + 0.45, RE + 0.25); t.add(lb);
-        W.colliders.push({ x: tx, z: tz, r: 1.75, reg: 'santa' }); W.tents.push({ name: name + ' 탁자', col: rc.hex, shape, x: tx, z: tz, re: RE, roof, mats: [...roofM.values()] });
+          W._tentLan = W._tentLan || [new THREE.MeshBasicMaterial({ color: '#FFE7A8' }), new THREE.MeshBasicMaterial({ color: '#FFD98A', transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })];
+          const [gB, gH, gS] = W._tentBulbG, strM = W._tentStr = W._tentStr || new THREE.MeshBasicMaterial({ color: '#5A4A3A' }), LY = 3.5;
+          add(new THREE.CylinderGeometry(0.04, 0.055, LY - 1.25, 8), wood, t, 0, (LY - 0.3 + 0.95) / 2, 0, false);
+          add(new THREE.SphereGeometry(0.34, 18, 12), W._tentLan[0], t, 0, LY, 0, false); add(new THREE.SphereGeometry(0.62, 18, 12), W._tentLan[1], t, 0, LY, 0, false);
+          add(new THREE.ConeGeometry(0.62, 0.62, 20), rm, t, 0, LY + 0.56, 0, false); add(new THREE.ConeGeometry(0.25, 0.27, 16), snow, t, 0, LY + 0.76, 0, false); add(new THREE.SphereGeometry(0.07, 10, 8), goldM, t, 0, LY + 0.93, 0, false);
+          for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + i * 0.3, drop = 0.42 + (k % 2) * 0.14, x = Math.sin(a) * 0.5, z = Math.cos(a) * 0.5, [mb, mh] = W._tentBulb[(k + i) % 5];
+            const st = add(gS, strM, t, x, LY + 0.25 - drop / 2, z, false); st.scale.y = drop; st.rotation.z = 0; add(gB, mb, t, x, LY + 0.25 - drop, z, false); add(gH, mh, t, x, LY + 0.25 - drop, z, false); } }
+        const lb = makeLabel(name + ' 탁자', { bg: '#FBF7EF', fg: '#22362A', h: 0.54 }); lb.position.set(0, 4.95, 0); t.add(lb);
+        W.colliders.push({ x: tx, z: tz, r: 1.75, reg: 'santa' }); W.tents.push({ name: name + ' 탁자', col: rc.hex, shape, x: tx, z: tz, re: RE });
         { const [px, pz] = at(0, RE + 1.3); W.places.push({ id: 'tent' + i, name: name + ' 탁자', sub: '천막 탁자 · 여덟 자리', x: px, z: pz, face: Math.atan2(tx - px, tz - pz), reg: 'santa', col: rc.hex, shape }); }   // 마을 지도에서 바로 가는 자리(천막 앞, 광장 쪽)
         for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + 0.39, ca = Math.cos(a), sa = Math.sin(a), [x, z] = at(ca * 2.45, sa * 2.45), col = k % 2 ? '#D9CBB5' : '#C9B89D';
           stoolTop(x, 0.5, z, 1, 0, col); stoolLeg(x, 0.23, z);
