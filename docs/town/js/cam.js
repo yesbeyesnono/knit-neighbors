@@ -282,7 +282,7 @@ async function flush(P) { P.ready = true; for (const c of P.pend.splice(0)) awai
 
 // ── 영상 중계 방식(Cloudflare Realtime SFU) ──────────────────────────────
 // 나는 연결을 둘 가진다: 보내는 것(pub) 하나, 받는 것(sub) 하나. 누가 어떤 세션으로 보내는지는 자리 채널(tx)로 알린다.
-let mode = 'p2p', gen = 0;
+let mode = 'p2p', gen = 0, one = null;
 const S = { pub: null, sub: null, q: Promise.resolve(), mid: new Map() };
 async function fn(op, body) {
   const { data, error } = await parentSb().functions.invoke('town-cam', { body: Object.assign({ op }, body || {}) });
@@ -296,17 +296,23 @@ function peerS(id, nm) {
   P.T.v.addEventListener('resize', () => show(P)); P.T.v.addEventListener('loadeddata', () => show(P));
   peers.set(id, P); show(P); count(); return P;
 }
-function pubFeed() { const p = S.pub; if (!p) return; p.vs.replaceTrack(local.cam ? local.cam.getVideoTracks()[0] : null).catch(() => {}); p.as.replaceTrack(local.mic ? local.mic.getAudioTracks()[0] : null).catch(() => {}); }
+// 미리 연결(2026-12-17 대표 — 켠 뒤 서로 보이고 들리기까지 5~10초 걸림): 이웃이 같은 자리에 있으면 카메라·마이크를 켜기 전에 보내는 길·받는 길을 만들어 둔다.
+// 그때 실어 두는 것은 검은 그림과 무음뿐이다(실제 카메라·마이크는 직접 켜야 켜진다). 켜면 그 줄에 영상·소리만 바꿔 싣는다
+const blank = { v: undefined, a: undefined };
+function blankV() { if (blank.v === undefined) { try { const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; cv.getContext('2d').fillRect(0, 0, 16, 16); blank.v = cv.captureStream(1).getVideoTracks()[0] || null; } catch (e) { blank.v = null; } } return blank.v && blank.v.readyState === 'live' ? blank.v : null; }
+function blankA() { if (blank.a === undefined) { try { const ac = new (window.AudioContext || window.webkitAudioContext)(); blank.a = ac.createMediaStreamDestination().stream.getAudioTracks()[0] || null; } catch (e) { blank.a = null; } } return blank.a && blank.a.readyState === 'live' ? blank.a : null; }
+function pubFeed() { const p = S.pub; if (!p) return; p.vs.replaceTrack(local.cam ? local.cam.getVideoTracks()[0] : p.hv ? blankV() : null).catch(() => {}); p.as.replaceTrack(local.mic ? local.mic.getAudioTracks()[0] : p.ha ? blankA() : null).catch(() => {}); }
 async function pubStart(g) {
   const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' });
   const vt = pc.addTransceiver('video', { direction: 'sendonly' }), at = pc.addTransceiver('audio', { direction: 'sendonly' });
-  const pub = { pc, vs: vt.sender, as: at.sender, sid: null, key: null, ready: false, hv: !!local.cam, ha: !!local.mic };   // hv·ha: 연결을 만들 때 영상·소리 줄이 실려 있었는지
+  const pub = { pc, vs: vt.sender, as: at.sender, sid: null, key: null, ready: false, hv: !!(local.cam || blankV()), ha: !!(local.mic || blankA()) };   // hv·ha: 연결을 만들 때 영상·소리 줄이 실려 있었는지
   S.pub = pub; pubFeed();
   try {
   pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && S.pub === pub) { pc.close(); S.pub = null; if (local.cam || local.mic) pubEnsure(); } };
   await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
-  const n = await fn('new'); pub.sid = n.sid; pub.key = n.key;
-  const r = await fn('pub', { sid: n.sid, key: n.key, sdp: { type: 'offer', sdp: pc.localDescription.sdp }, tracks: [{ mid: vt.mid, name: 'cam' }, { mid: at.mid, name: 'mic' }] });
+  const body = { sdp: { type: 'offer', sdp: pc.localDescription.sdp }, tracks: [{ mid: vt.mid, name: 'cam' }, { mid: at.mid, name: 'mic' }] }; let r = null;
+  if (one !== false) { try { r = await fn('pub', body); if (!r.sid || !r.key) r = null; else one = true; } catch (e) { r = null; if (one === null) one = false; } }   /* 세션 만들기와 올리기를 한 번에(서버 함수가 옛 판이면 두 번으로) */
+  if (r) { pub.sid = r.sid; pub.key = r.key; } else { const n = await fn('new'); pub.sid = n.sid; pub.key = n.key; r = await fn('pub', Object.assign({ sid: n.sid, key: n.key }, body)); }
   if ((r.tracks || []).some(t => t && t.errorCode)) throw new Error('pub track ' + JSON.stringify(r.tracks));
   await pc.setRemoteDescription(r.sessionDescription);
   try { const q = pub.vs.getParameters(); if (q.encodings && q.encodings[0]) { q.encodings[0].maxBitrate = 400000; await pub.vs.setParameters(q); } } catch (e) { /* 기기가 받아 주지 않으면 그대로 */ }
@@ -314,7 +320,7 @@ async function pubStart(g) {
   await linked(pc);   // 실제로 이어진 뒤에 알린다(이웃이 너무 일찍 받으러 와서 거절당하지 않게)
   if (g !== gen || S.pub !== pub) { pc.close(); return; }
   pub.ready = true; if (tx) tx.send({ t: 'pub', id: uid, name, sid: pub.sid, cam: !!local.cam, mic: !!local.mic });
-  if (local.mic) micWatch(pub);
+  if (local.mic) micWatch(pub); if (local.cam) camWatch(pub);
   } catch (e) { try { pc.close(); } catch (x) { /* 닫힘 */ } if (S.pub === pub) { S.pub = null; throw e; } }   // 그 사이 새 연결로 바뀌었으면 조용히 끝낸다
 }
 const linked = pc => (pc.connectionState === 'connected' ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, 4000); pc.addEventListener('connectionstatechange', () => { if (['connected', 'failed', 'closed'].includes(pc.connectionState)) { clearTimeout(t); r(); } }); }));
@@ -322,7 +328,8 @@ function pubRedo() { const p = S.pub; if (p) { S.pub = null; try { p.pc.close();
 // 마이크 지킴이(2026-12-16 대표: 화면은 되는데 소리가 상대에게 안 감 — 서버 기록으로는 소리 줄이 한 번도 나가지 않았다).
 // 마이크를 켠 뒤 소리가 실제로 나가는지 세어 보고, 안 나가면 ① 연결을 새로 만들고 ② 마이크를 다시 잡는다
 let micFix = 0, micTok = 0;
-async function micSent(pub) { try { let n = 0, ok = false; (await pub.pc.getStats()).forEach(r => { if (r.type === 'outbound-rtp' && (r.kind === 'audio' || r.mediaType === 'audio')) { ok = true; n += r.packetsSent || 0; } }); return ok ? n : 0; } catch (e) { return -1; } }   // 소리 줄 기록이 아예 없으면 0(안 나감)으로 본다
+async function sentOf(pub, kind) { try { let n = 0, ok = false; (await pub.pc.getStats()).forEach(r => { if (r.type === 'outbound-rtp' && (r.kind === kind || r.mediaType === kind)) { ok = true; n += kind === 'video' && r.framesEncoded != null ? r.framesEncoded : (r.packetsSent || 0); } }); return ok ? n : 0; } catch (e) { return -1; } }
+const micSent = pub => sentOf(pub, 'audio');   // 소리 줄 기록이 아예 없으면 0(안 나감)으로 본다
 async function micWatch(pub) {
   const k = ++micTok, live = () => k === micTok && S.pub === pub && pub.ready && !!local.mic && !!room;
   await linked(pub.pc); if (!live()) return; const a = await micSent(pub); await new Promise(r => setTimeout(r, 2500)); if (!live()) return; const b = await micSent(pub);
@@ -333,10 +340,29 @@ async function micWatch(pub) {
     if (!room || room !== r0 || !local.mic) { if (ms) ms.getTracks().forEach(t => t.stop()); return; } if (!ms) { micOff(); note('마이크를 켤 수 없어요. 마이크 권한을 확인해 주세요'); return; } local.mic = ms; pubRedo(); return; }
   micFix = 3; note('마이크 소리가 전달되지 않고 있어요. 마이크를 껐다가 다시 켜 주세요');
 }
+// 영상 지킴이: 미리 만들어 둔 줄에 카메라를 실었는데 그림이 실제로 나가지 않으면 연결을 한 번 새로 만든다(옛 방식)
+let camFix = 0, camTok = 0;
+async function camWatch(pub) {
+  const k = ++camTok, live = () => k === camTok && S.pub === pub && pub.ready && !!local.cam && !!room;
+  await linked(pub.pc); if (!live()) return; const a = await sentOf(pub, 'video'); await new Promise(r => setTimeout(r, 2500)); if (!live()) return; const b = await sentOf(pub, 'video');
+  if (a < 0 || b < 0 || b > a) return; console.warn('[cam] cam silent', camFix); if (camFix === 0) { camFix = 1; pubRedo(); }
+}
+function warm() {   // 이웃이 있으면 켜기 전에 길을 만들어 둔다(실패해도 조용히 — 켤 때 다시 만든다)
+  if (mode !== 'sfu' || !room || !tx || peers.size < 1) return; const g = gen;
+  if (!S.pub) pubStart(g).catch(e => { console.warn('[cam] warm', e); if (S.pub && !S.pub.ready) { try { S.pub.pc.close(); } catch (x) { /* 닫힘 */ } S.pub = null; } if (g === gen && !S.pub && (local.cam || local.mic)) pubEnsure(); });
+  if (!S.sub) S.q = S.q.then(() => subMake(g)).catch(e => console.warn('[cam] warm sub', e));
+}
+async function subMake(g) {
+  if (S.sub || g !== gen) return;
+  const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), sub = { pc, sid: null, key: null };
+  pc.ontrack = e => { const Q = S.mid.get(String(e.transceiver.mid)); if (!Q) return; Q.ms = new MediaStream([...Q.ms.getTracks().filter(t => t.readyState === 'live' && t !== e.track), e.track]); Q.T.v.srcObject = Q.ms; Q.got = true; const go = () => Q.T.v.play().catch(() => {}); go(); e.track.onunmute = go; show(Q); };
+  pc.onconnectionstatechange = () => peers.forEach(show);
+  const n = await fn('new'); if (g !== gen || S.sub) { pc.close(); return; } sub.sid = n.sid; sub.key = n.key; S.sub = sub;
+}
 function pubEnsure() {
   if (mode !== 'sfu') return;
   if (S.pub) { const p = S.pub; if ((local.mic && !p.ha) || (local.cam && !p.hv)) { S.pub = null; try { p.pc.close(); } catch (e) { /* 닫힘 */ } }   // 처음 연결할 때 없던 줄(카메라 뒤에 켠 마이크 등)은 그 줄을 실어 연결을 새로 만든다
-    else { pubFeed(); if (local.mic && p.ready) micWatch(p); return; } }
+    else { pubFeed(); if (local.mic && p.ready) micWatch(p); if (local.cam && p.ready) camWatch(p); return; } }
   pubStart(gen).catch(e => { console.warn('[cam] pub', e); if (S.pub) { try { S.pub.pc.close(); } catch (x) { /* 닫힘 */ } S.pub = null; } note('영상을 보낼 수 없어요. 잠시 뒤 다시 켜 주세요'); });
 }
 async function reneg(r) {   // 서버가 새 offer 를 주면 답해 준다
@@ -362,12 +388,7 @@ function want(P) {
   const sid = P.sid, g = gen; names.forEach(n => { P.sub[n] = 1; }); P.dead = false; show(P);
   S.q = S.q.then(async () => {
     if (g !== gen || peers.get(P.id) !== P || P.sid !== sid) return;
-    if (!S.sub) {
-      const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), sub = { pc, sid: null, key: null };
-      pc.ontrack = e => { const Q = S.mid.get(String(e.transceiver.mid)); if (!Q) return; Q.ms = new MediaStream([...Q.ms.getTracks().filter(t => t.readyState === 'live' && t !== e.track), e.track]); Q.T.v.srcObject = Q.ms; Q.got = true; const go = () => Q.T.v.play().catch(() => {}); go(); e.track.onunmute = go; show(Q); };
-      pc.onconnectionstatechange = () => peers.forEach(show);
-      const n = await fn('new'); if (g !== gen) { pc.close(); return; } sub.sid = n.sid; sub.key = n.key; S.sub = sub;
-    }
+    if (!S.sub) { await subMake(g); if (g !== gen || !S.sub) return; }
     const sub = S.sub, r = await fn('sub', { sid: sub.sid, key: sub.key, tracks: names.map(n => ({ sid, name: n })) });
     if (g !== gen) return; S.last = (r.tracks || []).map(t => ({ n: t.trackName, mid: t.mid, e: t.errorCode, d: t.errorDescription }));
     const bad = [];
@@ -389,16 +410,16 @@ function unsub(P) {
 }
 function recvS(m) {
   const mine = S.pub && S.pub.ready ? S.pub.sid : null;
-  if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, sid: mine, cam: !!local.cam, mic: !!local.mic, nid: cb.nid || null, host: cb.host ? 1 : 0 }); peerS(m.id, m.name); }
+  if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, sid: mine, cam: !!local.cam, mic: !!local.mic, nid: cb.nid || null, host: cb.host ? 1 : 0 }); peerS(m.id, m.name); warm(); }
   else if (m.t === 'here' || m.t === 'pub' || m.t === 'st') {
     const P = m.t === 'st' ? peers.get(m.id) : peerS(m.id, m.name); if (!P) return;
     if (m.sid && P.sid !== m.sid) { if (P.sid) unsub(P); P.sid = m.sid; P.sub = { cam: 0, mic: 0 }; P.got = false; P.tries = 0; P.nf = 0; }   // 처음 알았거나, 이웃이 다시 연결했다
-    P.cam = !!m.cam; P.mic = !!m.mic; P.T.el.classList.toggle('mic', P.mic); if (P.dead && m.t === 'st') { P.dead = false; P.tries = 0; } want(P); show(P);
+    P.cam = !!m.cam; P.mic = !!m.mic; P.T.el.classList.toggle('mic', P.mic); if (P.dead && m.t === 'st') { P.dead = false; P.tries = 0; } want(P); show(P); warm();
   }
   else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); keep(cn, ct); if (cb.chat) cb.chat(cn, ct); }
   else if (m.t === 'bye') drop(m.id);
 }
-function sfuStop() { gen++; for (const k of ['pub', 'sub']) { if (S[k]) { try { S[k].pc.close(); } catch (e) { /* 닫힘 */ } S[k] = null; } } S.mid.clear(); S.q = Promise.resolve(); }
+function sfuStop() { gen++; camFix = 0; for (const k of ['pub', 'sub']) { if (S[k]) { try { S[k].pc.close(); } catch (e) { /* 닫힘 */ } S[k] = null; } } S.mid.clear(); S.q = Promise.resolve(); }
 
 async function recv(m) {
   if (!room || !m || m.id === uid || (m.to && m.to !== uid)) return;

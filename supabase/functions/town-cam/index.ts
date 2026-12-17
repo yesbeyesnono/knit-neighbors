@@ -68,20 +68,32 @@ Deno.serve(async (req: Request) => {
       return json({ iceServers: list });
     }
 
-    if (body.op === "new") {
+    const fresh = async () => {      // 새 세션(정지·탈퇴 회원은 못 만든다)
       const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       const { data: prof } = await admin.from("profiles").select("suspended_at, deleted_at").eq("id", uid).maybeSingle();
-      if (!prof || prof.suspended_at || prof.deleted_at) return json({ error: "forbidden" }, 403);
+      if (!prof || prof.suspended_at || prof.deleted_at) return { res: json({ error: "forbidden" }, 403) };
       const r = await cf("POST", "/sessions/new");
       const sid = String(r.j?.sessionId ?? "");
-      if (!r.ok || !SID.test(sid)) return json({ error: "cf_new", status: r.status }, 502);
-      return json({ sid, key: await sign(appToken, `${sid}.${uid}`) });
+      if (!r.ok || !SID.test(sid)) return { res: json({ error: "cf_new", status: r.status }, 502) };
+      return { sid, key: await sign(appToken, `${sid}.${uid}`) };
+    };
+    if (body.op === "new") {
+      const n = await fresh();
+      return n.res ?? json({ sid: n.sid, key: n.key });
+    }
+
+    // 세션 번호 없이 온 'pub' 은 세션 만들기와 올리기를 한 번에(2026-12-17 — 켜고 보이기까지의 왕복을 줄임). 답에 sid·key 를 함께 준다
+    let made: { sid: string; key: string } | null = null;
+    if (body.op === "pub" && (body.sid === undefined || body.sid === null)) {
+      const n = await fresh();
+      if (n.res) return n.res;
+      made = { sid: n.sid!, key: n.key! };
     }
 
     // 여기부터는 내가 만든 세션만
-    const sid = String(body.sid ?? "");
+    const sid = made ? made.sid : String(body.sid ?? "");
     if (!SID.test(sid)) return json({ error: "bad_sid" }, 400);
-    if (String(body.key ?? "") !== await sign(appToken, `${sid}.${uid}`)) return json({ error: "forbidden" }, 403);
+    if (!made && String(body.key ?? "") !== await sign(appToken, `${sid}.${uid}`)) return json({ error: "forbidden" }, 403);
 
     if (body.op === "pub") {          // 내 카메라·마이크 올리기: 내 offer + 올릴 줄(mid)
       const offer = sdpOf(body.sdp, "offer");
@@ -94,7 +106,7 @@ Deno.serve(async (req: Request) => {
         list.push({ location: "local", mid, trackName: name });
       }
       const r = await cf("POST", `/sessions/${sid}/tracks/new`, { sessionDescription: offer, tracks: list });
-      return json(r.j ?? { error: "cf" }, r.ok ? 200 : 502);
+      return json(made && r.ok && r.j ? { ...r.j, sid: made.sid, key: made.key } : (r.j ?? { error: "cf" }), r.ok ? 200 : 502);
     }
     if (body.op === "sub") {          // 이웃의 영상 받기: 이웃 세션 번호 + 줄 이름
       const tracks = Array.isArray(body.tracks) ? body.tracks.slice(0, MAX_TRACKS) : [];
