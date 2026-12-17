@@ -718,17 +718,23 @@ $('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !==
 
 // ---------- 매 프레임
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(); let T = 0, night = 0;
-// 카메라가 가구·벽·지붕 속으로 들어가지 않게(2026-12-16 대표 — 집 벽난로 쪽에서 가구가 화면을 가림, '다른 곳도 찾아 고칠 것'): 내 머리에서 카메라 쪽으로 선을 쏴서 큰 물체에 닿으면 그 앞까지만 물러난다.
-// 가리는 물체 목록은 2초마다 다시 만든다(보이는 것만 · 두 변이 0.6 넘는 덩어리만 — 기둥·전구·이름표·사람은 뺌 · 반투명 뺌)
-const Occ = { list: [], t: -9, area: '', ray: new THREE.Raycaster(), dir: new THREE.Vector3(), bb: new THREE.Vector3(), sc: new THREE.Vector3(), n: 0,
-  build() { const L = this.list = [], skip = new Set([player.group, sky, stars]); for (const n of people) if (n.av && n.av.group) skip.add(n.av.group);
-    const walk = o => { if (!o.visible || skip.has(o) || (o.userData && o.userData.avatar)) return; if (o.isMesh && o.geometry) { const m = o.material; if (!(m && (m.transparent || m.depthWrite === false || m.visible === false))) { const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(this.bb); o.getWorldScale(this.sc); const d = [this.bb.x * this.sc.x, this.bb.y * this.sc.y, this.bb.z * this.sc.z].sort((a, b) => b - a); if (d[1] >= 0.6 && d[0] < 200) L.push(o); } } for (const c of o.children) walk(c); };
-    walk(S.area !== 'city' && W.interiors[S.area] ? W.interiors[S.area].g : scene); },
-  // 바닥 자리(부딪힘 원·상자) 위로도 카메라가 올라가지 않게 — 탁자처럼 낮아서 선에 안 걸리는 물체 위에 카메라가 떠서 소품이 화면을 가렸다. 내가 서 있는 자리의 것은 뺀다
-  foot(px, pz, hx, hz, far) { const A = S.area, ins = (x, z, m) => { for (const c of W.colliders) { if (c.r < 0.9 || (c.area || 'city') !== A || (c.reg && c.reg !== S.region) || (c.noX && S.xmas)) continue; const dx = x - c.x, dz = z - c.z, r = c.r + m; if (dx * dx + dz * dz < r * r) return c; }
-      for (const b of W.boxes) { if ((b.area || 'city') !== A || (b.reg && b.reg !== S.region) || (b.noX && S.xmas)) continue; const dx = x - b.x, dz = z - b.z, cs = Math.cos(b.rot), sn = Math.sin(b.rot); if (Math.abs(dx * cs - dz * sn) < b.hw + m && Math.abs(dx * sn + dz * cs) < b.hd + m) return b; } return null; };
-    const own = ins(px, pz, 0.35); for (let t = 0.5; t <= far; t += 0.2) { const h = ins(px + hx * t, pz + hz * t, 0.15); if (h && h !== own) return t; } return 1e9; },
-  dist(from, ux, uy, uz, far) { if (T - this.t > 2 || this.area !== S.area) { this.t = T; this.area = S.area; this.build(); } this.dir.set(ux, uy, uz).normalize(); this.ray.set(from, this.dir); this.ray.near = 0.05; this.ray.far = far + 0.4; const h = this.ray.intersectObjects(this.list, false); return h.length ? h[0].distance : 1e9; } };
+// 카메라 거리는 바꾸지 않는다(2026-12-17 대표 — 가리는 물체 앞까지 당기던 것이 길·천막·소파에서 저절로 확대·축소됨). 대신 집·실내에서 나와 카메라 사이를 가린 가구·벽만 그 순간 감춘다.
+// 내 머리에서 카메라 쪽으로 선 다섯 줄을 쏴서 걸린 덩어리를 감추고, 0.35초 동안 다시 걸리지 않으면 되돌린다. 마을 길·천막은 예전 그대로(아무것도 하지 않음)
+const Occ = { list: [], t: -9, area: '', ray: new THREE.Raycaster(), dir: new THREE.Vector3(), o: new THREE.Vector3(), bb: new THREE.Vector3(), sc: new THREE.Vector3(), n: 0, hid: new Map(), all: [], bx: new THREE.Box3(),
+  build() { const L = this.list = [], A = this.all = [], I = W.interiors[S.area]; if (!I || !I.g) return;
+    const walk = o => { if ((!o.visible && !this.hid.has(o)) || (o.userData && o.userData.avatar)) return; if (o.isMesh && o.geometry) { A.push({ m: o, c: this.bx.setFromObject(o).getCenter(new THREE.Vector3()) }); const m = o.material; if (!(m && (m.transparent || m.depthWrite === false || m.visible === false))) { const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(this.bb); o.getWorldScale(this.sc); const d = [this.bb.x * this.sc.x, this.bb.y * this.sc.y, this.bb.z * this.sc.z].sort((a, b) => b - a); if (d[1] >= 0.25 && d[0] < 200) L.push(o); } } for (const c of o.children) walk(c); };
+    walk(I.g); },
+  clear() { if (!this.hid.size) return; for (const m of this.hid.keys()) m.visible = true; this.hid.clear(); },
+  see(from, ux, uy, uz, far, yaw) {
+    if (this.area !== S.area) { this.clear(); this.area = S.area; this.t = -9; } if (T - this.t > 3) { this.t = T; this.build(); }
+    const rx = Math.cos(yaw), rz = -Math.sin(yaw); this.dir.set(ux, uy, uz).normalize(); this.ray.near = 0.6; this.ray.far = Math.max(0.7, far - 0.15);
+    for (const [a, b] of [[0, 0], [0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.5]]) { this.o.set(from.x + rx * a, from.y + b, from.z + rz * a); this.ray.set(this.o, this.dir);
+      for (const h of this.ray.intersectObjects(this.list, false)) { const m = h.object; if (!this.hid.has(m)) m.visible = false; this.hid.set(m, T); } }
+    // 카메라가 벽·천장 밖으로 나가면 그 벽면에 붙은 것(벽 조각·창·액자·커튼)을 통째로 감춘다 — 벽이 여러 조각이라 선에 걸린 조각만 감추면 나머지가 화면을 가렸다
+    const I = W.interiors[S.area]; if (I) { const kx = from.x + ux * far, ky = from.y + uy * far, kz = from.z + uz * far, x0 = I.cx - I.w / 2, x1 = I.cx + I.w / 2, z0 = -I.d / 2, z1 = I.d / 2, top = I.ceil || 4, e = 0.45;
+      const L = kx < x0 + 0.2, R = kx > x1 - 0.2, B = kz < z0 + 0.2, F = kz > z1 - 0.2, U = ky > top - 0.2;
+      if (L || R || B || F || U) for (const a of this.all) { const c = a.c; if ((L && c.x < x0 + e) || (R && c.x > x1 - e) || (B && c.z < z0 + e) || (F && c.z > z1 - e) || (U && c.y > top - e)) { if (!this.hid.has(a.m)) a.m.visible = false; this.hid.set(a.m, T); } } }
+    for (const [m, t] of this.hid) if (T - t > 0.35) { m.visible = true; this.hid.delete(m); } } };
 const angLerp = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 function stepCard(n, dt) {   // 가까이 가면 입은 작품의 사진이 머리 위에 뜬다(여러 개면 번갈아) — 거리에서만(2026-12-10 대표: 건물 안에서는 산만함)
   if (!n.mq) return;   /* 꾸민 이웃 머리 위에는 아무것도 띄우지 않는다([이정표 #1-50]) */ const its = Object.values(n.av.outfit).filter(Boolean); if (!its.length) return;
@@ -840,10 +846,8 @@ function frame() {
   if (S.closet && !$('sheetWrap').className) { S.closet = null; cam.td = D0(); cam.tp = 0.34; if (cam.y0 != null) { cam.ty = cam.y0; cam.y0 = null; } }   // 옷장 창이 닫혔는데 옷장용 카메라가 남지 않게
   const wide = innerWidth >= 900, ox = S.closet && wide ? 1.15 : 0, oy = S.closet && !wide ? -1.55 : 0; cam.ox = (cam.ox || 0) + (ox - (cam.ox || 0)) * k; cam.oy = (cam.oy || 0) + (oy - (cam.oy || 0)) * k;
   v3.set(p.x + Math.cos(cam.yaw) * cam.ox, p.y + 1.15 + cam.oy, p.z - Math.sin(cam.yaw) * cam.ox); if (cam.sb && cam.sv) v3.lerp(cam.sv, cam.sb * cam.sb * (3 - 2 * cam.sb)); const ux = Math.sin(cam.yaw) * Math.cos(pc), uy = Math.sin(pc), uz = Math.cos(cam.yaw) * Math.cos(pc); let cd = cam.dist;
-  if (S.area === 'home') { const I = W.interiors.home, m = 0.3, lim = (v, u, lo, hi) => u > 1e-4 ? (hi - v) / u : u < -1e-4 ? (lo - v) / u : 1e9; cd = Math.max(0.35, Math.min(cd, lim(v3.x, ux, I.cx - I.w / 2 + m, I.cx + I.w / 2 - m), lim(v3.z, uz, -I.d / 2 + m, I.d / 2 - m), lim(v3.y, uy, 0.2, (I.ceil || 4) - m))); }   // [이정표 #1-41]
-  if (!S.closet && !cam.show && !(cam.sb > 0.02) && !(S.intro > 0)) { if ((Occ.n = (Occ.n + 1) % 2) === 0 || Occ.hit == null) { const hl = Math.hypot(ux, uz) || 1e-6; Occ.hit = Math.min(Occ.dist(v3, ux, uy, uz, cd), hl > 0.3 ? Occ.foot(v3.x, v3.z, ux / hl, uz / hl, cd * hl) / hl + 0.1 : 1e9); } const tg = Math.min(40, Math.max(0.35, Occ.hit - 0.3)); cam.oc = cam.oc == null || tg < cam.oc ? tg : cam.oc + (Math.min(tg, 40) - cam.oc) * Math.min(1, dt * 4); cd = Math.min(cd, S.seat ? Math.max(cam.oc, 2.4) : cam.oc); /* 앉았을 때는 탁자·기둥에 걸려도 2.4 보다 가까이 당기지 않는다 */ } else cam.oc = null;
-  { const hid = cd < 1.6 && !S.closet && !S.seat; if (hid !== !!S.meHid) {   // 앉아 있을 때는 감추지 않는다(2026-12-16 대표 — 탁자에서 화면을 돌리면 내 캐릭터가 사라졌음)
-    S.meHid = hid; player.group.visible = !hid; } }
+  if (S.area !== 'city' && !S.closet && !cam.show && !(cam.sb > 0.02) && !(S.intro > 0)) { if ((Occ.n = (Occ.n + 1) % 2) === 0) Occ.see(v3, ux, uy, uz, cd, cam.yaw); } else Occ.clear();
+  if (S.meHid) { S.meHid = false; player.group.visible = true; }
   camera.position.set(v3.x + ux * cd, v3.y + uy * cd, v3.z + uz * cd); if (camera.position.y < p.y + 0.45) camera.position.y = p.y + 0.45;   /* 가까이 당겨도 바닥을 뚫지 않게 */ camera.lookAt(v3.x, v3.y + uy * cd + Math.cos(pc) * cd * Math.tan(lookA), v3.z);
   fadeStep(dt, inn);
   sky.position.copy(camera.position); stars.position.copy(camera.position);

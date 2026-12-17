@@ -569,7 +569,7 @@ ${w ? '' : `<div class="xhint">${HINT.map((h, i) => `<button data-a="x" data-v="
     },
     peerStep(P, dt, T) {
       if (P.xacc && P.xacc.head.parent !== P.av.head) buildAcc(P.av, P.xwear || [], P.xacc);   // 머리 모양을 바꾸면 몸이 새로 만들어져 다시 붙임
-      const g = P.xpet; if (!g || !P.xpetM) return; const q = P.av.group.position, f = P.av.group.rotation.y, pb = P.seat ? 0.5 : 0.9, ps = P.seat ? 0.85 : 0.5, tx = q.x - Math.sin(f) * pb + Math.cos(f) * ps, tz = q.z - Math.cos(f) * pb - Math.sin(f) * ps, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
+      const g = P.xpet; if (!g || !P.xpetM) return; const q = P.av.group.position, f = P.av.group.rotation.y, sofa = P.seat && P.seat.kind === 'sofa', pb = P.seat ? (sofa ? -0.85 : 0.5) : 0.9, ps = P.seat ? (sofa ? 0.45 : 0.85) : 0.5 /* 소파는 발 앞 바닥(내 강아지와 같은 규칙 — 2026-12-17 대표: 남이 보면 소파에 묻혀 있었음) */, tx = q.x - Math.sin(f) * pb + Math.cos(f) * ps, tz = q.z - Math.cos(f) * pb - Math.sin(f) * ps, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
       if (d > 6) g.position.set(tx, q.y, tz); else if (d > 0.15) { const k = Math.min(1, dt * 3.2); g.position.x += dx * k; g.position.z += dz * k; g.rotation.y = Math.atan2(dx, dz); } else { let da = f - g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y += da * Math.min(1, dt * 3); }
       g.position.y = (P.seat ? 0 : q.y) + (d > 0.2 ? Math.abs(Math.sin(T * 15)) * 0.05 : 0); FX.rudolphStep(P.xpetM, T, dt, d > 0.2, !!P.seat);
     },

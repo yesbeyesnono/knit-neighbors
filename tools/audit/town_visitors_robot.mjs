@@ -25,7 +25,7 @@ await run('S2', async () => { const p = await open(); const ids = ['bMore', 'bMa
   for (let i = 0; i < 6; i++) { await p.evaluate(() => { __sk(); const e = [...document.querySelectorAll('[data-a="close"],.x')].find(b => b.offsetParent); if (e) e.click(); const s = document.getElementById('bSay'); const inp = document.activeElement; if (inp && inp.blur) inp.blur(); }); await p.waitForTimeout(250); }
   await p.waitForTimeout(1500);
   const s = await p.evaluate(() => { const t = __town, vis = [...document.querySelectorAll('#sheetWrap.on, #sheetWrap[class]:not([class=""])')].length; return { sheet: document.getElementById('sheetWrap').className, closet: t.S.closet, td: t.cam.td, tp: t.cam.tp, inv: __inv('S2'), say: [...document.querySelectorAll('input,textarea')].filter(e => e.offsetParent).map(e => e.id || e.className) }; });
-  ok('S2 창이 남지 않음', !s.sheet, 'sheetWrap=' + JSON.stringify(s.sheet)); ok('S2 옷장 닫은 뒤 카메라가 돌아옴', !s.closet && Math.abs(s.td - 6.5) < 0.01 && Math.abs(s.tp - 0.34) < 0.01, `closet=${s.closet} td=${s.td} tp=${s.tp}`); ok('S2 값 이상 없음', !s.inv.length, s.inv.join(',')); console.log('   보이는 입력 칸:', JSON.stringify(s.say));
+  ok('S2 창이 남지 않음', !s.sheet, 'sheetWrap=' + JSON.stringify(s.sheet)); ok('S2 옷장 닫은 뒤 카메라가 돌아옴', !s.closet && Math.abs(s.td - 8) < 0.01 && Math.abs(s.tp - 0.34) < 0.01, `closet=${s.closet} td=${s.td} tp=${s.tp}`); ok('S2 값 이상 없음', !s.inv.length, s.inv.join(',')); console.log('   보이는 입력 칸:', JSON.stringify(s.say));
   await p.close(); });
 
 await run('S3', async () => { const p = await open();
@@ -61,7 +61,7 @@ await run('S7', async () => { const p = await open();
   await p.evaluate(() => { __town.standUp(); __town.openCloset(); }); await p.waitForTimeout(900); await p.evaluate(() => { const e = document.querySelector('#sheet [data-a="close"]'); if (e) e.click(); }); await p.waitForTimeout(600);
   await p.evaluate(() => { const e = document.getElementById('bDecor'); if (e && e.offsetParent) e.click(); }); await p.waitForTimeout(700); await p.evaluate(() => { const e = [...document.querySelectorAll('[data-a="close"],.x')].find(b => b.offsetParent); if (e) e.click(); }); await p.waitForTimeout(500);
   await p.evaluate(() => __town.travel('plaza')); await p.waitForTimeout(2500);
-  const s = await p.evaluate(() => { const t = __town; return { area: t.S.area, td: t.cam.td, tp: t.cam.tp, hid: !!t.S.meHid, vis: t.player.group.visible, sheet: document.getElementById('sheetWrap').className, inv: __inv('S7') }; }); ok('S7 거리로 나온 뒤 카메라·내 모습이 정상', s.area === 'city' && Math.abs(s.td - 6.5) < 0.01 && s.vis && !s.sheet, JSON.stringify(s));
+  const s = await p.evaluate(() => { const t = __town; return { area: t.S.area, td: t.cam.td, tp: t.cam.tp, hid: !!t.S.meHid, vis: t.player.group.visible, sheet: document.getElementById('sheetWrap').className, inv: __inv('S7') }; }); ok('S7 거리로 나온 뒤 카메라·내 모습이 정상', s.area === 'city' && Math.abs(s.td - 8) < 0.01 && s.vis && !s.sheet, JSON.stringify(s));
   await p.close(); });
 
 await run('S9', async () => { const p = await open(); const q = await ctx.newPage(); await q.goto(`http://localhost:${PORT}/vendor/`);
@@ -86,7 +86,7 @@ await run('S10', async () => { const p = await open();
   await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('pagehide')); window.dispatchEvent(new Event('pageshow')); window.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(600);
   await p.evaluate(() => { const e = [...document.querySelectorAll('[data-a="close"],.x')].find(b => b.offsetParent); if (e) e.click(); __town.standUp(); __town.travel('plaza'); }); await p.waitForTimeout(3500);
   const s = await p.evaluate(() => { const t = __town; return { area: t.S.area, seat: !!t.S.seat, closet: t.S.closet, td: t.cam.td, vis: t.player.group.visible, fade: getComputedStyle(document.getElementById('fade') || document.body).opacity, cam: (document.getElementById('camBox') || { className: '' }).className, sheet: document.getElementById('sheetWrap').className, inv: __inv('S10') }; });
-  ok('S10 빠르게 오가도 처음 상태로 돌아옴', s.area === 'city' && !s.seat && !s.closet && s.vis && !s.sheet && !/\bon\b/.test(s.cam) && Math.abs(s.td - 6.5) < 0.01, JSON.stringify(s));
+  ok('S10 빠르게 오가도 처음 상태로 돌아옴', s.area === 'city' && !s.seat && !s.closet && s.vis && !s.sheet && !/\bon\b/.test(s.cam) && Math.abs(s.td - 8) < 0.01, JSON.stringify(s));
   const mv = await p.evaluate(async () => { const z0 = __town.player.group.position.z; return z0; }); await p.keyboard.down('w'); await p.waitForTimeout(2000); await p.keyboard.up('w'); const z1 = await p.evaluate(() => __town.player.group.position.z); ok('S10 그 뒤에도 걸어짐(화면이 멈추지 않음)', Math.abs(z1 - mv) > 0.2, `${mv.toFixed(2)} → ${z1.toFixed(2)}`);
   await p.close(); });
 
