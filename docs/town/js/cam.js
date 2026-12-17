@@ -35,6 +35,7 @@ const CSS = `#camBox{--st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(s
 #camPill{position:absolute;left:12px;top:calc(var(--st) + 4px);z-index:4;max-width:calc(100% - 130px);display:flex;align-items:center;gap:7px;background:#3E6B48;color:#fff;border-radius:99px;padding:7px 14px 7px 12px;font:700 13px "Noto Sans KR";pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #camPill:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.9}#camPill span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #camPill.warn{background:#F6E7A6;color:#4a3d06}
+#camDbg{position:absolute;left:8px;right:8px;top:calc(var(--st) + 44px);z-index:9;max-height:60%;overflow:auto;margin:0;background:rgba(0,0,0,.82);color:#DDE8D6;border-radius:12px;padding:10px;font:11px/1.45 monospace;white-space:pre-wrap;word-break:break-all}
 #camBox.start #camPill,#camBox.start #camBar,#camBox.start #camCol,#camBox.start #camPeek{display:none!important}
 #camStart{position:absolute;inset:0;z-index:5;background:#2b4034;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 28px;text-align:center}#camStart[hidden]{display:none}
 #camStart h3{margin:0;font-size:18px}#camStart p{margin:0;font-size:13px;line-height:1.6;color:#DDE8D6}
@@ -64,7 +65,7 @@ const CSS = `#camBox{--st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(s
 #camDots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;z-index:2;pointer-events:none}#camDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}#camDots i.on{background:#fff}#camBox.focus #camDots{display:none}
 .ct{position:relative;overflow:hidden;min-width:0;min-height:0;width:100%;height:100%;background:linear-gradient(#3d5947,#2b4034)}
 .ct.me{outline:3px solid #F6E7A6;outline-offset:-3px}
-.ct video{width:100%;height:100%;object-fit:cover;display:block;background:#22362A}.ct.off video{visibility:hidden}
+.ct video{width:100%;height:100%;object-fit:cover;display:block;background:#22362A}.ct.off video{visibility:hidden}.ct.fit video{object-fit:contain}.ct.wait i{display:grid}
 .ct img.av{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:none;pointer-events:none}.ct.off.pic img.av{display:block}
 .ct.off.pic i{inset:36px auto auto 8px;display:block;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 8px;font-size:10.5px;line-height:1.5;color:#fff}.ct.pic i br{display:none}#camRow .ct.pic i{display:none}
 .ct i{position:absolute;inset:0;display:none;place-items:center;color:#DDE8D6;font:600 12px "Noto Sans KR";font-style:normal;text-align:center;line-height:1.5}.ct.off i{display:grid}
@@ -122,7 +123,7 @@ function ui() {
   document.body.appendChild(box);
   for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'wheel', 'keydown', 'keyup']) box.addEventListener(ev, e => e.stopPropagation());
   const q = id => box.querySelector(id);
-  pages = q('#camPages'); big = q('#camBig'); row = q('#camRow'); hint = q('#camHint'); dots = q('#camDots'); sayBox = q('#camSay'); startBox = q('#camStart'); whoBox = q('#camWho'); pill = q('#camPill'); rowN = q('#camRowN'); peekB = q('#camPeek'); bTalk = q('#camTalkB'); typeBox = q('#camType'); typeIn = q('#camIn');
+  pages = q('#camPages'); big = q('#camBig'); row = q('#camRow'); hint = q('#camHint'); dots = q('#camDots'); sayBox = q('#camSay'); startBox = q('#camStart'); whoBox = q('#camWho'); pill = q('#camPill'); { let dt = 0; const off = () => clearTimeout(dt); pill.addEventListener('pointerdown', () => { off(); dt = setTimeout(dbgShow, 1200); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => pill.addEventListener(k, off)); pill.addEventListener('contextmenu', e => e.preventDefault()); } rowN = q('#camRowN'); peekB = q('#camPeek'); bTalk = q('#camTalkB'); typeBox = q('#camType'); typeIn = q('#camIn');
   bCam = q('#camOn'); bFlip = q('#camFlip'); bMic = q('#camMic'); bChat = q('#camChat');
   const sheet = q('#camSheet'), shut = () => sheet.classList.remove('on');
   bCam.onclick = () => { barShow(true); if (local.cam) camOff(); else camOn(); }; bMic.onclick = () => { barShow(true); if (local.mic) micOff(); else micOn(); };
@@ -153,8 +154,12 @@ function tile(nm, mine, id) {
     if (el.parentNode === row) { pick(id); return; }   // 작은 창 → 그 사람이 큰 칸으로
     if (peers.size >= 1 && !focusNow && box.classList.contains('bar')) { pick(id); return; }   // 고르게 보기: 버튼이 보일 때 칸을 누르면 그 사람 크게
     barShow(!box.classList.contains('bar')); };   /* 글을 쓰다가 화면을 누르면 자판만 내린다(칸을 키우지 않는다) */
-  return { el, v };
+  const T = { el, v }; v.addEventListener('resize', () => fitV(T)); v.addEventListener('loadedmetadata', () => fitV(T));
+  return T;
 }
+// 가로로 찍힌 영상을 세로 칸에(또는 세로 영상을 가로 칸에) 꽉 채우면 가운데만 크게 잘려 보인다 — 그럴 때는 통째로 보여 준다(2026-12-17 대표: 옆으로 세우면 확대돼 보임)
+function fitV(T) { const vw = T.v.videoWidth, vh = T.v.videoHeight, r = T.el.getBoundingClientRect(); if (!vw || !vh || !r.width || !r.height) return; T.el.classList.toggle('fit', (vw > vh * 1.2 && r.height > r.width * 1.2) || (vh > vw * 1.2 && r.width > r.height * 1.2)); }
+const fitAll = () => requestAnimationFrame(() => { if (!room || !myT) return; fitV(myT); for (const P of peers.values()) fitV(P.T); });
 let typedAt = 0;
 function barShow(on) { if (!box) return; clearTimeout(barT); box.classList.toggle('bar', !!on); if (on) barT = setTimeout(() => { if (box) box.classList.remove('bar'); }, 4000); }   // 버튼 줄은 4초 뒤 스스로 숨는다(꺼 둔 마이크·카메라 버튼만 남는다)
 function talkSet(on) { if (!box) return; box.classList.toggle('talk', !!on); if (on) { barShow(false); bTalk.classList.remove('new'); clearTimeout(peekT); peekB.style.display = 'none'; sayBox.scrollTop = sayBox.scrollHeight; newB.style.display = 'none'; } else if (document.activeElement === typeIn) typeIn.blur(); look(); }
@@ -193,7 +198,7 @@ function layout() {
   box.querySelectorAll('video').forEach(v => { if (v.srcObject) v.play().catch(() => {}); });   // 자리를 옮기면 멈추는 기기가 있다
   subSet();
   pics(); look();
-  who();
+  who(); fitAll();
 }
 // 함께 뜨는 자리(마을): 혼자면 바로 들어가지 않고 이 목록에서 기다린다. 같은 자리에 앉은 사람과 내 뜨친인지는 서버가 알려 준다(town_seat, schema 221 — 2026-12-14 대표 [이정표 #1-7])
 let srv = null, seatT = 0, aloneT = 0, had = false, quickT = 0;
@@ -237,8 +242,18 @@ const sendSt = () => tx && tx.send({ t: 'st', id: uid, cam: !!local.cam, mic: !!
 
 function show(P) {
   const s = P.pc ? P.pc.connectionState : P.dead ? 'failed' : (!P.sid || !P.cam) ? 'idle' : (S.sub && P.got && P.sub.cam === 2 ? S.sub.pc.connectionState : 'connecting'), ok = s === 'connected';
-  P.T.el.querySelector('i').innerHTML = (ok || s === 'idle') ? '카메라 <br>꺼짐' : (s === 'failed' || P.dead) ? '연결이<br>안 돼요' : '연결 중…';
+  const nf = ok && P.cam && !P.pc && !(P.T.v.videoWidth > 0);   // 이어졌는데 그림이 아직 안 옴(2026-12-17 대표: 이웃 칸이 빈 채로 있음)
+  if (ok && P.cam && !nf) P.nf = 0;
+  P.T.el.querySelector('i').innerHTML = nf ? ((P.nf || 0) >= 3 ? '영상이<br>안 와요' : '연결 중…') : (ok || s === 'idle') ? '카메라 <br>꺼짐' : (s === 'failed' || P.dead) ? '연결이<br>안 돼요' : '연결 중…';
+  P.T.el.classList.toggle('wait', nf); if (nf) noFrame(P);
   P.T.el.classList.toggle('off', !(ok && P.cam)); if (ok && P.cam) P.T.v.play().catch(() => {}); else pics();
+}
+function noFrame(P) {
+  if (P.wt || (P.nf || 0) >= 3) return;
+  P.wt = setTimeout(() => { P.wt = 0; if (peers.get(P.id) !== P || !room) return;
+    if (!P.cam || P.sub.cam !== 2 || P.T.v.videoWidth > 0) { show(P); return; }
+    P.nf = (P.nf || 0) + 1; console.warn('[cam] no frame', P.nf);
+    if (P.nf < 3) { unsubCam(P); setTimeout(() => { if (peers.get(P.id) === P && room) want(P); }, 1200); } else show(P); }, 6000);
 }
 function retry(P) {   // 연결이 끊기면 건 쪽이 길을 다시 찾는다(두 번까지)
   if (!P.offerer || P.tries >= 2 || !tx) { P.dead = true; show(P); return; }
@@ -278,6 +293,7 @@ const gathered = pc => (pc.iceGatheringState === 'complete' ? Promise.resolve() 
 function peerS(id, nm) {
   let P = peers.get(id); if (P) return P;
   P = { id, T: tile(nm || '이웃', false, id), ms: new MediaStream(), cam: false, mic: false, sid: null, mids: [], sub: { cam: 0, mic: 0 }, tries: 0, dead: false, got: false };
+  P.T.v.addEventListener('resize', () => show(P)); P.T.v.addEventListener('loadeddata', () => show(P));
   peers.set(id, P); show(P); count(); return P;
 }
 function pubFeed() { const p = S.pub; if (!p) return; p.vs.replaceTrack(local.cam ? local.cam.getVideoTracks()[0] : null).catch(() => {}); p.as.replaceTrack(local.mic ? local.mic.getAudioTracks()[0] : null).catch(() => {}); }
@@ -376,7 +392,7 @@ function recvS(m) {
   if (m.t === 'hello') { tx.send({ t: 'here', id: uid, to: m.id, name, sid: mine, cam: !!local.cam, mic: !!local.mic, nid: cb.nid || null, host: cb.host ? 1 : 0 }); peerS(m.id, m.name); }
   else if (m.t === 'here' || m.t === 'pub' || m.t === 'st') {
     const P = m.t === 'st' ? peers.get(m.id) : peerS(m.id, m.name); if (!P) return;
-    if (m.sid && P.sid !== m.sid) { if (P.sid) unsub(P); P.sid = m.sid; P.sub = { cam: 0, mic: 0 }; P.got = false; P.tries = 0; }   // 처음 알았거나, 이웃이 다시 연결했다
+    if (m.sid && P.sid !== m.sid) { if (P.sid) unsub(P); P.sid = m.sid; P.sub = { cam: 0, mic: 0 }; P.got = false; P.tries = 0; P.nf = 0; }   // 처음 알았거나, 이웃이 다시 연결했다
     P.cam = !!m.cam; P.mic = !!m.mic; P.T.el.classList.toggle('mic', P.mic); if (P.dead && m.t === 'st') { P.dead = false; P.tries = 0; } want(P); show(P);
   }
   else if (m.t === 'chat') { const cn = String(m.name || '이웃').slice(0, 20), ct = String(m.text || '').slice(0, 80); say(cn, ct); keep(cn, ct); if (cb.chat) cb.chat(cn, ct); }
@@ -434,6 +450,13 @@ function micOff() { if (!local.mic) return; local.mic.getTracks().forEach(t => t
 function subSet() { if (!pill) return; const n = peers.size + 1, tt = String(cb.title || '함께 뜨기').slice(0, 20);   // 위 알약: 함뜨는 남은 시간, 마을 자리는 사람 수
   pill.firstChild.textContent = flashTx || (cb.date ? (n > 1 ? '온라인 함뜨' + (leftTx ? ' · ' + leftTx : cb.group ? ' · ' + n + '명' : '') : '뜨친을 기다리고 있어요') : n > 1 ? tt + ' · ' + n + '명' : tt + ' · 아직 혼자예요');
   pill.classList.toggle('warn', !!flashTx || (leftMin != null && leftMin <= 5)); }
+function dbgShow() {
+  if (!box) return; let el = box.querySelector('#camDbg'); if (el) { el.remove(); return; }
+  const d = Cam.debug(), mv = myT && myT.v, tr = local.cam && local.cam.getVideoTracks()[0]; let set = null; try { set = tr && tr.getSettings(); } catch (e) { set = null; }
+  d.me = { v: mv ? mv.videoWidth + 'x' + mv.videoHeight : '', set: set && { w: set.width, h: set.height, f: set.facingMode, z: set.zoom }, win: innerWidth + 'x' + innerHeight, o: (screen.orientation && screen.orientation.type) || String(window.orientation) };
+  d.uid = String(d.uid || '').slice(0, 4); d.peers = d.peers.map(x => Object.assign(x, { id: String(x.id).slice(0, 4) }));
+  el = document.createElement('pre'); el.id = 'camDbg'; el.textContent = new Date().toISOString().slice(11, 19) + ' ' + JSON.stringify(d, null, 1); el.onclick = e => { e.stopPropagation(); el.remove(); }; box.appendChild(el);
+}
 export const Cam = {
   get room() { return room; }, get uid() { return uid; },
   join(id, nm, callbacks = {}) {
