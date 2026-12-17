@@ -379,6 +379,24 @@ function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
     list.length ? `<div class="sjl">${rows}</div><button class="btn p big sjb" data-a="seatGo">함께 뜨기</button><p class="note sjh">카메라와 마이크는 꺼진 채로 시작해요</p>`
       : `<div class="sjn">먼저 앉아 계시면 이웃이 찾아와 함께 뜰 수 있어요.</div><button class="btn p big sjb" data-a="seatGo">앉아서 뜨기</button>`);
 }
+// 마을 안에 있을 때 온 탁자 초대(2026-12-17 대표 — 시안 town_invite_recv_v1): 걷는 중이면 위에 노란 줄 15초, 함께 뜨는 중이면 작은 한 줄 8초 → [보기] → 한 번 묻고 감. 가는 것은 앱의 tsHereGo(초대가 살아 있는지 서버에 묻고 KN_SEAT_GO)
+{ let el = null, tm = 0;
+  const css = '#invBar{position:fixed;left:10px;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 54px);z-index:45;max-width:440px;margin:0 auto;background:#F6E7A6;color:#22362A;border-radius:18px;padding:11px 12px 11px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-family:"Noto Sans KR",sans-serif}#invBar div{flex:1;min-width:0;font-size:13.5px;line-height:1.35}#invBar div b{display:block;font-size:14.5px}#invBar button{border:0;font:inherit;cursor:pointer}#invBar .go{background:#22362A;color:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px}#invBar .x{background:none;color:#7a6a2a;font-size:18px;padding:4px 2px}'
+    + '#invBar.sm{right:auto;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:12px;max-width:min(270px,70vw);margin:0;background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:8px 10px 8px 12px;gap:8px;box-shadow:none}#invBar.sm div{font-size:12.5px}#invBar.sm div b{display:inline;font-size:inherit;color:#F6E7A6}#invBar.sm .go{background:rgba(255,255,255,.18);border-radius:9px;padding:4px 9px;font-size:12px;white-space:nowrap}#invBar.sm .x{display:none}'
+    + '#invAsk{position:fixed;inset:0;z-index:46;background:rgba(0,0,0,.45);display:grid;place-items:center;font-family:"Noto Sans KR",sans-serif}#invAsk>div{width:min(320px,86vw);background:#fff;color:#22362A;border-radius:22px;padding:20px 18px 16px;text-align:center}#invAsk h3{margin:0 0 6px;font-size:16.5px}#invAsk p{margin:0 0 16px;font-size:13px;color:#55604F;line-height:1.5}#invAsk span{display:flex;gap:8px}#invAsk button{flex:1;border:0;border-radius:14px;padding:12px;font:800 14.5px "Noto Sans KR",sans-serif;background:#DDE8D6;color:#22362A;cursor:pointer}#invAsk button.go{background:#3E6B48;color:#fff}';
+  const off = () => { clearTimeout(tm); if (el) el.remove(); el = null; };
+  const goNow = id => { off(); try { if (parent !== window && typeof parent.tsHereGo === 'function') parent.tsHereGo(id); } catch (e) {} };
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  window.KN_INVITE = v => { if (!v || !v.id || !v.nick) return false; off();
+    if (!document.getElementById('invCss')) { const st = mk('style'); st.id = 'invCss'; st.textContent = css; document.head.appendChild(st); }
+    const sm = Cam.busy(), wh = v.where || '탁자'; el = mk('div', sm ? 'sm' : ''); el.id = 'invBar'; const tx = mk('div');
+    if (sm) { tx.appendChild(mk('b', '', v.nick)); tx.appendChild(document.createTextNode(' 님이 ' + wh + '로 초대했어요')); }
+    else { tx.appendChild(mk('b', '', v.nick + ' 님이 함께 뜨자고 해요')); tx.appendChild(document.createTextNode(wh + '에서 기다리고 있어요')); }
+    const g = mk('button', 'go', sm ? '보기' : '가기'), x = mk('button', 'x', '✕'); el.append(tx, g, x); document.body.appendChild(el);
+    x.onclick = off;
+    g.onclick = () => { if (!sm) return goNow(v.id); off(); const a = mk('div'); a.id = 'invAsk'; const b = mk('div'); b.append(mk('h3', '', wh + '로 갈까요?')); const pp = mk('p'); pp.append(v.nick + ' 님이 기다리고 있어요.', mk('br'), '지금 탁자에서는 일어나게 돼요.'); const bs = mk('span'), n = mk('button', '', '계속 뜨기'), y = mk('button', 'go', '가기'); bs.append(n, y); b.append(pp, bs); a.appendChild(b); document.body.appendChild(a); el = a; n.onclick = off; y.onclick = () => goNow(v.id); };
+    tm = setTimeout(off, sm ? 8000 : 15000); return true; };
+}
 window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [함께 뜨러 가기] → 그 탁자 앞으로 가서 탁자 창(앉는 것은 회원이 [함께 뜨기])
   const [reg, area, tb] = String(id || '').split(':');
   const s = REGIONS.some(r => r.id === reg) && (area === 'city' || area === 'cafe') && W.seats.find(x => x.area === area && x.kind !== 'bench' && x.table != null && String(x.table) === tb && (!x.reg || x.reg === reg));

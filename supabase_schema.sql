@@ -5470,3 +5470,52 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public._xd_pool(text) from public, anon, authenticated;
 
+
+-- ============================================================
+-- 234. 마을 안에 있는 뜨친 바로 부르기 (2026-12-17 대표 "시안대로 만들어줘" — 시안 town_invite_here_v1 · town_invite_recv_v1)
+--   · 탁자에서 [뜨친 초대하기]를 열면 지금 마을에 있는 내 뜨친이 맨 위에(town_friends_here — 마을에 있는 사람만 물을 수 있고, 뜨친의 번호와 앉아 있는지만 돌려줌)
+--   · 초대는 지금 그대로 town_seat_invite(1:1 방 카드 + 채팅 푸시) — 받은 분이 마을에 있으면 앱이 그 글을 보고 마을 화면에 줄을 띄운다(서버가 따로 보내는 것 없음)
+--   · [가기]를 누르면 town_seat_inv_come 이 '가는 중'을 적고, 초대한 분의 기다리는 카드가 town_seat_coming 으로 물어 '○○ 님이 오고 있어요'
+--   · 테스트 벽·차단·뜨친 조건은 초대를 만들 때 이미 걸러짐. 추가만(옛 앱 그대로)
+-- ============================================================
+alter table public.town_seat_invites add column if not exists coming_at timestamptz;
+
+create or replace function public.town_friends_here()
+returns jsonb language sql stable security definer set search_path = public as $f$
+  select coalesce(jsonb_agg(jsonb_build_object('id', q.profile_id, 's', q.s)), '[]'::jsonb) from (
+    select h.profile_id, (h.seat is not null) s
+      from town_here me join town_here h on h.is_test = me.is_test and h.profile_id <> me.profile_id
+      join profiles p on p.id = h.profile_id
+     where me.profile_id = auth.uid() and me.seen_at > now() - interval '90 seconds'
+       and h.seen_at > now() - interval '90 seconds'
+       and p.deleted_at is null and p.suspended_at is null
+       and exists (select 1 from friendships f where f.status = 'accepted'
+             and ((f.requester_id = me.profile_id and f.addressee_id = h.profile_id) or (f.addressee_id = me.profile_id and f.requester_id = h.profile_id)))
+       and not public.is_blocked(me.profile_id, h.profile_id)
+     limit 50) q;
+$f$;
+revoke all on function public.town_friends_here() from public, anon;
+grant execute on function public.town_friends_here() to authenticated, service_role;
+
+create or replace function public.town_seat_inv_come(p_id uuid)
+returns boolean language plpgsql security definer set search_path = public as $f$
+declare v_me uuid := auth.uid(); i town_seat_invites;
+begin
+  if v_me is null or not public.is_active_user() then raise exception 'forbidden' using errcode = '42501'; end if;
+  select * into i from town_seat_invites where id = p_id;
+  if i.id is null or i.to_id <> v_me then raise exception 'forbidden' using errcode = '42501'; end if;
+  if i.created_at < now() - interval '3 hours' or public.is_blocked(v_me, i.from_id) or public.test_wall(v_me, i.from_id) then return false; end if;
+  update town_seat_invites set coming_at = now() where id = p_id;
+  return true;
+end $f$;
+revoke all on function public.town_seat_inv_come(uuid) from public, anon;
+grant execute on function public.town_seat_inv_come(uuid) to authenticated, service_role;
+
+create or replace function public.town_seat_coming()
+returns jsonb language sql stable security definer set search_path = public as $f$
+  select coalesce(jsonb_agg(distinct p.nickname), '[]'::jsonb)
+    from town_seat_invites i join profiles p on p.id = i.to_id
+   where i.from_id = auth.uid() and i.coming_at > now() - interval '3 minutes' and p.nickname is not null;
+$f$;
+revoke all on function public.town_seat_coming() from public, anon;
+grant execute on function public.town_seat_coming() to authenticated, service_role;

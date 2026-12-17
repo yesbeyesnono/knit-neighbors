@@ -1271,6 +1271,7 @@ body.kb #nav{display:none!important}
 .invpg{margin:0 -16px;display:flex;flex-direction:column;min-height:100%}.invpg .srin{margin:10px 16px 6px;border-color:transparent;background:var(--chip);border-radius:12px}.invpg .srin input{flex:1;border:0;background:none;box-shadow:none;margin:0;padding:11px 0;font:inherit;font-size:1rem;min-width:0;outline:0}
 .invpk{display:flex;gap:10px;padding:6px 16px 8px;overflow-x:auto}.invpk:empty{display:none}.invpk button{flex:none;width:56px;border:0;background:none;padding:0;font:inherit;font-size:.72rem;font-weight:700;color:var(--color-text);text-align:center;position:relative;cursor:pointer}.invpk button .ava{margin:0 auto 3px}.invpk button i{position:absolute;top:-3px;right:3px;width:18px;height:18px;border-radius:50%;background:var(--color-primary-dark);color:#fff;font-style:normal;font-size:.7rem;display:grid;place-items:center}.invpk button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .invlbl{font-size:.75rem;font-weight:800;color:var(--color-text-muted);padding:9px 16px 3px;background:rgba(34,54,42,.04)}
+.invlbl.now{background:#F6E7A6;color:#5a4a12;padding:8px 16px}.invrow .tx span.y{color:#9a7a10;font-weight:700}   /* 지금 마을에 있는 뜨친(시안 town_invite_here_v1) */
 .invrow{display:flex;align-items:center;gap:11px;padding:9px 16px;background:var(--color-surface);border-bottom:1px solid var(--line);cursor:pointer}.invrow .tx{flex:1;min-width:0;font-weight:700}.invrow .tx span{display:block;font-size:.75rem;color:var(--color-text-muted);font-weight:400}.invrow .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);position:relative}.invrow.on .ck{background:var(--color-primary);border-color:var(--color-primary)}.invrow.on .ck::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .invrow.in{opacity:.5}.invrow.in em{font-style:normal;font-size:.75rem;font-weight:700;color:var(--color-text-muted)}
 .invfoot{position:sticky;bottom:-28px;margin-top:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.invfoot .btn:disabled{opacity:.45}
@@ -3628,7 +3629,7 @@ async function renderFriends(){
 let chatChan=null, roomSeenAt=0, chatDotT=null;
 function chatDot(){ if(!me) return; clearTimeout(chatDotT); chatDotT=setTimeout(async()=>{ try{ const {data}=await sb.rpc('my_unread_rooms'); const e=$('#chatDot'); if(e) e.hidden=!(data>0); }catch(e){} }, 400); }
 function roomSeen(id){ if(view!=='room' || roomId!==id || document.hidden) return; const now=Date.now(); if(now-roomSeenAt<5000) return; roomSeenAt=now; sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id).then(()=>{}); }
-function watchChats(){ if(chatChan || !me) return; chatChan = sb.channel('chat-dot').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{ const m=p.new||{}; if(m.sender_id===me.id) return; if(view==='room' && roomId===m.room_id) return; chatDot(); if(view==='chats') renderChats(); }).subscribe(); chatDot(); }
+function watchChats(){ if(chatChan || !me) return; chatChan = sb.channel('chat-dot').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{ const m=p.new||{}; if(m.sender_id===me.id) return; if(m.card && m.card.type==='tseat' && view==='town') tsHere(m); if(view==='room' && roomId===m.room_id) return; chatDot(); if(view==='chats') renderChats(); }).subscribe(); chatDot(); }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && me){ chatDot(); fqSoon(); } });
 function watchFriends(){
   watchChats();
@@ -4380,9 +4381,16 @@ async function tsGo(b){ if(!b || b.disabled) return; const id=b.dataset.id; b.di
   try{ r=await sb.rpc('town_seat_inv_state', { p_id:id }); }catch(e){}
   if(!r || r.error || !r.data){ b.disabled=false; return toast('지금은 열 수 없어요. 잠시 뒤 다시 눌러 주세요'); }
   if(!r.data.live){ b.textContent='지난 초대예요'; return toast('자리에서 일어났어요 · 지난 초대예요'); }
-  b.disabled=false; if(!townOk()){ await townKnock(); if(!townOk()) return; } else go('town');
+  b.disabled=false; if(!townOk()){ await townKnock(); if(!townOk()) return; } else if(view!=='town') go('town');
+  try{ sb.rpc('town_seat_inv_come', { p_id:id }).then(()=>{}, ()=>{}); }catch(e){}   /* 초대한 분의 카드에 '오고 있어요'(schema 234) */
   tsGoSeat(String(r.data.seat||''), 0);
 }
+// 마을 안에 있을 때 온 탁자 초대는 대화방에 갔다 오지 않게 마을 화면에 줄로(2026-12-17 대표 — 시안 town_invite_here_v1 · town_invite_recv_v1). 카드·푸시는 그대로 간다
+async function tsHere(m){ const c=m.card||{}; if(!TOWN || !/^[0-9a-f-]{36}$/.test(c.id||'') || Date.now()-new Date(m.created_at).getTime()>90e3) return;
+  let nick=''; try{ const fr=await fetchFriendships(); for(const f of fr){ const q=f.requester_id===me.id?f.addressee:f.requester; if(q && q.id===m.sender_id){ nick=q.nickname||''; break; } } }catch(e){}
+  if(!nick || view!=='town') return; const wh=String(c.where||''), k=wh.indexOf(' ');
+  try{ const w=$('#townFrame').contentWindow; if(w && typeof w.KN_INVITE==='function') w.KN_INVITE({ id:c.id, nick:nick.slice(0,20), where:(k>0?wh.slice(k+1):wh).slice(0,20) }); }catch(e){} }
+function tsHereGo(id){ if(/^[0-9a-f-]{36}$/.test(id||'')) tsGo({ dataset:{ id }, disabled:false }); }
 function tsGoSeat(seat, n){ let w=null; try{ w=$('#townFrame').contentWindow; }catch(e){}
   if(w && typeof w.KN_SEAT_GO==='function'){ try{ w.KN_SEAT_GO(seat); }catch(e){} return; }
   if(n<200) setTimeout(()=>tsGoSeat(seat, n+1), 200); }
@@ -4501,10 +4509,11 @@ async function openInvite(){
 }
 function invDraw(){ const box=$('#invList'); if(!box) return; const T=tsInv, inIds=new Set(T?[]:roomActive().map(m=>m.profile_id)), q=invQ.toLowerCase();
   const can=invRows.filter(p=>!inIds.has(p.id) && (!q || p.nickname.toLowerCase().includes(q)));
-  const rec=can.filter(p=>p.last).sort((a,b)=>new Date(b.last)-new Date(a.last)), etc=can.filter(p=>!p.last).sort((a,b)=>a.nickname.localeCompare(b.nickname,'ko'));
-  const row=p=>T&&T.done.has(p.id)?`<div class="invrow in">${avatar(p)}<div class="tx">${esc(p.nickname)}</div><em>조금 전에 초대했어요</em></div>`:`<div class="invrow${invSel.has(p.id)?' on':''}" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname)}${p.last?`<span>${ago(p.last)} 대화</span>`:''}</div><i class="ck"></i></div>`;
+  const H=T&&T.here&&T.here.size?T.here:null, now=H?can.filter(p=>H.has(p.id)).sort((a,b)=>a.nickname.localeCompare(b.nickname,'ko')):[], rest=H?can.filter(p=>!H.has(p.id)):can;
+  const rec=rest.filter(p=>p.last).sort((a,b)=>new Date(b.last)-new Date(a.last)), etc=rest.filter(p=>!p.last).sort((a,b)=>a.nickname.localeCompare(b.nickname,'ko'));
+  const row=p=>T&&T.done.has(p.id)?`<div class="invrow in">${avatar(p)}<div class="tx">${esc(p.nickname)}</div><em>조금 전에 초대했어요</em></div>`:`<div class="invrow${invSel.has(p.id)?' on':''}" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname)}${H&&H.has(p.id)?`<span class="y">산타마을 · ${H.get(p.id)?'탁자에 앉아 있어요':'걷는 중'}</span>`:p.last?`<span>${ago(p.last)} 대화</span>`:''}</div><i class="ck"></i></div>`;
   const ins=T?[]:roomActive().map(m=>m.profiles).filter(p=>!q || (p.nickname||'').toLowerCase().includes(q));
-  box.innerHTML=(rec.length?`<div class="invlbl">최근 대화한 뜨친</div>`+rec.map(row).join(''):'')+(etc.length?`<div class="invlbl">${rec.length?'다른 뜨친 (가나다 순)':'뜨친 (가나다 순)'}</div>`+etc.map(row).join(''):'')
+  box.innerHTML=(now.length?`<div class="invlbl now">지금 산타마을에 있어요 · 바로 올 수 있어요</div>`+now.map(row).join(''):'')+(rec.length?`<div class="invlbl">최근 대화한 뜨친</div>`+rec.map(row).join(''):'')+(etc.length?`<div class="invlbl">${rec.length?'다른 뜨친 (가나다 순)':'뜨친 (가나다 순)'}</div>`+etc.map(row).join(''):'')
     +(!can.length?`<div class="empty">${q?'찾는 뜨친이 없어요':invRows.length?'초대할 수 있는 뜨친이 모두 참여 중이에요':'뜨친이 생기면 초대할 수 있어요'}</div>`:'')
     +(ins.length?`<div class="invlbl">참여 중 ${ins.length}명</div>`+ins.map(p=>`<div class="invrow in" data-id="${p.id}" onclick="invWho(this.dataset.id)">${avatar(p)}<div class="tx">${esc(p.nickname||'')}${p.id===me.id?' (나)':''}</div><em>참여 중</em></div>`).join(''):'');
   const pk=$('#invPk'); if(pk) pk.innerHTML=[...invSel].map(id=>invRows.find(p=>p.id===id)).filter(Boolean).map(p=>`<button type="button" data-id="${p.id}" onclick="invTap(this.dataset.id)">${avatar(p)}<i>✕</i><span>${esc(p.nickname)}</span></button>`).join('');
@@ -4515,6 +4524,7 @@ function invWho(id){ if(id===me.id) return; closeSub(); openProfile(id); }
 // [이정표 #1-39] 마을 탁자에서 혼자 기다릴 때 뜨친 초대(2026-12-14 대표 "시안대로 만들어" — 시안 town_seat_invite_v1, schema 227): 같은 고르기 창, 한 번에 5명, 10분 안에 초대한 분은 '조금 전에 초대했어요'
 async function tsInvite(seat, tname){ if(!me || !seat) return; const T=tsInv={ seat:String(seat), tname:String(tname||'').slice(0,20), done:new Set() }; invSel=new Set(); invQ=''; invRows=[];
   openSub('뜨친 초대하기', `<div class="invpg"><div class="srin">${SVG_SEARCH}<input id="invQ" maxlength="20" placeholder="뜨친 닉네임 검색" autocomplete="off" autocorrect="off" enterkeyhint="search" oninput="invQ=this.value.trim();invDraw()"></div><div class="invpk" id="invPk"></div><div id="invList"><div class="empty">불러오는 중…</div></div><div class="invfoot"><button class="btn" id="invGo" onclick="invSend()" disabled>초대할 뜨친을 골라 주세요</button></div></div>`);
+  T.here=new Map(); sb.rpc('town_friends_here').then(r=>{ if(tsInv!==T || r.error || !Array.isArray(r.data)) return; for(const x of r.data) if(x && x.id) T.here.set(x.id, !!x.s); if(T.here.size && invRows.length) invDraw(); }, ()=>{});   /* 지금 마을에 있는 뜨친을 맨 위에(schema 234) */
   const [fr, rooms, dn] = await Promise.all([fetchFriendships(), fetchRooms(true).catch(()=>[]), sb.rpc('town_seat_invited').then(r=>r.error?[]:(r.data||[]), ()=>[])]); if(tsInv!==T || !$('#invList')) return;
   const last={}; (rooms||[]).forEach(r=>{ if(r.kind==='direct' && r.others?.[0] && r.messages?.[0]) last[r.others[0].id]=r.messages[0].created_at; });
   T.done=new Set(dn||[]);

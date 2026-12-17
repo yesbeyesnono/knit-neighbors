@@ -513,6 +513,9 @@ begin
   out := pg_temp.must_fail(out, 'town_seat_invite(anon)', $q$select public.town_seat_invite('santa:city:tent0', 'x', array[]::uuid[])$q$);
   out := pg_temp.must_fail(out, 'town_seat_invited(anon)', 'select public.town_seat_invited()');
   out := pg_temp.must_fail(out, 'town_seat_inv_state(anon)', 'select public.town_seat_inv_state(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'town_friends_here(anon)', 'select public.town_friends_here()');   -- schema 234
+  out := pg_temp.must_fail(out, 'town_seat_inv_come(anon)', 'select public.town_seat_inv_come(gen_random_uuid())');
+  out := pg_temp.must_fail(out, 'town_seat_coming(anon)', 'select public.town_seat_coming()');
   out := pg_temp.must_fail(out, 'xmas_ev_put(anon)', $q$select public.xmas_ev_put('{}', 1)$q$);
   out := pg_temp.must_fail(out, 'xmas_ev_log_put(anon)', $q$select public.xmas_ev_log_put('[]')$q$);
   out := pg_temp.must_fail(out, 'admin_xmas_ev_list(anon)', 'select public.admin_xmas_ev_list(true)');
