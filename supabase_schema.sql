@@ -5519,3 +5519,11 @@ returns jsonb language sql stable security definer set search_path = public as $
 $f$;
 revoke all on function public.town_seat_coming() from public, anon;
 grant execute on function public.town_seat_coming() to authenticated, service_role;
+
+
+-- ============================================================
+-- 235. 모임 카드가 켜져 있어도 회원 작품을 시작 카드에 (2026-12-18 대표)
+--      start_works() 맨 앞의 '켜진 모임 카드(home_notices_v2 의 link.type=meetup)가 있으면 빈 목록' 묶음만 뺌 — 나머지는 그대로
+--      서버 마이그레이션 s235_start_works_with_meetup_cards (함수 정의에서 그 묶음만 지워 다시 만듦)
+--      앱은 작품 → 공지 → 모임 순서로 10장(hnDeck, 1.0.19~)
+-- ============================================================
