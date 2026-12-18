@@ -6892,10 +6892,20 @@ async function submitCompose(){
     composeBack=null; commFilter='all'; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all')); go('comm');
   }catch(e){ toast(e.message); $('#sPost').disabled=false; }
 }
+/* 웹뷰가 못 여는 사진(갤럭시 '고효율 사진' HEIC 등)을 Android 가 대신 열어 JPG 로 바꿔 준다(2026-12-19 — MainActivity KnNative.toJpeg, 이 코드가 든 Android 판부터. 없으면 null) */
+async function nativeJpeg(file, max){
+  try{
+    if(!(window.KnNative && typeof KnNative.toJpeg==='function') || !file || file.size>30*1024*1024) return null;
+    const b64=await new Promise((r,j)=>{ const fr=new FileReader(); fr.onload=()=>r(String(fr.result).split(',')[1]||''); fr.onerror=()=>j(fr.error); fr.readAsDataURL(file); });
+    const out=KnNative.toJpeg(b64, max||1600); if(!out) return null;
+    const bin=atob(out), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    return new Blob([u8], { type:'image/jpeg' });
+  }catch(e){ return null; }
+}
 async function shrinkImage(file, max){
   const draw = (src, w, h) => { const k=Math.min(1, max/Math.max(w,h)); const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(src,0,0,c.width,c.height); return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',0.85)); };
   if(window.createImageBitmap){ try{ const bm=await createImageBitmap(file, { imageOrientation:'from-image' }); const out=await draw(bm, bm.width, bm.height); bm.close?.(); if(out) return out; }catch(e){ /* HEIC 등 디코드 실패 → 아래 폴백 */ } }
-  return new Promise((res, rej)=>{ const img=new Image(); img.onload=async()=>{ const out=await draw(img, img.width, img.height); URL.revokeObjectURL(img.src); if(!out) return rej(new Error('사진이 너무 커서 처리하지 못했어요')); res(out); }; img.onerror=()=>{ URL.revokeObjectURL(img.src); rej(new Error('이 사진 형식은 열 수 없어요. JPG/PNG로 올려 주세요')); }; img.src=URL.createObjectURL(file); });
+  return new Promise((res, rej)=>{ const img=new Image(); img.onload=async()=>{ const out=await draw(img, img.width, img.height); URL.revokeObjectURL(img.src); if(!out) return rej(new Error('사진이 너무 커서 처리하지 못했어요')); res(out); }; img.onerror=async()=>{ URL.revokeObjectURL(img.src); const nb=await nativeJpeg(file, max); if(nb) return res(nb); rej(new Error('이 사진 형식은 열 수 없어요. JPG/PNG로 올려 주세요')); }; img.src=URL.createObjectURL(file); });
 }
 async function uploadPhotos(list){
   const urls=[];

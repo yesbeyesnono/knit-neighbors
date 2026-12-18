@@ -4,6 +4,10 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,6 +17,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -33,6 +39,50 @@ public class MainActivity extends BridgeActivity {
   // Android 9 이하: 저장 권한을 새로 받지 않고 공유 창을 연다(거기서 갤러리·메신저 등으로 보냄) → "shared"
   // 받는 것은 JPEG 한 장(base64, 12MB 이하)뿐
   private class KnNative {
+    // 웹뷰가 못 여는 사진(갤럭시 '고효율 사진' HEIC 등)을 열어 JPEG 로 바꿔 돌려준다(2026-12-19 — 회원 문의: 갤러리 사진이 "형식을 열 수 없어요")
+    // 받는 것: 사진 파일(base64), 긴 변 최대 크기 → 돌려주는 것: JPEG(base64), 못 열면 ""
+    @JavascriptInterface
+    public String toJpeg(String b64, int max) {
+      try {
+        if (b64 == null || b64.length() > 44 * 1024 * 1024) return "";
+        byte[] data = Base64.decode(b64, Base64.DEFAULT);
+        if (max < 200) max = 200;
+        if (max > 2400) max = 2400;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(data, 0, data.length, o);
+        if (o.outWidth <= 0 || o.outHeight <= 0) return "";
+        int big = Math.max(o.outWidth, o.outHeight), ss = 1;
+        while (big / (ss * 2) >= max) ss *= 2;
+        o = new BitmapFactory.Options();
+        o.inSampleSize = ss;
+        Bitmap bm = BitmapFactory.decodeByteArray(data, 0, data.length, o);
+        if (bm == null) return "";
+        int deg = 0;
+        try {
+          ExifInterface ex = new ExifInterface(new ByteArrayInputStream(data));
+          int r = ex.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+          if (r == ExifInterface.ORIENTATION_ROTATE_90) deg = 90;
+          else if (r == ExifInterface.ORIENTATION_ROTATE_180) deg = 180;
+          else if (r == ExifInterface.ORIENTATION_ROTATE_270) deg = 270;
+        } catch (Throwable e) { /* 방향 정보를 못 읽으면 그대로 */ }
+        float k = Math.min(1f, (float) max / Math.max(bm.getWidth(), bm.getHeight()));
+        if (deg != 0 || k < 1f) {
+          Matrix m = new Matrix();
+          if (k < 1f) m.postScale(k, k);
+          if (deg != 0) m.postRotate(deg);
+          Bitmap t = Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
+          if (t != bm) { bm.recycle(); bm = t; }
+        }
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+        bm.compress(Bitmap.CompressFormat.JPEG, 85, os);
+        bm.recycle();
+        return Base64.encodeToString(os.toByteArray(), Base64.NO_WRAP);
+      } catch (Throwable e) {
+        return "";
+      }
+    }
+
     @JavascriptInterface
     public String saveImage(String b64) {
       try {
