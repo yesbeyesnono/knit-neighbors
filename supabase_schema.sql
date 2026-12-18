@@ -5756,3 +5756,55 @@ grant execute on function public.work_auto_tick() to service_role;
 -- 예약: 매일 08:55 KST 시작 · 그 뒤 5분마다(실행이 열려 있을 때만) 남은 것 확인과 요약
 select cron.schedule('work-auto', '55 23 * * *', $$select public.work_auto_start()$$);
 select cron.schedule('work-auto-tick', '*/5 * * * *', $$select public.work_auto_tick() where exists (select 1 from public.work_auto_runs where reported_at is null)$$);
+
+-- 236. 완성작품 인증은 올리는 즉시 게시 — 확인(승인) 절차 없음 (2026-12-18 대표)
+--   대표: "앞으로 작품인증 무조건 승인. 승인 절차 없이 하자." · 보완 요청도, 질문도 보내지 않는다.
+--   schema 235 의 아침 자동 처리(보완 요청 자동 발송)는 끈다(jigi_config.work_auto = 'off' — 표·함수는 남겨 둠).
+--   올리는 순간(create_work 가 글을 만들 때) 서버가 콘솔과 같은 길(_work_review_do, source 'instant')로 승인한다:
+--   같은 '커뮤니티에 올라갔어요' 알림 · 같은 기록 · 기법 반영·작가 알림 등 승인 뒤 일도 그대로.
+--   테스트 계정의 인증은 건드리지 않는다(심사용 — 테스트끼리만 보임).
+--   안전망: 5분마다 확인 대기로 남은 회원 인증(앱 옛 판의 다시 올리기 등)을 승인한다.
+
+update public.jigi_config set value = 'off' where key = 'work_auto';
+insert into public.jigi_config(key, value) values ('work_instant', 'on') on conflict (key) do update set value = 'on';
+
+create or replace function public._work_instant_ok(p_work uuid) returns void
+language plpgsql security definer set search_path to 'public' as $$
+begin
+  if coalesce((select value from jigi_config where key = 'work_instant'), 'off') <> 'on' then return; end if;
+  if exists (select 1 from works w join profiles p on p.id = w.profile_id
+              where w.id = p_work and w.review_status in ('pending', 'fix')
+                and not coalesce(p.is_test, false) and p.deleted_at is null) then
+    perform public._work_review_do(p_work, 'approve', null, null, 'instant');
+  end if;
+exception when others then null;   -- 게시가 실패해도 회원의 글 올리기는 막지 않는다(안전망이 다시 본다)
+end $$;
+revoke all on function public._work_instant_ok(uuid) from public, anon, authenticated;
+grant execute on function public._work_instant_ok(uuid) to service_role;
+
+-- 인증 글이 생기는 순간
+create or replace function public.trg_work_instant() returns trigger
+language plpgsql security definer set search_path to 'public' as $$
+begin
+  if new.work_id is not null and new.parent_id is null then perform public._work_instant_ok(new.work_id); end if;
+  return null;
+end $$;
+revoke all on function public.trg_work_instant() from public, anon, authenticated;
+drop trigger if exists posts_work_instant on public.posts;
+create trigger posts_work_instant after insert on public.posts for each row execute function public.trg_work_instant();
+
+-- 안전망
+create or replace function public.work_instant_sweep() returns integer
+language plpgsql security definer set search_path to 'public' as $$
+declare r record; n int := 0;
+begin
+  if coalesce((select value from jigi_config where key = 'work_instant'), 'off') <> 'on' then return 0; end if;
+  for r in select w.id from works w join profiles p on p.id = w.profile_id
+            where w.review_status in ('pending', 'fix') and not coalesce(p.is_test, false) and p.deleted_at is null
+              and coalesce(w.submitted_at, w.created_at) < now() - interval '2 minutes'
+  loop perform public._work_instant_ok(r.id); n := n + 1; end loop;
+  return n;
+end $$;
+revoke all on function public.work_instant_sweep() from public, anon, authenticated;
+grant execute on function public.work_instant_sweep() to service_role;
+select cron.schedule('work-instant-sweep', '*/5 * * * *', $$select public.work_instant_sweep()$$);
