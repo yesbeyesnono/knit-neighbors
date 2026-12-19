@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=420">
+<title>하단 메뉴 시안 nav_float_v1</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--sf:#fff;--mu:#55604F}
+*{box-sizing:border-box}body{margin:0;width:420px;background:#E7E4DA;font-family:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.lead{margin:0 0 18px;font-size:13px;color:var(--mu);line-height:1.5}
+.sec{margin-bottom:26px}.sec h2{font-size:15px;margin:0 0 3px;display:flex;align-items:center;gap:8px}.sec h2 i{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+.sec h2 i.g{background:#9aa394}.sec .d{font-size:12.5px;color:var(--mu);margin:0 0 9px;line-height:1.5}
+.ph{position:relative;height:330px;background:var(--bg);border-radius:26px;overflow:hidden;border:6px solid #1c1c1c}
+.top{height:46px;background:var(--sf);display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:17px;color:var(--p);border-bottom:1px solid #e6e3d8}
+.tabs{display:flex;gap:16px;padding:9px 14px 0;background:var(--sf);font-size:13.5px;font-weight:700;color:#8a9285;border-bottom:1px solid #e6e3d8}.tabs b{color:var(--pd);border-bottom:2.5px solid var(--p);padding-bottom:7px}.tabs span{padding-bottom:7px}
+.card{margin:10px 12px 0;background:var(--sf);border-radius:14px;padding:11px;display:flex;gap:10px}.card .im{width:54px;height:54px;border-radius:10px;background:var(--pl);flex:none}.card .l{flex:1}.card .l u{display:block;height:9px;border-radius:5px;background:#e4e1d6;margin:5px 0;text-decoration:none}.card .l u.s{width:60%}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* 지금 */
+.nav0{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--sf);border-top:1px solid #e0ddd2;display:flex}
+.nav0 div,.navf div.it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:#8a9285}
+.nav0 .on,.navf .on{color:var(--p)}
+.nav0 .plus{color:#fff}.nav0 .plus svg{background:var(--p);border-radius:50%;padding:7px;width:40px;height:40px}
+/* 떠 있는 막대 */
+.navf{position:absolute;left:14px;right:14px;bottom:14px;height:60px;background:var(--sf);border-radius:30px;box-shadow:0 6px 22px rgba(34,54,42,.20),0 0 0 1px rgba(34,54,42,.05);display:flex;align-items:center;padding:0 8px}
+.navf .on svg{background:var(--pl);border-radius:14px;padding:4px 12px;width:47px;height:31px}
+.navf .plus{flex:none;width:48px;height:48px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 4px}
+.navf .back{flex:none;width:44px;height:44px;border-radius:50%;background:#8a9285;color:#fff;display:flex;align-items:center;justify-content:center;margin-right:4px}
+.navf .tx{flex:1;text-align:center;font-size:13.5px;font-weight:700;color:#8a9285}.navf .tx.on{color:var(--p)}.navf .tx.on span{background:var(--pl);border-radius:14px;padding:7px 13px}
+.arrow{text-align:center;font-size:12.5px;color:var(--mu);margin:8px 0;font-weight:700}
+.note{background:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.6;color:var(--mu)}.note b{color:var(--pd)}
+</style>
+<h1>하단 메뉴 시안</h1>
+<p class="lead">보내 주신 영상(둥글게 떠 있는 막대 · 누르면 그 자리에서 하위 메뉴로 바뀜)을 knitup 색으로 옮겨 봤어요. 메뉴 구성(커뮤니티·지도·글쓰기·채팅·마이)은 그대로예요.</p>
+
+<div class="sec"><h2><i class="g">지금</i> 화면 아래에 붙은 줄</h2><p class="d">비교용 — 지금 앱의 모양이에요.</p>
+<div class="ph"><div class="top">knitup</div><div class="tabs"><b>추천</b><span>최신</span><span>모임</span><span>작품</span></div>
+<div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div><div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div><div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div>
+<div class="nav0">
+<div class="on"><svg viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg>커뮤니티</div>
+<div><svg viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</div>
+<div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<div><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg>채팅</div>
+<div><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></svg>마이</div>
+</div></div></div>
+
+<div class="sec"><h2><i>A안</i> 둥글게 떠 있는 막대</h2><p class="d">모양만 바꿔요. 화면 내용이 막대 뒤로 비쳐 지나가고, 지금 있는 메뉴는 연한 녹색 알약으로 표시해요. 누르는 방식은 지금과 같아요.</p>
+<div class="ph"><div class="top">knitup</div><div class="tabs"><b>추천</b><span>최신</span><span>모임</span><span>작품</span></div>
+<div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div><div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div><div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div>
+<div class="navf">
+<div class="it on"><svg viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg>커뮤니티</div>
+<div class="it"><svg viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</div>
+<div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="it"><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg>채팅</div>
+<div class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></svg>마이</div>
+</div></div></div>
+
+<div class="sec"><h2><i>B안</i> A안 + 누르면 하위 메뉴로 바뀜</h2><p class="d">영상과 같은 방식이에요. 커뮤니티에 있을 때 [커뮤니티]를 한 번 더 누르면 막대가 그 자리에서 추천·최신·모임·작품으로 바뀌고, 왼쪽 ← 로 돌아와요. 위쪽 탭 줄은 없어져 화면이 넓어져요.</p>
+<div class="ph" style="height:250px"><div class="top">knitup</div>
+<div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div><div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div>
+<div class="navf">
+<div class="it on"><svg viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg>커뮤니티</div>
+<div class="it"><svg viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</div>
+<div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="it"><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg>채팅</div>
+<div class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></svg>마이</div>
+</div></div>
+<div class="arrow">▼ [커뮤니티]를 한 번 더 누르면</div>
+<div class="ph" style="height:250px"><div class="top">knitup</div>
+<div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div><div class="card"><div class="im"></div><div class="l"><u></u><u class="s"></u></div></div>
+<div class="navf">
+<div class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+<div class="tx on"><span>추천</span></div><div class="tx">최신</div><div class="tx">모임</div><div class="tx">작품</div>
+</div></div></div>
+
+<div class="note"><b>고르실 때 참고</b><br>· A안은 모양만 바뀌어 익숙함이 그대로예요.<br>· B안은 화면이 넓어지지만, 지금 위쪽 탭을 쓰던 회원이 탭을 찾는 법을 새로 익혀야 해요.<br>· 뜨개 마을이 열리면 마이는 위 오른쪽으로 가고 그 자리가 마을이 돼요(지금 정해진 대로).</div>
+</html>
