@@ -1325,6 +1325,34 @@ body.kdon #nav,body.kdon #myTop{display:none!important}
 #kdWrap .ck{display:flex;align-items:center;gap:8px;font-size:.82rem;margin:13px 2px 0}#kdWrap .ck input{width:18px;height:18px;accent-color:var(--color-primary)}
 </style>
 <!-- 넓은 화면(아이패드·폴드) — Lab 판에서만 켜짐(스크립트가 media 를 all 로). 공개 앱은 그대로 -->
+<style>
+/* ── 떠 있는 아래 메뉴 + 누르면 하위 메뉴 (Lab 만 · 휴대폰 폭 · 시안 nav_float_v2 B안 · nav_float_map_v1 · nav_float_my_v1) ── */
+#navSub{display:none}.mytl{display:none}
+body.navf #nav{position:absolute;left:12px;right:12px;bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 6px));height:60px;padding:0 8px;border:0;border-radius:30px;background:var(--color-surface);box-shadow:0 6px 22px rgba(34,54,42,.24),0 0 0 1px rgba(34,54,42,.06);z-index:450;align-items:center;overflow:hidden}
+body.navf #nav>button[data-v]{height:44px;padding:0;border-radius:22px}
+body.navf #nav>button[data-v].on{background:var(--color-primary-light);color:var(--color-primary)}
+body.navf #nav>button[data-v="plus"]{flex:0 0 46px;height:46px;border-radius:50%;margin:0 6px;background:var(--btn);color:#fff}
+body.navf #nav.sub>button,body.navf #nav.sub>.nvhead{display:none}
+body.navf #nav.sub #navSub{display:flex;align-items:center;flex:1;min-width:0;gap:6px}
+body.navf #navSub button{flex:none;border:0;cursor:pointer;font:inherit}
+body.navf #navSub .nsback{width:44px;height:44px;padding:0;border-radius:50%;background:var(--ink3);color:#fff;display:grid;place-items:center}
+body.navf #navSub .nsback svg{width:22px;height:22px;stroke-width:2.2}
+body.navf #navSub .nsrow{flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:8px}
+body.navf #navSub .nsrow::-webkit-scrollbar{display:none}
+body.navf #navSub .nsrow button{padding:8px 12px;font-size:.9rem;font-weight:700;color:var(--ink3);background:none;border-radius:14px;white-space:nowrap}
+body.navf #navSub .nsrow button.on{color:var(--color-primary);background:var(--color-primary-light)}
+body.navf #navSub .nsrow i{flex:none;width:1px;height:22px;background:var(--line);margin:0 3px}
+/* 탭·고르기 줄은 막대로 내려갔다 */
+body.navf #commTabs,body.navf #filters,body.navf #myTabs,body.navf #myPageTabs{display:none}
+body.navf .mytl{display:block;flex:1;text-align:center;font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
+/* 막대가 화면 위에 떠 있으므로 목록 끝·지도 버튼·마을에 자리를 둔다 */
+body.navf #v-comm::after,body.navf #v-chats::after,body.navf #v-my::after,body.navf #v-friends::after,body.navf #v-activity::after,body.navf #v-shop::after{content:"";display:block;flex:none;height:calc(86px + env(safe-area-inset-bottom,0px))}
+body.navf #v-town{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));background:var(--color-primary-dark)}
+body.navf .locbtn{bottom:calc(186px + env(safe-area-inset-bottom,0px))}body.navf .maphint{bottom:calc(192px + env(safe-area-inset-bottom,0px))}body.navf .pincard{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body.navf .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}body.navf #undoBar{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#chatsBody[data-f="direct"] .swrow:not([data-k="direct"]),#chatsBody[data-f="group"] .swrow:not([data-k="group"]),#chatsBody[data-f="meet"] .swrow:not([data-k="meet"]){display:none}
+#chatsBody[data-f="direct"] .item.support,#chatsBody[data-f="group"] .item.support,#chatsBody[data-f="meet"] .item.support{display:none}
+</style>
 <style id="wideCss" media="not all">
 @media (min-width:600px) and (min-height:500px){
   html{--rw:216px} html.nvc{--rw:68px}
@@ -1708,7 +1736,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}
 
   <!-- 마이 -->
   <section class="view" id="v-my">
-    <div class="top"><button class="ib" title="활동" onclick="openActivity()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a5.8 5.8 0 0 0-5.8 5.8c0 3-.7 4.4-1.6 5.5-.3.36-.05.9.4.9h14c.45 0 .7-.54.4-.9-.9-1.1-1.6-2.5-1.6-5.5A5.8 5.8 0 0 0 12 3.2Z"></path><path d="M9.9 19.5a2.2 2.2 0 0 0 4.2 0"></path></svg><span class="badge" id="badgeAct" hidden></span></button><div class="pgtabs" id="myPageTabs"><button data-p="dash" class="on" onclick="setMyPage('dash')">Dashboard</button><button data-p="thread" onclick="setMyPage('thread')">Thread</button></div><button class="ib" title="설정" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.2h7"></path><circle cx="14.2" cy="6.2" r="2.1"></circle><path d="M17.6 6.2H20"></path><path d="M4 12h2.6"></path><circle cx="9.3" cy="12" r="2.1"></circle><path d="M12.7 12H20"></path><path d="M4 17.8h11.2"></path><circle cx="17.9" cy="17.8" r="2.1"></circle></svg></button></div>
+    <div class="top"><button class="ib" title="활동" onclick="openActivity()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a5.8 5.8 0 0 0-5.8 5.8c0 3-.7 4.4-1.6 5.5-.3.36-.05.9.4.9h14c.45 0 .7-.54.4-.9-.9-1.1-1.6-2.5-1.6-5.5A5.8 5.8 0 0 0 12 3.2Z"></path><path d="M9.9 19.5a2.2 2.2 0 0 0 4.2 0"></path></svg><span class="badge" id="badgeAct" hidden></span></button><b class="mytl">마이</b><div class="pgtabs" id="myPageTabs"><button data-p="dash" class="on" onclick="setMyPage('dash')">Dashboard</button><button data-p="thread" onclick="setMyPage('thread')">Thread</button></div><button class="ib" title="설정" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.2h7"></path><circle cx="14.2" cy="6.2" r="2.1"></circle><path d="M17.6 6.2H20"></path><path d="M4 12h2.6"></path><circle cx="9.3" cy="12" r="2.1"></circle><path d="M12.7 12H20"></path><path d="M4 17.8h11.2"></path><circle cx="17.9" cy="17.8" r="2.1"></circle></svg></button></div>
     <div class="body" id="myBody"></div>
   </section>
 
@@ -1724,6 +1752,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}
     <button data-v="chats" title="채팅"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 11.3 12.7"></path><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"></path></svg><span class="nl">채팅</span><span class="navdot" id="chatDot" hidden></span></button>
     <button data-v="my" title="마이" onclick="myPage='dash'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"></circle><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"></path></svg><span class="nl">마이</span><span class="badge" id="badgeFriends" hidden></span><span class="navdot" id="myDot" hidden></span></button>
     <button data-v="town" title="뜨개 마을" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"></path><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"></path><path d="M6.2 20.6v-3.4h2.4v3.4"></path><path d="M15.4 14.2h2.4"></path><path d="M1.8 20.6h20.4"></path></svg><span class="nl">뜨개 마을</span></button>
+    <div id="navSub"></div>
   </nav>
   <aside id="wideSide"></aside>
   <div id="chatPh">왼쪽에서 대화를 골라 주세요</div>
@@ -2140,7 +2169,7 @@ function coverTick(v){ const top=v.querySelector(':scope>.top'), c=v.querySelect
 function coverMode(v){ const has=!!v.querySelector('.pgcover:not(.ed)'); v.classList.toggle('cov', has); if(!has){ v.classList.remove('solid'); return; } coverTick(v); requestAnimationFrame(()=>coverTick(v)); }
 ['v-profile','v-shop'].forEach(id=>{ const v=document.getElementById(id), b=v&&v.querySelector(':scope>.body'); if(!b) return;
   new MutationObserver(()=>coverMode(v)).observe(b, { childList:true }); v.addEventListener('scroll', ()=>coverTick(v), { passive:true }); });
-function show(v){ if(v==='map') mapFit(); if(v!=='town' && document.body.classList.contains('kdon')) kdOut(null, 'stay');   /* 함뜨 방 안에서 알림·뒤로 가기로 화면이 바뀌면 방에서 나온 것으로 */ view=v; document.body.dataset.v=v; if(v==='room' && FULL && MQ2.matches && !$('#chatsBody').innerHTML) renderChats(); { const cv=document.getElementById('v-'+v); if(cv && cv.classList.contains('cov')) requestAnimationFrame(()=>coverTick(cv)); } document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v)); const navOn=['map','comm','friends','chats','my','activity','shop','town'].includes(v); $('#nav').style.display=navOn?'flex':'none'; const hi=NAV_OF[v]||v; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===hi)); if(TOWN){ const mt=$('#myTop'); mt.hidden=!['map','comm','chats','my','town'].includes(v); mt.classList.toggle('lt', v==='town'); const mb=mt.firstElementChild; if(mb) mb.classList.toggle('on', v==='my'); } }
+function show(v){ if(v==='map') mapFit(); if(v!=='town' && document.body.classList.contains('kdon')) kdOut(null, 'stay');   /* 함뜨 방 안에서 알림·뒤로 가기로 화면이 바뀌면 방에서 나온 것으로 */ view=v; document.body.dataset.v=v; if(v==='room' && FULL && MQ2.matches && !$('#chatsBody').innerHTML) renderChats(); { const cv=document.getElementById('v-'+v); if(cv && cv.classList.contains('cov')) requestAnimationFrame(()=>coverTick(cv)); } document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v)); const navOn=['map','comm','friends','chats','my','activity','shop','town'].includes(v); $('#nav').style.display=navOn?'flex':'none'; const hi=NAV_OF[v]||v; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===hi)); if(TOWN){ const mt=$('#myTop'); mt.hidden=!['map','comm','chats','my','town'].includes(v); mt.classList.toggle('lt', v==='town'); const mb=mt.firstElementChild; if(mb) mb.classList.toggle('on', v==='my'); } if(typeof navSubShow==='function') navSubShow(v); }
 // 뜨개 마을 문(schema 202): 공개 앱에서는 여는 날 전까지 내부 테스터만 들어간다. Lab 은 늘 열림
 let townGate=null, townGateAt=0;
 function townOk(){ const g=townGate; return FULL || !!(g && (g.tester || g.open || (g.at && Date.now()>=new Date(g.at).getTime()))); }
@@ -2153,7 +2182,7 @@ const DOC_BASE='https://app.knitup.co.kr/', DOC_RE=/^(privacy|terms|guidelines|s
 document.addEventListener('click', e => { const a=e.target.closest('a[target="_blank"]'); if(!a) return; const h=a.getAttribute('href')||''; const doc=DOC_RE.test(h);
   if(isNative){ e.preventDefault(); CAP.Plugins.Browser.open({ url: new URL(h, doc?DOC_BASE:'https://yesbeyesnono.github.io/knit-neighbors/').href }); }
   else if(doc){ e.preventDefault(); window.open(DOC_BASE+h, '_blank', 'noopener'); } });
-$('#nav').onclick = e => { const b=e.target.closest('button'); if(!b || !b.dataset.v) return; if(b.dataset.v==='comm') commTag=null; if(b.dataset.v==='plus'){ if(!myProfile?.onboarded_at) return toast('프로필을 먼저 완성해 주세요'); openPlusSheet(); return; } go(b.dataset.v); };
+$('#nav').onclick = e => { const b=e.target.closest('button'); if(!b || !b.dataset.v) return; if(b.dataset.v==='comm') commTag=null; if(b.dataset.v==='plus'){ if(!myProfile?.onboarded_at) return toast('프로필을 먼저 완성해 주세요'); openPlusSheet(); return; } if(navfOn() && b.dataset.v===view && NAV_SUB.includes(view)){ navSubOf=view; navSubDraw(); return; } go(b.dataset.v); };
 // Lab: 마이 버튼을 위 오른쪽 끝으로 옮기고, 하단 그 자리에 뜨개 마을(시안 town_nav_v4). 공개 앱은 그대로
 if(TOWN){ document.body.classList.add('lab'); const mb=$('#nav button[data-v="my"]'); $('#myTop').appendChild(mb); mb.addEventListener('click', ()=>{ if(mb.parentNode.id==='myTop') go('my'); }); $('#nav button[data-v="town"]').hidden=false; }
 // ── 넓은 화면(아이패드·폴드) — Lab 판에서만: 왼쪽 메뉴(펼침/접힘) · 가운데 칸 · 채팅 2칸 · 커뮤니티 오른쪽 요약 (2026-11-15 틀을 2026-12-07 되살림) ──
@@ -2174,6 +2203,26 @@ async function wideSide(force){ const el=$('#wideSide'); if(!WIDE || !el || !MQ3
       + (T.length? `<div class="wsc"><h4>인기 태그</h4><div class="wst">${T.map(x=>`<button type="button" class="tagchip" onclick="openTag('${esc(x.tag)}')">#${esc(x.tag)}</button>`).join('')}</div></div>` : '')
       + `<div class="wsc"><h4>소식·사용법</h4><button type="button" class="wsr" onclick="openHub('news')"><span>공지·새 소식</span><em>›</em></button><button type="button" class="wsr" onclick="openHub('guide')"><span>사용법 보기</span><em>›</em></button></div>`;
   }catch(e){ el.innerHTML=''; } }
+// ── 떠 있는 아래 메뉴 + 누르면 하위 메뉴 (Lab 만, 2026-12-19 대표 "lab 버전에만 한번 적용" — 시안 nav_float_v2 B안) ──
+// 커뮤니티·지도·채팅은 켜진 메뉴를 한 번 더 누르면 그 화면의 탭·고르기가 막대로, 마이는 막대에 없는 화면이라 들어오면 바로. ← 는 원래 메뉴로. 패드·폴드(왼쪽 메뉴)와 공개 앱은 그대로
+const NAV_SUB=['comm','map','chats','my']; let navSubOf=null, chatF='all';
+function navfOn(){ return FULL && !(WIDE && MQW.matches); }
+function navfApply(){ document.body.classList.toggle('navf', navfOn()); navSubDraw(); }
+function navSubItems(v){
+  if(v==='comm') return [...$('#commTabs').children].map(b=>({ l:b.textContent, on:b.classList.contains('on'), go:()=>b.click() }));
+  if(v==='map') return filterList().map(([k,l])=>({ l, h:1, on:filter.mode===k, go:()=>{ if(!$('#filters').children.length) renderFilters(); const b=$('#filters button[data-k="'+k+'"]'); if(b) b.click(); } }));
+  if(v==='chats') return [['all','전체'],['direct','1:1'],['group','단체'],['meet','모임']].map(([k,l])=>({ l, on:chatF===k, go:()=>{ chatF=k; $('#chatsBody').dataset.f=k; $('#v-chats').scrollTop=0; } }));
+  if(v==='my'){ const a=[{ l:'Dashboard', on:myPage==='dash', go:()=>setMyPage('dash') }, null];
+    [...($('#myTabs')?.children||[])].forEach(b=>{ if(!b.hidden) a.push({ l:b.textContent, on:myPage==='thread' && b.classList.contains('on'), go:()=>{ b.click(); setMyPage('thread'); } }); }); return a; }
+  return []; }
+function navSubDraw(){ const n=$('#nav'), box=$('#navSub'); if(!n || !box) return; const on=!!navSubOf && navfOn(); n.classList.toggle('sub', on); if(!on){ box.innerHTML=''; box._it=null; return; }
+  const old=box.querySelector('.nsrow'), sl=old&&box._of===navSubOf?old.scrollLeft:0, it=navSubItems(navSubOf); box._it=it; box._of=navSubOf;
+  box.innerHTML='<button type="button" class="nsback" data-ns="back" aria-label="메뉴로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button><div class="nsrow">'+it.map((x,i)=>x?`<button type="button" data-ns="${i}" class="${x.on?'on':''}">${x.h?x.l:esc(x.l)}</button>`:'<i></i>').join('')+'</div>';
+  const row=box.querySelector('.nsrow'), cur=row.querySelector('button.on'); row.scrollLeft=sl; if(cur){ const a=cur.offsetLeft, b=a+cur.offsetWidth; if(a<row.scrollLeft) row.scrollLeft=Math.max(0,a-12); else if(b>row.scrollLeft+row.clientWidth) row.scrollLeft=b-row.clientWidth+12; } }
+function navSubSync(){ if(navSubOf) navSubDraw(); }
+function navSubShow(v){ if(!navfOn()){ if(navSubOf){ navSubOf=null; navSubDraw(); } return; } navSubOf = v==='my' ? 'my' : (navSubOf===v ? v : null); navSubDraw(); }
+$('#navSub').onclick = e => { const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); const k=b.dataset.ns; if(k==='back'){ navSubOf=null; return navSubDraw(); } const x=$('#navSub')._it && $('#navSub')._it[+k]; if(!x) return; x.go(); navSubDraw(); };
+MQW.addEventListener('change', navfApply); navfApply();
 if(WIDE){ const wc=document.getElementById('wideCss'); if(wc) wc.media='all'; [MQW,MQ2,MQ3].forEach(m=>m.addEventListener('change',()=>{ navApply(); if(view){ show(view); if(view==='comm') wideSide(true); } })); navApply(); }
 async function townWorks(){ try{ if(!me) return; const { data:ps } = await sb.from('posts').select('photos,work_id').eq('author_id', me.id).is('parent_id', null).is('archived_at', null).not('work_id','is',null).order('created_at',{ascending:false}).limit(30); const ids=(ps||[]).map(p=>p.work_id); let ok=new Set(); if(ids.length){ const { data:ws } = await sb.from('works').select('id,review_status').in('id', ids); ok=new Set((ws||[]).filter(w=>!w.review_status||w.review_status==='approved').map(w=>w.id)); } if(window.KN_TOWN_ME) window.KN_TOWN_ME.works=(ps||[]).filter(p=>ok.has(p.work_id)&&(p.photos||[]).length).map(p=>p.photos[0]).slice(0,13); }catch(e){} }   // 뜨개 마을의 내 집 벽에 걸 사진: 승인된 내 인증 작품만(내 화면에만 — 다른 회원에게 보내지 않는다)
 // 뜨개 마을의 런웨이 표지를 커뮤니티 글로: 글쓰기 화면을 사진·글이 든 채로 연다(올리기는 회원이 누름)
@@ -2510,7 +2559,7 @@ const GMap = {
 function filterList(){
   return [['all','전체'],['wave',ico('wave')+' 친구 찾는 이웃'],['meet','모임'],['shop','가게'],['author','작가'],['sim','비슷한 수준'],['time','시간 맞음'],['friends','친구']];
 }
-function renderFilters(){ $('#filters').innerHTML = filterList().map(([k,l])=>`<button data-k="${k}" class="${filter.mode===k?'on':''}">${l}</button>`).join(''); }
+function renderFilters(){ $('#filters').innerHTML = filterList().map(([k,l])=>`<button data-k="${k}" class="${filter.mode===k?'on':''}">${l}</button>`).join(''); if(typeof navSubSync==='function') navSubSync(); }
 $('#filters').onclick = e => {
   const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k;
   if(k==='sim' && !(myProfile?.level_crochet>0||myProfile?.level_knit>0)) return askNote('내 뜨개 단계가 아직 없어요', '할 줄 아는 기법을 체크하면 비슷한 수준의 이웃을 보여 드려요.', '체크하러 가기', ()=>openSkills());
@@ -4109,8 +4158,8 @@ async function renderChats(){
   const [rooms, kdBy, pst] = await Promise.all([fetchRooms(), kdMine(), pushState()]); const pnBar=(pst==='prompt'||pst==='prompt-with-rationale'||pst==='denied')?'<div class="pnbar"><span>🔔 알림이 꺼져 있어요.<br>켜 두면 뜨친의 메시지와 신청을 바로 알 수 있어요</span><button type="button" onclick="pushBarOn()">알림 켜기</button></div>':'';   // 알림을 켜지 않은 회원에게만(시안 push_clear_v1 ③) · kdBy: 잡아 둔 온라인 함뜨 약속(방 → 약속, Lab 만)
   const sup = rooms.find(isSupportRoom); const rest = rooms.filter(r=>r!==sup); const main = rest.filter(r=>!r.arch); chArch = rest.filter(r=>r.arch); chSwipeBind();
   const supRow = me.id===SUPPORT_ID ? '' : `<div class="item support" onclick="${sup?`openRoom('${sup.id}')`:'openSupportRoom()'}"><div class="ava">${ico('yarn')}</div><div class="tx"><b>뜨개동네 지기<span class="tag">운영진</span></b><span>${esc(sup?.last?.body||'궁금한 점·불편한 점을 편하게 남겨 주세요')}</span></div><span class="muted">${sup?.last?ago(sup.last.created_at):''}</span></div>`;
-  $('#chatsBody').innerHTML = pnBar + `<div class="pfriends" id="pfriends" onclick="go('friends')"><span class="fic">${ico('handshake')}</span><span class="ft"><b>친구</b><span>불러오는 중…</span></span><span class="car">›</span></div>` + (sup?.last ? supRow : '') + (main.length ? `<div class="list">${main.map(r=>`<div class="swrow" data-r="${r.id}"><div class="item" onclick="chRowTap('${r.id}')" oncontextmenu="event.preventDefault();chMenu('${r.id}')">${r.kind==='direct'?avatar(r.others[0]||{nickname:'?'}):r.meetup?'<div class="ava meet">'+ico('location')+'</div>':'<div class="ava">'+ico('group')+'</div>'}<div class="tx"><b>${esc(r.name)}${r.inquiry?'<span class="mbadge">문의</span>':''}${r.meetup?(meetEnded(r.meetup)?'<span class="mbadge end">모임 종료</span>':'<span class="mbadge">모임</span>'):''} ${kdBy[r.id]?`<span class="mbadge${kdBy[r.id].open?' now':''}">${kdBy[r.id].open?'함뜨 지금':'함뜨'}</span>`:''} ${r.kind==='group'?`<span class="muted">${r.room_members.length}</span>`:''}</b>${kdBy[r.id]?`<span class="when">${kdBy[r.id].open?'지금 입장할 수 있어요':kdWhen(kdBy[r.id].at)+' · 온라인 함뜨'}</span>`:''}${r.meetup&&!meetEnded(r.meetup)?`<span class="when">${esc(fmtWhen(r.meetup.starts_at)+' · '+r.meetup.place_name)}</span>`:''}<span>${r.last?.body?esc(r.last.body):(r.last?.photo_url?ico('camera')+' 사진':r.last?.place?ico('location')+' 장소':'대화를 시작해 보세요')}</span></div><span class="muted">${r.last?ago(r.last.created_at):''}</span></div><div class="swacts"><button type="button" class="a1" onclick="chArchive('${r.id}')">보관</button><button type="button" class="a2" onclick="chLeave('${r.id}')">나가기</button></div></div>`).join('')}</div>` : `<div class="empty">${chArch.length?'지금 이어지는 대화가 없어요':'친구가 되면 채팅방이 자동으로 열려요'}</div>`) + (chArch.length?`<button type="button" class="archrow" onclick="openArchived()"><span>${ico('group')} 보관한 대화 ${chArch.length}</span><span>›</span></button>`:'');
-  renderMyFriends(); pushBadgeClear();
+  $('#chatsBody').innerHTML = pnBar + `<div class="pfriends" id="pfriends" onclick="go('friends')"><span class="fic">${ico('handshake')}</span><span class="ft"><b>친구</b><span>불러오는 중…</span></span><span class="car">›</span></div>` + (sup?.last ? supRow : '') + (main.length ? `<div class="list">${main.map(r=>`<div class="swrow" data-r="${r.id}" data-k="${r.meetup?'meet':r.kind==='group'?'group':'direct'}"><div class="item" onclick="chRowTap('${r.id}')" oncontextmenu="event.preventDefault();chMenu('${r.id}')">${r.kind==='direct'?avatar(r.others[0]||{nickname:'?'}):r.meetup?'<div class="ava meet">'+ico('location')+'</div>':'<div class="ava">'+ico('group')+'</div>'}<div class="tx"><b>${esc(r.name)}${r.inquiry?'<span class="mbadge">문의</span>':''}${r.meetup?(meetEnded(r.meetup)?'<span class="mbadge end">모임 종료</span>':'<span class="mbadge">모임</span>'):''} ${kdBy[r.id]?`<span class="mbadge${kdBy[r.id].open?' now':''}">${kdBy[r.id].open?'함뜨 지금':'함뜨'}</span>`:''} ${r.kind==='group'?`<span class="muted">${r.room_members.length}</span>`:''}</b>${kdBy[r.id]?`<span class="when">${kdBy[r.id].open?'지금 입장할 수 있어요':kdWhen(kdBy[r.id].at)+' · 온라인 함뜨'}</span>`:''}${r.meetup&&!meetEnded(r.meetup)?`<span class="when">${esc(fmtWhen(r.meetup.starts_at)+' · '+r.meetup.place_name)}</span>`:''}<span>${r.last?.body?esc(r.last.body):(r.last?.photo_url?ico('camera')+' 사진':r.last?.place?ico('location')+' 장소':'대화를 시작해 보세요')}</span></div><span class="muted">${r.last?ago(r.last.created_at):''}</span></div><div class="swacts"><button type="button" class="a1" onclick="chArchive('${r.id}')">보관</button><button type="button" class="a2" onclick="chLeave('${r.id}')">나가기</button></div></div>`).join('')}</div>` : `<div class="empty">${chArch.length?'지금 이어지는 대화가 없어요':'친구가 되면 채팅방이 자동으로 열려요'}</div>`) + (chArch.length?`<button type="button" class="archrow" onclick="openArchived()"><span>${ico('group')} 보관한 대화 ${chArch.length}</span><span>›</span></button>`:'');
+  $('#chatsBody').dataset.f=chatF; renderMyFriends(); pushBadgeClear();
 }
 // ---- 채팅 목록 정리(schema 106): 왼쪽으로 밀어 [보관][나가기]. 둘 다 내 목록에서만 — 대화 기록은 서버에 남는다. 지기 채팅 줄은 대상이 아니다
 let chArch=[], swJust=0;
@@ -4544,7 +4593,7 @@ const FEED_PAGE = 30;
 const AUTHOR_SEL = 'author:profiles!posts_author_id_fkey(id,nickname,avatar_url,dong_name,craft,level_crochet,level_knit,act_level,supporter_badge)';
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.min(160, t.scrollHeight)+'px'; }
 function updateCnt(){ const n=$('#cText').value.length; $('#cCnt').textContent = n>400 ? n+'/500' : ''; }
-$('#commTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; commFilter=b.dataset.f; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x===b)); if($('#fnStrip')) $('#fnStrip').hidden=true; if($('#frRec')) $('#frRec').hidden=true; loadFeed(); };
+$('#commTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; commFilter=b.dataset.f; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x===b)); if($('#fnStrip')) $('#fnStrip').hidden=true; if($('#frRec')) $('#frRec').hidden=true; loadFeed(); navSubSync(); };
 (function commHead(){ const v=$('#v-comm'), t=v&&v.querySelector(':scope>.top'); if(!t) return; let last=0, up=0;
   const set=h=>{ if(v.classList.contains('hup')===h) return; v.classList.toggle('hup', h); document.body.classList.toggle('hup', h); };
   v.addEventListener('scroll', ()=>{ const y=v.scrollTop, H=t.offsetHeight, d=y-last; last=y;
@@ -7180,7 +7229,7 @@ function bindTabSwipe(viewSel, tabsSel){
     const f=$(viewSel+' .feed'); if(f){ f.style.transition='none'; f.style.opacity='0'; f.style.transform='translateX('+(dx<0?24:-24)+'px)'; requestAnimationFrame(()=>{ f.style.transition='opacity .18s, transform .18s'; f.style.opacity='1'; f.style.transform=''; }); } }, {passive:true});
 }
 let myPage='dash', myFeedLoaded=false, myClassAppN=0;
-function setMyPage(pg){ myPage=pg; const d=$('#myDash'), t=$('#myThread'); if(!d||!t) return; d.hidden = pg!=='dash'; t.hidden = pg!=='thread'; [...$('#myPageTabs').children].forEach(b=>b.classList.toggle('on', b.dataset.p===pg)); $('#v-my').scrollTop=0; if(pg==='thread' && !myFeedLoaded){ myFeedLoaded=true; loadMyFeed(); } if(pg==='thread'){ try{ localStorage.setItem('kn_my_hint','1'); }catch(e){} } }
+function setMyPage(pg){ myPage=pg; const d=$('#myDash'), t=$('#myThread'); if(!d||!t) return; d.hidden = pg!=='dash'; t.hidden = pg!=='thread'; [...$('#myPageTabs').children].forEach(b=>b.classList.toggle('on', b.dataset.p===pg)); $('#v-my').scrollTop=0; if(pg==='thread' && !myFeedLoaded){ myFeedLoaded=true; loadMyFeed(); } if(pg==='thread'){ try{ localStorage.setItem('kn_my_hint','1'); }catch(e){} } navSubSync(); }
 function goMy(pg, tab){ myPage=pg||'dash'; if(tab) myTab=tab; go('my'); }
 async function renderMy(){
   const p=myProfile||{};
@@ -7208,9 +7257,9 @@ async function renderMy(){
     <div class="feed" id="myFeed"><div class="empty">불러오는 중…</div></div>
     </div>`;
   if(!showClass && myTab==='classes'){ myTab='posts'; }
-  $('#myTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; myTab=b.dataset.t; [...$('#myTabs').children].forEach(x=>x.classList.toggle('on',x===b)); loadMyFeed(); };
+  $('#myTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; myTab=b.dataset.t; [...$('#myTabs').children].forEach(x=>x.classList.toggle('on',x===b)); loadMyFeed(); navSubSync(); };
   [...$('#myPageTabs').children].forEach(b=>b.classList.toggle('on', b.dataset.p===myPage));
-  if(myPage==='thread') loadMyFeed(); else myFeedLoaded=false; bindTabSwipe('#v-my', '#myTabs');
+  if(myPage==='thread') loadMyFeed(); else myFeedLoaded=false; bindTabSwipe('#v-my', '#myTabs'); navSubSync();
   loadRecs().then(()=>{ const el=$('#myRecs'); if(el) el.innerHTML=recCard(0); });
   loadTech().then(()=>{ const el=$('#myLv'); if(el) el.innerHTML=myLvCard(); });
   renderMyTop();
