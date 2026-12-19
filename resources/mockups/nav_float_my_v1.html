@@ -1,0 +1,82 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=420">
+<title>하단 메뉴 시안 nav_float_my_v1 — 마이 전체 화면</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--sf:#fff;--mu:#55604F}
+*{box-sizing:border-box}body{margin:0;width:420px;background:#E7E4DA;font-family:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.lead{margin:0 0 18px;font-size:13px;color:var(--mu);line-height:1.5}
+.sec{margin-bottom:24px}.sec h2{font-size:14.5px;margin:0 0 3px;display:flex;align-items:center;gap:8px}.sec h2 i{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+.sec .d{font-size:12.5px;color:var(--mu);margin:0 0 9px;line-height:1.5}
+.ph{position:relative;height:740px;background:var(--bg);border-radius:34px;overflow:hidden;border:7px solid #1c1c1c}
+.st{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12.5px;font-weight:700;z-index:9}
+.st b{width:78px;height:20px;border-radius:12px;background:#1c1c1c;position:absolute;left:50%;top:7px;transform:translateX(-50%)}
+.veil{position:absolute;left:0;right:0;top:0;height:96px;background:linear-gradient(#F3F1EA 55%,rgba(243,241,234,0));z-index:4}
+.topf{position:absolute;left:12px;top:42px;z-index:5;background:rgba(255,255,255,.96);border-radius:20px;padding:8px 15px;box-shadow:0 3px 12px rgba(34,54,42,.18);font-size:16px;font-weight:800;color:var(--p)}
+.tr{position:absolute;right:12px;top:42px;z-index:5;display:flex;gap:8px}
+.rb{position:relative;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.96);box-shadow:0 3px 12px rgba(34,54,42,.18);color:var(--pd);display:flex;align-items:center;justify-content:center}.rb.on{background:var(--p);color:#fff}
+.rb em{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#D9534F;border:1.5px solid #fff}
+.body{position:absolute;inset:0;padding:96px 12px 0}
+svg.ic{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.av{border-radius:50%;background:var(--pl);flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--p)}
+.prof{display:flex;gap:12px;align-items:center;margin:0 2px 12px}.prof .av{width:52px;height:52px;font-size:16px}.prof b{font-size:17px}.prof b span{font-size:10px;background:var(--pl);color:var(--p);border-radius:8px;padding:2px 7px;margin-left:6px;letter-spacing:.5px}.prof p{margin:3px 0 0;font-size:12px;color:#8a9285}
+.cd{background:var(--sf);border-radius:16px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px;font-size:13.5px;font-weight:800;border:1px solid #e6e3d8}
+.cd p{margin:2px 0 0;font-size:11.5px;color:#8a9285;font-weight:500}.cd .x{margin-left:auto;color:#b7bcb1;font-weight:700}
+.cd.dash{border:1.5px dashed #cfcbbd;background:transparent}.cd.g{background:var(--pl);border-color:#b9cdb0}.cd.r{border-color:#e7a9a6}
+.sq{width:38px;height:38px;border-radius:11px;background:var(--bg);flex:none;display:flex;align-items:center;justify-content:center;font-size:17px}.cd.g .sq{background:var(--p)}
+.tg{width:44px;height:26px;border-radius:13px;background:#cfcbbd;margin-left:auto;position:relative}.tg:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.bd{font-size:10.5px;background:#D9534F;color:#fff;border-radius:9px;padding:1px 7px;margin:0 5px}
+.todo{margin:12px 6px}.todo b{font-size:13px;display:flex;justify-content:space-between}.todo b span{color:var(--p);font-size:12px}.todo i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--p) 83%,#e4e1d6 83%);margin-top:8px}
+.lv{display:block}.lv .r{display:flex;align-items:center;gap:8px;font-size:12px;color:#8a9285;font-weight:500;margin-top:8px}.lv .r u{flex:1;height:6px;border-radius:3px;background:#e4e1d6}.lv .r u.f{background:var(--p)}.lv .r b{color:var(--pd);font-size:12.5px;margin-left:4px}
+.empty{text-align:center;color:#8a9285;font-size:13.5px;line-height:1.7;margin-top:120px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.34);z-index:7}
+.sheet{position:absolute;left:0;right:0;top:70px;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;z-index:8;padding:20px 16px}
+.sheet h4{margin:0 0 14px;font-size:16px}.sheet small{display:block;color:#8a9285;font-size:11.5px;margin:14px 2px 2px}
+.sheet .li{padding:12px 2px;border-bottom:1px solid #e2dfd4;font-size:14.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.sheet .li p{margin:2px 0 0;font-size:11.5px;color:#8a9285;font-weight:500}.sheet .li>span{color:#b7bcb1}
+.plus{flex:none;width:46px;height:46px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 4px}
+.navf{position:absolute;left:12px;right:12px;bottom:22px;height:60px;background:var(--sf);border-radius:30px;box-shadow:0 6px 22px rgba(34,54,42,.26),0 0 0 1px rgba(34,54,42,.05);display:flex;align-items:center;padding:0 8px;overflow:hidden;z-index:6}
+.navf .it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:#8a9285}
+.navf .back{flex:none;width:44px;height:44px;border-radius:50%;background:#8a9285;color:#fff;display:flex;align-items:center;justify-content:center;margin-right:4px}
+.navf .tx{flex:none;padding:0 9px;font-size:13.5px;font-weight:700;color:#8a9285;white-space:nowrap}.navf .tx.on{color:var(--p);background:var(--pl);border-radius:14px;padding:7px 11px}
+.navf .sep{flex:none;width:1px;height:22px;background:#dcd9ce;margin:0 3px}
+.home{position:absolute;left:50%;bottom:7px;width:120px;height:5px;border-radius:3px;background:#1c1c1c;transform:translateX(-50%);z-index:9}
+.note{background:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:var(--mu)}.note b{color:var(--pd)}
+</style>
+<h1>마이 — 전체 화면으로 보기</h1>
+<p class="lead">보내 주신 실제 화면대로 다시 그렸어요. 지금 위에 있는 <b>Dashboard · Thread</b> 와 Thread 안의 <b>글 · 리포스트 · 인증 · 모임</b>을 아래 막대 한 줄로 모았어요. 알림 · 설정 · 마이 버튼은 위 오른쪽에 그대로 떠 있어요.</p>
+
+<div class="sec"><h2><i>1</i> 평소 막대(참고)</h2><p class="d">마이 버튼이 위 오른쪽에 있는 지금 모양 기준이에요. 아래 끝은 뜨개 마을.</p>
+<div class="ph" style="height:150px" data-s="bar"></div></div>
+
+<div class="sec"><h2><i>2</i> 마이에 들어왔을 때 — Dashboard</h2><p class="d">마이는 아래 막대에 없는 화면이라, 들어오면 막대가 <b>곧바로</b> 마이의 메뉴로 바뀌어요. ← 를 누르면 원래 메뉴(①)로. 위의 짙은 녹색 띠와 Dashboard/Thread 스위치는 없어져요.</p>
+<div class="ph" data-s="dash"></div></div>
+
+<div class="sec"><h2><i>3</i> 막대에서 [글]을 눌렀을 때 — Thread</h2><p class="d">지금은 Thread 를 누른 뒤 글·리포스트·인증·모임을 한 번 더 골라야 해요. 막대에서 한 번에 가요.</p>
+<div class="ph" data-s="thread"></div></div>
+
+<div class="sec"><h2><i>4</i> 위 오른쪽 설정 버튼을 눌렀을 때</h2><p class="d">설정은 지금처럼 아래에서 창이 올라와요. 안의 항목(프로필 편집 · 앱 알림 · 내 뜨개 단계 · 뜨개 일기 · 작가 신청 · 동네 다시 설정 · 지도 핀 · 뜨친 추천 …)은 그대로예요.</p>
+<div class="ph" data-s="set"></div></div>
+
+<div class="note"><b>정해 주실 것</b><br>① 막대 이름 — 시안은 <b>Dashboard · 글 · 리포스트 · 인증 · 모임</b>. 'Dashboard'를 한글('내 뜨개' 등)로 바꿀 수도 있어요.<br>② 알림·설정을 위 버튼으로 둘지, 막대 끝에 '알림 · 설정'으로 넣을지(넣으면 옆으로 밀어야 보여요).<br>③ 프로필 사진·닉네임은 꾸민 것이에요. Dashboard 아래쪽(Connect·Host·Skill 그림 등)은 지금 그대로 이어져요.</div>
+
+<script>
+const sv=p=>`<svg class="ic" viewBox="0 0 24 24">${p}</svg>`;
+const IC={comm:'<path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/>',map:'<path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/>',chat:'<path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/>',town:'<path d="M3 20V11l5-4 5 4v9"/><path d="M13 13l4-3 4 3v7"/><path d="M2 20h20M7 20v-4h2v4"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10.5 20.5a1.6 1.6 0 0 0 3 0"/>',set:'<path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/>',my:'<circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/>'};
+const bar=`<div class="navf">${[['comm','커뮤니티'],['map','지도'],0,['chat','채팅'],['town','뜨개 마을']].map(x=>x?`<div class="it">${sv(IC[x[0]])}${x[1]}</div>`:`<div class="plus">${sv('<path d="M12 5v14M5 12h14"/>')}</div>`).join('')}</div>`;
+const sub=on=>`<div class="navf"><div class="back">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</div>${['Dashboard',0,'글','리포스트','인증','모임'].map(t=>t?`<div class="tx ${t===on?'on':''}">${t}</div>`:'<div class="sep"></div>').join('')}</div>`;
+const topb=s=>`<div class="topf">마이</div><div class="tr"><div class="rb">${sv(IC.bell)}</div><div class="rb ${s?'on':''}">${sv(IC.set)}</div><div class="rb on">${sv(IC.my)}<em></em></div></div>`;
+const dash=`<div class="prof"><div class="av">뜨</div><div><b>뜨개하는 하루<span>CONNECT</span></b><p>연희동 · 코바늘 3단계 · 대바늘 2단계</p></div></div>
+<div class="cd dash"><div class="sq">✋</div><div>뜨개 친구를 찾고 있나요?<p>손을 들면 지도에서 이웃이 먼저 알아봐요</p></div><div class="tg"></div></div>
+<div class="cd g"><div class="sq">📣</div><div>니트업 1기 서포터즈를 소개합니다<p><span class="bd" style="margin-left:0">새 글</span>공지 · 12월 14일 · 눌러서 읽기</p></div><span class="x">›</span></div>
+<div class="cd r">📘 사용법<span class="bd">새 카드</span><p style="margin:0">완성작품 인증 · 뜨개 일기</p><span class="x" style="color:var(--p)">보기 ›</span></div>
+<div class="todo"><b>해 볼 것 · 5 / 6<span>펼치기</span></b><i></i></div>
+<div class="cd lv"><div style="display:flex">내 뜨개 단계<span class="x">›</span></div><div class="r">코바늘<u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><b>3단계 중급</b></div><div class="r">대바늘<u class="f"></u><u class="f"></u><u></u><u></u><u></u><b>2단계 초급</b></div></div>
+<div class="cd"><div class="sq">🧶</div><div>내 실함<p>3종 보관 중</p></div><span class="x">›</span></div><div class="cd" style="height:120px"></div>`;
+const li=(t,p)=>`<div class="li"><div>${t}${p?`<p>${p}</p>`:''}</div><span>›</span></div>`;
+const S={
+ bar:()=>bar,
+ dash:()=>topb()+`<div class="body">${dash}</div>`+sub('Dashboard'),
+ thread:()=>topb()+`<div class="body"><div class="empty">아직 올린 글이 없어요.<br>＋ 버튼으로 첫 글을 올려 보세요</div></div>`+sub('글'),
+ set:()=>topb(1)+`<div class="body">${dash}</div>`+sub('Dashboard')+`<div class="dim"></div><div class="sheet"><h4>설정</h4><div class="prof"><div class="av">뜨</div><div><b>뜨개하는 하루</b><p>연희동 · 코바늘 3단계 · 대바늘 2단계</p></div></div><small>프로필</small>${li('프로필 편집','닉네임·소개·경력·만나기 좋은 시간')}<small>내 뜨개</small>${li('앱 알림')+li('내 뜨개 단계')+li('뜨개 단계 설명')+li('내 뜨개 일기','뜨는 과정을 남기고 완성작품 인증까지 이어요')+li('작가 신청')+li('현위치로 동네 다시 설정')+li('지도에 내 핀 보이기')}</div>`
+};
+document.querySelectorAll('.ph').forEach(e=>{const s=e.dataset.s;e.innerHTML=(s==='bar'?'':'<div class="st"><span>9:41</span><b></b><span>5G ▮</span></div><div class="veil"></div>')+S[s]()+'<div class="home"></div>';});
+</script>
+</html>
