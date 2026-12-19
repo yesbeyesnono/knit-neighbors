@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=420">
+<title>하단 메뉴 시안 nav_float_all_v1 — 커뮤니티·채팅·마이 전체 화면</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--sf:#fff;--mu:#55604F}
+*{box-sizing:border-box}body{margin:0;width:420px;background:#E7E4DA;font-family:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.lead{margin:0 0 18px;font-size:13px;color:var(--mu);line-height:1.5}
+.grp{font-size:17px;font-weight:800;margin:6px 0 10px;padding-top:12px;border-top:2px solid #cfcbbd}
+.sec{margin-bottom:24px}.sec h2{font-size:14.5px;margin:0 0 3px;display:flex;align-items:center;gap:8px}.sec h2 i{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+.sec h2 em{font-style:normal;font-size:11px;font-weight:700;color:#8a5a12;background:#FBE9A8;border-radius:8px;padding:2px 7px}
+.sec .d{font-size:12.5px;color:var(--mu);margin:0 0 9px;line-height:1.5}
+.ph{position:relative;height:720px;background:var(--bg);border-radius:34px;overflow:hidden;border:7px solid #1c1c1c}
+.st{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12.5px;font-weight:700;z-index:9}
+.st b{width:78px;height:20px;border-radius:12px;background:#1c1c1c;position:absolute;left:50%;top:7px;transform:translateX(-50%)}
+.veil{position:absolute;left:0;right:0;top:0;height:96px;background:linear-gradient(#F3F1EA 55%,rgba(243,241,234,0));z-index:4}
+.topf{position:absolute;left:12px;top:42px;z-index:5;background:rgba(255,255,255,.96);border-radius:20px;padding:8px 15px;box-shadow:0 3px 12px rgba(34,54,42,.18);font-size:16px;font-weight:800;color:var(--p)}
+.topr{position:absolute;right:12px;top:42px;z-index:5;background:rgba(255,255,255,.96);border-radius:20px;height:40px;min-width:40px;padding:0 12px;box-shadow:0 3px 12px rgba(34,54,42,.18);font-size:13px;font-weight:800;color:var(--p);display:flex;align-items:center;justify-content:center}
+.body{position:absolute;inset:0;padding:94px 12px 0}
+svg.ic{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.post{background:var(--sf);border-radius:16px;padding:13px;margin-bottom:10px}
+.post .h{display:flex;align-items:center;gap:9px;margin-bottom:9px}.av{width:36px;height:36px;border-radius:50%;background:var(--pl);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--p)}
+.post .h b{font-size:13.5px}.post .h span{font-size:11px;color:#8a9285;margin-left:auto}
+u{display:block;height:9px;border-radius:5px;background:#e4e1d6;margin:6px 0;text-decoration:none}u.s{width:55%}u.m{width:80%}
+.post .im{height:150px;border-radius:12px;background:linear-gradient(135deg,#DDE8D6,#cfdcc6);margin-top:9px}
+.post .f{display:flex;gap:16px;margin-top:10px;font-size:12px;color:#8a9285;font-weight:700}
+.tag{font-size:10.5px;font-weight:700;color:var(--p);background:var(--pl);border-radius:7px;padding:2px 7px;margin-left:6px}.tag.y{background:#FBE9A8;color:#8a5a12}
+.row{background:var(--sf);border-radius:16px;padding:12px 13px;margin-bottom:8px;display:flex;align-items:center;gap:11px}.row .av{width:44px;height:44px;font-size:13px}.row .l{flex:1;min-width:0}.row .l b{font-size:14px;display:flex;align-items:center}.row .l p{margin:3px 0 0;font-size:12px;color:#8a9285;white-space:nowrap;overflow:hidden}.row .t{font-size:11px;color:#8a9285;text-align:right}.row .n{display:inline-block;background:#D9534F;color:#fff;border-radius:9px;font-size:10.5px;font-weight:800;padding:1px 6px;margin-top:4px}
+.row.dim{opacity:.3}
+.fr{background:var(--sf);border-radius:16px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800}.fr .av{width:30px;height:30px;font-size:11px;margin-left:-12px;border:2px solid #fff}.fr .av:first-of-type{margin-left:0}.fr span{margin-left:auto;color:#8a9285;font-weight:700;font-size:12.5px}
+.prof{background:var(--sf);border-radius:18px;padding:16px;margin-bottom:10px;display:flex;gap:13px;align-items:center}.prof .av{width:58px;height:58px;font-size:17px}.prof b{font-size:16px}.prof p{margin:4px 0 0;font-size:12px;color:#8a9285}
+.news{background:var(--pl);border-radius:16px;padding:12px 14px;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--p)}
+.stat{display:flex;gap:8px;margin-bottom:10px}.stat div{flex:1;background:var(--sf);border-radius:14px;padding:11px 4px;text-align:center;font-size:11.5px;color:#8a9285;font-weight:700}.stat div b{display:block;font-size:17px;color:var(--pd)}
+.li{background:var(--sf);border-radius:16px;margin-bottom:10px}.li div{padding:14px 15px;font-size:14px;font-weight:700;border-bottom:1px solid #efece2;display:flex;justify-content:space-between}.li div:last-child{border:0}.li div span{color:#b7bcb1}
+.li div.hi{background:var(--pl);color:var(--p)}
+.plus{flex:none;width:46px;height:46px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 4px}
+.navf{position:absolute;left:12px;right:12px;bottom:22px;height:60px;background:var(--sf);border-radius:30px;box-shadow:0 6px 22px rgba(34,54,42,.26),0 0 0 1px rgba(34,54,42,.05);display:flex;align-items:center;padding:0 8px;overflow:hidden;z-index:6}
+.navf .it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:#8a9285}
+.navf .it.on{color:var(--p)}.navf .it.on svg{background:var(--pl);border-radius:14px;padding:4px 12px;width:47px;height:31px}
+.navf .back{flex:none;width:44px;height:44px;border-radius:50%;background:#8a9285;color:#fff;display:flex;align-items:center;justify-content:center;margin-right:6px}
+.navf .tx{flex:none;padding:0 11px;font-size:13.5px;font-weight:700;color:#8a9285;white-space:nowrap}.navf .tx.on{color:var(--p);background:var(--pl);border-radius:14px;padding:7px 12px}
+.navf .fade{position:absolute;right:0;top:0;bottom:0;width:40px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 70%);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#8a9285;font-weight:800}
+.home{position:absolute;left:50%;bottom:7px;width:120px;height:5px;border-radius:3px;background:#1c1c1c;transform:translateX(-50%);z-index:8}
+.note{background:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:var(--mu)}.note b{color:var(--pd)}
+</style>
+<h1>커뮤니티·채팅·마이 — 전체 화면으로 보기</h1>
+<p class="lead">지도에서 제안한 방식 그대로예요. 위 제목은 흰 띠 대신 <b>작은 이름표</b>로 띄우고, 아래 메뉴는 <b>떠 있는 막대</b>. 화면마다 '들어왔을 때'와 '같은 메뉴를 한 번 더 눌렀을 때' 두 장씩이에요.</p>
+
+<div class="grp">커뮤니티</div>
+<div class="sec"><h2><i>1</i> 들어왔을 때</h2><p class="d">위의 탭 줄(추천·최신·모임…)이 없어져 글이 화면 위부터 보여요. 글은 이름표와 막대 뒤로 지나가요. 검색은 오른쪽 위 동그란 버튼.</p>
+<div class="ph" data-s="comm" data-n="0"></div></div>
+<div class="sec"><h2><i>2</i> [커뮤니티]를 한 번 더 눌렀을 때</h2><p class="d">막대가 탭 여섯 개로 바뀌어요. [모임]을 고른 모습.</p>
+<div class="ph" data-s="comm2" data-n="1"></div></div>
+
+<div class="grp">채팅</div>
+<div class="sec"><h2><i>3</i> 들어왔을 때</h2><p class="d">맨 위 '친구' 줄과 지기 줄, 대화방 목록은 지금 그대로. [＋ 단체방]은 오른쪽 위에 떠 있어요.</p>
+<div class="ph" data-s="chat" data-n="0"></div></div>
+<div class="sec"><h2><i>4</i> [채팅]을 한 번 더 눌렀을 때 <em>새로 생기는 고르기</em></h2><p class="d">전체·뜨친·단체·모임·지기 가운데 고르면 그 대화방만 또렷해요. [뜨친]을 고른 모습.</p>
+<div class="ph" data-s="chat2" data-n="1"></div></div>
+
+<div class="grp">마이</div>
+<div class="sec"><h2><i>5</i> 들어왔을 때</h2><p class="d">마이 화면은 지금처럼 한 장. 이름표만 떠 있어요.</p>
+<div class="ph" data-s="my" data-n="0"></div></div>
+<div class="sec"><h2><i>6</i> [마이]를 한 번 더 눌렀을 때 <em>바로 가기 제안</em></h2><p class="d">자주 가는 곳으로 바로 가는 버튼. 누르면 그 화면이 열려요(고른 표시는 남지 않아요).</p>
+<div class="ph" data-s="my2" data-n="1"></div></div>
+
+<div class="note"><b>참고</b><br>· 화면 속 닉네임·글·숫자는 모두 꾸민 것이에요. 마이 화면의 칸 배치는 실제와 조금 달라요(모양만 보세요).<br>· 커뮤니티는 지금 아래로 내리면 윗줄이 숨고 위로 올리면 다시 나와요 — 이름표도 같은 방식으로 숨겼다 나오게 할 수 있어요.<br>· 맨 아래 글은 막대에 가리지 않게 목록 끝에 여백을 둬요.<br>· 패드·폴드의 왼쪽 메뉴는 그대로 둬요.</div>
+
+<script>
+const IC={comm:'<path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/>',map:'<path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/>',chat:'<path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/>',my:'<circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/>'};
+const sv=p=>`<svg class="ic" viewBox="0 0 24 24">${p}</svg>`;
+const nav=on=>`<div class="navf">${[['comm','커뮤니티'],['map','지도'],0,['chat','채팅'],['my','마이']].map(x=>x?`<div class="it ${x[0]===on?'on':''}">${sv(IC[x[0]])}${x[1]}</div>`:`<div class="plus">${sv('<path d="M12 5v14M5 12h14"/>')}</div>`).join('')}</div>`;
+const sub=(a,on,fade)=>`<div class="navf"><div class="back">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</div>${a.map(t=>`<div class="tx ${t===on?'on':''}">${t}</div>`).join('')}${fade?'<div class="fade">›</div>':''}</div>`;
+const post=(n,t,im,tag)=>`<div class="post"><div class="h"><div class="av">${n[0]}</div><b>${n}</b>${tag||''}<span>${t}</span></div><u></u><u class="m"></u><u class="s"></u>${im?'<div class="im"></div>':''}<div class="f"><span>♡ 12</span><span>댓글 3</span></div></div>`;
+const meet=(n,d)=>`<div class="post"><div class="h"><div class="av">${n[0]}</div><b>${n}</b><span class="tag y">모임</span><span>${d}</span></div><u></u><u class="s"></u><div class="f"><span>참여 4명</span><span>댓글 2</span></div></div>`;
+const row=(n,m,t,c,tag,dim)=>`<div class="row ${dim?'dim':''}"><div class="av">${n[0]}</div><div class="l"><b>${n}${tag?`<span class="tag">${tag}</span>`:''}</b><p>${m}</p></div><div class="t">${t}${c?`<br><span class="n">${c}</span>`:''}</div></div>`;
+const fr='<div class="fr"><div class="av">솜</div><div class="av">리</div><div class="av">온</div>&nbsp;친구<span>뜨친 8 ›</span></div>';
+const rooms=f=>fr+row('뜨개동네 지기','안녕하세요, 궁금한 것을 물어보세요','어제',0,'지기',f)+row('솜사탕','내일 온라인 함뜨 어때요?','오후 2:10',2,'뜨친')+row('리본','도안 고마워요!','오전 11:02',0,'뜨친')+row('연희동 목요 함뜨','이번 주는 카페에서 만나요','어제',5,'모임',f)+row('온기','실 색이 정말 예뻐요','월요일',0,'뜨친')+row('겨울 스웨터 같이 뜨기','저 소매 들어갔어요','일요일',0,'단체',f)+row('달빛','사진 보냈어요','12월 12일',0,'뜨친');
+const my='<div class="prof"><div class="av">뜨</div><div><b>뜨개하는 하루</b><p>연희동 · 뜨개 3단계 · Lv.4</p></div></div><div class="news">공지 · 온라인 함뜨가 열렸어요 ›</div><div class="stat"><div><b>12</b>완성작품</div><div><b>3</b>뜨개 일기</div><div><b>8</b>뜨친</div></div>';
+const li=h=>`<div class="li">${['내 작품','뜨개 일기','실함','내 뜨개 단계','사용법','공지·새 소식','설정'].map(t=>`<div>${t}<span>›</span></div>`).join('')}</div>`;
+const S={
+ comm:()=>`<div class="topf">우리 동네 뜨개 이야기</div><div class="topr">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')}</div><div class="body">${post('솜사탕','10분 전',1)+post('리본','1시간 전',0)+post('온기','3시간 전',1)}</div>${nav('comm')}`,
+ comm2:()=>`<div class="topf">우리 동네 뜨개 이야기</div><div class="topr">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')}</div><div class="body">${meet('연희동 목요 함뜨','12월 27일 토')+meet('합정 뜨개 수다','12월 28일 일')+meet('겨울 모자 같이 뜨기','1월 3일 토')+meet('초보 코바늘 모임','1월 4일 일')+meet('망원 저녁 함뜨','1월 7일 수')+meet('주말 대바늘','1월 10일 토')}</div>${sub(['추천','최신','모임','작품','동네','친구'],'모임',1)}`,
+ chat:()=>`<div class="topf">친구·모임·클래스 대화</div><div class="topr">＋ 단체방</div><div class="body">${rooms(0)}</div>${nav('chat')}`,
+ chat2:()=>`<div class="topf">친구·모임·클래스 대화</div><div class="topr">＋ 단체방</div><div class="body">${rooms(1)}</div>${sub(['전체','뜨친','단체','모임','지기'],'뜨친',0)}`,
+ my:()=>`<div class="topf">마이</div><div class="body">${my+li()}</div>${nav('my')}`,
+ my2:()=>`<div class="topf">마이</div><div class="body">${my+li()}</div>${sub(['내 작품','뜨개 일기','실함','사용법','설정'],'',1)}`
+};
+document.querySelectorAll('.ph').forEach(e=>{e.innerHTML='<div class="st"><span>9:41</span><b></b><span>5G ▮</span></div><div class="veil"></div>'+S[e.dataset.s]()+'<div class="home"></div>';});
+</script>
+</html>
