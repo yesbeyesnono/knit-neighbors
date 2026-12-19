@@ -1,0 +1,111 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=420">
+<title>하단 메뉴 시안 nav_float_map_v1 — 지도 전체 화면</title>
+<style>
+:root{--p:#3E6B48;--pd:#22362A;--pl:#DDE8D6;--bg:#F3F1EA;--sf:#fff;--mu:#55604F}
+*{box-sizing:border-box}body{margin:0;width:420px;background:#E7E4DA;font-family:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--pd);padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.lead{margin:0 0 18px;font-size:13px;color:var(--mu);line-height:1.5}
+.sec{margin-bottom:26px}.sec h2{font-size:15px;margin:0 0 3px;display:flex;align-items:center;gap:8px}.sec h2 i{font-style:normal;background:var(--p);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+.sec h2 em{font-style:normal;font-size:11px;font-weight:700;color:#8a5a12;background:#FBE9A8;border-radius:8px;padding:2px 7px}
+.sec .d{font-size:12.5px;color:var(--mu);margin:0 0 9px;line-height:1.5}
+.ph{position:relative;height:760px;background:#EDEFE6;border-radius:34px;overflow:hidden;border:7px solid #1c1c1c}
+.st{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12.5px;font-weight:700;z-index:9}
+.st b{width:78px;height:20px;border-radius:12px;background:#1c1c1c;position:absolute;left:50%;top:7px;transform:translateX(-50%)}
+.top{position:absolute;left:0;right:0;top:0;padding:38px 16px 10px;background:var(--sf);border-bottom:1px solid #e6e3d8;z-index:5;display:flex;align-items:center;justify-content:space-between}
+.top h3{margin:0;font-size:19px;font-weight:800;color:var(--p);letter-spacing:-.5px}
+.top .my{width:34px;height:34px;border-radius:50%;background:var(--pl);color:var(--p);display:flex;align-items:center;justify-content:center}
+.topf{position:absolute;left:12px;top:42px;z-index:5;background:rgba(255,255,255,.94);border-radius:20px;padding:8px 15px;box-shadow:0 3px 12px rgba(34,54,42,.18);font-size:16px;font-weight:800;color:var(--p)}
+.map{position:absolute;inset:0}
+.map svg{width:100%;height:100%;stroke:none}
+.chips{position:absolute;left:0;right:0;z-index:4;display:flex;gap:7px;padding:0 12px;overflow:hidden}
+.chips span{flex:none;background:var(--sf);border-radius:18px;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--mu);box-shadow:0 2px 6px rgba(0,0,0,.14);white-space:nowrap}.chips span.on{background:var(--p);color:#fff}
+.loc{position:absolute;right:12px;width:44px;height:44px;border-radius:50%;background:var(--sf);box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--p);z-index:4}
+.hint{position:absolute;left:50%;transform:translateX(-50%);background:var(--pd);opacity:.92;color:#fff;font-size:12.5px;font-weight:700;padding:8px 15px;border-radius:999px;white-space:nowrap;z-index:4}
+.pin{position:absolute;width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.25);background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--p)}
+.pin.s{background:var(--p);color:#fff;border-radius:12px}.pin.dim{opacity:.28}
+.mpin{position:absolute;background:#F6D860;border-radius:12px;padding:5px 10px;font-size:11px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.25);line-height:1.3;text-align:center;border:2px solid #fff}.mpin b{display:block;font-size:14.5px}
+svg.ic{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav0{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--sf);border-top:1px solid #e6e3d8;display:flex;align-items:flex-start;padding:8px 6px 0;z-index:6}
+.nav0 .it,.navf .it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:#8a9285}
+.nav0 .it.on{color:var(--p)}
+.plus{flex:none;width:46px;height:46px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 4px}
+.navf{position:absolute;left:12px;right:12px;bottom:22px;height:60px;background:var(--sf);border-radius:30px;box-shadow:0 6px 22px rgba(34,54,42,.24),0 0 0 1px rgba(34,54,42,.05);display:flex;align-items:center;padding:0 8px;overflow:hidden;z-index:6}
+.navf .it.on{color:var(--p)}.navf .it.on svg{background:var(--pl);border-radius:14px;padding:4px 12px;width:47px;height:31px}
+.navf .back{flex:none;width:44px;height:44px;border-radius:50%;background:#8a9285;color:#fff;display:flex;align-items:center;justify-content:center;margin-right:6px}
+.navf .tx{flex:none;padding:0 11px;font-size:13.5px;font-weight:700;color:#8a9285;white-space:nowrap}.navf .tx.on{color:var(--p);background:var(--pl);border-radius:14px;padding:7px 12px}
+.navf .fade{position:absolute;right:0;top:0;bottom:0;width:40px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 70%);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#8a9285;font-weight:800}
+.home{position:absolute;left:50%;bottom:7px;width:120px;height:5px;border-radius:3px;background:#1c1c1c;transform:translateX(-50%);z-index:8}
+.note{background:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:var(--mu)}.note b{color:var(--pd)}
+</style>
+<h1>지도 — 전체 화면으로 보기</h1>
+<p class="lead">아래 메뉴를 B안으로 바꿨을 때 지도 화면이 위에서 아래까지 어떻게 보이는지 그렸어요.</p>
+
+<template id="mapbg"><div class="map"><svg viewBox="0 0 392 746" preserveAspectRatio="none">
+<rect width="392" height="746" fill="#EDEFE6"/>
+<path d="M-10 520 C80 470 150 560 240 500 S380 470 410 430 L410 600 C330 640 240 600 150 650 S30 640 -10 680Z" fill="#DCE6E4"/>
+<rect x="250" y="150" width="110" height="80" rx="14" fill="#DDE8D6"/><rect x="30" y="300" width="90" height="70" rx="14" fill="#DDE8D6"/>
+<g stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"><path d="M-10 250 L410 200"/><path d="M150 -10 L190 760"/><path d="M-10 420 L410 360"/></g>
+<g stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"><path d="M60 -10 L90 760"/><path d="M290 -10 L320 760"/><path d="M-10 120 L410 90"/><path d="M-10 330 L410 290"/><path d="M-10 700 L410 690"/><path d="M230 210 L250 500"/></g>
+<g stroke="#D3D8C9" stroke-width="1.2" fill="none"><path d="M-10 250 L410 200"/><path d="M150 -10 L190 760"/><path d="M-10 420 L410 360"/></g>
+</svg></div></template>
+
+<template id="pins">
+<div class="pin" style="left:54px;top:P1px">솜</div><div class="pin" style="left:262px;top:P2px">리</div><div class="pin" style="left:118px;top:P3px">온</div><div class="pin" style="left:318px;top:P4px">달</div><div class="pin" style="left:36px;top:P5px">별</div>
+<div class="pin s" style="left:208px;top:P6px">가게</div>
+</template>
+
+<div class="sec"><h2><i>1</i> 지금</h2><p class="d">위에 제목 줄, 그 아래 지도 위에 고르기 줄, 맨 아래 붙은 메뉴.</p>
+<div class="ph"><div class="st"><span>9:41</span><b></b><span>5G ▮</span></div><div data-map></div>
+<div class="top"><h3>우리 동네 뜨개 지도</h3></div>
+<div class="chips" style="top:92px"><span class="on">전체</span><span>친구 찾는 이웃</span><span>모임</span><span>가게</span><span>작가</span><span>비슷한 수준</span></div>
+<div class="pin" style="left:54px;top:190px">솜</div><div class="pin" style="left:262px;top:250px">리</div><div class="pin" style="left:118px;top:440px">온</div><div class="pin" style="left:318px;top:500px">달</div><div class="pin" style="left:36px;top:570px">별</div><div class="pin s" style="left:222px;top:452px">가게</div>
+<div class="mpin" style="left:150px;top:310px">모임<b>12월 27일</b>토 오후 2시</div>
+<div class="hint" style="bottom:128px">확대하면 이웃이 더 보여요</div><div class="loc" style="bottom:88px">◎</div>
+<div class="nav0">
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg>커뮤니티</div>
+<div class="it on"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</div>
+<div class="plus"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg>채팅</div>
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></svg>마이</div>
+</div><div class="home"></div></div></div>
+
+<div class="sec"><h2><i>2</i> B안 — 지도에 들어왔을 때</h2><p class="d">위의 고르기 줄이 없어져 제목 줄 바로 아래부터 지도예요. 메뉴는 지도 위에 떠 있어서 지도가 화면 맨 아래까지 이어져요.</p>
+<div class="ph"><div class="st"><span>9:41</span><b></b><span>5G ▮</span></div><div data-map></div>
+<div class="top"><h3>우리 동네 뜨개 지도</h3></div>
+<div class="pin" style="left:54px;top:150px">솜</div><div class="pin" style="left:262px;top:210px">리</div><div class="pin" style="left:118px;top:440px">온</div><div class="pin" style="left:318px;top:500px">달</div><div class="pin" style="left:36px;top:570px">별</div><div class="pin s" style="left:222px;top:452px">가게</div>
+<div class="mpin" style="left:150px;top:310px">모임<b>12월 27일</b>토 오후 2시</div>
+<div class="hint" style="bottom:150px">확대하면 이웃이 더 보여요</div><div class="loc" style="bottom:96px">◎</div>
+<div class="navf">
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg>커뮤니티</div>
+<div class="it on"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</div>
+<div class="plus"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg>채팅</div>
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></svg>마이</div>
+</div><div class="home"></div></div></div>
+
+<div class="sec"><h2><i>3</i> B안 — [지도]를 한 번 더 눌렀을 때</h2><p class="d">막대가 고르기로 바뀌어요. [모임]을 고르면 모임 핀만 또렷하고 나머지는 흐려져요(지금 고르기와 같은 동작). ← 를 누르면 원래 메뉴로.</p>
+<div class="ph"><div class="st"><span>9:41</span><b></b><span>5G ▮</span></div><div data-map></div>
+<div class="top"><h3>우리 동네 뜨개 지도</h3></div>
+<div class="pin dim" style="left:54px;top:150px">솜</div><div class="pin dim" style="left:262px;top:210px">리</div><div class="pin dim" style="left:118px;top:440px">온</div><div class="pin dim" style="left:318px;top:500px">달</div><div class="pin dim" style="left:36px;top:570px">별</div><div class="pin s dim" style="left:222px;top:452px">가게</div>
+<div class="mpin" style="left:150px;top:310px">모임<b>12월 27일</b>토 오후 2시</div>
+<div class="loc" style="bottom:96px">◎</div>
+<div class="navf"><div class="back"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+<div class="tx">전체</div><div class="tx on">모임</div><div class="tx">가게</div><div class="tx">작가</div><div class="tx">친구 찾는 이웃</div><div class="tx">비슷한 수준</div><div class="fade">›</div></div>
+<div class="home"></div></div></div>
+
+<div class="sec"><h2><i>4</i> 더 넓게 <em>제안</em></h2><p class="d">위 제목 줄도 흰 띠 대신 지도 위에 작은 이름표로 띄우면 지도가 화면 끝에서 끝까지 보여요.</p>
+<div class="ph"><div class="st"><span>9:41</span><b></b><span>5G ▮</span></div><div data-map></div>
+<div class="topf">우리 동네 뜨개 지도</div>
+<div class="pin" style="left:54px;top:150px">솜</div><div class="pin" style="left:262px;top:210px">리</div><div class="pin" style="left:300px;top:70px">결</div><div class="pin" style="left:118px;top:440px">온</div><div class="pin" style="left:318px;top:500px">달</div><div class="pin" style="left:36px;top:570px">별</div><div class="pin s" style="left:222px;top:452px">가게</div>
+<div class="mpin" style="left:150px;top:310px">모임<b>12월 27일</b>토 오후 2시</div>
+<div class="hint" style="bottom:150px">확대하면 이웃이 더 보여요</div><div class="loc" style="bottom:96px">◎</div>
+<div class="navf">
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg>커뮤니티</div>
+<div class="it on"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</div>
+<div class="plus"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg>채팅</div>
+<div class="it"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2"/></svg>마이</div>
+</div><div class="home"></div></div></div>
+
+<div class="note"><b>참고</b><br>· 핀을 눌렀을 때 나오는 카드는 떠 있는 막대 바로 위에 올라와요.<br>· 지도는 그림으로 흉내 낸 것이고, 핀의 글자는 꾸민 닉네임이에요.<br>· 고르기가 위에서 사라지면 '지금 무엇을 골랐는지'가 평소 화면(②)에서는 안 보여요 — 필요하면 [지도] 글자 옆에 '모임'처럼 작게 표시할 수 있어요.</div>
+<script>document.querySelectorAll('[data-map]').forEach(e=>e.replaceWith(document.getElementById('mapbg').content.cloneNode(true)));</script>
+</html>
