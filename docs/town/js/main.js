@@ -401,7 +401,8 @@ function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
     g.onclick = () => { if (!sm) return goNow(v.id); off(); const a = mk('div'); a.id = 'invAsk'; const b = mk('div'); b.append(mk('h3', '', wh + '로 갈까요?')); const pp = mk('p'); pp.append(v.nick + ' 님이 기다리고 있어요.', mk('br'), '지금 탁자에서는 일어나게 돼요.'); const bs = mk('span'), n = mk('button', '', '계속 뜨기'), y = mk('button', 'go', '가기'); bs.append(n, y); b.append(pp, bs); a.appendChild(b); document.body.appendChild(a); el = a; n.onclick = off; y.onclick = () => goNow(v.id); };
     tm = setTimeout(off, sm ? 8000 : 15000); return true; };
 }
-window.KN_TOWN_VIS = on => Radio.hide(!on);
+window.KN_TOWN_VIS = on => { Radio.hide(!on); Loop.vis = !!on; Loop.set(!on || document.hidden); };
+document.addEventListener('visibilitychange', () => Loop.set(document.hidden || Loop.vis === false));
 window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [함께 뜨러 가기] → 그 탁자 앞으로 가서 탁자 창(앉는 것은 회원이 [함께 뜨기])
   const [reg, area, tb] = String(id || '').split(':');
   const s = REGIONS.some(r => r.id === reg) && (area === 'city' || area === 'cafe') && W.seats.find(x => x.area === area && x.kind !== 'bench' && x.table != null && String(x.table) === tb && (!x.reg || x.reg === reg));
@@ -839,7 +840,11 @@ function homeWalk(dt) {
   }
   const a = HW.snow.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (0.35 + (i % 4) * 0.08); if (y < 0.8) y += 2.2; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.7 + i) * dt * 0.06); } a.needsUpdate = true;
 }
-function frame() {
+// 2026-12-20 서포터즈 후기(끊김·발열): ① 마을 화면이 가려져 있으면(앱의 다른 탭·화면이 꺼짐) 그리지 않는다 ② 초당 60장까지만 그린다(120Hz 기기에서 두 배로 그리던 것)
+const Loop = { off: false, last: 0, set(off) { off = !!off; if (off === Loop.off) return; Loop.off = off; if (!off) { clock.getDelta(); Loop.req(); } }, req() { if (!Loop.q) { Loop.q = 1; requestAnimationFrame(frame); } } };
+function frame(ts) {
+  Loop.q = 0; if (Loop.off) return;
+  if (ts && ts - Loop.last < 14) { Loop.req(); return; } Loop.last = ts || 0;
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임
   let ix = inp.x + (inp.keys.KeyD || inp.keys.ArrowRight ? 1 : 0) - (inp.keys.KeyA || inp.keys.ArrowLeft ? 1 : 0), iy = inp.y + (inp.keys.KeyW || inp.keys.ArrowUp ? 1 : 0) - (inp.keys.KeyS || inp.keys.ArrowDown ? 1 : 0);
@@ -885,7 +890,7 @@ function frame() {
   W.nightK = nn; for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
   if (S.area === 'home') { homeView(T); homeWalk(dt); }
-  renderer.render(scene, camera); requestAnimationFrame(frame);
+  renderer.render(scene, camera); Loop.n = (Loop.n || 0) + 1; Loop.req();
 }
 frame();
 setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '마을 들어가기'; b.onclick = () => { $('load').classList.add('off'); cam.dist = 46; cam.pitch = 1.0; cam.yaw = cam.ty + 1.5; S.intro = 3.4; setTimeout(() => place(RG().plaza, '이웃을 눌러 입은 작품을 구경해 보세요'), 1800); setTimeout(() => toast(innerWidth < 900 ? '조이스틱으로 걷고, 화면을 끌어 둘러보세요' : 'WASD·조이스틱으로 걷고, 화면을 끌어 둘러보세요'), 5200); }; }, 900);
@@ -957,4 +962,4 @@ function authorCafe(A) {
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
-window.__town = { Occ, S, player, people, W, cam, travel, enter, sit, standUp, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
+window.__town = { Loop, Occ, S, player, people, W, cam, travel, enter, sit, standUp, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
