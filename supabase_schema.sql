@@ -6483,3 +6483,66 @@ select cron.schedule('xmas-result-notice', '2,5,15,35 15 25 12 *', 'select publi
 -- 248. 해외 실 호환: 길이가 없는 한국 실도 기준 실로(2026-12-26) — 본문 supabase/world_match2.sql (s248_world_match_no_length)
 --   _wy_mm(단위 없는 "5-6"도 mm 로) · _wy_hook_mm(코바늘 호 → mm) · admin_world_match(길이가 없으면 바늘·코바늘·굵기 단계로 좁힘, hdiff)
 --   · admin_world_kr_search(길이가 없어도 바늘·굵기 단계가 있으면 고를 수 있음)
+
+-- (238 은 12-20 에 서버에 적용됨 — 기록이 늦게 합쳐져 여기 적음. 마이그레이션 이름 s237_room_tg)
+-- 238. 단체방을 대표 텔레그램과 잇기 (2026-12-20 대표 — "1기 서포터즈 채팅방을 내 텔레그램에 연동해줘. 거기서 계속 확인하고 답변을 줘야겠어")
+--   이어 둔 방(tg_room_links)에 회원이 글을 올리면 곧바로 대표 텔레그램으로 온다(닉네임 + 글·사진 그대로 — 회원이 직접 올린 것이라 가리지 않음).
+--   방마다 전용 텔레그램 그룹을 둔다(대표: 채팅방 하나를 그대로 옮겨 와 대화가 끊기지 않게) — 그 그룹에 대표 계정이 쓴 글·사진은 '뜨개동네 지기' 이름으로 그 방에 올라간다.
+--   그룹이 아직 없으면 대표 1:1 텔레그램으로 오고, 대표가 그 텔레그램 글에 '답장'하면 그 글이 '뜨개동네 지기' 이름으로 그 방에 올라간다(AI 가 다듬지 않고 대표가 쓴 그대로 · by_ai=false).
+--   보내기: 트리거가 줄에 넣고 Edge `jigi` 의 route 'room_tg' 를 바로 깨움 + 1분마다 크론이 남은 것을 다시 깨움.
+--   지기 이름으로 올라간 글(대표 답장·관리자 페이지에서 보낸 글)은 텔레그램으로 다시 오지 않는다.
+--   테스트 계정과 실제 회원은 한 방에 섞지 않는다(schema 220) — 이은 방은 실제 회원 방만.
+
+create table if not exists public.tg_room_links (
+  room_id uuid primary key references public.rooms(id) on delete cascade,
+  label text not null,
+  enabled boolean not null default true,
+  tg_chat_id text,                              -- 그 방 전용 텔레그램 그룹(대표가 그룹에 '연결 <label>' 을 쓰면 채워짐). 비어 있으면 대표 1:1 대화로
+  created_at timestamptz not null default now()
+);
+create table if not exists public.tg_room_out (
+  msg_id bigint primary key references public.messages(id) on delete cascade,
+  room_id uuid not null,
+  created_at timestamptz not null default now(),
+  tries int not null default 0,
+  sent_at timestamptz,
+  tg_message_id bigint
+);
+create index if not exists tg_room_out_unsent on public.tg_room_out(created_at) where sent_at is null;
+create index if not exists tg_room_out_tg on public.tg_room_out(tg_message_id);
+alter table public.tg_room_links enable row level security;
+alter table public.tg_room_out enable row level security;
+revoke all on public.tg_room_links, public.tg_room_out from anon, authenticated;
+grant all on public.tg_room_links, public.tg_room_out to service_role;
+
+create or replace function public._room_tg_poke() returns void
+language plpgsql security definer set search_path to 'public' as $$
+declare v_secret text;
+begin
+  select value into v_secret from jigi_config where key = 'hook_secret';
+  perform net.http_post(url := 'https://thfcrodfaitzrzlrxyir.supabase.co/functions/v1/jigi', body := '{"route":"room_tg"}'::jsonb,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-jigi-secret', v_secret), timeout_milliseconds := 5000);
+exception when others then null;
+end $$;
+revoke all on function public._room_tg_poke() from public, anon, authenticated;
+grant execute on function public._room_tg_poke() to service_role;
+
+create or replace function public.trg_room_tg() returns trigger
+language plpgsql security definer set search_path to 'public' as $$
+begin
+  if new.sender_id is distinct from 'e120eb67-b254-4008-92d8-08c95c821e9e'::uuid
+     and exists (select 1 from tg_room_links l where l.room_id = new.room_id and l.enabled) then
+    insert into tg_room_out(msg_id, room_id) values (new.id, new.room_id) on conflict do nothing;
+    perform public._room_tg_poke();
+  end if;
+  return null;
+exception when others then return null;   -- 텔레그램 쪽 문제로 회원의 글 올리기를 막지 않는다
+end $$;
+revoke all on function public.trg_room_tg() from public, anon, authenticated;
+drop trigger if exists messages_room_tg on public.messages;
+create trigger messages_room_tg after insert on public.messages for each row execute function public.trg_room_tg();
+
+-- 1기 서포터즈 방(서포터즈-1기)을 잇는다
+insert into public.tg_room_links(room_id, label) values ('27ade6b4-ab0e-4534-af96-1915d97d0441', '서포터즈-1기') on conflict (room_id) do update set enabled = true;
+
+select cron.schedule('room-tg', '* * * * *', $$select public._room_tg_poke() where exists (select 1 from public.tg_room_out where sent_at is null and tries < 5)$$);

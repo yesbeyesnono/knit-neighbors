@@ -275,7 +275,9 @@ async function quick(text: string): Promise<string | null> {   // AI 없이도 �
 // ---------- tg 웹훅 ----------
 async function tgHook(req: Request, u: J) {
   if (!env("TG_WEBHOOK_SECRET") || req.headers.get("x-telegram-bot-api-secret-token") !== env("TG_WEBHOOK_SECRET")) return json({ ok: false }, 401);
-  const chat = String(u.message?.chat?.id ?? u.callback_query?.message?.chat?.id ?? ""); if (!chat || chat !== env("TG_ADMIN_CHAT_ID")) return json({ ok: true });   // 허용되지 않은 상대는 무응답
+  const chat = String(u.message?.chat?.id ?? u.edited_message?.chat?.id ?? u.callback_query?.message?.chat?.id ?? "");
+  if (chat && chat !== env("TG_ADMIN_CHAT_ID") && (u.message || u.edited_message)) { try { await roomTgGroup(u, chat); } catch (_e) { /* 그룹 글 처리 실패는 조용히 */ } return json({ ok: true }); }   // 단체방 전용 텔레그램 그룹(schema 237)
+  if (!chat || chat !== env("TG_ADMIN_CHAT_ID")) return json({ ok: true });   // 허용되지 않은 상대는 무응답
   if (u.callback_query) {
     const d = String(u.callback_query.data ?? ""); await tg("answerCallbackQuery", { callback_query_id: u.callback_query.id });
     if (d.startsWith("p:") || d.startsWith("y:")) { const r = await runPending(d.slice(2), d.startsWith("y:")); if (r.needConfirm) await tgSend(r.msg, [[{ text: "네, 적용", callback_data: "y:" + d.slice(2) }, { text: "취소", callback_data: "x" }]]); else { await tgSend(r.msg); if (r.ok) await nextItem("다음 건이에요.\n"); } }
@@ -287,6 +289,7 @@ async function tgHook(req: Request, u: J) {
   }
   const text = String(u.message?.text ?? "").slice(0, 1500); if (!text) return json({ ok: true });
   if (await meetPayReply(String(u.message?.reply_to_message?.text ?? ""), text)) return json({ ok: true });   // 참가비 모임: 신청 알림에 답장 "입금 확인되었음"·"취소" (schema 209)
+  if (u.message?.reply_to_message?.message_id) { if (await roomTgReply(u.message.reply_to_message.message_id, text)) return json({ ok: true }); }   // 단체방 연결(schema 237)
   if (u.message?.reply_to_message?.message_id) { if (await supportTgReply(u.message.reply_to_message.message_id, text)) return json({ ok: true }); }
   { const m = text.match(/^#?\s*(\d+)\s*(?:번)?\s*[:：]\s*([\s\S]+)$/); if (m) { if (await supportTgReply(+m[1], m[2].trim(), true)) return json({ ok: true }); await tgSend(`문의 #${m[1]}을 찾지 못했어요. '문의'라고 보내면 대기 중인 문의 번호를 볼 수 있어요.`); return json({ ok: true }); } }
   const q = await quick(text); if (q) { await tgSend(q); return json({ ok: true }); }
@@ -296,7 +299,84 @@ async function tgHook(req: Request, u: J) {
 // ---------- 참가비 모임의 입금 확인(schema 209, 2026-12-10 대표) ----------
 // 신청 알림(글 안의 '#신청N')에 대표가 답장: "입금 확인되었음" → 확정, "취소" → 신청 취소. 판단은 대표만 — AI 는 끼지 않는다
 async function meetPay() { const { data } = await db.rpc("meet_pay_out"); let n = 0; for (const t of (data ?? []) as string[]) { await tgSend(String(t)); n++; } return { sent: n }; }
-async function meetPayReply(replied: string, text: string) {
+
+// ---------- 단체방 ↔ 대표 텔레그램(schema 237, 2026-12-20 대표 "1기 서포터즈 채팅방을 내 텔레그램에 연동해줘") ----------
+// 이어 둔 방(tg_room_links)의 회원 글·사진을 그대로 텔레그램으로 보내고, 대표가 그 글에 답장하면 지기 이름으로 그 방에 올린다(다듬지 않음)
+async function roomTg() {
+  const { data: rows } = await db.from("tg_room_out").select("msg_id,room_id,tries").is("sent_at", null).lt("tries", 5).order("created_at").limit(30);
+  if (!rows?.length) return { sent: 0 };
+  const ids = rows.map((r: J) => r.msg_id);
+  const [{ data: msgs }, { data: links }] = await Promise.all([
+    db.from("messages").select("id,room_id,sender_id,body,photo_url,card").in("id", ids),
+    db.from("tg_room_links").select("room_id,label,tg_chat_id") ]);
+  const lab = new Map((links ?? []).map((l: J) => [l.room_id, l.label]));
+  const chatOf = new Map((links ?? []).map((l: J) => [l.room_id, l.tg_chat_id ? String(l.tg_chat_id) : ""]));
+  const sids = [...new Set((msgs ?? []).map((m: J) => m.sender_id))];
+  const { data: ps } = sids.length ? await db.from("profiles").select("id,nickname").in("id", sids) : { data: [] };
+  const nick = new Map((ps ?? []).map((p: J) => [p.id, p.nickname]));
+  const byId = new Map((msgs ?? []).map((m: J) => [m.id, m]));
+  let n = 0;
+  for (const r of rows) {
+    const m = byId.get(r.msg_id) as J;
+    if (!m) { await db.from("tg_room_out").update({ sent_at: new Date().toISOString() }).eq("msg_id", r.msg_id); continue; }
+    const body = String(m.body ?? "");   // 회원이 방에 직접 쓴 글은 가리지 않고 그대로(대표 2026-12-20 "회원이 직접 올리는 것이라면 가리지 말고 보여줘")
+    const own = chatOf.get(r.room_id) || "";   // 그 방 전용 텔레그램 그룹(대표 2026-12-20 — 채팅방 하나를 그대로 옮겨 와 대화가 끊기지 않게)
+    const head = own ? `${nick.get(m.sender_id) ?? "회원"}` : `💬 ${lab.get(r.room_id) ?? "단체방"} · ${nick.get(m.sender_id) ?? "회원"}`;
+    const text = `${head}\n${body || ""}${m.photo_url ? (body ? "\n" : "") + "[사진]" : ""}${!body && !m.photo_url ? "(카드·안내 글)" : ""}${own ? "" : "\n\n↩ 이 글에 답장하면 지기 이름으로 방에 올라가요"}`;
+    const to = own || env("TG_ADMIN_CHAT_ID") || "";
+    let t: J = null;
+    if (m.photo_url) {   // 사진은 그대로 보낸다(대표 2026-12-20 "압축되어도 상관없다") — 잠긴 보관함이라 10분짜리 주소로 텔레그램이 받아 감
+      const { data: su } = await db.storage.from("chat-photos").createSignedUrl(String(m.photo_url), 600);
+      if (su?.signedUrl && to) t = await tg("sendPhoto", { chat_id: to, photo: su.signedUrl, caption: text.replace("\n[사진]", "").replace("[사진]", "").slice(0, 1000) });
+    }
+    if (!t) t = own ? await tg("sendMessage", { chat_id: own, text: text.slice(0, 4000) }) : await tgSend(text);
+    if (t?.message_id) { await db.from("tg_room_out").update({ sent_at: new Date().toISOString(), tg_message_id: t.message_id }).eq("msg_id", r.msg_id); n++; }
+    else await db.from("tg_room_out").update({ tries: (r.tries ?? 0) + 1 }).eq("msg_id", r.msg_id);
+  }
+  return { sent: n };
+}
+// 이은 텔레그램 그룹에서 온 글(대표 계정이 쓴 것만): '연결 <방 이름>' → 그 그룹을 방과 잇기 · 그 밖의 글·사진 → 지기 이름으로 그 방에
+async function roomTgGroup(u: J, chat: string) {
+  const msg = u.message; if (!msg) return;   // 고친 글(edited)은 다시 올리지 않음
+  if (String(msg.from?.id ?? "") !== String(env("TG_ADMIN_CHAT_ID") ?? "")) return;   // 대표 계정이 쓴 글만(그룹의 다른 사람 글은 넘기지 않음)
+  const text = String(msg.text ?? msg.caption ?? "").slice(0, 1000).trim();
+  const lk = text.match(/^\/?연결\s+(.+)$/);
+  if (lk) {
+    const { data: l } = await db.from("tg_room_links").select("room_id,label").eq("label", lk[1].trim()).maybeSingle();
+    if (!l) { await tg("sendMessage", { chat_id: chat, text: `「${lk[1].trim()}」 방을 찾지 못했어요.` }); return; }
+    await db.from("tg_room_links").update({ tg_chat_id: chat, enabled: true }).eq("room_id", l.room_id);
+    await tg("sendMessage", { chat_id: chat, text: `✓ 「${l.label}」 방과 연결했어요. 이제 이 그룹에 쓰는 글·사진은 '뜨개동네 지기' 이름으로 앱 방에 올라가고, 서포터즈의 글은 여기로 와요.` });
+    return;
+  }
+  const { data: l } = await db.from("tg_room_links").select("room_id,label,enabled").eq("tg_chat_id", chat).maybeSingle();
+  if (!l?.enabled) return;
+  let photo: string | null = null;
+  const ph = Array.isArray(msg.photo) && msg.photo.length ? msg.photo[msg.photo.length - 1] : null;
+  if (ph?.file_id) {
+    try {
+      const f = await tg("getFile", { file_id: ph.file_id });
+      if (f?.file_path) {
+        const r = await fetch(`https://api.telegram.org/file/bot${env("TG_BOT_TOKEN")}/${f.file_path}`);
+        if (r.ok) { const path = `${SUPPORT_ID}/${l.room_id}/${Date.now()}.jpg`; const up = await db.storage.from("chat-photos").upload(path, new Uint8Array(await r.arrayBuffer()), { contentType: "image/jpeg" }); if (!up.error) photo = path; }
+      }
+    } catch (_e) { photo = null; }
+    if (!photo) { await tg("sendMessage", { chat_id: chat, text: "사진을 올리지 못했어요. 한 번 더 보내 주세요." }); if (!text) return; }
+  }
+  if (!text && !photo) return;
+  const { error } = await db.from("messages").insert({ room_id: l.room_id, sender_id: SUPPORT_ID, body: text || null, photo_url: photo, by_ai: false, support_seen: true });
+  if (error) { await tg("sendMessage", { chat_id: chat, text: "앱 방에 올리지 못했어요: " + String(error.message).slice(0, 120) }); return; }
+  await db.from("room_members").update({ last_read_at: new Date().toISOString() }).eq("room_id", l.room_id).eq("profile_id", SUPPORT_ID);
+}
+async function roomTgReply(replyToId: number, text: string) {
+  const { data: o } = await db.from("tg_room_out").select("room_id").eq("tg_message_id", replyToId).maybeSingle();
+  if (!o) return false;
+  const { data: l } = await db.from("tg_room_links").select("label,enabled").eq("room_id", o.room_id).maybeSingle();
+  if (!l?.enabled) { await tgSend("이 방은 지금 텔레그램 연결이 꺼져 있어요. 보내지 않았어요."); return true; }
+  const { error } = await db.from("messages").insert({ room_id: o.room_id, sender_id: SUPPORT_ID, body: text.slice(0, 1000), by_ai: false, support_seen: true });
+  if (!error) await db.from("room_members").update({ last_read_at: new Date().toISOString() }).eq("room_id", o.room_id).eq("profile_id", SUPPORT_ID);
+  await tgSend(error ? "보내지 못했어요: " + String(error.message).slice(0, 120) : `✓ ${l.label} 방에 지기 이름으로 올렸어요.`);
+  return true;
+}async function meetPayReply(replied: string, text: string) {
   const yes = /입금\s*(이|은|을)?\s*확인|확정/.test(text), no = /취소/.test(text);
   const m = replied.match(/#신청(\d+)/);
   if (m) {
@@ -932,11 +1012,11 @@ Deno.serve(async (req: Request) => {
       if (!(!!cfg?.value && req.headers.get("x-jigi-secret") === cfg.value) && !(await isAdmin(req))) return json({ error: "forbidden" }, 403);
       return json(await supTry(body));
     }
-    if (["scan", "brief", "tech", "yarn", "support", "support_followup", "support_learn", "feedback", "supporters_room", "shop_claim", "meetpay"].includes(route)) {
+    if (["scan", "brief", "tech", "yarn", "support", "support_followup", "support_learn", "feedback", "supporters_room", "shop_claim", "meetpay", "room_tg"].includes(route)) {
       const { data: cfg } = await db.from("jigi_config").select("value").eq("key", "hook_secret").single();
       const viaHook = !!cfg?.value && req.headers.get("x-jigi-secret") === cfg.value;
       if (!viaHook && !(await isAdmin(req))) return json({ error: "forbidden" }, 403);
-      return json(await ({ scan, brief, tech, yarn, support: supportScan, support_followup: supportFollowup, support_learn: supportLearn, feedback: feedbackNotify, supporters_room: supportersRoom, shop_claim: shopClaims, meetpay: meetPay } as J)[route]());
+      return json(await ({ scan, brief, tech, yarn, support: supportScan, support_followup: supportFollowup, support_learn: supportLearn, feedback: feedbackNotify, supporters_room: supportersRoom, shop_claim: shopClaims, meetpay: meetPay, room_tg: roomTg } as J)[route]());
     }
     if (!(await isAdmin(req))) return json({ error: "forbidden" }, 403);
     if (route === "status") return json({ ai: !!provider(), provider: provider()?.kind ?? null, telegram: !!env("TG_BOT_TOKEN") && !!env("TG_ADMIN_CHAT_ID"), webhook_secret: !!env("TG_WEBHOOK_SECRET") });
