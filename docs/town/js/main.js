@@ -843,7 +843,18 @@ function homeWalk(dt) {
   const a = HW.snow.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (0.35 + (i % 4) * 0.08); if (y < 0.8) y += 2.2; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.7 + i) * dt * 0.06); } a.needsUpdate = true;
 }
 // 2026-12-20 서포터즈 후기(끊김·발열): ① 마을 화면이 가려져 있으면(앱의 다른 탭·화면이 꺼짐) 그리지 않는다 ② 초당 60장까지만 그린다(120Hz 기기에서 두 배로 그리던 것)
-const Loop = { off: false, last: 0, set(off) { off = !!off; if (off === Loop.off) return; Loop.off = off; if (!off) { clearTimeout(Loop.to); Loop.to = 0; clock.getDelta(); Loop.req(); } }, req() { if (!Loop.q) { Loop.q = 1; requestAnimationFrame(frame); } } };
+// 자동 화질(2026-12-20 대표 확정 시안 town_quality_v1 · town_quality_13_v1): 모든 기기가 1단계(지금 화질)에서 시작하고, 그리는 속도가 초당 40장 아래로 4초쯤 이어질 때만 한 단계씩 내린다 — 그림자부터, 해상도는 나중에. 그 방문 동안 다시 올리지 않고, 내려간 단계는 기기가 14일 기억한다. 기종별 숫자는 쓰지 않는다
+const Q = { n: 1, t0: 0, c: 0, pt: 0, low: 0, hold: performance.now() + 8000,
+  S: [null, [2, 2048, 1], [2, 1024, 1], [1.5, 1024, 2], [1.25, 1024, 2], [1, 0, 0]],   // [해상도 배수, 그림자 크기, 그림자 0 없음·1 부드럽게·2 또렷하게]
+  set(n, keep) { n = Math.max(1, Math.min(5, n | 0)); Q.n = n; const [pr, ms, sh] = Q.S[n], type = sh === 2 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap, en = sh > 0, re = renderer.shadowMap.enabled !== en || renderer.shadowMap.type !== type;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, pr)); resize(); renderer.shadowMap.enabled = en; renderer.shadowMap.type = type;
+    if (ms && sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    if (re) { scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); renderer.shadowMap.needsUpdate = true; }
+    Q.hold = performance.now() + 4000; Q.t0 = 0; Q.c = 0; Q.low = 0; if (keep) try { localStorage.setItem('kn_town_q', JSON.stringify({ n, t: Date.now() })); } catch (e) {} },
+  feed(ts) { if (!ts || ts < Q.hold) { Q.t0 = 0; return; } if (!Q.t0 || ts - Q.pt > 1000) { Q.t0 = ts; Q.c = 0; Q.pt = ts; return; } Q.c++; Q.pt = ts;
+    if (ts - Q.t0 >= 2000) { const fps = Q.c * 1000 / (ts - Q.t0); Q.t0 = ts; Q.c = 0; Q.low = fps < 40 ? Q.low + 1 : 0; if (Q.low >= 2 && Q.n < 5) Q.set(Q.n + 1, true); } } };
+try { const fq = +(new URLSearchParams(location.search).get('q') || 0), o = JSON.parse(localStorage.getItem('kn_town_q') || 'null'); if (fq) { Q.set(fq); Q.hold = Infinity; } else if (o && o.n > 1 && Date.now() - o.t < 14 * 864e5) Q.set(o.n); } catch (e) {}
+const Loop = { off: false, last: 0, set(off) { off = !!off; if (off === Loop.off) return; Loop.off = off; if (!off) { clearTimeout(Loop.to); Loop.to = 0; clock.getDelta(); if (Q.hold !== Infinity) Q.hold = Math.max(Q.hold, performance.now() + 3000); Loop.req(); } }, req() { if (!Loop.q) { Loop.q = 1; requestAnimationFrame(frame); } } };
 function frame(ts) {
   Loop.q = 0;
   if (Loop.off) { const d = Math.min(2, clock.getDelta()); if (S.seat && S.seat.area !== 'city') S.sessT += d; Net.tick(d); X.step(0, T); clearTimeout(Loop.to); Loop.to = setTimeout(frame, 1000); return; }   // 그리지 않는 동안에도 이웃에게 내 자리 알리기·함뜨 미션 시간 세기는 1초마다 이어 간다
@@ -893,7 +904,7 @@ function frame(ts) {
   W.nightK = nn; for (const f of W.update) f(T);
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.s.position.y += f.vy * dt; f.s.position.x += f.vx * dt; f.s.material.opacity = Math.max(0, 1 - f.t / 1.6); if (f.t > 1.6) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); } }
   if (S.area === 'home') { homeView(T); homeWalk(dt); }
-  renderer.render(scene, camera); Loop.n = (Loop.n || 0) + 1; Loop.req();
+  renderer.render(scene, camera); Loop.n = (Loop.n || 0) + 1; Q.feed(ts); Loop.req();
 }
 frame();
 setTimeout(() => { const b = $('bStart'); b.disabled = false; b.textContent = '마을 들어가기'; b.onclick = () => { $('load').classList.add('off'); cam.dist = 46; cam.pitch = 1.0; cam.yaw = cam.ty + 1.5; S.intro = 3.4; setTimeout(() => place(RG().plaza, '이웃을 눌러 입은 작품을 구경해 보세요'), 1800); setTimeout(() => toast(innerWidth < 900 ? '조이스틱으로 걷고, 화면을 끌어 둘러보세요' : 'WASD·조이스틱으로 걷고, 화면을 끌어 둘러보세요'), 5200); }; }, 900);
@@ -965,4 +976,4 @@ function authorCafe(A) {
   author.name = A.nick; author.av.setName(A.nick);
 }
 if (new URLSearchParams(location.search).get('acafe')) import('./acafe.local.js').then(m => authorCafe(m.ACAFE)).catch(e => console.warn('[acafe]', e));
-window.__town = { Loop, Occ, S, player, people, W, cam, travel, enter, sit, standUp, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
+window.__town = { Q, Loop, Occ, S, player, people, W, cam, travel, enter, sit, standUp, openNpc, openItem, openCloset, openPeer, runway, ACT, coverShot, coverReady, COVERS };
