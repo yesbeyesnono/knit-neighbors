@@ -445,7 +445,7 @@ async function refreshBadges(){
   certBadge();
 }
 const VIEWS={};
-function route(){ const [v,arg]=(location.hash||'#today').slice(1).split(':'); document.querySelectorAll('aside a').forEach(a=>{ a.classList.toggle('on',a.dataset.v===v); if(a.dataset.v===v){ const t=$('#mtopTitle'); if(t) t.textContent=a.textContent.replace(/\s*\d+\s*$/,'').trim(); } }); renderNav(VIEWS[v]?v:'today'); closePanel(); window.scrollTo(0,0); $('#main').innerHTML='<div class="muted">불러오는 중…</div>'; sb.from('mod_items').select('id',{count:'exact',head:true}).eq('status','open').then(({count})=>{ const n=$('#nMod'); if(n){ n.hidden=!count; n.textContent=count||''; } const n2=$('#nModTop'); if(n2){ n2.hidden=!count; n2.textContent=count?count+'건':''; } }); (VIEWS[v]||VIEWS.today)(arg).catch(e=>{ $('#main').innerHTML='<div class="muted">오류: '+esc(e.message)+'</div>'; }); }
+function route(){ const [v,arg]=(location.hash||'#today').slice(1).split(':'); document.querySelectorAll('aside a').forEach(a=>{ a.classList.toggle('on',a.dataset.v===v); if(a.dataset.v===v){ const t=$('#mtopTitle'); if(t) t.textContent=a.textContent.replace(/\s*\d+\s*$/,'').trim(); } }); renderNav(VIEWS[v]?v:'today'); closePanel(); window.scrollTo(0,0); $('#main').innerHTML='<div class="muted">불러오는 중…</div>'; sb.from('mod_items').select('id',{count:'exact',head:true}).eq('status','open').then(({count})=>{ const n=$('#nMod'); if(n){ n.hidden=!count; n.textContent=count||''; } const n2=$('#nModTop'); if(n2){ n2.hidden=!count; n2.textContent=count?'할 일 '+count+'건':''; } }); (VIEWS[v]||VIEWS.today)(arg).catch(e=>{ $('#main').innerHTML='<div class="muted">오류: '+esc(e.message)+'</div>'; }); }
 // 위쪽 가로 메뉴: 묶음 → 탭 → (있으면) 작은 알약. 숫자 배지는 서랍 메뉴(aside)의 #nMod·#nRep·#nSup 값을 그대로 읽는다
 const NAV=[
   {l:'오늘', items:[['today','오늘 (지기 AI)'],['schedule','일정'],['reports','신고함'],['support','지기 문의함'],['certs','인증 확인']]},
@@ -1588,7 +1588,7 @@ VIEWS.certs = async(arg)=>{
   if(!CERT.items.some(x=>x.id===CERT.sel)) CERT.sel=CERT.items[0]?CERT.items[0].id:null;
   const n=$('#nCert'); if(n){ n.hidden=!CERT.counts.pending; n.textContent=CERT.counts.pending||''; }
   const tabs=[['pending','확인 대기',CERT.counts.pending],['fix','보완 중',CERT.counts.fix],['done','끝난 것',null]];
-  $('#main').innerHTML=`<h1>인증 확인 <small>승인해야 커뮤니티에 올라가요 · 승인 전에는 올린 분에게만 보이고 인증 개수·자격에 들어가지 않아요</small></h1>
+  $('#main').innerHTML=`<h1>인증 확인 <small>인증은 올리는 즉시 게시돼요 · 여기서는 올라온 인증을 살펴보고 필요할 때만 조치해요</small></h1>
   <div class="tabs">${tabs.map(([k,l,c])=>`<button class="${CERT.tab===k?'on':''}" onclick="location.hash='certs:${k}'">${l}${c?` ${c}`:''}</button>`).join('')}</div>
   <div class="cq"><div class="cql" id="cqList"></div><div class="cqd" id="cqDetail"></div></div>`;
   certDraw();

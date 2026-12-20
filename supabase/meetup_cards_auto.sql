@@ -1,0 +1,19 @@
+-- 새 모임 → 공지 카드 자동 초안 (2026-12-16 대표 · Studio 세션에서 적용)
+-- 원문은 서버 마이그레이션 meetup_cards_auto · meetup_cards_sync_keep_kicker (supabase_migrations 에 남아 있음)
+--
+-- 흐름
+--  1) meetup_cards_sync() — 크론 meetup-cards-sync, 10분마다
+--     · 공개·미숨김·앞으로 열릴 모임(2026-12-08 이후 생성)마다 home_notices_v2 에 꺼진 초안
+--       {id:'meetup-<모임 id>', auto:true, active:false, img:'https://app.knitup.co.kr/images/meetup/<모임 id>.jpg', btn:'모임 보러 가기', link:{type:meetup,id}}
+--       + 일정 표 할 일 '모임 공지 카드 승인: <제목>' (ref 'notice-draft:<카드 id>')
+--     · 문구는 _mt_card(모임)에서: kicker '우리 동네 새 모임 · <지역>'(주소에서, 없으면 있던 것 유지) · title · body(날짜 · 장소 / 매주·참가비·정원·신청 없이) · until · starts
+--       → 자동 카드(auto:true)는 모임이 바뀌면 문구·끝나는 시각이 따라 바뀜(날짜를 옮기면 카드도 옮겨짐)
+--     · 승인 = 콘솔 › 공지에서 켬 → approved:true, 할 일 닫음
+--     · 켜진 모임 카드는 4장까지(가까운 날짜 순) — 넘치면 wait:true 로 끄고, 자리가 나면 다시 켬
+--     · 목록 순서: 켜진 모임 카드(날짜 순) → 다른 켜진 카드 → 나머지
+--  2) notice_expire() — 끝난 모임 카드는 until 이 지나면 내림(기존)
+--  3) start_works() — 모임 카드가 켜져 있어도 회원 작품을 내보낸다(2026-12-18 대표, schema 237 — 그 전의 '작품 소개 멈춤'을 뺌)
+--  4) meetup_card_queue() — anon 공개 RPC. 홈페이지 저장소(yesbeyesnono/knitup-home)의 GitHub Action
+--     .github/workflows/meetup-cards.yml 이 10분마다 읽어, 없는 그림만 tools/meetup-cards/make_cards.py 로 만들어 커밋
+--     (주최자의 모임 글 첫 사진 + 오른쪽 위 흰 지도·빨간 점·지역 이름 / 서울 안이면 서울 지도 / 사진 없으면 올리브 바탕에 큰 지도)
+-- 수동 실행: select public.meetup_cards_sync();

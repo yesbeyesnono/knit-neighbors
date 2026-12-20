@@ -524,6 +524,13 @@ begin
   out := pg_temp.must_fail(out, 'town_wear(anon select)', 'select 1 from public.town_wear limit 1');   -- schema 229
   out := pg_temp.must_fail(out, 'town_wear_mine(anon)', 'select public.town_wear_mine()');
   out := pg_temp.must_fail(out, 'town_wear_of(anon)', 'select public.town_wear_of(array[gen_random_uuid()])');
+  out := pg_temp.must_fail(out, 'work_auto_picks(anon select)', 'select 1 from public.work_auto_picks limit 1');   -- schema 235
+  out := pg_temp.must_fail(out, 'work_auto_runs(anon select)', 'select 1 from public.work_auto_runs limit 1');
+  out := pg_temp.must_fail(out, '_work_review_do(anon)', $q$select public._work_review_do(gen_random_uuid(), 'approve', null, null, 'auto')$q$);
+  out := pg_temp.must_fail(out, 'work_auto_apply(anon)', $q$select public.work_auto_apply(gen_random_uuid(), 'approve')$q$);
+  out := pg_temp.must_fail(out, 'work_auto_pending(anon)', 'select public.work_auto_pending(3, true, 0)');
+  out := pg_temp.must_fail(out, 'work_auto_start(anon)', 'select public.work_auto_start()');
+  out := pg_temp.must_fail(out, 'work_auto_tick(anon)', 'select public.work_auto_tick()');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
