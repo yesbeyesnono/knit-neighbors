@@ -27,7 +27,7 @@ function openTx(id, recv, ready) {
 
 // 화면(시안 friend_knit_full_v1 · friend_knit_full_multi_v1, 2026-12-10 대표): 영상이 화면 끝까지. 평소에는 위 알약(남은 시간)과 작은 창 줄(오른쪽 세로, 세 개까지)만 보이고,
 // 화면을 누르면 아래 버튼 줄(마이크·카메라·글·고르게·더 보기·나가기)이 4초 나왔다 사라진다. 글 칸은 [글]을 눌러야 아래에서 올라온다(영상 위에 얹지 않는다). 신고·차단은 [더 보기] 안.
-const CSS = `#camBox{--st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(safe-area-inset-bottom));position:fixed;inset:0;z-index:35;display:none;flex-direction:column;background:#111;color:#fff;font-family:"Noto Sans KR",sans-serif;opacity:0;transform:translateY(18px);transition:opacity .28s,transform .28s;-webkit-user-select:none;user-select:none}
+const CSS = `#camBox{--st:max(10px,max(env(safe-area-inset-top),var(--kst,0px)));--sb:max(10px,max(env(safe-area-inset-bottom),var(--ksb,0px)));position:fixed;inset:0;z-index:35;display:none;flex-direction:column;background:#111;color:#fff;font-family:"Noto Sans KR",sans-serif;opacity:0;transform:translateY(18px);transition:opacity .28s,transform .28s;-webkit-user-select:none;user-select:none}
 #camBox.on{display:flex}#camBox.in{opacity:1;transform:none}#camBox button{cursor:pointer}
 #camBox.date{z-index:9990}
 .cic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
