@@ -72,10 +72,14 @@ const Carol = { on: false, ctx: null, i: 0, t: 0, id: 0,
   stop() { Carol.on = false; clearInterval(Carol.id); } };
 // 라디오(2026-12-10 대표): 산타 마을의 음악 버튼은 Jazz24(jazz24.org, 미국 공영 재즈 방송)의 공개 방송을 그대로 튼다 — 파일을 받아 두지 않고 그 방송국 주소에서 바로. 못 틀면 오르골로
 const Radio = { on: false, a: null, vol: 0.45, url: 'https://knkx-live-a.edge.audiocdn.com/6285_128k',
-  start() { if (Radio.on) return; Radio.on = true; if (!Radio.a) { Radio.a = new Audio(); Radio.a.preload = 'none'; Radio.a.addEventListener('error', () => { if (Radio.on) { toast('라디오가 연결되지 않아 오르골을 틀어요'); Carol.start(); } }); }
+  start() { if (Radio.on) return; Radio.on = true; Radio.mute = false; Radio.cz = false; if (!Radio.a) { Radio.a = new Audio(); Radio.a.preload = 'none'; Radio.a.addEventListener('error', () => { if (Radio.on && !Radio.mute) { toast('라디오가 연결되지 않아 오르골을 틀어요'); Carol.start(); } }); }
     Radio.a.src = Radio.url; Radio.a.volume = Radio.vol; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); toast('♪ Jazz24 라디오 · jazz24.org'); },
   stop() { Radio.on = false; if (Radio.a) { Radio.a.pause(); Radio.a.removeAttribute('src'); Radio.a.load(); } Carol.stop(); },
-  duck(q) { if (!Radio.a || !Radio.on) return; if (q) { Radio.a.pause(); Radio.a.removeAttribute('src'); Radio.a.load(); /* 마이크를 켤 때 소리 길을 완전히 비워 둔다 */ } else { Radio.a.src = Radio.url; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); } } };   // 함께 뜨기 방(마을 자리·대화방 함뜨)에 들어가면 음악을 멈추고, 나오면 다시 튼다(2026-12-10 대표: 마을을 돌아다닐 때만 들리게)
+  duck(q) { Radio.q = !!q; Radio.mix(); },
+  hide(h) { Radio.h = !!h; Radio.mix(); },   // 2026-12-20 서포터즈 후기: 마을 화면을 나가면 음악을 멈추고, 돌아오면 다시 튼다(앱 show → KN_TOWN_VIS)
+  mix() { const q = !!(Radio.q || Radio.h); if (!Radio.on || q === !!Radio.mute) return; Radio.mute = q;
+    if (q) { Radio.cz = Carol.on; Carol.stop(); if (Radio.a) { Radio.a.pause(); Radio.a.removeAttribute('src'); Radio.a.load(); /* 마이크를 켤 때 소리 길을 완전히 비워 둔다 */ } }
+    else if (Radio.cz) Carol.start(); else if (Radio.a) { Radio.a.src = Radio.url; const p = Radio.a.play(); if (p && p.catch) p.catch(() => {}); } } };   // 함께 뜨기 방(마을 자리·대화방 함뜨)에 들어가면 음악을 멈추고, 나오면 다시 튼다(2026-12-10 대표: 마을을 돌아다닐 때만 들리게)
 const hemi = new THREE.HemisphereLight('#F4F8FF', '#D9DFC4', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#FFF0D2', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
@@ -397,6 +401,7 @@ function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
     g.onclick = () => { if (!sm) return goNow(v.id); off(); const a = mk('div'); a.id = 'invAsk'; const b = mk('div'); b.append(mk('h3', '', wh + '로 갈까요?')); const pp = mk('p'); pp.append(v.nick + ' 님이 기다리고 있어요.', mk('br'), '지금 탁자에서는 일어나게 돼요.'); const bs = mk('span'), n = mk('button', '', '계속 뜨기'), y = mk('button', 'go', '가기'); bs.append(n, y); b.append(pp, bs); a.appendChild(b); document.body.appendChild(a); el = a; n.onclick = off; y.onclick = () => goNow(v.id); };
     tm = setTimeout(off, sm ? 8000 : 15000); return true; };
 }
+window.KN_TOWN_VIS = on => Radio.hide(!on);
 window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [함께 뜨러 가기] → 그 탁자 앞으로 가서 탁자 창(앉는 것은 회원이 [함께 뜨기])
   const [reg, area, tb] = String(id || '').split(':');
   const s = REGIONS.some(r => r.id === reg) && (area === 'city' || area === 'cafe') && W.seats.find(x => x.area === area && x.kind !== 'bench' && x.table != null && String(x.table) === tb && (!x.reg || x.reg === reg));
