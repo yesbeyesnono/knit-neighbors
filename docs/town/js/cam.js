@@ -11,7 +11,7 @@ let room = null, tx = null, name = '나', cb = {}, box = null, myT, bCam, bFlip,
 const peers = new Map(), local = { cam: null, mic: null, facing: 'environment' };
 
 function parentTest() { try { return !!(window.parent !== window && window.parent.KN_TOWN_ME && window.parent.KN_TOWN_ME.test); } catch (e) { return false; } }
-function hostFull(on) { try { if (window.parent !== window) window.parent.document.body.classList.toggle('towncamfull', !!on); } catch (e) { /* 시안 */ } }   // 함께 뜨기 화면이 꽉 찼을 때 앱의 아래 메뉴를 감춤(혼자 기다리는 카드일 때는 그대로)
+function hostFull(on) { try { if (window.KN_TOWN_COVER) window.KN_TOWN_COVER(!!on); } catch (e) {} try { if (window.parent !== window) window.parent.document.body.classList.toggle('towncamfull', !!on); } catch (e) { /* 시안 */ } }   // 함께 뜨기 화면이 꽉 찼을 때 앱의 아래 메뉴를 감춤(혼자 기다리는 카드일 때는 그대로)
 function hostCam(on) { try { if (window.parent !== window) window.parent.document.body.classList.toggle('towncam', on); } catch (e) { /* 시안 */ } }   // 앱의 위 오른쪽 마이 버튼이 마이크 버튼을 가리지 않게
 function parentSb() { try { return (window.parent !== window && window.parent.KN_TOWN_SB) || null; } catch (e) { return null; } }
 function openTx(id, recv, ready) {

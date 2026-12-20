@@ -401,8 +401,10 @@ function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
     g.onclick = () => { if (!sm) return goNow(v.id); off(); const a = mk('div'); a.id = 'invAsk'; const b = mk('div'); b.append(mk('h3', '', wh + '로 갈까요?')); const pp = mk('p'); pp.append(v.nick + ' 님이 기다리고 있어요.', mk('br'), '지금 탁자에서는 일어나게 돼요.'); const bs = mk('span'), n = mk('button', '', '계속 뜨기'), y = mk('button', 'go', '가기'); bs.append(n, y); b.append(pp, bs); a.appendChild(b); document.body.appendChild(a); el = a; n.onclick = off; y.onclick = () => goNow(v.id); };
     tm = setTimeout(off, sm ? 8000 : 15000); return true; };
 }
-window.KN_TOWN_VIS = on => { Radio.hide(!on); Loop.vis = !!on; Loop.set(!on || document.hidden); };
-document.addEventListener('visibilitychange', () => Loop.set(document.hidden || Loop.vis === false));
+const loopUp = () => Loop.set(Loop.vis === false || document.hidden || !!Loop.cover);
+window.KN_TOWN_VIS = on => { Radio.hide(!on); Loop.vis = !!on; loopUp(); };
+window.KN_TOWN_COVER = on => { Loop.cover = !!on; loopUp(); };   // 함께 뜨기·함뜨 방의 영상 화면이 마을을 완전히 덮는 동안에도 마을을 그리지 않는다(cam.js hostFull — 혼자 기다리는 카드일 때는 마을이 보이므로 그대로)
+document.addEventListener('visibilitychange', loopUp);
 window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [함께 뜨러 가기] → 그 탁자 앞으로 가서 탁자 창(앉는 것은 회원이 [함께 뜨기])
   const [reg, area, tb] = String(id || '').split(':');
   const s = REGIONS.some(r => r.id === reg) && (area === 'city' || area === 'cafe') && W.seats.find(x => x.area === area && x.kind !== 'bench' && x.table != null && String(x.table) === tb && (!x.reg || x.reg === reg));
@@ -841,9 +843,10 @@ function homeWalk(dt) {
   const a = HW.snow.geometry.attributes.position, n = a.count; for (let i = 0; i < n; i++) { let y = a.getY(i) - dt * (0.35 + (i % 4) * 0.08); if (y < 0.8) y += 2.2; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(T * 0.7 + i) * dt * 0.06); } a.needsUpdate = true;
 }
 // 2026-12-20 서포터즈 후기(끊김·발열): ① 마을 화면이 가려져 있으면(앱의 다른 탭·화면이 꺼짐) 그리지 않는다 ② 초당 60장까지만 그린다(120Hz 기기에서 두 배로 그리던 것)
-const Loop = { off: false, last: 0, set(off) { off = !!off; if (off === Loop.off) return; Loop.off = off; if (!off) { clock.getDelta(); Loop.req(); } }, req() { if (!Loop.q) { Loop.q = 1; requestAnimationFrame(frame); } } };
+const Loop = { off: false, last: 0, set(off) { off = !!off; if (off === Loop.off) return; Loop.off = off; if (!off) { clearTimeout(Loop.to); Loop.to = 0; clock.getDelta(); Loop.req(); } }, req() { if (!Loop.q) { Loop.q = 1; requestAnimationFrame(frame); } } };
 function frame(ts) {
-  Loop.q = 0; if (Loop.off) return;
+  Loop.q = 0;
+  if (Loop.off) { const d = Math.min(2, clock.getDelta()); if (S.seat && S.seat.area !== 'city') S.sessT += d; Net.tick(d); X.step(0, T); clearTimeout(Loop.to); Loop.to = setTimeout(frame, 1000); return; }   // 그리지 않는 동안에도 이웃에게 내 자리 알리기·함뜨 미션 시간 세기는 1초마다 이어 간다
   if (ts && ts - Loop.last < 14) { Loop.req(); return; } Loop.last = ts || 0;
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임
