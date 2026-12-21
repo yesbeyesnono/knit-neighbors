@@ -136,7 +136,7 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 #chat{display:none}#chat.on{display:flex;z-index:60}
 #chatS{flex:none;height:44px;border:0;border-radius:22px;padding:0 16px;font:800 14px inherit;background:var(--g);color:#fff;box-shadow:var(--sh);cursor:pointer}
 /* 말하기 칸은 자판 바로 위에(2026-12-16 대표 [이정표 #1-51]) — --kb 는 자판이 화면을 덮은 높이(main.js), 화면이 스스로 줄어드는 기기에서는 0 */
-@media(max-width:640px){#chat.on{left:10px;right:10px;width:auto;bottom:calc(var(--kb,0px) + 8px)}#chat.on input{height:44px;font-size:16px}}
+@media(max-width:640px){#chat.on{left:10px;right:10px;width:auto;bottom:calc(max(var(--kb,0px),max(env(safe-area-inset-bottom),var(--ksb,0px))) + 8px)}#chat.on input{height:44px;font-size:16px}}
 
 /* 산타 마을 특집에서는 위쪽 마을 이름 버튼(다른 지역 고르기)을 감춘다(2026-12-14 대표 [이정표 #1-11]) */
 body.xmas #reg{display:none!important}
