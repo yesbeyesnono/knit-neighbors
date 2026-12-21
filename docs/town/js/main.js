@@ -601,7 +601,7 @@ function runway() {
   people.forEach(n => { const q = n.av.group.position; if (n.home && !n.fixed && onRw(q.x, q.z)) { q.x = (q.x < 0 ? -1 : 1) * 4.4; n.tgt = null; n.wait = 1 + Math.random() * 2; } });
 }
 function onRw(x, z) { const s = W.stage; if (!s) return false; return (Math.abs(x) < 3.7 && z > s.z0 - 0.6 && z < s.z1) || (x > s.back.x0 - 0.3 && x < s.back.x1 + 0.3 && z > s.back.z0 - 0.3 && z < s.back.z1); }   // 런웨이 + 앞줄 의자 + 무대
-function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); const rwOk = Object.values(S.worn).some(id => id && S.mine.has(id) && !(I[id] && I[id].basic)); if (X.on) toast(rwOk ? '표지를 커뮤니티에 올리면 런웨이 미션이 돼요' : '내 작품을 입고 걸어야 런웨이 미션이 돼요'); player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
+function runwayEnd() { const a = S.auto; S.auto = null; walk('run'); const rwOk = true; if (X.on) toast('표지를 커뮤니티에 올리면 런웨이 미션이 돼요');   /* 2026-12-21 대표: 무슨 옷이든 걷고 표지를 올리면 미션(인증한 옷이 없는 회원도 완주할 수 있게 — 서버 schema 243 도 같은 기준) */ player.wave(); burst(player.group.position, 14); people.forEach(n => { delete n.rw; if (n.gala === 'celeb' && Math.random() < 0.6) n.av.say(['브라보!', '멋져요!', '올해의 옷이네요'][Math.floor(Math.random() * 3)], 3); });
   const C = COVERS[coverPick()], t0 = performance.now();
   Promise.all([coverReady(C), runNo(C.k)]).then(([, no]) => setTimeout(() => { let url = ''; try { url = coverShot(a.hearts, C, no); } catch (e) {} if (url) Click.go(); setTimeout(() => {
     const names = Object.values(S.worn).filter(id => id && I[id]).map(id => I[id].name).join(' · '); Cover.url = url; Cover.ok = rwOk; Cover.text = '런웨이를 걸었어요' + (names ? '\n입은 작품 — ' + names : '');

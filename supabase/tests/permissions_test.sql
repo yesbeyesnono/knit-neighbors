@@ -544,6 +544,9 @@ begin
   out := pg_temp.must_fail(out, '_push_badge(anon)', $q$select public._push_badge('00000000-0000-0000-0000-000000000000'::uuid)$q$);
   out := pg_temp.must_fail(out, 'push_badge_payload(anon)', $q$select public.push_badge_payload('00000000-0000-0000-0000-000000000000'::uuid)$q$);
   out := pg_temp.must_fail(out, 'my_badge(anon)', 'select public.my_badge()');
+  out := pg_temp.must_fail(out, 'xmas_ev_grant select(anon)', 'select 1 from public.xmas_ev_grant limit 1');
+  out := pg_temp.must_fail(out, 'xmas_grant_sweep(anon)', 'select public.xmas_grant_sweep()');
+  out := pg_temp.must_fail(out, '_xe_grant_sync(anon)', $q$select public._xe_grant_sync('00000000-0000-0000-0000-000000000000')$q$);
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
