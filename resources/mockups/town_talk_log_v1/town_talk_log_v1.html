@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 town_talk_log_v1 — 마을 대화가 쌓이게</title>
+<style>
+:root{--g:#3E6B48;--gd:#22362A;--gl:#DDE8D6;--bg:#F3F1EA;--butter:#F6DC7A;--mute:#55604F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--gd)}
+.wrap{width:420px;margin:0;padding:18px 16px 30px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{font-size:13px;color:var(--mute);margin:0 0 18px;line-height:1.5}
+h2{font-size:15px;margin:22px 0 4px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;background:var(--g);color:#fff;border-radius:10px;font-size:11.5px;padding:2px 9px}
+h2 i.old{background:#9aa39a}
+.cap{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
+.ph{position:relative;width:388px;height:560px;border-radius:26px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.18);
+  background:linear-gradient(#16233f 0%,#27365c 38%,#4a4f73 52%,#e9eef3 52.2%,#dfe6ec 100%)}
+/* 꾸민 마을 배경 */
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6c9;opacity:.9}
+.tree{position:absolute;left:150px;top:118px;width:0;height:0;border-left:46px solid transparent;border-right:46px solid transparent;border-bottom:170px solid #2f5b3c}
+.tree:before{content:"";position:absolute;left:-32px;top:-30px;border-left:32px solid transparent;border-right:32px solid transparent;border-bottom:90px solid #37694a}
+.tree:after{content:"★";position:absolute;left:-11px;top:-52px;color:#ffd75e;font-size:22px}
+.bulb{position:absolute;width:7px;height:7px;border-radius:50%}
+.tent{position:absolute;top:232px;width:74px;height:44px;border-radius:6px 6px 0 0;background:#b5473e}
+.tent:after{content:"";position:absolute;left:8px;right:8px;top:44px;height:18px;background:#6b4a34}
+.me{position:absolute;left:176px;top:330px;width:36px;text-align:center}
+.me b{display:block;width:26px;height:26px;border-radius:50%;background:#f2d2b6;margin:0 auto}
+.me s{display:block;width:36px;height:46px;border-radius:14px 14px 8px 8px;background:#c9534a;margin-top:-3px}
+.npc{left:270px;top:300px;transform:scale(.82)}.npc s{background:#5b7fae}
+.npc2{left:88px;top:296px;transform:scale(.78)}.npc2 s{background:#d9b24c}
+.tag{position:absolute;font-size:10.5px;font-weight:800;background:#c9413b;color:#fff;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.bub{position:absolute;background:#fff;border-radius:12px;padding:5px 10px;font-size:12px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap}
+.top{position:absolute;left:12px;top:14px;background:rgba(255,255,255,.94);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:800}
+.joy{position:absolute;left:22px;bottom:26px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.55)}
+.joy:after{content:"";position:absolute;left:27px;top:27px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85)}
+.acts{position:absolute;right:14px;bottom:30px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.em{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.em.on{background:var(--butter)}
+/* 대화 줄 */
+.log{position:absolute;left:12px;bottom:136px;width:232px;display:flex;flex-direction:column;gap:4px}
+.log div{align-self:flex-start;background:rgba(34,54,42,.62);color:#fff;font-size:12.5px;padding:4px 10px;border-radius:12px;max-width:100%;line-height:1.35}
+.log b{color:var(--butter);margin-right:5px}
+.log .me1 b{color:#bfe6c6}
+.fade1{opacity:.28}.fade2{opacity:.6}
+/* 새 모양: 다섯 줄 높이 창, 위쪽이 스르르 흐려짐 */
+.win{position:absolute;left:12px;bottom:136px;width:232px;height:136px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent 0,#000 34%);mask-image:linear-gradient(transparent 0,#000 34%)}
+.win .log{position:absolute;left:0;bottom:0;width:100%}
+.win.open{height:300px;-webkit-mask-image:linear-gradient(transparent 0,#000 12%);mask-image:linear-gradient(transparent 0,#000 12%);
+  background:rgba(20,30,24,.34);border-radius:14px;padding:0}
+.win.open .log{bottom:8px;left:8px;width:calc(100% - 16px)}
+.grip{position:absolute;left:12px;bottom:438px;width:232px;text-align:center;font-size:10.5px;font-weight:700;color:#fff;opacity:.85}
+.hand{position:absolute;left:262px;bottom:318px;font-size:30px}
+.arrow{position:absolute;left:252px;bottom:290px;font-size:13px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border-radius:10px;padding:3px 9px}
+.newb{position:absolute;left:12px;bottom:112px;font-size:11px;font-weight:800;background:var(--butter);color:var(--gd);border-radius:11px;padding:3px 10px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.time{display:block;align-self:center!important;background:none!important;font-size:10.5px!important;color:#e8efe6!important;padding:2px 0!important;opacity:.8}
+.note{background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65;margin-top:22px}
+.note b{color:var(--g)}
+.note ol{margin:6px 0 0;padding-left:18px}
+</style></head><body><div class="wrap">
+<h1>마을 대화가 쌓이게</h1>
+<p class="sub">시안 town_talk_log_v1 · 산타 마을 [말하기] — 말이 9초 만에 사라지지 않고 아래에서 위로 쌓여요.</p>
+
+<h2><i class="old">지금</i> 9초 뒤 사라져요</h2>
+<p class="cap">말은 네 줄까지, 한 줄마다 9초가 지나면 지워져요. 잠깐 딴 곳을 보면 놓쳐요.</p>
+<div class="ph" id="p1"></div>
+
+<h2><i>A</i> 평소 — 다섯 줄만, 위는 스르르</h2>
+<p class="cap">새 말이 맨 아래에 붙고 앞의 말은 위로 밀려 올라가요. 다섯 줄쯤만 보이고 위쪽은 흐려지며 사라져요. 시간이 지나도 지워지지 않아요.</p>
+<div class="ph" id="p2"></div>
+
+<h2><i>B</i> 대화 칸을 아래로 끌면 — 지난 말이 보여요</h2>
+<p class="cap">대화 줄을 손가락으로 아래로 끌어내리면 칸이 길어지며 앞의 대화가 내려와요. 맨 아래로 돌아가거나 6초쯤 손을 떼면 다시 다섯 줄로 접혀요.</p>
+<div class="ph" id="p3"></div>
+
+<h2><i>C</i> 지난 말을 보는 중에 새 말이 오면</h2>
+<p class="cap">보던 자리는 그대로 두고 아래에 노란 [↓ 새 말 2] — 누르면 맨 아래로.</p>
+<div class="ph" id="p4"></div>
+
+<div class="note"><b>정해야 할 것(추천을 적었어요)</b>
+<ol>
+<li>쌓이는 양 — 최근 <b>50줄</b>까지, 그보다 오래된 말은 앞에서부터 지움</li>
+<li>마을을 나가거나 다른 곳(집·런웨이)으로 옮기면 <b>비움</b> — 지금처럼 서버에 저장하지 않아요</li>
+<li>오래 조용하면(1분) 줄을 <b>연하게</b>만 — 지우지는 않음</li>
+<li>대화 줄이 있는 자리(왼쪽 아래 다섯 줄 높이)는 끌면 대화가 움직여요 — 그 자리에서는 걷기 조작이 안 돼요(조이스틱은 그 아래라 그대로)</li>
+</ol></div>
+</div>
+<script>
+const stars=[[30,30],[80,70],[130,24],[210,52],[260,20],[320,64],[352,30],[300,110],[56,120],[180,90]];
+const bulbs=[[170,170,'#ffd75e'],[205,196,'#ff7a6b'],[160,222,'#7fd0ff'],[218,240,'#ffd75e'],[186,262,'#ff7a6b'],[150,268,'#b6f09a'],[230,272,'#7fd0ff']];
+function scene(el,bub){
+  let h='';
+  stars.forEach(s=>h+=`<span class="star" style="left:${s[0]}px;top:${s[1]}px"></span>`);
+  h+='<span class="tent" style="left:18px"></span><span class="tent" style="left:296px;background:#3f7a56"></span><span class="tree"></span>';
+  bulbs.forEach(b=>h+=`<span class="bulb" style="left:${b[0]}px;top:${b[1]}px;background:${b[2]};box-shadow:0 0 8px ${b[2]}"></span>`);
+  h+='<span class="me npc2"><b></b><s></s></span><span class="tag" style="left:78px;top:278px">도리콩</span>';
+  h+='<span class="me npc"><b></b><s></s></span><span class="tag" style="left:266px;top:282px">냥냥</span>';
+  h+='<span class="me"><b></b><s></s></span>';
+  if(bub) h+=`<span class="bub" style="left:${bub[0]}px;top:${bub[1]}px">${bub[2]}</span>`;
+  h+='<span class="top">산타 마을 1</span><span class="joy"></span>';
+  h+='<div class="acts"><span class="em on">말하기</span><span class="em">인사</span><span class="em">하트</span><span class="em">빙글</span><span class="em">점프</span></div>';
+  el.innerHTML=h;
+}
+const L=[['히피','안녕하세요~ 처음 와 봐요'],['도리콩','반가워요! 트리 보셨어요?'],['나','네 방금 쪽지 걸고 왔어요','me1'],['냥냥','저는 선물박스 찾는 중이에요'],['도리콩','천막 뒤쪽에 하나 있어요'],['냥냥','오 감사해요!!'],['히피','다들 지금 뭐 뜨세요?'],['나','목도리요. 아직 반밖에 못 떴어요','me1'],['도리콩','저는 모자요 ㅎㅎ'],['냥냥','같이 탁자에 앉을까요?'],['나','좋아요 빨간 탁자로 갈게요','me1']];
+const row=(l,c)=>`<div class="${(l[2]||'')+' '+(c||'')}"><b>${l[0]}</b>${l[1]}</div>`;
+// 지금
+scene(p1,[232,270,'같이 탁자에 앉을까요?']);
+p1.insertAdjacentHTML('beforeend','<div class="log">'+row(L[8],'fade1')+row(L[9],'fade2')+'</div>');
+// A
+scene(p2,[196,292,'좋아요 빨간 탁자로 갈게요']);
+p2.insertAdjacentHTML('beforeend','<div class="win"><div class="log">'+L.slice(4).map(l=>row(l)).join('')+'</div></div>');
+// B
+scene(p3);
+p3.insertAdjacentHTML('beforeend','<div class="win open"><div class="log"><div class="time">오후 9:21</div>'+L.slice(0,9).map(l=>row(l)).join('')+'</div></div><span class="hand">👆</span><span class="arrow">아래로 끌기 ↓</span>');
+// C
+scene(p4);
+p4.insertAdjacentHTML('beforeend','<div class="win open"><div class="log"><div class="time">오후 9:21</div>'+L.slice(0,9).map(l=>row(l)).join('')+'</div></div><span class="newb">↓ 새 말 2</span>');
+</script></body></html>
