@@ -531,6 +531,10 @@ begin
   out := pg_temp.must_fail(out, 'work_auto_pending(anon)', 'select public.work_auto_pending(3, true, 0)');
   out := pg_temp.must_fail(out, 'work_auto_start(anon)', 'select public.work_auto_start()');
   out := pg_temp.must_fail(out, 'work_auto_tick(anon)', 'select public.work_auto_tick()');
+  out := pg_temp.must_fail(out, 'app_errors select(anon)', 'select 1 from public.app_errors limit 1');
+  out := pg_temp.must_fail(out, 'admin_app_errors(anon)', 'select public.admin_app_errors(7)');
+  out := pg_temp.must_fail(out, 'app_errors_clean(anon)', 'select public.app_errors_clean()');
+  out := pg_temp.must_fail(out, 'app_err_put(anon)', $q$select public.app_err_put('[]'::jsonb)$q$);
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

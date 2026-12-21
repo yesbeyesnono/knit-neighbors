@@ -356,6 +356,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <a href="#sources" data-v="sources">도안 후보</a>
     <div class="grp">시스템</div>
     <a href="#logs" data-v="logs">관리자 로그</a>
+    <a href="#apperr" data-v="apperr">앱 오류</a>
     <a href="#settings" data-v="settings">설정</a>
     <a href="#supporters" data-v="supporters">서포터즈</a>
     <div style="padding:14px 16px"><button onclick="logout()" style="width:100%">로그아웃</button></div>
@@ -456,7 +457,7 @@ const NAV=[
   {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황']]},
   {l:'현황·분석', items:[['dash','대시보드'],['dong','동네 분포'],['ai-photos','AI 데이터',[['ai-photos','사진↔기법 라벨'],['ai-path','학습 경로'],['ai-qa','질문·해결 댓글'],['ai-yarn','실·바늘 통계']]],['export','내보내기']]},
   {l:'지기 AI 관리', items:[['rules','규칙'],['modlog','기록·되돌리기'],['kb','지식 창고'],['badwords','금지어',[['badwords','욕설 사전 (지기 AI 감지)'],['banned','금칙어 (글쓰기 차단)']]],['techcand','기법 후보'],['sources','도안 후보']]},
-  {l:'시스템', items:[['logs','관리자 로그'],['settings','설정'],['supporters','서포터즈']]}
+  {l:'시스템', items:[['logs','관리자 로그'],['apperr','앱 오류'],['settings','설정'],['supporters','서포터즈']]}
 ];
 let navCur='today';
 function navBadge(k){ const e=document.querySelector(`aside a[data-v="${k}"] .n`); return e&&!e.hidden&&e.textContent.trim()?e.textContent.trim():''; }
@@ -3008,6 +3009,37 @@ function renderAdminPatternSales(rows){ const tot=rows.reduce((a,r)=>({ n:a.n+(+
   <table><tr><th>작가</th><th>판매</th><th>매출</th><th>스토어 30%</th><th>플랫폼 15%</th><th>원천징수 3.3%</th><th>작가 지급</th></tr>${rows.map(r=>`<tr><td><b>${esc(r.author||'(작가 없음)')}</b></td><td>${r.n}</td><td>${won(r.gross)}</td><td>${won(r.store_fee)}</td><td>${won(r.platform_fee)}</td><td>${won(r.tax)}</td><td><b>${won(r.author_amt)}</b></td></tr>`).join('')||'<tr><td colspan="7" class="muted">판매 기록이 없어요</td></tr>'}
   ${rows.length?`<tr><th>합계</th><th>${tot.n}</th><th>${won(tot.gross)}</th><th>${won(tot.store)}</th><th>${won(tot.pf)}</th><th>${won(tot.tax)}</th><th>${won(tot.au)}</th></tr>`:''}</table>`; }
 
+// 앱 오류(2026-12-21 대표, schema 239): 회원 휴대폰 화면 안에서 난 오류를 같은 것끼리 묶어 많이 난 순서로. 보기만 하는 화면
+let aeDays=7;
+function aeDev(ua){ ua=String(ua||''); let m;
+  if((m=ua.match(/iPhone OS (\d+)[_.](\d+)/))) return '아이폰 iOS '+m[1]+'.'+m[2];
+  if((m=ua.match(/iPad.*OS (\d+)[_.](\d+)/))) return '아이패드 iOS '+m[1]+'.'+m[2];
+  if((m=ua.match(/Android (\d+)[^;]*; ([^;)]+?)(?: Build|\)|;)/))){ const c=ua.match(/Chrome\/(\d+)/); return m[2].trim()+' · Android '+m[1]+(c?' · 웹뷰 '+c[1]:''); }
+  if(/Macintosh/.test(ua)) return '맥'; if(/Windows/.test(ua)) return '윈도우 PC'; return ua.slice(0, 40); }
+VIEWS.apperr = async()=>{
+  const { data:d, error }=await sb.rpc('admin_app_errors', { p_days:aeDays });
+  if(error || !d){ $('#main').innerHTML='<h1>앱 오류</h1><p class="muted">불러오지 못했어요'+(error?' · '+esc(error.message):'')+'</p>'; return; }
+  const card=(v,l,s)=>`<div class="card"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  const kv=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+' '+x[1]+'명').join(' · ');
+  const PL={ ios:'아이폰', android:'안드로이드', web:'웹', '?':'모름' }, SRC={ app:'앱', town:'마을' };
+  const at=t=>{ const x=new Date(t), z=n=>String(n).padStart(2,'0'); return z(x.getMonth()+1)+'-'+z(x.getDate())+' '+z(x.getHours())+':'+z(x.getMinutes()); };
+  const L=d.list||[], q=d.q||[], qn=n=>q.filter(x=>x.q===n).reduce((a,x)=>a+x.people,0), qAll=q.reduce((a,x)=>a+x.people,0);
+  const today=(d.days||[]).slice(-1)[0];
+  $('#main').innerHTML=`<h1>앱 오류 <small>회원 휴대폰 화면 안에서 난 오류 · 30일 보관</small></h1>
+  <div style="margin:-4px 0 12px">${[[1,'오늘'],[7,'7일'],[30,'30일']].map(x=>`<button type="button" class="${aeDays===x[0]?'p':''}" onclick="aeDays=${x[0]};VIEWS.apperr()">${x[1]}</button>`).join(' ')}</div>
+  <div class="cards">${card(L.length+'가지','오류 종류')}${card(d.people+'명','오류를 겪은 회원','테스트 계정 제외')}${card(today?today.p+'명':'0명','가장 최근 날',today?esc(today.d):'')}${card(qAll+'명','마을 화질이 내려간 회원',qAll?`2단계 ${qn(2)} · 3단계 ${qn(3)} · 4단계 ${qn(4)} · 5단계 ${qn(5)}`:'아직 없어요')}</div>
+  ${L.map((r,i)=>`<details class="card" style="display:block;margin:0 0 8px;padding:12px 14px"><summary style="cursor:pointer;line-height:1.5"><span class="chip ${r.src==='town'?'y':''}">${SRC[r.src]||esc(r.src)}</span> <b style="word-break:break-all">${esc(r.msg)}</b><br><span class="muted" style="font-size:12.5px">회원 ${r.people}명${r.testers?` · 테스트 ${r.testers}`:''} · ${r.n}번 · 마지막 ${at(r.last_at)}</span></summary>
+    <div style="font-size:12.5px;line-height:1.7;margin-top:8px">
+    <div><b>앱 버전</b> ${kv(r.vers)}</div>
+    <div><b>기기</b> ${Object.entries(r.plats||{}).map(x=>(PL[x[0]]||esc(x[0]))+' '+x[1]+'명').join(' · ')}</div>
+    <div><b>화면</b> ${kv(r.views)}</div>
+    <div><b>기종</b> ${(r.uas||[]).map(u=>esc(aeDev(u))).filter((v,j,a)=>a.indexOf(v)===j).join(' / ')}</div>
+    <div class="muted">처음 ${at(r.first_at)}</div>
+    ${r.stack?`<pre style="white-space:pre-wrap;word-break:break-all;background:#f5f5f2;border-radius:8px;padding:8px;font-size:11.5px;margin:6px 0 0;max-height:220px;overflow:auto">${esc(r.stack)}</pre>`:''}
+    </div></details>`).join('')||'<p class="muted">이 기간에 기록된 오류가 없어요.</p>'}
+  ${(d.q_ua||[]).length?`<h2 style="font-size:15px;margin:18px 0 6px">마을 화질이 3단계 아래로 내려간 기기</h2><div class="mbrows">${d.q_ua.map(x=>`<div class="mbr"><span>${x.q}단계</span><b style="font-weight:500">${esc(aeDev(x.ua))}</b><span></span></div>`).join('')}</div>`:''}
+  <p class="muted" style="font-size:12.5px;line-height:1.6">보기만 하는 화면이에요. 오류 글·화면 이름·앱 버전·기기 종류만 적고, 회원이 쓴 글·사진·위치는 적지 않아요. 같은 오류는 회원 한 분당 하루 한 줄로 셉니다. 웹 앱은 바로, 휴대폰 앱은 1.0.20 부터 기록돼요.</p>`;
+};
 VIEWS.logs = async()=>{
   const {data}=await sb.from('admin_logs').select('*').order('created_at',{ascending:false}).limit(300);
   const ids=[...new Set((data||[]).map(l=>l.admin_id))]; const {data:ps}=ids.length?await sb.from('profiles').select('id,nickname').in('id',ids):{data:[]}; const nm={}; (ps||[]).forEach(p=>nm[p.id]=p.nickname);

@@ -846,7 +846,7 @@ function homeWalk(dt) {
 // 자동 화질(2026-12-20 대표 확정 시안 town_quality_v1 · town_quality_13_v1): 모든 기기가 1단계(지금 화질)에서 시작하고, 그리는 속도가 초당 40장 아래로 4초쯤 이어질 때만 한 단계씩 내린다 — 그림자부터, 해상도는 나중에. 그 방문 동안 다시 올리지 않고, 내려간 단계는 기기가 14일 기억한다. 기종별 숫자는 쓰지 않는다
 const Q = { n: 1, t0: 0, c: 0, pt: 0, low: 0, hold: performance.now() + 8000,
   S: [null, [2, 2048, 1], [2, 1024, 1], [1.5, 1024, 2], [1.25, 1024, 2], [1, 0, 0]],   // [해상도 배수, 그림자 크기, 그림자 0 없음·1 부드럽게·2 또렷하게]
-  set(n, keep) { n = Math.max(1, Math.min(5, n | 0)); Q.n = n; const [pr, ms, sh] = Q.S[n], type = sh === 2 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap, en = sh > 0, re = renderer.shadowMap.enabled !== en || renderer.shadowMap.type !== type;
+  set(n, keep) { n = Math.max(1, Math.min(5, n | 0)); Q.n = n; if (keep && n > 1) { try { if (window.KN_TOWN_ERR) window.KN_TOWN_ERR('perf', 'town_q ' + n, '', { q: n }); } catch (e) {} } const [pr, ms, sh] = Q.S[n], type = sh === 2 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap, en = sh > 0, re = renderer.shadowMap.enabled !== en || renderer.shadowMap.type !== type;
     renderer.setPixelRatio(Math.min(devicePixelRatio, pr)); resize(); renderer.shadowMap.enabled = en; renderer.shadowMap.type = type;
     if (ms && sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     if (re) { scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); renderer.shadowMap.needsUpdate = true; }
@@ -857,7 +857,7 @@ try { const fq = +(new URLSearchParams(location.search).get('q') || 0), o = JSON
 const Loop = { off: false, last: 0, set(off) { off = !!off; if (off === Loop.off) return; Loop.off = off; if (!off) { clearTimeout(Loop.to); Loop.to = 0; clock.getDelta(); if (Q.hold !== Infinity) Q.hold = Math.max(Q.hold, performance.now() + 3000); Loop.req(); } }, req() { if (!Loop.q) { Loop.q = 1; requestAnimationFrame(frame); } } };
 function frame(ts) {
   Loop.q = 0;
-  if (Loop.off) { const d = Math.min(2, clock.getDelta()); if (S.seat && S.seat.area !== 'city') S.sessT += d; Net.tick(d); X.step(0, T); clearTimeout(Loop.to); Loop.to = setTimeout(frame, 1000); return; }   // 그리지 않는 동안에도 이웃에게 내 자리 알리기·함뜨 미션 시간 세기는 1초마다 이어 간다
+  if (Loop.off) { const d = Math.min(2, clock.getDelta()); if (document.hidden) Net.away(); else { if (S.seat && S.seat.area !== 'city') S.sessT += d; Net.tick(d); X.step(0, T); } clearTimeout(Loop.to); Loop.to = setTimeout(frame, 1000); return; }   /* 화면이 아예 꺼졌거나 다른 탭·앱으로 갔으면 자리 알리기도 멈춘다(2026-12-21 — 웹 탭을 뒤에 둔 채 다른 기기로 들어오면 '내'가 둘로 보였음) */   // 그리지 않는 동안에도 이웃에게 내 자리 알리기·함뜨 미션 시간 세기는 1초마다 이어 간다
   if (ts && ts - Loop.last < 14) { Loop.req(); return; } Loop.last = ts || 0;
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임

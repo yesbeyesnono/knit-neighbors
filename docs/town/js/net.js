@@ -4,6 +4,9 @@
 import { Avatar } from './avatar.js';
 
 const uid = Math.random().toString(36).slice(2, 10);
+/* 같은 계정이 두 곳(휴대폰 + 웹 등)에서 들어와도 '나'가 둘로 보이지 않게(2026-12-21): 계정에서 만든 짧은 표(u)를 함께 보내고, 내 표와 같은 이웃은 그리지 않는다. 계정 번호 자체는 보내지 않는다 */
+let acct = ''; function acctSet() { if (acct) return; try { const me = (window.parent !== window && window.parent.KN_TOWN_ME) || null, id = me && me.uid; if (id) { let h = 5381; for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) | 0; acct = (h >>> 0).toString(36); } } catch (e) {} }
+let awayF = false;
 const HAIR = ['#4A3A30', '#6B4A3A', '#2E2A28', '#8A6A4A', '#3A2F2A', '#7A5A44'], STYLE = ['bob', 'long', 'bun', 'pony', 'twin'], PANTS = ['#59657A', '#7A6A5A', '#3F4756', '#4E5A4A', '#6A5A78'];
 const clean = (s, n) => String(s == null ? '' : s).replace(/[<>&"'`]/g, '').slice(0, n);
 const num = v => (typeof v === 'number' && isFinite(v) ? Math.max(-5000, Math.min(5000, v)) : 0);
@@ -49,8 +52,10 @@ function peer(m) {
 }
 function recv(m) {
   if (!o || !m || typeof m.id !== 'string' || m.id === uid || !/^[a-z0-9]{4,12}$/.test(m.id)) return;
+  if (acct && m.u === acct) { const G = peers.get(m.id); if (G) drop(G); return; }   /* 다른 기기의 '나' */
+  if (typeof m.u === 'string' && m.u && m.t === 'p') { for (const G of [...peers.values()]) if (G.u === m.u && G.id !== m.id) drop(G); }   /* 같은 이웃의 옛 연결은 지운다 */
   if (m.t === 'bye') { const P = peers.get(m.id); if (P) drop(P); return; }
-  const P = peer(m); if (!P) return; P.seen = performance.now();
+  const P = peer(m); if (!P) return; P.seen = performance.now(); if (typeof m.u === 'string') P.u = m.u.slice(0, 12);
   if (m.t === 'p') {
     P.a = clean(m.a, 12); P.tx = num(m.x); P.ty = Math.max(-2, Math.min(30, num(m.y))); P.tz = num(m.z); P.tr = num(m.r); P.av.mode = ['idle', 'walk', 'knit', 'sit'].includes(m.m) ? m.m : 'idle';
     const w = JSON.stringify(m.w || {}).slice(0, 400); if (w !== P.w) { P.w = w; try { P.av.setOutfit(o.outfit(m.w || {})); } catch (e) {} }
@@ -66,7 +71,7 @@ function recv(m) {
     else if (m.e === 'spin') P.spin = 1.1; }
 }
 function send(force, hi) {
-  if (!tx) return; const s = o.me(), m = { t: 'p', id: uid, n: s.n, a: s.a, x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), r: +s.r.toFixed(2), m: s.m, s: s.s, w: s.w };
+  if (!tx) return; acctSet(); const s = o.me(), m = { t: 'p', id: uid, u: acct || undefined, n: s.n, a: s.a, x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), r: +s.r.toFixed(2), m: s.m, s: s.s, w: s.w };
   const L = s.l ? JSON.stringify(s.l) : '', lc = L !== lastL;   // 겉모습은 바뀔 때와 2초 안부 때만 싣는다(걸을 때마다 보내지 않음)
   const k = JSON.stringify(m); if (!force && k === last && !lc) return; last = k; lastL = L; if (L && (force || lc)) m.l = s.l; if (hi) m.hi = 1; tx.send(m);
 }
@@ -74,8 +79,9 @@ function send(force, hi) {
 export const Net = {
   uid, peers,
   start(opt) { o = opt; addEventListener('pagehide', () => { if (tx) tx.send({ t: 'bye', id: uid }); rpc('town_leave'); }); },
+  away() { if (tx && !awayF) { awayF = true; tx.send({ t: 'bye', id: uid }); } },   /* 화면이 꺼지거나 뒤로 갔을 때: 이웃 화면에서 바로 사라진다 */
   tick(dt) {
-    if (!o) return;
+    if (!o) return; if (awayF) { awayF = false; beatT = 0; hi = true; }
     const r = o.region(); if (r !== room) { shut(); room = r; const k = ++entering; rpc('town_enter', { p_region: r }).then(info => { if (k === entering && room === r && !tx) open(r, info); }); }
     sendT -= dt; beatT -= dt; srvT -= dt; nearT -= dt;
     if (tx) { if (beatT <= 0) { beatT = 2; sendT = caps.gap; send(true, hi); hi = false; } else if (sendT <= 0) { sendT = caps.gap; send(false); } }

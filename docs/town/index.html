@@ -9,6 +9,7 @@
 
 <script>if(new URLSearchParams(location.search).get("app"))document.documentElement.classList.add("inapp")</script>
 <style>.inapp #coin{right:64px}</style>
+<script>/* 오류 기록(2026-12-21, schema 239): 마을 화면의 오류를 앱(parent.KN_ERR)으로 넘긴다 */(function(){function up(s,m,k,x){try{if(parent!==window&&parent.KN_ERR){var q=null;try{q=window.__town&&window.__town.Q?window.__town.Q.n:null}catch(e){}parent.KN_ERR.put(s,m,k,Object.assign({q:q},x||{}))}}catch(e){}}window.KN_TOWN_ERR=up;addEventListener("error",function(e){if(e.target&&e.target!==window)return;up("town",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+(e.lineno||0)))});addEventListener("unhandledrejection",function(e){var r=e.reason;up("town","Promise: "+((r&&r.message)||r),r&&r.stack)})})()</script>
 <script>window.__z=1;(function(){function f(){window.__z=Math.min(1,innerWidth/390);document.documentElement.style.setProperty("--z",window.__z)}f();addEventListener("resize",f)})()</script>
 <style>
 #hud,#sheetWrap,#web,#load,#toast{zoom:var(--z,1)}
