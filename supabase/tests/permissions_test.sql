@@ -535,6 +535,14 @@ begin
   out := pg_temp.must_fail(out, 'admin_app_errors(anon)', 'select public.admin_app_errors(7)');
   out := pg_temp.must_fail(out, 'app_errors_clean(anon)', 'select public.app_errors_clean()');
   out := pg_temp.must_fail(out, 'app_err_put(anon)', $q$select public.app_err_put('[]'::jsonb)$q$);
+  out := pg_temp.must_fail(out, 'srv_errors select(anon)', 'select 1 from public.srv_errors limit 1');
+  out := pg_temp.must_fail(out, 'srv_err_state select(anon)', 'select 1 from public.srv_err_state limit 1');
+  out := pg_temp.must_fail(out, 'srv_err_put(anon)', $q$select public.srv_err_put('http','x','x',1)$q$);
+  out := pg_temp.must_fail(out, 'srv_err_collect(anon)', 'select public.srv_err_collect()');
+  out := pg_temp.must_fail(out, 'admin_srv_errors(anon)', 'select public.admin_srv_errors(7)');
+  out := pg_temp.must_fail(out, 'err_brief_text(anon)', 'select public.err_brief_text()');
+  out := pg_temp.must_fail(out, '_push_badge(anon)', $q$select public._push_badge('00000000-0000-0000-0000-000000000000'::uuid)$q$);
+  out := pg_temp.must_fail(out, 'push_badge_payload(anon)', $q$select public.push_badge_payload('00000000-0000-0000-0000-000000000000'::uuid)$q$);
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

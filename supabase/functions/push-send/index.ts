@@ -39,6 +39,15 @@ async function sendApns(token: string, bundle: string, m: Msg) {
   return { platform: "ios", status: r.status, dead, err: txt.slice(0, 120) };
 }
 
+async function sendBadge(token: string, bundle: string, n: number) {   // 숫자만 — 알림 글·소리 없음
+  try {
+    const host = env("APNS_SANDBOX") === "1" ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
+    const r = await fetch(`${host}/3/device/${token}`, { method: "POST", headers: { authorization: `bearer ${await apnsJwt()}`, "apns-topic": bundle, "apns-push-type": "alert", "apns-priority": "5", "apns-expiration": String(Math.floor(Date.now() / 1000) + 3600), "apns-collapse-id": "badge" }, body: JSON.stringify({ aps: { badge: n }, kind: "badge" }) });
+    const txt = r.ok ? "" : await r.text();
+    return { platform: "ios", status: r.status, dead: false, err: ("badge " + txt).slice(0, 120) };
+  } catch (e) { return { platform: "ios", status: 0, dead: false, err: "badge " + String((e as Error).message).slice(0, 60) }; }
+}
+
 // ---- FCM: 서비스 계정 JWT(RS256) → OAuth 액세스 토큰(50분 캐시) → messages:send
 let fcmCache: { t: string; pid: string; at: number } | null = null;
 async function fcmAccess(): Promise<{ t: string; pid: string }> {
@@ -59,7 +68,7 @@ async function fcmAccess(): Promise<{ t: string; pid: string }> {
 }
 async function sendFcm(token: string, m: Msg) {
   const a = await fcmAccess();
-  const message = { token, notification: { title: m.title, body: m.body }, data: { kind: String(m.kind ?? ""), nid: String(m.nid ?? ""), room: String(m.room ?? ""), support: m.support ? "1" : "" }, android: { priority: "HIGH", ttl: "86400s", notification: { sound: "default", ...(m.chan ? { channel_id: m.chan } : {}), tag: m.room ? "chat-" + m.room : m.nid ? String(m.nid) : undefined } } };
+  const message = { token, notification: { title: m.title, body: m.body }, data: { kind: String(m.kind ?? ""), nid: String(m.nid ?? ""), room: String(m.room ?? ""), support: m.support ? "1" : "" }, android: { priority: "HIGH", ttl: "86400s", notification: { sound: "default", ...(m.chan ? { channel_id: m.chan } : {}), tag: m.room ? "chat-" + m.room : m.nid ? String(m.nid) : undefined, ...(m.badge != null && m.badge > 0 ? { notification_count: m.badge } : {}) } } };
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${a.pid}/messages:send`, { method: "POST", headers: { authorization: `Bearer ${a.t}`, "content-type": "application/json" }, body: JSON.stringify({ message }) });
   const txt = r.ok ? "" : await r.text();
   const dead = r.status === 404 || /UNREGISTERED/.test(txt);
@@ -98,8 +107,14 @@ Deno.serve(async (req: Request) => {
       const { data: c } = await db.rpc("push_chat_payload", { p_msg: mid });
       if (!c || !(c.tokens ?? []).length) return json({ sent: 0 });
       const cm: Msg = { title: c.title, body: c.body, kind: "chat", room: c.room, support: !!c.support, chan: c.chan || undefined };
-      const res = []; for (const t of c.tokens) res.push(await sendTo(t, cm));
-      return json({ sent: res.filter((o) => o.status === 200).length });
+      const res = []; for (const t of c.tokens) res.push(await sendTo(t, { ...cm, badge: typeof t.badge === "number" ? t.badge : undefined }));   // 아이콘 숫자는 받는 분마다 다름(schema 242)
+      return json({ sent: res.filter((o) => o.status === 200).length, results: res });   // 기기별 결과(주소는 없음) — 서버가 실패를 센다(schema 241)
+    }
+    if (body.route === "badge") {   // 아이콘 숫자만 다시 맞춤(앱이 읽은 뒤·내릴 때 부름 — 본인 아이폰 기기에만, 글·소리 없음, schema 242)
+      if (!uid) return json({ error: "forbidden" }, 403);
+      const { data: b } = await db.rpc("push_badge_payload", { p_uid: uid });
+      const res = []; for (const t of b?.tokens ?? []) res.push(await sendBadge(t.token, t.bundle, Number(b.badge ?? 0)));
+      return json({ badge: Number(b?.badge ?? 0), sent: res.filter((o) => o.status === 200).length, results: res });
     }
     if (!viaHook && !isAdmin) return json({ error: "forbidden" }, 403);
     const id = String(body.notification_id ?? ""); if (!id) return json({ error: "no_id" }, 400);

@@ -1898,6 +1898,23 @@ window.KN_ERR = (()=>{ const Q=[], seen={}; let t=0;
   return { put, flush }; })();
 window.addEventListener('error', e=>{ if(e.target && e.target!==window) return; KN_ERR.put('app', e.message, (e.error && e.error.stack) || ((e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0))); });
 window.addEventListener('unhandledrejection', e=>{ const r=e.reason; KN_ERR.put('app', 'Promise: '+((r && r.message) || r), r && r.stack); });
+// 앱이 스스로 받아 넘기는 요청 실패도 기록으로(2026-12-21 대표 "모든 오류에 대한 기록은 남아야") — 서버 요청·서버 함수·사진 올리기.
+// 적는 것은 요청 이름·오류 번호·짧은 오류 글뿐(보낸 내용·주소의 물음표 뒤는 적지 않는다). 안내용 거절(P0001)·'없음'(PGRST116)은 오류가 아니라 뺀다
+(()=>{ const mask=x=>String(x==null?'':x).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '#').replace(/\d{5,}/g, '#').slice(0, 160);
+  const net=m=>/Failed to fetch|Load failed|NetworkError|network|timeout|aborted/i.test(m||'');
+  const note=(what, code, msg)=>{ try{ code=String(code||''); msg=String(msg||'');
+      if(code==='P0001' || code==='PGRST116' || /app_err_put/.test(what)) return;
+      if(net(msg) || navigator.onLine===false) return KN_ERR.put('app', '요청 실패 · 연결 끊김');
+      KN_ERR.put('app', '요청 실패 · '+what+(code?' · '+code:'')+' · '+mask(msg)); }catch(e){} };
+  try{ let P=sb.rpc('app_err_put', { p:[] }); while(P && !Object.prototype.hasOwnProperty.call(P, 'then')) P=Object.getPrototypeOf(P);
+    if(P && !P.__knErr){ const th=P.then; P.__knErr=1;
+      P.then=function(res, rej){ const self=this; return th.call(this, r=>{ try{ if(r && r.error){ let w=''; try{ w=String(self.url.pathname||'').replace(/^.*\/rest\/v1\//, ''); }catch(e){} note((self.method||'')+' '+w, r.error.code || r.status, r.error.message); } }catch(e){} return res?res(r):r; }, rej); }; } }catch(e){}
+  try{ const F=Object.getPrototypeOf(sb.functions); if(F && F.invoke && !F.__knErr){ const iv=F.invoke; F.__knErr=1;
+      F.invoke=async function(name, opt){ const r=await iv.call(this, name, opt); try{ if(r && r.error){ let op=''; try{ op=opt && opt.body && typeof opt.body.op==='string' ? ' '+opt.body.op.slice(0, 12) : (opt && opt.body && typeof opt.body.route==='string' ? ' '+opt.body.route.slice(0, 16) : ''); }catch(e){}
+            note('함수 '+name+op, (r.error.context && r.error.context.status) || r.error.name, r.error.message); } }catch(e){} return r; }; } }catch(e){}
+  try{ const S=Object.getPrototypeOf(sb.storage.from('posts')); if(S && S.upload && !S.__knErr){ const up=S.upload; S.__knErr=1;
+      S.upload=async function(){ const r=await up.apply(this, arguments); try{ if(r && r.error) note('올리기 '+(this.bucketId||''), r.error.statusCode || r.error.status, r.error.message); }catch(e){} return r; }; } }catch(e){}
+})();
 
 function verLt(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)<(y[i]||0); } return false; }
 if(isNative) sb.from('app_config').select('value').eq('key','min_version').maybeSingle().then(({data})=>{ const v=data?.value; const need=v && v[CAP.getPlatform&&CAP.getPlatform()==='android'?'android':'ios'];
@@ -3655,7 +3672,7 @@ async function renderFriends(){
 // 채팅 탭 빨간 점(schema 93): 안 읽은 대화방이 있으면 표시. 새 메시지(실시간)·앱을 다시 켰을 때·채팅 탭에 들어갈 때 다시 셈
 let chatChan=null, roomSeenAt=0, chatDotT=null;
 function chatDot(){ if(!me) return; clearTimeout(chatDotT); chatDotT=setTimeout(async()=>{ try{ const {data}=await sb.rpc('my_unread_rooms'); const e=$('#chatDot'); if(e) e.hidden=!(data>0); }catch(e){} }, 400); }
-function roomSeen(id){ if(view!=='room' || roomId!==id || document.hidden) return; const now=Date.now(); if(now-roomSeenAt<5000) return; roomSeenAt=now; sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id).then(()=>{}); }
+function roomSeen(id){ if(view!=='room' || roomId!==id || document.hidden) return; const now=Date.now(); if(now-roomSeenAt<5000) return; roomSeenAt=now; sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id).then(()=>{ badgeSync(); }); }
 function watchChats(){ if(chatChan || !me) return; chatChan = sb.channel('chat-dot').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{ const m=p.new||{}; if(m.sender_id===me.id) return; if(m.card && m.card.type==='tseat' && view==='town') tsHere(m); if(view==='room' && roomId===m.room_id) return; chatDot(); if(view==='chats') renderChats(); }).subscribe(); chatDot(); }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && me){ chatDot(); fqSoon(); } });
 function watchFriends(){
@@ -3673,6 +3690,10 @@ function watchFriends(){
   refreshBadge();
 }
 async function refreshBadge(){ if(!me) return; const {count}=await sb.from('notifications').select('*',{count:'exact',head:true}).eq('recipient_id',me.id).is('read_at',null); ['badgeFriends','badgeAct'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.hidden=!count; el.textContent=count||''; } }); }
+/* 앱 아이콘의 숫자 맞추기(2026-12-21 대표, schema 242): 숫자 = 안 읽은 활동 + 안 읽은 대화방. 읽은 뒤와 앱을 내릴 때 서버에 '숫자만 다시 보내 줘'라고 한다(아이폰 — Android 는 알림 창을 따라감) */
+let badgeT=0, badgeAt=0;
+function badgeSync(now){ if(!PushN || PUSH_ANDROID || !me) return; clearTimeout(badgeT); const go=()=>{ if(!now && Date.now()-badgeAt<6000){ badgeT=setTimeout(go, 6000); return; } badgeAt=Date.now(); try{ sb.functions.invoke('push-send',{ body:{ route:'badge' } }).then(()=>{},()=>{}); }catch(e){} }; if(now) go(); else badgeT=setTimeout(go, 2500); }
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && me) badgeSync(true); });
 // ===== 활동(알림) =====
 const NTF_TEXT = { mention:'님이 회원님을 언급했어요', reply:'님이 댓글을 남겼어요', like:'님이 좋아해요', friend_request:'님이 뜨친을 신청했어요', friend_accept:'님과 뜨친이 되었어요', meetup_join:'님이 모임에 참여했어요', review:'님이 모임 후기를 남겼어요', solved:'님이 회원님의 댓글을 해결로 표시했어요', notice:'의 공지예요', shop_post:'의 가게에 새 소식이 올라왔어요', repost:'님이 회원님의 글을 리포스트했어요', meetup_leave:'님이 모임 참여를 취소했어요', meetup_cancel:'님이 모임을 취소했어요', event_open:' · 새 이벤트가 열렸어요', event_selected:'에 선정됐어요! 눌러서 확인해 주세요', event_rejected:' · 이번에는 함께하지 못했어요. 다음 이벤트에서 만나요', supporter:' · ', cheer:' · ', remind:' · ' };   // cheer=응원·이정표(schema 72) · remind=실무 알림
 const NTF_ICON = { mention:ico('at'), reply:ico('reply'), like:ico('heart'), friend_request:ico('handshake'), friend_accept:ico('party'), meetup_join:ico('yarn'), review:ico('review'), solved:ico('check'), notice:ico('yarn'), shop_post:ico('location'), repost:ico('reply'), meetup_leave:ico('yarn'), meetup_cancel:ico('yarn'), event_open:ico('party'), event_selected:ico('party'), event_rejected:ico('yarn'), supporter:ico('party'), cheer:ico('party'), remind:ico('location') };
@@ -3680,7 +3701,7 @@ let actRows = [];
 function openActivity(){ show('activity'); renderActivity(); }
 const NTF_JG=new Set(['cheer','remind','notice']);   // 지기가 보내는 안내: 목록에서 글 전체, 누르면 글 전체 먼저(2026-11-16 회원 제보)
 const ntfDest=n=>!!((n.link && typeof n.link==='object') || n.event_id || (n.kind==='notice' && n.shop_id));
-function pushBadgeClear(){ try{ if(PushN && PushN.removeAllDeliveredNotifications) PushN.removeAllDeliveredNotifications().catch(()=>{}); }catch(e){} }   // 아이폰 앱 아이콘의 빨간 숫자·알림 센터의 지난 알림
+function pushBadgeClear(){ try{ if(PushN && PushN.removeAllDeliveredNotifications) PushN.removeAllDeliveredNotifications().catch(()=>{}); }catch(e){} badgeSync(); }   // 아이폰 앱 아이콘의 빨간 숫자·알림 센터의 지난 알림
 async function renderActivity(){
   const { data, error } = await sb.from('notifications').select('*, actor:profiles!notifications_actor_id_fkey(id,nickname,avatar_url), shop:shops(name)').eq('recipient_id', me.id).gte('created_at', new Date(Date.now()-30*864e5).toISOString()).order('created_at',{ascending:false}).limit(100);
   if(error){ $('#actBody').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
@@ -3691,7 +3712,7 @@ async function renderActivity(){
   $('#actBody').innerHTML = pnBar + (actRows.length ? (nw.length?'<div class="ntfsec"><span>새 알림</span></div>'+nw.join(''):'') + (old.length?'<div class="ntfsec"><span>지난 활동 · 30일 동안 보관</span><button type="button" onclick="clearSeenNotifs()">모두 지우기</button></div>'+old.join(''):'')
     : '<div class="empty">아직 활동이 없어요<br>글을 쓰거나 이웃에게 먼저 인사해 보세요</div>');
   actSwipeInit(); pushBadgeClear();
-  if(actRows.some(n=>!n.read_at)){ await sb.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',me.id).is('read_at',null); refreshBadge(); }
+  if(actRows.some(n=>!n.read_at)){ await sb.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',me.id).is('read_at',null); refreshBadge(); badgeSync(); }
 }
 // 공지 딥링크(콘솔 › 공지·알림 보내기): {type:'meetup'|'event'|'shop'|'post'|'pattern'|'view', id|view}
 async function openLink(l){
@@ -4117,7 +4138,7 @@ if(PushN){
     pushToken = value; pushSave(0);
   });
   PushN.addListener('registrationError', e => console.warn('push reg error', e));
-  PushN.addListener('pushNotificationReceived', n => { const d=n?.data||{}; if(d.kind==='chat'){ if(view==='room' && roomId===d.room) return; chatDot(); pushBuzz(); if(n?.body) toast((n.title?n.title+': ':'')+n.body); return; } refreshBadge(); if(d.kind==='friend_request'||d.kind==='friend_accept'){ pushBuzz(); if(n?.body) toast((n.title?n.title.split(' · ')[0]+' · ':'')+n.body); return; } if(n?.body) toast(n.body); });   // 앱을 보고 있을 때 온 알림
+  PushN.addListener('pushNotificationReceived', n => { const d=n?.data||{}; if(d.kind==='badge') return; if(d.kind==='chat'){ if(view==='room' && roomId===d.room) return; chatDot(); pushBuzz(); if(n?.body) toast((n.title?n.title+': ':'')+n.body); return; } refreshBadge(); if(d.kind==='friend_request'||d.kind==='friend_accept'){ pushBuzz(); if(n?.body) toast((n.title?n.title.split(' · ')[0]+' · ':'')+n.body); return; } if(n?.body) toast(n.body); });   // 앱을 보고 있을 때 온 알림
   PushN.addListener('pushNotificationActionPerformed', a => { pushTap={ d:a?.notification?.data||{}, at:Date.now() }; setTimeout(pushTapRun, 300); });   // 알림을 눌러 앱이 열렸을 때
   if(PUSH_ANDROID && PushN.createChannel) PushN.createChannel({ id:'chat', name:'채팅·뜨친', description:'뜨친의 메시지와 뜨친 신청', importance:4, visibility:1, vibration:true }).catch(()=>{});   // Android 알림 묶음: 화면 위로 뜨고 소리·진동(서버가 chan='chat' 으로 보냄, schema 213)
 }
@@ -4241,7 +4262,7 @@ async function openRoom(id){
   const { data:msgs } = await mq.order('created_at').limit(200); await ctP;
   let supRead=0; { try{ const { data:rm } = await sb.from('room_members').select('last_read_at').eq('room_id',id).eq('profile_id',me.id).maybeSingle(); supRead = rm?.last_read_at ? +new Date(rm.last_read_at) : 0; }catch(e){} }   // 지난번에 어디까지 봤는지(새 메시지 선)
   $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach((m,i)=>{ if(supRead && !supNewEl && i>0 && m.sender_id!==me.id && +new Date(m.created_at)>supRead){ supNewEl=document.createElement('div'); supNewEl.className='snew'; supNewEl.textContent='여기부터 새 메시지'; $('#msgs').appendChild(supNewEl); } appendMsg(m); }); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
-  await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id);
+  await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id); badgeSync();
   if(roomChan) sb.removeChannel(roomChan);
   roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ supNewEl=null; if(supMode){ if(p.new.sender_id!==me.id) supWaitOff(); } if(p.new.card?.type==='invite') roomMemReload(id); appendMsg(p.new); if(supMode && p.new.sender_id===me.id) supWait(!!p.new.photo_url); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).on('broadcast',{event:'sup'},()=>supWaitOff()).subscribe();
   chatDot(); chatWarns(id);

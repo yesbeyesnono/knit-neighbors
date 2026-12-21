@@ -3017,6 +3017,7 @@ function aeDev(ua){ ua=String(ua||''); let m;
   if(/Macintosh/.test(ua)) return '맥'; if(/Windows/.test(ua)) return '윈도우 PC'; return ua.slice(0, 40); }
 VIEWS.apperr = async()=>{
   const { data:d, error }=await sb.rpc('admin_app_errors', { p_days:aeDays });
+  let sv=null; try{ const r2=await sb.rpc('admin_srv_errors', { p_days:aeDays }); if(!r2.error) sv=r2.data; }catch(e){}
   if(error || !d){ $('#main').innerHTML='<h1>앱 오류</h1><p class="muted">불러오지 못했어요'+(error?' · '+esc(error.message):'')+'</p>'; return; }
   const card=(v,l,s)=>`<div class="card"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
   const kv=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+' '+x[1]+'명').join(' · ');
@@ -3036,8 +3037,11 @@ VIEWS.apperr = async()=>{
     <div class="muted">처음 ${at(r.first_at)}</div>
     ${r.stack?`<pre style="white-space:pre-wrap;word-break:break-all;background:#f5f5f2;border-radius:8px;padding:8px;font-size:11.5px;margin:6px 0 0;max-height:220px;overflow:auto">${esc(r.stack)}</pre>`:''}
     </div></details>`).join('')||'<p class="muted">이 기간에 기록된 오류가 없어요.</p>'}
+  ${sv?`<h2 style="font-size:15px;margin:18px 0 6px">서버 오류 <small class="muted" style="font-weight:400">예약 작업 · 서버 요청 · 알림 발송 — 10분마다 모음</small></h2>
+  ${(sv.push||[]).length?`<div class="mbrows">${sv.push.map(x=>`<div class="mbr"><span>${esc(String(x.day).slice(5))}</span><b style="font-weight:500">알림 보냄 ${x.ok} · 실패 ${x.fail} · 없어진 기기 ${x.dead}</b><span></span></div>`).join('')}</div>`:''}
+  ${(sv.list||[]).map(r=>`<div class="card" style="display:block;margin:8px 0 0;padding:10px 14px;line-height:1.5"><span class="chip ${r.src==='cron'?'y':''}">${({cron:'예약 작업',http:'서버 요청',push:'알림'})[r.src]||esc(r.src)}</span> <b style="word-break:break-all">${esc(r.key)}</b> <span class="muted" style="font-size:12.5px">${r.n}건 · ${r.days}일 · 마지막 ${at(r.last_at)}</span>${r.msg&&r.msg!==r.key?`<div class="muted" style="font-size:12px;word-break:break-all">${esc(r.msg)}</div>`:''}</div>`).join('')||'<p class="muted">이 기간에 기록된 서버 오류가 없어요.</p>'}`:''}
   ${(d.q_ua||[]).length?`<h2 style="font-size:15px;margin:18px 0 6px">마을 화질이 3단계 아래로 내려간 기기</h2><div class="mbrows">${d.q_ua.map(x=>`<div class="mbr"><span>${x.q}단계</span><b style="font-weight:500">${esc(aeDev(x.ua))}</b><span></span></div>`).join('')}</div>`:''}
-  <p class="muted" style="font-size:12.5px;line-height:1.6">보기만 하는 화면이에요. 오류 글·화면 이름·앱 버전·기기 종류만 적고, 회원이 쓴 글·사진·위치는 적지 않아요. 같은 오류는 회원 한 분당 하루 한 줄로 셉니다. 웹 앱은 바로, 휴대폰 앱은 1.0.20 부터 기록돼요.</p>`;
+  <p class="muted" style="font-size:12.5px;line-height:1.6">보기만 하는 화면이에요. 오류 글·화면 이름·앱 버전·기기 종류만 적고, 회원이 쓴 글·사진·위치는 적지 않아요. 같은 오류는 회원 한 분당 하루 한 줄로 셉니다. 앱이 스스로 넘기는 요청 실패('요청 실패 · …')도 함께 적어요. 웹 앱은 바로, 휴대폰 앱은 1.0.20 부터 기록돼요.</p>`;
 };
 VIEWS.logs = async()=>{
   const {data}=await sb.from('admin_logs').select('*').order('created_at',{ascending:false}).limit(300);
