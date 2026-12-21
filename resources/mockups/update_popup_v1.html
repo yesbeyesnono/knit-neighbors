@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=420">
+<style>
+*{box-sizing:border-box}body{margin:0;width:420px;background:#F3F1EA;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#22362A;padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.sub{margin:0 0 18px;font-size:13px;color:#55604F;line-height:1.5}
+h2{font-size:15px;margin:26px 0 4px;display:flex;gap:8px;align-items:center}h2 b{background:#3E6B48;color:#fff;border-radius:8px;padding:2px 9px;font-size:13px}
+p.d{margin:0 0 10px;font-size:12.5px;color:#55604F;line-height:1.5}
+.ph{position:relative;height:440px;border-radius:26px;overflow:hidden;border:6px solid #22362A;background:#e9ece4}
+.top{height:54px;background:#fff;border-bottom:1px solid #e3e0d6;padding:16px;font-weight:800;font-size:16px}
+.card{margin:12px;height:84px;border-radius:14px;background:#fff}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:36px}
+.bx{background:#fff;border-radius:18px;padding:22px 18px 14px;text-align:center;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.bx b{font-size:16px}.bx p{font-size:13.5px;color:#55604F;margin:8px 0 18px;line-height:1.55}
+.bs{display:flex;gap:8px}.bs button{flex:1;border:0;border-radius:12px;padding:13px 0;font-size:14px;font-weight:700;background:#F3F1EA;color:#22362A}.bs button.go{background:#3E6B48;color:#fff;flex:1.6}
+.note{margin:8px 2px 0;font-size:12px;color:#55604F;line-height:1.55}
+.rec{background:#fff;border-radius:14px;padding:12px 14px;margin-top:22px;font-size:13px;line-height:1.7}
+</style></head><body>
+<h1>새 버전 알림 창</h1>
+<p class="sub">앱을 열었을 때 스토어에 더 새로운 버전이 있으면 가운데 창이 한 번 떠요. 버튼을 누르면 아이폰은 App Store, 안드로이드는 Play 스토어의 knitup 화면으로 바로 가요.</p>
+
+<h2><b>A</b> 권하는 창 — 나중에 할 수 있음</h2>
+<p class="d">평소 새 버전이 나왔을 때. [나중에]를 누르면 그날은 다시 안 뜨고 다음 날 앱을 열 때 또 떠요.</p>
+<div class="ph"><div class="top">knitup</div><div class="card"></div><div class="card"></div><div class="card"></div>
+<div class="dim"><div class="bx"><b>새로운 버전이 나왔어요</b><p>더 편해진 knitup 을 만나 보세요.</p><div class="bs"><button>나중에</button><button class="go">업데이트 하러 가기</button></div></div></div></div>
+<p class="note">이 창이 뜬 날은 시작 공지 카드를 띄우지 않아요(창이 겹치지 않게).</p>
+
+<h2><b>B</b> 꼭 해야 하는 창 — 닫을 수 없음</h2>
+<p class="d">아주 오래된 버전(대표가 정한 번호보다 낮은 앱)에만. 지금도 이 화면은 있는데 버튼이 없어요 — 같은 버튼을 달아요.</p>
+<div class="ph"><div class="top">knitup</div><div class="card"></div><div class="card"></div><div class="card"></div>
+<div class="dim" style="background:#fff"><div class="bx" style="box-shadow:none"><b>업데이트가 필요해요</b><p>새 버전으로 업데이트해 주세요.</p><div class="bs"><button class="go">업데이트 하러 가기</button></div></div></div></div>
+
+<div class="rec"><b>정할 것</b><br>① 문구 — 위 그대로 괜찮은지<br>② [나중에] 뒤 다시 뜨는 간격 — 추천 <b>하루 한 번</b><br>③ 새 버전 번호는 서버에 적어 둬요. 스토어에 공개된 날 Claude 가 번호를 올리면 그때부터 떠요.<br><br><b>알아 두실 것</b> — 이 창은 이 코드가 든 앱(다음 판 1.0.22)부터 떠요. 지금 깔린 앱(1.0.21 까지)에는 창을 띄울 방법이 없어요.</div>
+</body></html>
