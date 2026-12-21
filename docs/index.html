@@ -45,16 +45,16 @@ body{background:var(--bg2);font-family:-apple-system,BlinkMacSystemFont,"Segoe U
 .body.form .seg button{padding:9px 16px;font-size:.92rem}
 .body.form .card.soft b.t{font-size:.88rem;color:var(--ink);font-weight:600;margin-bottom:6px}
 .body.form .btn{padding:14px;font-size:1rem;margin-top:4px}
-:root{--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}   /* 아래 안전 여백 — 갤럭시 일부 웹뷰는 env 가 0 이라 Capacitor 가 넘기는 값과 큰 쪽을 쓴다(2026-12-21 서포터즈 후기) */
+:root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}   /* 아래 안전 여백 — 갤럭시 일부 웹뷰는 env 가 0 이라 Capacitor 가 넘기는 값과 큰 쪽을 쓴다(2026-12-21 서포터즈 후기) */
 body.nonav .view:not(#v-room):not(#v-onboard)::after{content:'';flex:none;height:var(--safe-area-inset-bottom,0px)}html.vvk body.nonav .view::after,body.kb.nonav .view::after{height:0!important}   /* 아래 메뉴가 없는 화면(프로필 등)의 맨 끝이 Android 기기의 버튼 줄에 가리지 않게 — Capacitor 가 넘기는 값만 써서 아이폰은 그대로 */
 nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padding:6px 6px max(10px,var(--sab))}
 nav button{flex:1;background:none;border:0;color:var(--ink3);display:flex;align-items:center;justify-content:center;padding:10px 0;cursor:pointer;position:relative;border-radius:14px}
 nav button svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--olive)}
 nav button[hidden]{display:none}
-#studioWrap{position:fixed;inset:0;z-index:9000;background:#fff;display:none;flex-direction:column}#studioWrap.on{display:flex}#studioWrap .sbar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:var(--color-primary-dark);color:#fff;font-weight:700;font-size:.92rem}#studioWrap .sbar button{border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:inherit;padding:6px 14px}#studioFrame{flex:1;width:100%;border:0;display:block}
+#studioWrap{position:fixed;inset:0;z-index:9000;background:#fff;display:none;flex-direction:column}#studioWrap.on{display:flex}#studioWrap .sbar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 6px) 12px 6px;background:var(--color-primary-dark);color:#fff;font-weight:700;font-size:.92rem}#studioWrap .sbar button{border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:inherit;padding:6px 14px}#studioFrame{flex:1;width:100%;border:0;display:block}
 #v-town{padding:0}#townFrame{flex:1;width:100%;height:100%;border:0;display:block;background:#DDEBF2}
-#myTop{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 13px);z-index:6}#myTop[hidden]{display:none}body[data-v="town"] #myTop{display:none}
+#myTop{position:absolute;right:12px;top:calc(var(--sat) + 13px);z-index:6}#myTop[hidden]{display:none}body[data-v="town"] #myTop{display:none}
 #myTop button{position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}
 #myTop button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #myTop button.on{background:#fff;color:var(--color-primary-dark)}
@@ -539,15 +539,15 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 .frow .act .btn{width:auto;padding:7px 14px;font-size:.85rem;border-radius:999px}
 .frow .msg{color:var(--ink2);font-size:13px;margin-top:5px;border-left:2px solid var(--sel);padding-left:8px;white-space:pre-wrap}
 /* iOS 노치·다이내믹 아일랜드: WebView를 전체 화면으로 쓰고(contentInset never) 상태바 높이만큼 위쪽 여백을 CSS로 확보 */
-#app::before{content:'';position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:60;pointer-events:none}
-.top{padding-top:calc(14px + env(safe-area-inset-top,0px))}
-#v-compose .top{padding-top:calc(10px + env(safe-area-inset-top,0px))}
-#v-comm .subtabs{top:env(safe-area-inset-top,0px)}
+#app::before{content:'';position:absolute;top:0;left:0;right:0;height:var(--sat);background:var(--hdr);z-index:60;pointer-events:none}
+.top{padding-top:calc(14px + var(--sat))}
+#v-compose .top{padding-top:calc(10px + var(--sat))}
+#v-comm .subtabs{top:var(--sat)}
 /* 홈: 아래로 내리면 맨 윗줄(제목·검색·마이)이 숨고, 위로 조금만 올리면 바로 다시 나온다(2026-12-12 대표 [이정표 #7], commHead) */
 #v-comm>.top{position:sticky;top:0;z-index:7;transition:transform .22s ease;will-change:transform}
 #v-comm.hup>.top{transform:translateY(-102%)}
 #v-comm.hfix .subtabs{top:calc(var(--commH,0px) + 6px);transition:top .22s ease}
-#v-comm.hfix.hup .subtabs{top:env(safe-area-inset-top,0px)}
+#v-comm.hfix.hup .subtabs{top:var(--sat)}
 #myTop{z-index:8;transition:transform .22s ease,opacity .22s ease}   /* 홈 윗줄(z 7)이 마이 버튼을 덮지 않게 */
 body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-events:none}
 /* 아이폰 듀오 접은 바깥 화면: 오른쪽 위 카메라 구멍·시스템 표시를 비우고 마이 버튼은 제목 왼쪽으로(2026-12-16 대표 확정 B안 · 시안 duo_cover_mytop_v1 [이정표 #16], html.cutr 일 때만 — 보통 휴대폰·펼친 화면은 그대로) */
@@ -558,7 +558,7 @@ html.cutr .subtabs{margin-right:calc(var(--cutR) + 16px)}
 html.cutr .hnotice{margin-right:calc(var(--cutR) + 16px)}
 .filters{top:0}   /* 지도는 머리(.top) 아래에 있어 노치 여백을 또 주면 칩 위가 비어 보임 */
 .mapempty{top:70px}
-.slides{padding-top:env(safe-area-inset-top,0px)}
+.slides{padding-top:var(--sat)}
 .sheet{padding-bottom:calc(28px + var(--sab))}
 /* 작성 행 */
 .cbox{border-bottom:1px solid var(--tline);padding:14px 16px 12px;align-items:flex-start;gap:12px}
@@ -825,7 +825,7 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 .wigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.wigrid button{font:inherit;font-size:.88rem;color:var(--ink);background:var(--color-surface);border:1px solid var(--line);border-radius:12px;padding:12px 4px;cursor:pointer}.wigrid button.on{background:var(--color-primary);color:#fff;border-color:transparent;font-weight:700}
 #greetBar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--color-surface);border-top:1px solid var(--line)}#greetBar button{border:1.5px solid var(--color-primary);background:none;color:var(--color-primary);border-radius:999px;padding:5px 11px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 /* 실 촬영 화면 (2026-11-15 대표 확정 시안 6차) */
-#scap{position:fixed;inset:0;z-index:900;background:#fff;color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#scap{position:fixed;inset:0;z-index:900;background:#fff;color:var(--ink);display:flex;flex-direction:column;padding-top:var(--sat)}
 #scap .scbar{flex:none;display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 8px}#scap .scbar button{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink);cursor:pointer}
 #scap .scvf{flex:1 1 0;min-height:0;position:relative;overflow:hidden;background:#857f6f;display:grid;place-items:center}#scap .scvf.live{background:#000}
 #scap .scvf video,#scap .scvf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -848,7 +848,7 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 #scap .scdone{width:92px;height:92px;border-radius:50%;background:var(--color-primary);color:#fff;font-size:48px;display:grid;place-items:center}
 #scap .scnote{font-size:.7rem;color:var(--ink3);text-align:center;padding:8px 20px 0;line-height:1.4}
 /* 실 촬영 결과에서 한 줄 고치기: 자판이 아래에서 올라와 창을 덮지 않게 창을 화면 위쪽에 띄운다(2026-11-15 대표 제보) */
-.sheetwrap:has(#scIn),.sheetwrap:has(#ybB),.sheetwrap:has(#hwQ),.sheetwrap:has(#hwT),.sheetwrap:has(#hwN){align-items:flex-start}.sheetwrap:has(#scIn) .sheet,.sheetwrap:has(#ybB) .sheet,.sheetwrap:has(#hwQ) .sheet,.sheetwrap:has(#hwT) .sheet,.sheetwrap:has(#hwN) .sheet{width:calc(100% - 28px);margin:calc(env(safe-area-inset-top,0px) + 56px) 14px 0;border-radius:20px;padding-bottom:18px;max-height:none}
+.sheetwrap:has(#scIn),.sheetwrap:has(#ybB),.sheetwrap:has(#hwQ),.sheetwrap:has(#hwT),.sheetwrap:has(#hwN){align-items:flex-start}.sheetwrap:has(#scIn) .sheet,.sheetwrap:has(#ybB) .sheet,.sheetwrap:has(#hwQ) .sheet,.sheetwrap:has(#hwT) .sheet,.sheetwrap:has(#hwN) .sheet{width:calc(100% - 28px);margin:calc(var(--sat) + 56px) 14px 0;border-radius:20px;padding-bottom:18px;max-height:none}
 .scin{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:14px auto 0;border:2px solid var(--color-primary);border-radius:16px;padding:8px 18px;width:fit-content;max-width:100%}.scin input{border:0;outline:0;background:none;font:inherit;font-size:1.7rem;font-weight:900;width:150px;text-align:center;color:var(--ink)}.scin.t input{font-size:1.1rem;width:240px}.scin span{font-size:1rem;color:var(--color-text-muted)}
 .arcmore{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px);margin:14px 12px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--color-surface);font:inherit;font-size:.9rem;font-weight:700;color:var(--ink);cursor:pointer}.arcmore small{font-weight:400;font-size:.78rem;color:var(--ink3)}
 #pmenuBg{position:fixed;inset:0;z-index:69}
@@ -856,7 +856,7 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 #pmenu button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;height:44px;padding:0 14px;background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;font:inherit;font-size:.92rem;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
 #pmenu button:last-child{border-bottom:0}#pmenu button.r{color:#D93025}#pmenu svg,.pintag svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* 기법 선택 권하기(2026-12-16 대표 [이정표 #5] 확정 시안 skills_order_v2): 길게 내려 보는 설명 화면 · 함께 선택된 칸 표시 */
-#skintro{position:fixed;inset:0;z-index:1500;background:var(--color-bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#skintro{position:fixed;inset:0;z-index:1500;background:var(--color-bg);display:flex;flex-direction:column;padding-top:var(--sat)}
 #skintro .tp{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px}
 #skintro .tp button{border:0;background:transparent;font:inherit;color:var(--color-primary);font-weight:700;font-size:.9rem;padding:8px 2px;cursor:pointer}
 #skintro .tp button.x{font-size:1.3rem;color:var(--ink);font-weight:400}
@@ -1106,7 +1106,7 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 .rrow textarea{background:var(--bg);border-color:transparent;font-size:15px;line-height:22px;padding:9px 14px;height:42px;min-height:42px}.rrow{align-items:center}.rrow .ava{margin-bottom:0}.rrow textarea:focus{border-color:var(--color-primary);background:var(--surface)}
 .rfold{font-size:12px;padding:6px 0 0}
 #phv{position:fixed;inset:0;z-index:4000;background:#000;color:#fff;display:none;flex-direction:column}#phv.on{display:flex}
-#phv .phtop{flex:none;display:flex;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 14px 6px}#phv .phtop button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1rem;cursor:pointer;padding:0}
+#phv .phtop{flex:none;display:flex;justify-content:space-between;padding:max(14px,var(--sat)) 14px 6px}#phv .phtop button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1rem;cursor:pointer;padding:0}
 #phv .phtrack{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}#phv .phtrack::-webkit-scrollbar{display:none}
 #phv .phs{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;min-width:0}#phv .phs img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 #phv .phcap{flex:none;min-height:1.3em;text-align:center;font-size:.86rem;line-height:1.4;color:#fff;opacity:.92;padding:10px 20px 0}
@@ -1302,7 +1302,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}body.towncamfull #nav{dis
 #kdCover{position:fixed;inset:0;z-index:4400;background:var(--color-primary-dark);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:.92rem;font-weight:700}#kdCover[hidden]{display:none}#kdCover div{font-size:2.6rem}
 #kdWrap{position:fixed;inset:0;z-index:4500;display:none;color:var(--color-primary-dark)}#kdWrap.on{display:block}#kdWrap button{font:inherit;cursor:pointer}
 #kdWrap .free{margin-top:14px;background:var(--color-primary-light);border-radius:12px;padding:9px 12px;font-size:.78rem;line-height:1.5;color:var(--color-primary-dark)}#kdWrap .free b{display:block}
-#kdWrap .kdpg{position:absolute;inset:0;background:var(--color-surface);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px calc(var(--sab) + 16px);overflow-y:auto}
+#kdWrap .kdpg{position:absolute;inset:0;background:var(--color-surface);display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 18px calc(var(--sab) + 16px);overflow-y:auto}
 #kdWrap .kdpg>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto;flex:none}
 #kdWrap .kx{width:36px!important;height:36px;margin:0 auto 8px -6px!important;border:0;background:none;padding:0;display:grid;place-items:center;align-self:flex-start}#kdWrap .kx svg{width:22px;height:22px;stroke:var(--color-primary-dark);fill:none;stroke-width:2;stroke-linecap:round}
 #kdWrap h3{font-size:1.25rem;margin:0;line-height:1.35}#kdWrap .sub{font-size:.8rem;color:var(--color-text-muted);margin:3px auto 10px}
@@ -1334,7 +1334,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}body.towncamfull #nav{dis
   body{background:var(--bg)}
   #app{max-width:none;flex-direction:row;height:100%;margin-top:0;border-radius:0;box-shadow:none;border:0}
   #v-chats .top .btn{white-space:nowrap}
-  html body #app #nav{display:flex!important;order:-1;flex:0 0 var(--rw);width:var(--rw);flex-direction:column;align-items:stretch;gap:4px;border-top:0;background:var(--color-primary-dark);padding:calc(18px + env(safe-area-inset-top,0px)) 12px 16px;z-index:61;overflow:hidden}
+  html body #app #nav{display:flex!important;order:-1;flex:0 0 var(--rw);width:var(--rw);flex-direction:column;align-items:stretch;gap:4px;border-top:0;background:var(--color-primary-dark);padding:calc(18px + var(--sat)) 12px 16px;z-index:61;overflow:hidden}
   body:not([data-v]) #app #nav,body[data-v="login"] #app #nav,body[data-v="onboard"] #app #nav{display:none!important}
   .nvhead{display:flex;align-items:center;color:var(--hdr-ink);padding:0 8px 16px;font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
   #nav .nvtg{margin-left:auto;flex:none;width:30px;height:30px;padding:0;border:1.5px solid rgba(255,255,255,.35);border-radius:8px;background:none;color:inherit;font-size:1rem;line-height:1;justify-content:center;opacity:.8}
@@ -1366,7 +1366,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}body.towncamfull #nav{dis
 }
 @media (min-width:1000px) and (min-height:500px){
   body[data-v="comm"] #v-comm.on{margin:0 0 0 auto}
-  body[data-v="comm"] #wideSide{display:flex;flex-direction:column;gap:12px;flex:0 0 300px;margin:0 auto 0 0;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 20px;overflow-y:auto}
+  body[data-v="comm"] #wideSide{display:flex;flex-direction:column;gap:12px;flex:0 0 300px;margin:0 auto 0 0;padding:calc(20px + var(--sat)) 16px 20px;overflow-y:auto}
   .wsc{background:var(--color-surface);border:1px solid var(--line);border-radius:14px;padding:14px}
   .wsc h4{margin:0 0 8px;font-size:.92rem}.wsc p{margin:0;font-size:.84rem;color:var(--ink3)}
   .wsr{display:flex;width:100%;gap:8px;align-items:center;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;font:inherit;font-size:.86rem;color:var(--ink);text-align:left;cursor:pointer}
