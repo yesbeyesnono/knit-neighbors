@@ -42,10 +42,12 @@ function shut() { if (tx) { tx.send({ t: 'bye', id: uid }); tx.close(); tx = nul
 const peers = new Map();
 function drop(P) { if (o.xpeer) { try { o.xpeer(P, null); } catch (e) {} } if (P.seat) { if (P.seat.taken === P) P.seat.taken = null; P.seat = null; } o.scene.remove(P.av.group); peers.delete(P.id); if (o.count) o.count(peers.size); }
 function clear() { for (const P of [...peers.values()]) drop(P); }
+/* 닉네임을 아직 못 받은 기기는 이름을 '나'로 보낸다 — 이웃 화면에 '나'가 둘로 보이지 않게 '이웃'으로(2026-12-21 대표) */
+function pname(n) { const v = clean(n, 20); return (!v || v === '나') ? '이웃' : v; }
 function peer(m) {
   let P = peers.get(m.id); if (P) return P;
   if (peers.size >= 90) return null;
-  const h = parseInt(m.id, 36) || 0, name = clean(m.n, 20) || '이웃';
+  const h = parseInt(m.id, 36) || 0, name = pname(m.n);
   const av = new Avatar({ skin: '#FBE3D0', hair: HAIR[h % HAIR.length], hairStyle: STYLE[(h >> 3) % STYLE.length], pants: PANTS[(h >> 6) % PANTS.length], shoes: '#F7F3EA', name, tag: 'real' });
   P = { id: m.id, name, av, a: '', w: '', l: '', spin: 0, eT: 0, seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; av.group.userData.peer = P; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
   return P;
@@ -55,6 +57,7 @@ function recv(m) {
   if (acct && m.u === acct) { const G = peers.get(m.id); if (G) drop(G); return; }   /* 다른 기기의 '나' */
   if (typeof m.u === 'string' && m.u && m.t === 'p') { for (const G of [...peers.values()]) if (G.u === m.u && G.id !== m.id) drop(G); }   /* 같은 이웃의 옛 연결은 지운다 */
   if (m.t === 'bye') { const P = peers.get(m.id); if (P) drop(P); return; }
+  { const G = peers.get(m.id); if (G && G.name === '이웃' && m.t === 'p' && pname(m.n) !== '이웃') drop(G); }   /* 이름이 뒤늦게 오면 이름표를 새로 */
   const P = peer(m); if (!P) return; P.seen = performance.now(); if (typeof m.u === 'string') P.u = m.u.slice(0, 12);
   if (m.t === 'p') {
     P.a = clean(m.a, 12); P.tx = num(m.x); P.ty = Math.max(-2, Math.min(30, num(m.y))); P.tz = num(m.z); P.tr = num(m.r); P.av.mode = ['idle', 'walk', 'knit', 'sit'].includes(m.m) ? m.m : 'idle';
@@ -72,7 +75,7 @@ function recv(m) {
     else if (m.e === 'spin') P.spin = 1.1; }
 }
 function send(force, hi) {
-  if (!tx) return; acctSet(); const s = o.me(), m = { t: 'p', id: uid, u: acct || undefined, n: s.n, a: s.a, x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), r: +s.r.toFixed(2), m: s.m, s: s.s, w: s.w };
+  if (!tx) return; acctSet(); const s = o.me(), m = { t: 'p', id: uid, u: acct || undefined, n: s.n === '나' ? '' : s.n, a: s.a, x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2), r: +s.r.toFixed(2), m: s.m, s: s.s, w: s.w };
   const L = s.l ? JSON.stringify(s.l) : '', lc = L !== lastL;   // 겉모습은 바뀔 때와 2초 안부 때만 싣는다(걸을 때마다 보내지 않음)
   const k = JSON.stringify(m); if (!force && k === last && !lc) return; last = k; lastL = L; if (L && (force || lc)) m.l = s.l; if (hi) m.hi = 1; tx.send(m);
 }
