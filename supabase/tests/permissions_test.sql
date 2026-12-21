@@ -543,6 +543,7 @@ begin
   out := pg_temp.must_fail(out, 'err_brief_text(anon)', 'select public.err_brief_text()');
   out := pg_temp.must_fail(out, '_push_badge(anon)', $q$select public._push_badge('00000000-0000-0000-0000-000000000000'::uuid)$q$);
   out := pg_temp.must_fail(out, 'push_badge_payload(anon)', $q$select public.push_badge_payload('00000000-0000-0000-0000-000000000000'::uuid)$q$);
+  out := pg_temp.must_fail(out, 'my_badge(anon)', 'select public.my_badge()');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

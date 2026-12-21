@@ -6170,3 +6170,9 @@ begin
     execute n;
   end if;
 end $do$;
+
+-- 앱이 직접 숫자를 맞출 때 묻는 내 숫자(1.0.20~ 배지 부품 — Android 포함)
+create or replace function public.my_badge() returns integer
+language sql stable security definer set search_path to 'public' as $$ select public._push_badge(auth.uid()); $$;
+revoke all on function public.my_badge() from public, anon;
+grant execute on function public.my_badge() to authenticated, service_role;

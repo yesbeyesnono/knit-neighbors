@@ -33,3 +33,6 @@
 # 오류 보고서의 줄 번호는 남긴다(Play 가 mapping 파일로 원래 이름을 복원)
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# 아이콘 숫자(2026-12-21, @capawesome/capacitor-badge): ShortcutBadger 는 홈 화면별 처리기를 이름으로 만들어 쓴다 — 지우거나 이름을 바꾸면 안 된다
+-keep class me.leolin.shortcutbadger.** { *; }

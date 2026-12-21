@@ -30,6 +30,7 @@
     "@capacitor/core": "^8.5.2",
     "@capacitor/keyboard": "^8.0.6",
     "@capacitor/push-notifications": "^8.1.2",
+    "@capawesome/capacitor-badge": "8.0.4",
     "capacitor-meta-events": "file:plugins/capacitor-meta-events"
   },
   "devDependencies": {
