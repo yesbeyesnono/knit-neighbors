@@ -46,11 +46,18 @@ Deno.serve(async (req: Request) => {
     if (!uid) return json({ error: "auth" }, 401);
 
     const cf = async (method: string, path: string, payload?: unknown) => {
+      const t0 = Date.now();
       const r = await fetch(`https://rtc.live.cloudflare.com/v1/apps/${appId}${path}`, {
         method, headers: { Authorization: `Bearer ${appToken}`, "Content-Type": "application/json" },
         body: payload === undefined ? undefined : JSON.stringify(payload),
       });
       const j = await r.json().catch(() => null);
+      // 실패 기록(2026-12-21 대표 — 원인을 알 수 있게): 어떤 요청이 몇 초 만에 무슨 답으로 실패했는지만. 세션 번호·회원·영상 내용은 적지 않는다
+      const bad = Array.isArray(j?.tracks) ? j.tracks.filter((t: { errorCode?: string }) => t?.errorCode).map((t: { errorCode?: string; errorDescription?: string; trackName?: string }) => `${t.trackName ?? ""}:${t.errorCode}:${String(t.errorDescription ?? "").slice(0, 120)}`) : [];
+      if (!r.ok || j?.errorCode || bad.length) {
+        console.error("[town-cam] fail", JSON.stringify({ op: String(body.op ?? ""), call: path.replace(/\/sessions\/[^/]+/, "/sessions/*"), status: r.status, ms: Date.now() - t0,
+          code: j?.errorCode ?? null, desc: String(j?.errorDescription ?? "").slice(0, 200), tracks: bad.slice(0, 6), n: Array.isArray((payload as { tracks?: unknown[] })?.tracks) ? (payload as { tracks: unknown[] }).tracks.length : 0 }));
+      }
       return { ok: r.ok, status: r.status, j };
     };
 
