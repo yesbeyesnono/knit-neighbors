@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=420">
+<style>
+*{box-sizing:border-box}body{margin:0;width:420px;background:#F3F1EA;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#22362A;padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.sub{margin:0 0 18px;font-size:13px;color:#55604F;line-height:1.5}
+h2{font-size:15px;margin:26px 0 4px;display:flex;gap:8px;align-items:center}h2 b{background:#3E6B48;color:#fff;border-radius:8px;padding:2px 9px;font-size:13px}
+p.d{margin:0 0 10px;font-size:12.5px;color:#55604F;line-height:1.5}
+.ph{position:relative;height:430px;border-radius:26px;overflow:hidden;border:6px solid #22362A;background:#1b2a3a}
+.sky{position:absolute;inset:0;background:linear-gradient(#22324d 0%,#3b4d6b 45%,#e9eef2 45%,#dfe6ea 100%)}
+.tree{position:absolute;left:50%;top:70px;margin-left:-40px;width:0;height:0;border:40px solid transparent;border-bottom:110px solid #2f5a3a;border-top:0}
+.star{position:absolute;left:50%;top:56px;margin-left:-7px;color:#FFE27A;font-size:16px}
+.av{position:absolute;width:34px;text-align:center;font-size:11px}
+.av i{display:block;width:26px;height:26px;border-radius:50%;background:#f2d2bd;margin:0 auto}.av u{display:block;width:30px;height:38px;border-radius:10px 10px 6px 6px;margin:2px auto 0;text-decoration:none}
+.tag{position:absolute;white-space:nowrap;transform:translateX(-50%);font-size:11px;border-radius:9px;padding:2px 8px;font-weight:700}
+.tag.r{background:#C8362B;color:#fff}.tag.g{background:#22362A;color:#DDE8D6}
+.bub{position:absolute;background:#fff;border-radius:12px;padding:6px 10px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap}
+.table{position:absolute;width:86px;height:30px;border-radius:50%;background:#8a5a3a}
+.lamp{position:absolute;width:10px;height:10px;border-radius:50%;background:#FFE27A;box-shadow:0 0 14px 6px rgba(255,226,122,.6)}
+.vid{position:absolute;inset:0;background:linear-gradient(160deg,#6b5a4a,#3a2f28)}
+.vid .hand{position:absolute;left:60px;right:60px;bottom:70px;height:150px;border-radius:70px 70px 20px 20px;background:#c9a88f;opacity:.9}
+.vid .yarn{position:absolute;left:150px;bottom:150px;width:110px;height:80px;border-radius:14px;background:repeating-linear-gradient(45deg,#c8362b 0 7px,#e9d9c8 7px 14px)}
+.pill{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:14px;font-size:11.5px;padding:5px 10px}
+.mini{position:absolute;right:10px;width:62px;height:82px;border-radius:10px;border:2px solid #fff;background:#56483d}
+.ybar{position:absolute;left:10px;right:10px;background:#FFE9A6;border-radius:14px;padding:9px 10px 9px 12px;font-size:12.5px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.ybar span{flex:1;line-height:1.35}.ybar span small{display:block;color:#6b5a1e;font-size:11px}
+.btn{border:0;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;background:#3E6B48;color:#fff;white-space:nowrap}
+.btn.o{background:#fff;color:#3E6B48;border:1.5px solid #3E6B48}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 18px}
+.sheet h3{margin:0 0 2px;font-size:16px}.sheet small{color:#55604F;font-size:12.5px}
+.who{display:flex;gap:6px;margin:12px 0}.who span{background:#DDE8D6;border-radius:12px;padding:4px 10px;font-size:12px}
+.row{display:flex;gap:8px}.row .btn{flex:1;padding:12px 0;font-size:14px;border-radius:12px}
+.log{position:absolute;left:10px;right:10px;bottom:62px;background:rgba(255,255,255,.93);border-radius:14px;padding:8px 12px;font-size:12.5px;line-height:1.7}
+.log b{color:#C8362B;font-weight:700}.log em{font-style:normal;color:#8a8f86;font-size:11px;margin-left:4px}
+.say{position:absolute;left:10px;right:10px;bottom:12px;display:flex;gap:8px}.say div{flex:1;background:#fff;border-radius:22px;padding:11px 14px;font-size:13px;color:#8a8f86}
+.note{margin:8px 2px 0;font-size:12px;color:#55604F;line-height:1.55}
+.rec{background:#fff;border-radius:14px;padding:12px 14px;margin-top:22px;font-size:13px;line-height:1.6}
+
+.chip{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);border-radius:16px;padding:6px 12px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.chip em{font-style:normal;background:#C8362B;color:#fff;border-radius:10px;padding:1px 7px;font-size:11.5px}
+.faces{position:absolute;left:12px;top:50px;display:flex}.faces i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;margin-right:-7px;background:#f2d2bd}
+.faces b{margin-left:14px;font-size:11.5px;color:#fff;align-self:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.big{position:absolute;left:0;right:0;bottom:0;top:70px;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px}
+.big h3{margin:0;font-size:16px}.big h3 small{font-weight:400;color:#55604F;font-size:12.5px;margin-left:4px}
+.grp{font-size:11.5px;color:#55604F;margin:12px 0 4px;font-weight:700}
+.p{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eee9dd}
+.p i{width:34px;height:34px;border-radius:50%;background:#f2d2bd;flex:none}
+.p div{flex:1;font-size:13.5px;font-weight:700;line-height:1.3}.p div small{display:block;font-weight:400;color:#55604F;font-size:11.5px}
+.p div u{text-decoration:none;background:#FFE9A6;border-radius:7px;font-size:10.5px;padding:1px 6px;margin-left:5px;font-weight:700}
+.p .btn{padding:6px 10px;font-size:12px}
+</style></head><body>
+<h1>지금 산타 마을에 누가 있는지 보기</h1>
+<p class="sub">마을에 들어와 있는 실제 회원만 보여요(꾸민 이웃은 빼요). 보이는 것은 닉네임 · 단계 · 내 뜨친인지 · 어디쯤 있는지뿐이에요.</p>
+
+<h2><b>A</b> 왼쪽 위 '지금 N명' — 평소 모습</h2>
+<p class="d">마을 이름 옆에 지금 있는 사람 수가 늘 보여요. 내 뜨친이 들어와 있으면 그 아래에 얼굴과 '뜨친 2명' 한 줄.</p>
+<div class="ph"><div class="sky"></div><div class="tree"></div><div class="star">★</div>
+<div class="chip">산타 마을 1 <em>지금 9명</em> ›</div>
+<div class="faces"><i></i><i style="background:#e8c3a8"></i><b>뜨친 2명이 있어요</b></div>
+<div class="av" style="left:128px;top:200px"><i></i><u style="background:#c8362b"></u></div><div class="tag r" style="left:145px;top:180px">솔방울</div>
+<div class="av" style="left:250px;top:230px"><i></i><u style="background:#3e6b48"></u></div><div class="tag r" style="left:267px;top:210px">겨울밤</div>
+<div class="say"><div>말하기</div></div></div>
+<p class="note">혼자면 '지금 나 혼자예요'로 보여요.</p>
+
+<h2><b>B</b> 누르면 — 지금 있는 이웃 목록</h2>
+<p class="d">내 뜨친이 맨 위, 그다음 이웃. 어디에 있는지(트리 앞 · ○○ 탁자 · 런웨이)가 보이고 [가기]를 누르면 그 근처로 걸어가요. 이름을 누르면 프로필 요약 · [뜨친 신청].</p>
+<div class="ph" style="height:520px"><div class="sky"></div>
+<div class="big"><h3>지금 산타 마을에 <small>9명</small></h3>
+<div class="grp">내 뜨친 2</div>
+<div class="p"><i></i><div>솔방울<u>뜨친</u><small>3단계 · 루돌프 탁자에서 함께 뜨는 중</small></div><button class="btn">같이 앉기</button></div>
+<div class="p"><i style="background:#e8c3a8"></i><div>겨울밤<u>뜨친</u><small>2단계 · 트리 앞</small></div><button class="btn o">가기</button></div>
+<div class="grp">이웃 6</div>
+<div class="p"><i style="background:#efc9b0"></i><div>뜨마<small>4단계 · 런웨이</small></div><button class="btn o">가기</button></div>
+<div class="p"><i style="background:#f0d8c8"></i><div>코코아<small>1단계 · 눈사람 탁자에 혼자 앉아 있어요</small></div><button class="btn">같이 앉기</button></div>
+<div class="p"><i style="background:#e5bfa5"></i><div>털실곰<small>2단계 · 내 집에서 쉬는 중</small></div></div>
+<div class="p" style="border:0;color:#8a8f86;font-size:12px;padding-top:10px">…외 3명 · 아래로 밀어서 더 보기</div>
+</div></div>
+<p class="note">집에 있는 분은 '쉬는 중'으로만 보이고 [가기]가 없어요(집에는 나만 보이는 규칙 그대로). 서로 차단한 사이는 목록에 나오지 않아요. 마을이 여럿으로 나뉘면 내가 있는 마을 사람만.</p>
+
+<div class="rec"><b>추천</b> A + B 함께. 정할 것 하나 — <b>목록에서 나를 감추는 스위치</b>를 둘지. 추천은 '두지 않음'(마을에서는 어차피 서로 이름표가 보이고, 뜨친 부르기에도 스위치가 없어요).</div>
+</body></html>
