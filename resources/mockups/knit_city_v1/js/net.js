@@ -44,10 +44,25 @@ function drop(P) { if (o.xpeer) { try { o.xpeer(P, null); } catch (e) {} } if (P
 function clear() { for (const P of [...peers.values()]) drop(P); }
 /* 닉네임을 아직 못 받은 기기는 이름을 '나'로 보낸다 — 이웃 화면에 '나'가 둘로 보이지 않게 '이웃'으로(2026-12-21 대표) */
 function pname(n) { const v = clean(n, 20); return (!v || v === '나') ? '이웃' : v; }
+/* 옛 앱(1.0.17 까지)은 이웃에게 이름을 늘 '나'로 보낸다 — 서버의 마을 명단(town_who)에서 짝을 찾아 닉네임을 붙인다(2026-12-21 대표 "닉네임 보여지는 오류").
+   계정 표(u)가 있으면 그것으로, 없으면 '이름 모르는 이웃 한 명 ↔ 명단에 남은 한 명'일 때만. 헷갈리면 '이웃' 그대로 둔다 */
+const fixN = new Map(); let fixT = 4, fixBusy = false;
+function tagOf(id) { let h = 5381; id = String(id || ''); for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+async function fixNames() {
+  if (fixBusy) return; const un = [...peers.values()].filter(P => P.name === '이웃' && !P.fresh); if (!un.length) return;
+  fixBusy = true; try {
+    const l = await rpc('town_who'); if (!Array.isArray(l)) return;
+    const all = [...peers.values()], left = [], set = (P, x) => { const v = clean(x.n, 20); if (!v || v === '나' || !peers.has(P.id)) return; fixN.set(P.id, v); drop(P); };
+    for (const x of l) { if (!x || !x.id || !x.n) continue; const t = tagOf(x.id), nm = clean(x.n, 20);
+      const byU = un.find(P => P.u && P.u === t); if (byU) { set(byU, x); continue; }
+      if (all.some(P => (P.u && P.u === t) || (P.name !== '이웃' && P.name === nm))) continue; left.push(x); }
+    const rest = un.filter(P => peers.has(P.id) && !P.u); if (rest.length === 1 && left.length === 1) set(rest[0], left[0]);
+  } finally { fixBusy = false; }
+}
 function peer(m) {
   let P = peers.get(m.id); if (P) return P;
   if (peers.size >= 90) return null;
-  const h = parseInt(m.id, 36) || 0, name = pname(m.n);
+  const h = parseInt(m.id, 36) || 0, name = fixN.get(m.id) || pname(m.n);
   const av = new Avatar({ skin: '#FBE3D0', hair: HAIR[h % HAIR.length], hairStyle: STYLE[(h >> 3) % STYLE.length], pants: PANTS[(h >> 6) % PANTS.length], shoes: '#F7F3EA', name, tag: 'real' });
   P = { id: m.id, name, av, a: '', w: '', l: '', spin: 0, eT: 0, seat: null, tx: 0, ty: 0, tz: 0, tr: 0, seen: 0, fresh: true }; av.group.visible = false; av.group.userData.peer = P; o.scene.add(av.group); peers.set(m.id, P); if (o.count) o.count(peers.size);
   return P;
@@ -88,6 +103,7 @@ export const Net = {
     if (!o) return; if (awayF) { awayF = false; beatT = 0; hi = true; }
     const r = o.region(); if (r !== room) { shut(); room = r; const k = ++entering; rpc('town_enter', { p_region: r }).then(info => { if (k === entering && room === r && !tx) open(r, info); }); }
     sendT -= dt; beatT -= dt; srvT -= dt; nearT -= dt;
+    fixT -= dt; if (tx && fixT <= 0) { fixT = 20; fixNames(); }
     if (tx) { if (beatT <= 0) { beatT = 2; sendT = caps.gap; send(true, hi); hi = false; } else if (sendT <= 0) { sendT = caps.gap; send(false); } }
     if (tx && srvT <= 0) { srvT = 45; rpc('town_beat').then(n => { if (typeof n === 'number' && n > 0 && o.room) o.room({ shard, n }); }); }   // 아직 있어요(서버가 마을 사람 수를 셈)
     const now = performance.now(), area = o.area(), k = 1 - Math.exp(-dt * 6);
@@ -103,7 +119,7 @@ export const Net = {
   chat(text) { if (tx) tx.send({ t: 'c', id: uid, n: o.me().n, text: String(text).slice(0, 120) }); },
   call(to, seat, where) { if (tx) tx.send({ t: 'call', id: uid, n: o.me().n, to, seat: String(seat).slice(0, 40), where: String(where || '').slice(0, 24) }); },
   emote(e) { if (tx) tx.send({ t: 'e', id: uid, n: o.me().n, e }); },
-  tag(id) { let h = 5381; id = String(id || ''); for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) | 0; return (h >>> 0).toString(36); },   /* 계정 표(u)와 같은 계산 — 이름을 못 받은 이웃을 목록에서 찾을 때 */
+  tag(id) { return tagOf(id); },   /* 계정 표(u)와 같은 계산 — 이름을 못 받은 이웃을 목록에서 찾을 때 */
   who() { return rpc('town_who'); },   // 같은 마을에 지금 있는 사람(닉네임·단계·작품 수·내 뜨친 — schema 231). 눌렀을 때만 묻는다
   here(area) { return area === 'home' ? [] : [...peers.values()].filter(P => P.a === area); },
   caps, get shard() { return shard; },
