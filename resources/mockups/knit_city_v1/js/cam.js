@@ -98,7 +98,8 @@ const CSS = `#camBox{--st:max(10px,max(env(safe-area-inset-top),var(--kst,0px)))
 #camTalkRow{display:flex;align-items:center;gap:6px;margin-top:4px}#camBox.typing #camTalkRow{display:none}
 #camChat{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e6ece3;display:flex;align-items:center;gap:8px;padding:0 15px;font:500 13.5px "Noto Sans KR";text-align:left}#camChat .cic{width:18px;height:18px;opacity:.85}
 #camShut{flex:none;border:0;background:none;color:#DDE8D6;padding:12px 6px 12px 8px;font:700 13px "Noto Sans KR"}
-#camType{display:none;gap:6px;background:#22362A;padding:8px 10px calc(var(--sb) + 2px)}#camType.on{display:flex}#camType input{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 15px;font:500 15px "Noto Sans KR";-webkit-user-select:text;user-select:text}#camType button{border:0;border-radius:22px;background:#fff;color:#22362A;padding:0 14px;font:700 13px "Noto Sans KR"}
+#camType{display:none;gap:6px;background:#22362A;padding:8px 10px calc(var(--sb) + 2px)}#camType.on{display:flex}
+#camBox.kbup #camType{padding-bottom:8px}#camType input{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 15px;font:500 15px "Noto Sans KR";-webkit-user-select:text;user-select:text}#camType button{border:0;border-radius:22px;background:#fff;color:#22362A;padding:0 14px;font:700 13px "Noto Sans KR"}
 @media (min-aspect-ratio:1/1){.cpg.n2{grid-template:1fr/1fr 1fr}.cpg.n3{grid-template:1fr/1fr 1fr 1fr}.cpg.n3 .ct:first-child{grid-column:auto}.cpg.n6{grid-template:1fr 1fr/1fr 1fr 1fr}#camStart{padding:0 20%}
 #camPill,#camBack{left:max(12px,env(safe-area-inset-left))}#camCol{right:max(10px,env(safe-area-inset-right));--tw:104px;--th:78px}#camBox.duo #camCol{--tw:128px;--th:96px}
 .cpg.n2 .ct:nth-child(2) b,.cpg.n3 .ct:nth-child(n+2) b,.cpg.n6 .ct:nth-child(3) b{top:calc(var(--st) + 6px)}
@@ -137,6 +138,14 @@ function ui() {
   newB = q('#camNew'); bGrid = q('#camGrid'); const bottom = () => { sayBox.scrollTop = sayBox.scrollHeight; newB.style.display = 'none'; };
   newB.onclick = bottom; sayBox.addEventListener('scroll', () => { if (sayBox.scrollHeight - sayBox.scrollTop - sayBox.clientHeight < 24) newB.style.display = 'none'; }, { passive: true });
   bGrid.onclick = () => { grid = !grid; layout(); barShow(true); };   // 여럿일 때: 고르게 나눠 보기 ↔ 한 사람 크게
+  /* 글 칸을 자판 바로 위에(2026-12-21 서포터즈 후기 — 자판이 화면을 덮는 기기에서 글 칸이 자판 밑에 가려 잘렸음): 마을의 [말하기]와 같은 방식으로 자판이 덮은 높이를 재서 화면을 그만큼 줄인다. 화면이 스스로 줄어드는 기기는 0 */
+  { let W = window, F = null; try { if (window.parent !== window && window.parent.visualViewport) { W = window.parent; F = window.frameElement; } } catch (e) { W = window; F = null; }
+    const vv = W.visualViewport; let tk = 0, last = -1;
+    const kb = () => { let h = 0; try { h = (F ? F.getBoundingClientRect().bottom : W.innerHeight) - (vv.offsetTop + vv.height); } catch (e) {} h = Math.max(0, Math.round(h)); if (h !== last) { last = h; box.style.bottom = h ? h + 'px' : ''; box.classList.toggle('kbup', h > 0); sayBox.scrollTop = sayBox.scrollHeight; } };
+    const stop = () => { clearInterval(tk); tk = 0; last = -1; box.style.bottom = ''; box.classList.remove('kbup'); };
+    if (vv) { vv.addEventListener('resize', () => { if (tk) kb(); });
+      typeIn.addEventListener('focus', () => { kb(); clearInterval(tk); tk = setInterval(() => { if (document.activeElement === typeIn) kb(); else stop(); }, 100); });
+      typeIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== typeIn) stop(); }, 160)); } }
   const typing = on => { typeBox.classList.toggle('on', on); box.classList.toggle('typing', on); if (on) { typeIn.focus(); sayBox.scrollTop = sayBox.scrollHeight; } };   // 글 쓰는 동안에는 버튼 줄을 감추고, 입력 칸을 벗어나면 되돌린다
   bChat.onclick = () => typing(true); typeIn.addEventListener('blur', () => { typedAt = Date.now(); }); typeIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== typeIn) typing(false); }, 200));
   let busy = false;
