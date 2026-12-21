@@ -57,7 +57,14 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 #chat{position:absolute;left:50%;bottom:max(20px,max(env(safe-area-inset-bottom),var(--ksb,0px)));transform:translateX(-50%);width:min(38vw,400px);display:flex;gap:6px}
 #chat input{flex:1;min-width:0;height:44px;border-radius:22px;border:0;padding:0 16px;font:500 14px inherit;background:rgba(255,255,255,.94);box-shadow:var(--sh);outline:0;user-select:text;-webkit-user-select:text}
 #log{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(20px,max(env(safe-area-inset-bottom),var(--ksb,0px))) + 52px);width:min(38vw,400px);display:flex;flex-direction:column;gap:4px;pointer-events:none!important}
-#log div{align-self:flex-start;background:rgba(34,54,42,.62);color:#fff;font-size:12.5px;padding:4px 10px;border-radius:12px;max-width:100%;animation:fadeout 9s forwards}#log b{color:var(--butter);margin-right:5px}
+/* 대화가 쌓인다(2026-12-21 대표 확정 시안 town_talk_log_v1): 다섯 줄 높이 · 위는 흐려짐 · 아래로 끌면 지난 말 · 9초 뒤 지우던 방식으로 되돌리지 말 것 */
+#log{display:block;height:136px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent 0,#000 34%);mask-image:linear-gradient(transparent 0,#000 34%);transition:opacity .6s}
+#log::-webkit-scrollbar{display:none}
+#log.has{pointer-events:auto!important}#log.dim{opacity:.5}
+#log.open{height:min(300px,42vh);background:rgba(20,30,24,.34);border-radius:14px;padding:0 8px;-webkit-mask-image:linear-gradient(transparent 0,#000 12%);mask-image:linear-gradient(transparent 0,#000 12%);opacity:1}
+#logIn{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:6px 0 2px}
+#logIn div{align-self:flex-start;background:rgba(34,54,42,.62);color:#fff;font-size:12.5px;padding:4px 10px;border-radius:12px;max-width:100%;line-height:1.35;overflow-wrap:anywhere}#log b{color:var(--butter);margin-right:5px}
+#logNew{position:sticky;bottom:2px;display:none;border:0;background:var(--butter);color:var(--gd);font:800 11px inherit;border-radius:11px;padding:3px 10px;box-shadow:var(--sh);cursor:pointer}#logNew.on{display:inline-block}
 @keyframes fadeout{0%,85%{opacity:1}100%{opacity:0}}
 #sess{position:absolute;left:50%;top:calc(max(14px,max(env(safe-area-inset-top),var(--kst,0px))) + 4px);transform:translateX(-50%);background:rgba(255,255,255,.95);border-radius:22px;box-shadow:var(--sh);padding:10px 14px;display:none;width:min(92%,400px)}
 #sess.on{display:block}#sess h4{margin:0 0 2px;font-size:17px;display:flex;justify-content:space-between;align-items:center}#sess h4 small{font:700 12px "Noto Sans KR";color:var(--g)}

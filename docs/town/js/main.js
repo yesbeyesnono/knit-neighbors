@@ -180,7 +180,33 @@ function sheet(title, sub, body, opt = {}) { $('sheet').innerHTML = `<header><h3
 function closeSheet() { $('sheetWrap').className = ''; const f = S.sheetClose; S.sheetClose = null; if (f) f(); }
 $('sheetWrap').addEventListener('click', e => { if (e.target === $('sheetWrap')) return closeSheet(); const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v; ACT[a] && ACT[a](v, b); });
 function place(b, s) { $('placeB').textContent = b; $('placeS').textContent = s || ''; $('place').classList.add('on'); clearTimeout(place.t); place.t = setTimeout(() => $('place').classList.remove('on'), 2600); }
-function log(who, text) { const d = document.createElement('div'); d.innerHTML = `<b>${who}</b>`; d.append(text); $('log').append(d); while ($('log').children.length > 4) $('log').firstChild.remove(); setTimeout(() => d.remove(), 9000); }
+/* 대화 줄은 쌓인다(2026-12-21 대표 확정 시안 town_talk_log_v1): 새 말은 맨 아래, 다섯 줄쯤만 보이고 아래로 끌면 지난 말 · 최근 50줄 · 다른 곳으로 옮기면 비움 · 저장하지 않음 */
+const TalkLog = (() => {
+  let box, inn, nb, fresh = 0, idle = 0, quiet = 0;
+  const atEnd = () => box.scrollHeight - box.clientHeight - box.scrollTop < 6;
+  const end = () => { box.scrollTop = box.scrollHeight; };
+  function shut() { clearTimeout(idle); box.classList.remove('open'); fresh = 0; nb.classList.remove('on'); end(); }
+  function wake() { clearTimeout(idle); idle = setTimeout(shut, 6000); }   // 손을 떼고 6초면 다시 다섯 줄로
+  function calm() { box.classList.remove('dim'); clearTimeout(quiet); quiet = setTimeout(() => { if (!box.classList.contains('open')) box.classList.add('dim'); }, 60000); }
+  function init() {
+    box = $('log'); inn = document.createElement('div'); inn.id = 'logIn'; nb = document.createElement('button'); nb.id = 'logNew'; nb.type = 'button'; box.append(inn, nb);
+    nb.onclick = e => { e.stopPropagation(); shut(); };
+    box.addEventListener('scroll', () => {
+      if (!box.classList.contains('open')) { if (!atEnd()) { const gap = box.scrollHeight - box.clientHeight - box.scrollTop; box.classList.add('open'); box.classList.remove('dim'); box.scrollTop = Math.max(0, box.scrollHeight - box.clientHeight - gap); wake(); } return; }
+      wake(); if (atEnd() && fresh) { fresh = 0; nb.classList.remove('on'); }
+    });
+    ['wheel', 'pointerdown', 'touchstart', 'touchmove'].forEach(k => box.addEventListener(k, e => { e.stopPropagation(); calm(); if (box.classList.contains('open')) wake(); }, { passive: true }));
+  }
+  return {
+    add(who, text) {
+      if (!box) init(); const d = document.createElement('div'), b = document.createElement('b'); b.textContent = who; d.append(b, text); inn.append(d);
+      while (inn.children.length > 50) inn.firstChild.remove(); box.classList.add('has'); calm();
+      if (box.classList.contains('open') && !atEnd()) { fresh++; nb.textContent = '↓ 새 말 ' + fresh; nb.classList.add('on'); } else end();
+    },
+    clear() { if (!box) return; inn.textContent = ''; box.classList.remove('has', 'open', 'dim'); fresh = 0; nb.classList.remove('on'); clearTimeout(idle); clearTimeout(quiet); }
+  };
+})();
+function log(who, text) { TalkLog.add(who, text); }
 function setCoins(n) { const from = S.coins; S.coins = n; const t0 = performance.now(); $('coin').classList.remove('bump'); void $('coin').offsetWidth; $('coin').classList.add('bump'); (function f() { const k = Math.min(1, (performance.now() - t0) / 600); $('coinN').textContent = Math.round(from + (n - from) * k); if (k < 1) requestAnimationFrame(f); })(); }
 // 2026-12-10 대표: 구매(실타래·바구니·도안 사기·실 가게·도안 서점)는 나중에 보여 준다 — 지금은 숨김. 시안에서 다시 보려면 주소에 ?shop=1
 const SHOP = new URLSearchParams(location.search).has('shop'); if (!SHOP) document.documentElement.classList.add('noshop');
@@ -313,7 +339,7 @@ function fade(fn) { S.lock = true; $('fade').classList.add('on'); setTimeout(() 
 // 일어날 자리 — 앞부터 옆·뒤 순서로, 가까운 빈 자리를 넓혀 가며 찾는다(소파처럼 앞이 탁자로 막혀도 갇히지 않게, 이정표 #1-44)
 function standOut(s, p) { for (const d of [1.05, 1.4, 1.8, 2.2, 2.6, 3.0, 3.5]) for (const a of [0, 0.8, -0.8, 1.57, -1.57, 2.3, -2.3, 3.14]) { const t = s.rot + a, x = s.x + Math.sin(t) * d, z = s.z + Math.cos(t) * d; if (!blocked(x, z, S.area)) { p.set(x, 0, z); return; } } }
 function standUp() { if (!S.seat) return; const s = S.seat, p = player.group.position; s.taken = null; S.seat = null; Cam.leave(); const mt = s.area !== 'studio' && s.table != null ? Cam.mates() : []; if (mt.length) setTimeout(() => mateSheet(mt), 900); Radio.duck(false); player.mode = 'idle'; standOut(s, p); p.y = 0; $('sess').classList.remove('on'); cam.td = S.area === 'city' ? D0() : 9; }
-function setArea(a) { S.area = a; document.body.classList.toggle('athome', a === 'home'); document.body.classList.toggle('atcafe', a === 'cafe'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : fogC()); }
+function setArea(a) { if (a !== S.area) TalkLog.clear(); S.area = a; document.body.classList.toggle('athome', a === 'home'); document.body.classList.toggle('atcafe', a === 'cafe'); const inn = a !== 'city'; sky.visible = !inn; stars.visible = !inn; scene.background = inn ? new THREE.Color('#EADFCB') : null; scene.fog.near = inn ? 40 : 55; scene.fog.far = inn ? 120 : 170; scene.fog.color.set(inn ? '#EADFCB' : fogC()); }
 function enter(id, back) { standUp(); S.back = back || null; fade(() => { const it = W.interiors[id]; setArea(id); if (id === 'home') applyHome(); player.group.position.set(it.spawn.x, 0, id === 'home' ? 1.4 : it.spawn.z); player.face = Math.PI; cam.yaw = cam.ty = 0; cam.tp = id === 'home' ? 0.3 : 0.46; cam.td = id === 'home' ? 6 : 9; const b = WORLD.buildings.find(b => b.id === id) || { name: '내 집', sub: '내 작품으로 꾸민 집' }; place(back && back.type !== 'home' ? back.name : b.name, back && back.type !== 'home' ? back.st : b.sub); if (id === 'studio') setTimeout(() => { author.av.wave(); author.av.say('어서 오세요! 빈자리에 앉아 같이 떠요 🧶', 6); log(author.name, '어서 오세요! 빈자리에 앉아 같이 떠요'); }, 900); }); }
 function travel(id) { standUp(); fade(() => { setArea('city'); const p = id === 'plaza' ? { x: 0, z: 11, face: Math.PI } : W.places.find(p => p.id === id); player.group.position.set(p.x, 0, p.z); player.face = p.face; cam.yaw = cam.ty = p.face + Math.PI + 0.35; cam.tp = 0.34; cam.td = D0(); place(id === 'plaza' ? RG().plaza : p.name, p.sub); }); }
 // 함께 뜨기 화면에서 카메라를 끈 칸에 넣을 캐릭터 전신(멈춘 그림). 작은 화면을 따로 두고 한 번 그려 그림으로 돌려준다(같은 옷이면 다시 그리지 않음)
