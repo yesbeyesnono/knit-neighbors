@@ -64,7 +64,8 @@ function recv(m) {
     if (s !== P.seat) { if (P.seat && P.seat.taken === P) P.seat.taken = null; P.seat = s || null; if (s && !s.taken) s.taken = P; }
     if (P.av.setBusy) P.av.setBusy(s && s.kind !== 'bench' ? '함께 뜨는 중' : '');
     if (P.fresh) { P.fresh = false; P.av.group.position.set(P.tx, P.ty, P.tz); P.av.group.rotation.y = P.tr; if (m.hi) send(true); }
-  } else if (m.t === 'c') { const t = clean(m.text, 120); if (t && P.a === o.area() && P.a !== 'home') { P.av.say(t); o.log(P.name, t); } }
+  } else if (m.t === 'c') { const t = clean(m.text, 120); if (t && P.a === o.area() && P.a !== 'home') { P.av.say(t); o.log(P.name, t); if (o.heard) { try { o.heard(P, t); } catch (e) {} } } }
+  else if (m.t === 'call') { if (m.to === uid && o.called) { try { o.called(P, clean(m.seat, 40), clean(m.where, 24)); } catch (e) {} } }   /* 탁자에 앉은 이웃이 '자리로 부르기'(2026-12-21 시안 town_talk_seated_v1 A) — 나에게 온 것만 */
   else if (m.t === 'e') { const now = performance.now(); if (now - P.eT < 300) return; P.eT = now;   // 너무 자주 오는 동작은 건너뜀
     if (m.e === 'wave') { P.av.wave(); if (P.a === o.area() && P.a !== 'home') P.av.say('안녕하세요 🧶', 2.5); }
     else if (m.e === 'heart') { if (P.a === o.area() && P.a !== 'home' && o.burst) o.burst(P.av.group.position, 6); }
@@ -97,6 +98,7 @@ export const Net = {
     }
   },
   chat(text) { if (tx) tx.send({ t: 'c', id: uid, n: o.me().n, text: String(text).slice(0, 120) }); },
+  call(to, seat, where) { if (tx) tx.send({ t: 'call', id: uid, n: o.me().n, to, seat: String(seat).slice(0, 40), where: String(where || '').slice(0, 24) }); },
   emote(e) { if (tx) tx.send({ t: 'e', id: uid, n: o.me().n, e }); },
   who() { return rpc('town_who'); },   // 같은 마을에 지금 있는 사람(닉네임·단계·작품 수·내 뜨친 — schema 231). 눌렀을 때만 묻는다
   here(area) { return area === 'home' ? [] : [...peers.values()].filter(P => P.a === area); },

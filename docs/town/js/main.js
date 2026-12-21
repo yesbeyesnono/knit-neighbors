@@ -210,7 +210,7 @@ function openItem(id) {
     ${buyHtml}`}`);
 }
 const ACT = {
-  seatGo() { const P = S.peek; if (!P) return closeSheet(); closeSheet(); S.peek = P; sit(P.s); },
+  seatGo() { const P = S.peek; if (!P) return closeSheet(); if (P.full) return toast('지금은 자리가 꽉 찼어요'); closeSheet(); S.peek = P; sit(P.s); },
   seatWho(v) { const P = S.peek, x = P && P.list[+v]; if (!x) return; const lv = lvTx(x);
     sheet('', '', `<div class="sjp"><i>${hx([...String(x.n)][0] || '')}</i><b>${hx(x.n)}</b>${lv ? `<small>${lv}</small>` : ''}<div class="sjc"><span>완성작품 ${+x.w || 0}</span><span>뜨는 중 ${+x.k || 0}</span></div></div>`
       + (x.f ? '<p class="note sjh">내 뜨친이에요</p>' : x.sent ? '<button class="btn line big sjb" disabled>신청을 보냈어요</button>' : appFn('requestFriend') ? `<button class="btn b big sjb" data-a="seatFr" data-v="${+v}">뜨친 신청</button>` : '')
@@ -370,7 +370,7 @@ async function mateSheet(mates) {
 }
 const peerKey = n => String(n == null ? '' : n).replace(/[<>&"'`]/g, '').slice(0, 20);
 async function openPeer(P) {
-  if (S.seat || S.auto) return; P.av.wave(); walk('look');
+  if (S.seat || S.auto) return; if (tableOf(P)) return peerSeat(P); P.av.wave(); walk('look');
   let l = null; try { l = await Net.who(); } catch (e) { /* 끊김 */ }
   if (!Array.isArray(l)) { P.av.say('안녕하세요 🧶', 2.5); return; }   // 시안(앱 밖)에서는 인사만
   const m = l.filter(x => x && x.n && peerKey(x.n) === P.name);
@@ -378,27 +378,56 @@ async function openPeer(P) {
   S.peek = { walk: true, s: { tname: '' }, list: m }; ACT.seatWho(0);
 }
 function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;
+  if (P.who) { const wi = list.findIndex(x => peerKey(x.n) === P.who), w = list[wi], rows2 = list.map((x, i) => `<div class="sjr" data-a="seatWho" data-v="${i}"><i>${hx([...String(x.n)][0] || '')}</i><div><b>${hx(x.n)}</b>${lvTx(x) ? `<small>${lvTx(x)}</small>` : ''}</div>${x.f ? '<em>내 뜨친</em>' : ''}<u>›</u></div>`).join('');
+    const fr = w && !w.f && appFn('requestFriend') ? (w.sent ? '<button class="btn line big" style="flex:1" disabled>신청을 보냈어요</button>' : `<button class="btn line big" style="flex:1" data-a="seatFr" data-v="${wi}">뜨친 신청</button>`) : '';
+    return sheet(hx(P.who) + ' 님', `${hx(s.tname || '탁자')}에서 함께 뜨는 중이에요${list.length ? ' · ' + list.length + '명' : ''}`, (list.length ? `<div class="sjl">${rows2}</div>` : '') + `<div style="display:flex;gap:8px;margin-top:10px"><button class="btn p big" style="flex:1" data-a="seatGo">같이 앉기</button>${fr}</div><p class="note sjh">${P.full ? '지금은 자리가 꽉 찼어요' : '카메라와 마이크는 꺼진 채로 시작해요'}</p>`); }
   const rows = list.map((x, i) => `<div class="sjr" data-a="seatWho" data-v="${i}"><i>${hx([...String(x.n)][0] || '')}</i><div><b>${hx(x.n)}</b>${lvTx(x) ? `<small>${lvTx(x)}</small>` : ''}</div>${x.f ? '<em>내 뜨친</em>' : ''}<u>›</u></div>`).join('');
   sheet(hx(s.tname || '함께 뜨는 자리'), list.length ? `지금 ${list.length}명이 함께 뜨고 있어요` : '아직 아무도 없어요',
     list.length ? `<div class="sjl">${rows}</div><button class="btn p big sjb" data-a="seatGo">함께 뜨기</button><p class="note sjh">카메라와 마이크는 꺼진 채로 시작해요</p>`
       : `<div class="sjn">먼저 앉아 계시면 이웃이 찾아와 함께 뜰 수 있어요.</div><button class="btn p big sjb" data-a="seatGo">앉아서 뜨기</button>`);
 }
+// 마을에서 건 말이 닿게(2026-12-21 대표 '추천대로' — 시안 town_talk_seated_v1 A·B, 서포터즈 건의 "허공에 대화하고 사라져요")
+//   A: 탁자에 앉아 있는데 탁자 앞에서 누가 말을 걸면 노란 줄 8초 + [자리로 부르기] → 그분 화면에 '○○ 님이 함께 뜨자고 해요 [가기]'(KN_INVITE 줄 그대로, 서버 초대 없이 그 탁자 앞으로)
+//   B: '함께 뜨는 중'인 이웃을 누르면 그 탁자 창 + [같이 앉기] · 앉은 이웃 곁에서 말하면 '탁자에 앉으면 함께 이야기할 수 있어요 [같이 앉기]'
+//   말 자체는 지금처럼 저장하지 않는다. 같은 탁자 이웃의 말·집 안은 해당 없음
+const tableOf = P => { const s = P && P.seat; return s && s.kind !== 'bench' && s.table != null && s.area !== 'home' && s.area !== 'studio' && P.a === S.area ? s : null; };
+async function peerSeat(P) {
+  const ps = tableOf(P); if (!ps) return; walk('look');
+  let sb = null; try { sb = window.parent !== window && window.parent.KN_TOWN_SB; } catch (e) { /* 시안 */ }
+  const free = W.seats.find(x => x.area === ps.area && x.table === ps.table && (!x.reg || x.reg === ps.reg) && !x.taken);
+  let list = []; if (sb) { try { const r = await sb.rpc('town_seat_peek', { p_seat: seatId(ps) }); if (!r.error && Array.isArray(r.data)) list = r.data.filter(x => x && x.n).slice(0, 30); } catch (e) { /* 끊김 */ } }
+  if (S.seat || S.auto) return;
+  S.peek = { s: free || ps, list, who: P.name, full: !free }; seatSheet();
+}
+const Talk = (() => { let el = null, tm = 0; const at = new Map(), okT = (k, ms) => { const n = performance.now(); if (n - (at.get(k) || -1e9) < ms) return false; at.set(k, n); return true; };
+  const css = '#tkBar{position:fixed;left:10px;right:10px;top:calc(max(10px,max(env(safe-area-inset-top),var(--kst,0px))) + 54px);z-index:45;max-width:440px;margin:0 auto;background:#F6E7A6;color:#22362A;border-radius:16px;padding:9px 10px 9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-family:"Noto Sans KR",sans-serif}#tkBar.mid{top:44%}#tkBar div{flex:1;min-width:0;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}#tkBar div small{display:block;font-size:11.5px;color:#6b5a1e}#tkBar button{border:0;font:800 13.5px "Noto Sans KR",sans-serif;cursor:pointer;background:#3E6B48;color:#fff;border-radius:11px;padding:9px 12px;white-space:nowrap}#tkBar button:disabled{background:#c9c3a0;color:#fff}';
+  const off = () => { clearTimeout(tm); if (el) el.remove(); el = null; };
+  const show = (mid, small, line, btn, fn, ms) => { off(); if (!document.getElementById('tkCss')) { const st = document.createElement('style'); st.id = 'tkCss'; st.textContent = css; document.head.appendChild(st); }
+    el = document.createElement('div'); el.id = 'tkBar'; if (mid) el.className = 'mid'; const d = document.createElement('div'), sm = document.createElement('small'), b = document.createElement('button'); sm.textContent = small; d.append(sm, line); b.textContent = btn; b.onclick = () => fn(b); el.append(d, b); document.body.appendChild(el); tm = setTimeout(off, ms); };
+  return { off,
+    heard(P, t) { const s = S.seat; if (!s || s.kind === 'bench' || s.table == null || s.area === 'home' || s.area === 'studio') return; if (P.seat && P.seat.table === s.table && P.seat.area === s.area) return;
+      if ((P.tx - s.x) ** 2 + (P.tz - s.z) ** 2 > 64) return; if (!okT('h' + P.id, 4000)) return;
+      show(Cam.busy(), '마을에서 · 탁자 앞', P.name + ' 님: ' + t, '자리로 부르기', b => { if (!S.seat) return off(); if (okT('c' + P.id, 30000)) Net.call(P.id, seatId(S.seat), S.seat.tname || '탁자'); b.disabled = true; b.textContent = '불렀어요'; clearTimeout(tm); tm = setTimeout(off, 2000); }, 8000); },
+    called(P, seat, where) { if (S.auto || !/^[a-z0-9_-]{1,12}:(city|cafe):[A-Za-z0-9_-]{1,20}$/.test(seat)) return; if (S.seat && seatId(S.seat) === seat) return; if (!okT('r' + P.id, 20000)) return; window.KN_INVITE({ seat, nick: P.name, where: where || '탁자' }); },
+    said() { if (S.seat || S.auto) return; let best = null, bd = 49; for (const P of Net.peers.values()) { if (!tableOf(P) || !P.av.group.visible) continue; const d = (P.tx - player.group.position.x) ** 2 + (P.tz - player.group.position.z) ** 2; if (d < bd) { bd = d; best = P; } }
+      if (!best || !okT('s', 60000)) return; show(false, best.name + ' 님은 함께 뜨는 중이에요', '탁자에 앉으면 함께 이야기할 수 있어요', '같이 앉기', () => { off(); peerSeat(best); }, 8000); } };
+})();
 // 마을 안에 있을 때 온 탁자 초대(2026-12-17 대표 — 시안 town_invite_recv_v1): 걷는 중이면 위에 노란 줄 15초, 함께 뜨는 중이면 작은 한 줄 8초 → [보기] → 한 번 묻고 감. 가는 것은 앱의 tsHereGo(초대가 살아 있는지 서버에 묻고 KN_SEAT_GO)
 { let el = null, tm = 0;
   const css = '#invBar{position:fixed;left:10px;right:10px;top:calc(max(10px,max(env(safe-area-inset-top),var(--kst,0px))) + 54px);z-index:45;max-width:440px;margin:0 auto;background:#F6E7A6;color:#22362A;border-radius:18px;padding:11px 12px 11px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-family:"Noto Sans KR",sans-serif}#invBar div{flex:1;min-width:0;font-size:13.5px;line-height:1.35}#invBar div b{display:block;font-size:14.5px}#invBar button{border:0;font:inherit;cursor:pointer}#invBar .go{background:#22362A;color:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px}#invBar .x{background:none;color:#7a6a2a;font-size:18px;padding:4px 2px}'
     + '#invBar.sm{right:auto;top:calc(max(10px,max(env(safe-area-inset-top),var(--kst,0px))) + 46px);left:12px;max-width:min(270px,70vw);margin:0;background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:8px 10px 8px 12px;gap:8px;box-shadow:none}#invBar.sm div{font-size:12.5px}#invBar.sm div b{display:inline;font-size:inherit;color:#F6E7A6}#invBar.sm .go{background:rgba(255,255,255,.18);border-radius:9px;padding:4px 9px;font-size:12px;white-space:nowrap}#invBar.sm .x{display:none}'
     + '#invAsk{position:fixed;inset:0;z-index:46;background:rgba(0,0,0,.45);display:grid;place-items:center;font-family:"Noto Sans KR",sans-serif}#invAsk>div{width:min(320px,86vw);background:#fff;color:#22362A;border-radius:22px;padding:20px 18px 16px;text-align:center}#invAsk h3{margin:0 0 6px;font-size:16.5px}#invAsk p{margin:0 0 16px;font-size:13px;color:#55604F;line-height:1.5}#invAsk span{display:flex;gap:8px}#invAsk button{flex:1;border:0;border-radius:14px;padding:12px;font:800 14.5px "Noto Sans KR",sans-serif;background:#DDE8D6;color:#22362A;cursor:pointer}#invAsk button.go{background:#3E6B48;color:#fff}';
   const off = () => { clearTimeout(tm); if (el) el.remove(); el = null; };
-  const goNow = id => { off(); try { if (parent !== window && typeof parent.tsHereGo === 'function') parent.tsHereGo(id); } catch (e) {} };
+  const goNow = v => { off(); if (v.seat) { window.KN_SEAT_GO(v.seat); return; } try { if (parent !== window && typeof parent.tsHereGo === 'function') parent.tsHereGo(v.id); } catch (e) {} };   /* seat = 탁자에 앉은 이웃이 마을에서 바로 부른 것(서버 초대 없이 그 탁자 앞으로) */
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  window.KN_INVITE = v => { if (!v || !v.id || !v.nick) return false; off();
+  window.KN_INVITE = v => { if (!v || !(v.id || v.seat) || !v.nick) return false; off();
     if (!document.getElementById('invCss')) { const st = mk('style'); st.id = 'invCss'; st.textContent = css; document.head.appendChild(st); }
     const sm = Cam.busy(), wh = v.where || '탁자'; el = mk('div', sm ? 'sm' : ''); el.id = 'invBar'; const tx = mk('div');
     if (sm) { tx.appendChild(mk('b', '', v.nick)); tx.appendChild(document.createTextNode(' 님이 ' + wh + '로 초대했어요')); }
     else { tx.appendChild(mk('b', '', v.nick + ' 님이 함께 뜨자고 해요')); tx.appendChild(document.createTextNode(wh + '에서 기다리고 있어요')); }
     const g = mk('button', 'go', sm ? '보기' : '가기'), x = mk('button', 'x', '✕'); el.append(tx, g, x); document.body.appendChild(el);
     x.onclick = off;
-    g.onclick = () => { if (!sm) return goNow(v.id); off(); const a = mk('div'); a.id = 'invAsk'; const b = mk('div'); b.append(mk('h3', '', wh + '로 갈까요?')); const pp = mk('p'); pp.append(v.nick + ' 님이 기다리고 있어요.', mk('br'), '지금 탁자에서는 일어나게 돼요.'); const bs = mk('span'), n = mk('button', '', '계속 뜨기'), y = mk('button', 'go', '가기'); bs.append(n, y); b.append(pp, bs); a.appendChild(b); document.body.appendChild(a); el = a; n.onclick = off; y.onclick = () => goNow(v.id); };
+    g.onclick = () => { if (!sm) return goNow(v); off(); const a = mk('div'); a.id = 'invAsk'; const b = mk('div'); b.append(mk('h3', '', wh + '로 갈까요?')); const pp = mk('p'); pp.append(v.nick + ' 님이 기다리고 있어요.', mk('br'), '지금 탁자에서는 일어나게 돼요.'); const bs = mk('span'), n = mk('button', '', '계속 뜨기'), y = mk('button', 'go', '가기'); bs.append(n, y); b.append(pp, bs); a.appendChild(b); document.body.appendChild(a); el = a; n.onclick = off; y.onclick = () => goNow(v); };
     tm = setTimeout(off, sm ? 8000 : 15000); return true; };
 }
 const loopUp = () => Loop.set(Loop.vis === false || document.hidden || !!Loop.cover);
@@ -422,7 +451,7 @@ window.KN_SEAT_GO = id => {   // [이정표 #1-39] 대화방 초대 카드의 [�
   return true;
 };
 // 천막 지붕은 가까이 가면 사라진다(2026-12-17 대표 — 천막 카페에서 지붕이 자주 시선을 가림): 내가 천막 곁에 있거나, 카메라가 지붕 밑·곁에 있거나, 나와 카메라 사이에 지붕이 걸리면 0.25초에 걸쳐 투명하게. 기둥·탁자·전구는 그대로
-function sit(s) { S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
+function sit(s) { if (s.taken && s.taken !== 'me' && s.table != null) { const f = W.seats.find(x => x.area === s.area && x.table === s.table && (!x.reg || x.reg === s.reg) && !x.taken); if (f) s = f; }   /* 초대·부르기로 온 탁자의 그 의자에 이웃이 앉아 있으면 같은 탁자의 빈 의자로(겹쳐 앉던 것) */ S.seat = s; s.taken = 'me'; X.seat(s); player.group.position.set(s.x, s.y, s.z); player.face = s.rot; player.group.rotation.y = s.rot; player.mode = 'knit'; S.sessT = 0; S.rows = 0; $('rowN').textContent = 0; cam.td = 7; cam.tp = 0.5;
   if (/^tent/.test(s.table || '')) { cam.td = 4.2; cam.tp = 0.2; cam.ty = s.rot + Math.PI; }   // 천막 탁자: 지붕 아래에서 내 뒤로(혼자 앉으면 마을이 보이는데 카메라가 지붕 속에 들어가 있었다 — 2026-12-16 대표 사진)
   if (s.area === 'home') { player.mode = 'sit'; toast('소파에 앉아 쉬어요'); return; }   // 집은 쉬는 곳 — 뜨개·카메라 없음(2026-12-12 대표)
   if (s.kind === 'bench') { toast('벤치에 앉아 한 단 떠요'); return; }
@@ -740,7 +769,7 @@ $('bSay').onclick = () => { $('chat').classList.add('on'); $('chatI').focus(); }
     $('chatI').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('chatI')) stop(); }, 160)); } }
 $('chatS').addEventListener('pointerdown', e => e.preventDefault());   // 눌러도 입력 칸이 닫히지 않게
 $('chatS').onclick = () => $('chatI').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-$('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v); X.chat(v);
+$('chatI').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const v = e.target.value.trim(); if (!v) return; e.target.value = ''; e.target.blur(); player.say(v); log('나', v); Net.chat(v); X.chat(v); Talk.said();
   const p = player.group.position, near = people.filter(n => !n.staff && !n.mq && (n.area === S.area) && n.av.group.position.distanceTo(p) < 9)[0]; if (near) setTimeout(() => { const l = CHAT_REPLY[Math.floor(Math.random() * CHAT_REPLY.length)]; near.av.say(l); }, 1100 + Math.random() * 600); });
 
 // ---------- 매 프레임
@@ -916,7 +945,7 @@ APPW.more = nw => { let top = null; for (const it of nw) { I[it.id] = it; APPW.i
   toast(`새로 인증한 작품 ${nw.length}개가 옷장에 들어왔어요`); if (S.closet) openCloset(S.closet); };
 const wornNow = () => { const w = { ...S.worn, ...S.tryOn }; for (const k in w) if (!w[k]) delete w[k]; return w; };
 const lookNow = () => { const L = player.look, x = X.look ? X.look() : null; return { h: L.hairStyle || 'bob', hc: L.hair || '', sk: L.skin || '', pa: L.pants || '', x: x ? x.wear : [], p: x ? x.pet : '' }; };
-Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n; regUi(); }, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t),
+Net.start({ scene, seats: W.seats, room: v => { S.shard = v.shard; S.hereN = v.n; regUi(); }, region: () => S.region, area: () => S.area, log: (n, t) => log(n.replace(/[<>&"']/g, ''), t), heard: (P, t) => Talk.heard(P, t), called: (P, seat, where) => Talk.called(P, seat, where),
   outfit: w => { const ids = {}, miss = []; for (const k of ['top', 'hat', 'scarf', 'bag', 'legs']) { const v = w[k]; if (typeof v !== 'string') continue; if (I[v]) ids[k] = v; else if (SB && v.startsWith('w_')) miss.push(v); } if (miss.length) peerWear(SB, miss).then(its => { if (!its.length) return; for (const it of its) if (!I[it.id]) I[it.id] = it; for (const P of Net.peers.values()) P.w = ''; }).catch(() => {}); return outfitOf(ids); },
   me: () => { const p = player.group.position; return { n: myName(), a: S.area, x: p.x, y: p.y, z: p.z, r: player.face, m: player.mode, s: S.seat ? W.seats.indexOf(S.seat) : null, w: wornNow(), l: lookNow() }; },
   burst, xpeer: (P, x) => X.peer && X.peer(P, x), xstep: (P, dt, T) => X.peerStep && X.peerStep(P, dt, T) });
