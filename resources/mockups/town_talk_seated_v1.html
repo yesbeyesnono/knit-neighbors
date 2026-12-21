@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=420">
+<style>
+*{box-sizing:border-box}body{margin:0;width:420px;background:#F3F1EA;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#22362A;padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.sub{margin:0 0 18px;font-size:13px;color:#55604F;line-height:1.5}
+h2{font-size:15px;margin:26px 0 4px;display:flex;gap:8px;align-items:center}h2 b{background:#3E6B48;color:#fff;border-radius:8px;padding:2px 9px;font-size:13px}
+p.d{margin:0 0 10px;font-size:12.5px;color:#55604F;line-height:1.5}
+.ph{position:relative;height:430px;border-radius:26px;overflow:hidden;border:6px solid #22362A;background:#1b2a3a}
+.sky{position:absolute;inset:0;background:linear-gradient(#22324d 0%,#3b4d6b 45%,#e9eef2 45%,#dfe6ea 100%)}
+.tree{position:absolute;left:50%;top:70px;margin-left:-40px;width:0;height:0;border:40px solid transparent;border-bottom:110px solid #2f5a3a;border-top:0}
+.star{position:absolute;left:50%;top:56px;margin-left:-7px;color:#FFE27A;font-size:16px}
+.av{position:absolute;width:34px;text-align:center;font-size:11px}
+.av i{display:block;width:26px;height:26px;border-radius:50%;background:#f2d2bd;margin:0 auto}.av u{display:block;width:30px;height:38px;border-radius:10px 10px 6px 6px;margin:2px auto 0;text-decoration:none}
+.tag{position:absolute;white-space:nowrap;transform:translateX(-50%);font-size:11px;border-radius:9px;padding:2px 8px;font-weight:700}
+.tag.r{background:#C8362B;color:#fff}.tag.g{background:#22362A;color:#DDE8D6}
+.bub{position:absolute;background:#fff;border-radius:12px;padding:6px 10px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap}
+.table{position:absolute;width:86px;height:30px;border-radius:50%;background:#8a5a3a}
+.lamp{position:absolute;width:10px;height:10px;border-radius:50%;background:#FFE27A;box-shadow:0 0 14px 6px rgba(255,226,122,.6)}
+.vid{position:absolute;inset:0;background:linear-gradient(160deg,#6b5a4a,#3a2f28)}
+.vid .hand{position:absolute;left:60px;right:60px;bottom:70px;height:150px;border-radius:70px 70px 20px 20px;background:#c9a88f;opacity:.9}
+.vid .yarn{position:absolute;left:150px;bottom:150px;width:110px;height:80px;border-radius:14px;background:repeating-linear-gradient(45deg,#c8362b 0 7px,#e9d9c8 7px 14px)}
+.pill{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:14px;font-size:11.5px;padding:5px 10px}
+.mini{position:absolute;right:10px;width:62px;height:82px;border-radius:10px;border:2px solid #fff;background:#56483d}
+.ybar{position:absolute;left:10px;right:10px;background:#FFE9A6;border-radius:14px;padding:9px 10px 9px 12px;font-size:12.5px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.ybar span{flex:1;line-height:1.35}.ybar span small{display:block;color:#6b5a1e;font-size:11px}
+.btn{border:0;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;background:#3E6B48;color:#fff;white-space:nowrap}
+.btn.o{background:#fff;color:#3E6B48;border:1.5px solid #3E6B48}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 18px}
+.sheet h3{margin:0 0 2px;font-size:16px}.sheet small{color:#55604F;font-size:12.5px}
+.who{display:flex;gap:6px;margin:12px 0}.who span{background:#DDE8D6;border-radius:12px;padding:4px 10px;font-size:12px}
+.row{display:flex;gap:8px}.row .btn{flex:1;padding:12px 0;font-size:14px;border-radius:12px}
+.log{position:absolute;left:10px;right:10px;bottom:62px;background:rgba(255,255,255,.93);border-radius:14px;padding:8px 12px;font-size:12.5px;line-height:1.7}
+.log b{color:#C8362B;font-weight:700}.log em{font-style:normal;color:#8a8f86;font-size:11px;margin-left:4px}
+.say{position:absolute;left:10px;right:10px;bottom:12px;display:flex;gap:8px}.say div{flex:1;background:#fff;border-radius:22px;padding:11px 14px;font-size:13px;color:#8a8f86}
+.note{margin:8px 2px 0;font-size:12px;color:#55604F;line-height:1.55}
+.rec{background:#fff;border-radius:14px;padding:12px 14px;margin-top:22px;font-size:13px;line-height:1.6}
+</style></head><body>
+<h1>마을에서 건 말이 닿게 하기</h1>
+<p class="sub">서포터즈 건의 — "인사하고 따라다니며 말을 걸었는데 허공에 대화하고 사라졌어요". 지금은 탁자에 앉아 함께 뜨는 분 화면에 마을의 말이 보이지 않고, 말풍선도 9초 뒤 사라져요.</p>
+
+<h2><b>A</b> 앉아 있는 분 화면 — 누가 말을 걸면 한 줄</h2>
+<p class="d">함께 뜨기 화면 위에 노란 줄이 8초 떠요. [자리로 부르기]를 누르면 말 건 분에게 '○○ 탁자로 오세요'가 가요(지금 있는 뜨친 초대 줄과 같은 모양).</p>
+<div class="ph"><div class="vid"><div class="yarn"></div><div class="hand"></div></div>
+<div class="pill">루돌프 탁자 · 함께 뜨는 중</div><div class="mini" style="top:12px"></div><div class="mini" style="top:102px;background:#4b5a4a"></div>
+<div class="ybar" style="top:200px"><span><small>마을에서 · 탁자 앞</small>뜨마 님: 같이 떠도 될까요?</span><button class="btn">자리로 부르기</button></div></div>
+<p class="note">가까이(탁자 앞)에서 건 말만 보여요. 줄은 저절로 사라지고 영상은 가리지 않아요.</p>
+
+<h2><b>B</b> 말 거는 분 화면 — 앉은 이웃을 누르면</h2>
+<p class="d">'함께 뜨는 중' 표시가 있는 이웃을 누르면 어느 탁자에 누구와 있는지 보이고, [같이 앉기]로 그 탁자 앞까지 바로 가요.</p>
+<div class="ph"><div class="sky"></div><div class="tree"></div><div class="star">★</div>
+<div class="table" style="left:150px;top:210px"></div><div class="lamp" style="left:188px;top:186px"></div>
+<div class="av" style="left:128px;top:168px"><i></i><u style="background:#c8362b"></u></div><div class="tag g" style="left:145px;top:132px">함께 뜨는 중</div><div class="tag r" style="left:145px;top:150px">솔방울</div>
+<div class="av" style="left:232px;top:172px"><i></i><u style="background:#3e6b48"></u></div>
+<div class="sheet"><h3>솔방울 님 <small>3단계</small></h3><small>루돌프 탁자에서 함께 뜨는 중이에요 · 2명</small>
+<div class="who"><span>솔방울</span><span>겨울밤</span></div>
+<div class="row"><button class="btn">같이 앉기</button><button class="btn o">뜨친 신청</button></div></div></div>
+<p class="note">앉아 있는 분에게 말을 하면 아래에 '탁자에 앉으면 함께 이야기할 수 있어요 [같이 앉기]' 한 줄도 떠요.</p>
+
+<h2><b>C</b> 걷는 중 — 방금 오간 말이 남아요</h2>
+<p class="d">[말하기] 칸 위에 가까운 이웃과 방금 주고받은 말 세 줄이 2분 동안 남아요. 화면에만 남고 서버에는 저장하지 않아요.</p>
+<div class="ph"><div class="sky"></div><div class="tree"></div><div class="star">★</div>
+<div class="av" style="left:120px;top:200px"><i></i><u style="background:#e9d9c8"></u></div><div class="tag r" style="left:137px;top:182px">포근</div>
+<div class="bub" style="left:150px;top:160px">카페에서 함께 뜨실 분!</div>
+<div class="av" style="left:250px;top:214px"><i></i><u style="background:#3e6b48"></u></div>
+<div class="log"><div><b>포근</b> 카페에서 함께 뜨실 분! <em>방금</em></div><div><b>나</b> 저요! 어느 탁자로 갈까요?<em>방금</em></div><div><b>포근</b> 눈사람 탁자로 오세요 <em>방금</em></div></div>
+<div class="say"><div>가까운 이웃에게 말하기</div><button class="btn">보내기</button></div></div>
+
+<div class="rec"><b>추천: A + B 를 먼저.</b> 건의의 핵심(앉은 분에게 말이 안 닿음)을 바로 풀고, 지금 있는 탁자 창·초대 줄을 그대로 써서 작게 만들 수 있어요. C 는 써 본 뒤에.<br>휴대폰 앱에는 다음 판(1.0.20)부터 보여요. 웹은 올린 날부터.</div>
+</body></html>
