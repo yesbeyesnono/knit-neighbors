@@ -399,8 +399,9 @@ async function openPeer(P) {
   if (S.seat || S.auto) return; if (tableOf(P)) return peerSeat(P); P.av.wave(); walk('look');
   let l = null; try { l = await Net.who(); } catch (e) { /* 끊김 */ }
   if (!Array.isArray(l)) { P.av.say('안녕하세요 🧶', 2.5); return; }   // 시안(앱 밖)에서는 인사만
-  const m = l.filter(x => x && x.n && peerKey(x.n) === P.name);
-  if (m.length !== 1) { toast(m.length ? '같은 이름의 이웃이 여럿이라 열지 못했어요' : '잠시 뒤 다시 눌러 주세요'); return; }
+  let m = l.filter(x => x && x.n && peerKey(x.n) === P.name);
+  if (m.length !== 1 && P.u) { const k = l.filter(x => x && x.id && Net.tag(x.id) === P.u); if (k.length === 1) m = k; }   /* 이름을 못 받았거나 같은 이름이 여럿이면 계정 표로 찾는다 */
+  if (m.length !== 1) { toast(m.length ? '같은 이름의 이웃이 여럿이라 열지 못했어요' : '이 이웃의 정보를 아직 받지 못했어요'); return; }
   S.peek = { walk: true, s: { tname: '' }, list: m }; ACT.seatWho(0);
 }
 function seatSheet() { const P = S.peek; if (!P) return; const { s, list } = P;

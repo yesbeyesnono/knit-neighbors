@@ -103,6 +103,7 @@ export const Net = {
   chat(text) { if (tx) tx.send({ t: 'c', id: uid, n: o.me().n, text: String(text).slice(0, 120) }); },
   call(to, seat, where) { if (tx) tx.send({ t: 'call', id: uid, n: o.me().n, to, seat: String(seat).slice(0, 40), where: String(where || '').slice(0, 24) }); },
   emote(e) { if (tx) tx.send({ t: 'e', id: uid, n: o.me().n, e }); },
+  tag(id) { let h = 5381; id = String(id || ''); for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) | 0; return (h >>> 0).toString(36); },   /* 계정 표(u)와 같은 계산 — 이름을 못 받은 이웃을 목록에서 찾을 때 */
   who() { return rpc('town_who'); },   // 같은 마을에 지금 있는 사람(닉네임·단계·작품 수·내 뜨친 — schema 231). 눌렀을 때만 묻는다
   here(area) { return area === 'home' ? [] : [...peers.values()].filter(P => P.a === area); },
   caps, get shard() { return shard; },
