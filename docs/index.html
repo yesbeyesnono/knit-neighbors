@@ -46,7 +46,7 @@ body{background:var(--bg2);font-family:-apple-system,BlinkMacSystemFont,"Segoe U
 .body.form .card.soft b.t{font-size:.88rem;color:var(--ink);font-weight:600;margin-bottom:6px}
 .body.form .btn{padding:14px;font-size:1rem;margin-top:4px}
 :root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}   /* 아래 안전 여백 — 갤럭시 일부 웹뷰는 env 가 0 이라 Capacitor 가 넘기는 값과 큰 쪽을 쓴다(2026-12-21 서포터즈 후기) */
-body.nonav .view:not(#v-room):not(#v-onboard)::after{content:'';flex:none;height:var(--safe-area-inset-bottom,0px)}html.vvk body.nonav .view::after,body.kb.nonav .view::after{height:0!important}   /* 아래 메뉴가 없는 화면(프로필 등)의 맨 끝이 Android 기기의 버튼 줄에 가리지 않게 — Capacitor 가 넘기는 값만 써서 아이폰은 그대로 */
+body.nonav .view:not(#v-room)::after{content:'';flex:none;height:var(--safe-area-inset-bottom,0px)}#app #v-onboard:has(.obfoot.on)::after{height:0}html.vvk body.nonav .view::after,body.kb.nonav .view::after{height:0!important}   /* 아래 메뉴가 없는 화면(프로필 등)의 맨 끝이 Android 기기의 버튼 줄에 가리지 않게 — Capacitor 가 넘기는 값만 써서 아이폰은 그대로 */
 nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padding:6px 6px max(10px,var(--sab))}
 nav button{flex:1;background:none;border:0;color:var(--ink3);display:flex;align-items:center;justify-content:center;padding:10px 0;cursor:pointer;position:relative;border-radius:14px}
 nav button svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1334,6 +1334,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}body.towncamfull #nav{dis
   body{background:var(--bg)}
   #app{max-width:none;flex-direction:row;height:100%;margin-top:0;border-radius:0;box-shadow:none;border:0}
   #v-chats .top .btn{white-space:nowrap}
+  #app .view:not(#v-room)::after{content:'';flex:none;height:var(--safe-area-inset-bottom,0px)}#app #v-onboard:has(.obfoot.on)::after{height:0}html.vvk #app .view::after,body.kb #app .view::after{height:0!important}   /* 넓은 화면은 메뉴가 왼쪽이라 아래 버튼 줄을 가려 줄 것이 없다 — 모든 화면 끝에 빈 칸(Android 만) */
   html body #app #nav{display:flex!important;order:-1;flex:0 0 var(--rw);width:var(--rw);flex-direction:column;align-items:stretch;gap:4px;border-top:0;background:var(--color-primary-dark);padding:calc(18px + var(--sat)) 12px 16px;z-index:61;overflow:hidden}
   body:not([data-v]) #app #nav,body[data-v="login"] #app #nav,body[data-v="onboard"] #app #nav{display:none!important}
   .nvhead{display:flex;align-items:center;color:var(--hdr-ink);padding:0 8px 16px;font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
