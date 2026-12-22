@@ -881,6 +881,13 @@ html.vvk,html.vvk body{height:var(--vvh)!important;overflow:hidden}html.vvk #app
 #skintro .ft .lk{border:0;background:transparent;font:inherit;font-size:.86rem;color:var(--color-text-muted);padding:8px;cursor:pointer}
 .tmnode.nw{box-shadow:0 0 0 3px var(--color-primary-light)}
 .mycard .hd .tnew{font-size:.7rem;font-weight:800;background:var(--color-primary-light);color:var(--color-primary);border-radius:999px;padding:2px 8px}
+#updpop{position:fixed;inset:0;z-index:9999;background:rgba(34,54,42,.55);display:grid;place-items:center;padding:30px}#updpop.force{background:var(--color-bg)}
+#updpop .bx{background:var(--color-surface);border-radius:24px;width:100%;max-width:340px;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.32);text-align:center}
+#updpop .hero{background:linear-gradient(180deg,var(--color-primary-light),#EEF3E9);padding:26px 0 18px;position:relative}#updpop .hero svg{display:block;margin:0 auto}
+#updpop .ver{position:absolute;right:16px;top:14px;background:var(--color-surface);color:var(--color-primary);border-radius:12px;font-size:.72rem;font-weight:800;padding:3px 10px}
+#updpop .bd{padding:20px 20px 16px}#updpop .bd>b{font-size:1.12rem;display:block}#updpop .bd p{font-size:.86rem;color:var(--color-text-muted);margin:6px 0 0;line-height:1.55}
+#updpop .go{display:block;border-radius:14px;padding:15px 0;font-size:.98rem;font-weight:800;background:var(--color-primary);color:#fff;margin-top:18px;text-decoration:none}
+#updpop .later{display:block;width:100%;border:0;background:none;color:var(--color-text-muted);font-size:.86rem;padding:12px 0 2px;font-weight:600}
 #askdlg{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:36px}
 #askdlg .bx{background:var(--color-surface);border-radius:18px;padding:20px 18px 14px;text-align:center;max-width:320px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 #askdlg .bx>b{font-size:1rem}#askdlg p{font-size:.86rem;color:var(--color-text-muted);margin:6px 0 16px;line-height:1.5}
@@ -1920,8 +1927,19 @@ window.addEventListener('unhandledrejection', e=>{ const r=e.reason; KN_ERR.put(
 })();
 
 function verLt(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)<(y[i]||0); } return false; }
-if(isNative) sb.from('app_config').select('value').eq('key','min_version').maybeSingle().then(({data})=>{ const v=data?.value; const need=v && v[CAP.getPlatform&&CAP.getPlatform()==='android'?'android':'ios'];
-  if(need && verLt(APP_VERSION, need)){ const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:grid;place-items:center;padding:32px;text-align:center;font-size:16px;line-height:1.6'; d.innerHTML='<div><b style="font-size:18px">업데이트가 필요해요</b><br><br>'+String(v.message||'새 버전으로 업데이트해 주세요').replace(/[<>&]/g,'')+'</div>'; document.body.appendChild(d); } }).catch(()=>{});
+/* 새 버전 알림 창(2026-12-22 대표 확정 시안 update_popup_v2 ②): 스토어에 더 새 버전이 있으면(app_config.latest_version) 앱을 열 때 하루 한 번, 오래된 버전(min_version 미만)은 닫을 수 없는 창. 버튼은 그 기기의 스토어로 */
+const UPD_YARN='<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="#3E6B48"/><g fill="none" stroke="#DDE8D6" stroke-width="3" stroke-linecap="round"><path d="M18 36c16-12 40-12 56 0"/><path d="M14 50c20-14 44-14 64 0"/><path d="M20 64c14-10 38-10 52 0"/><path d="M34 15c-12 18-12 44 0 62"/><path d="M52 13c12 20 12 46 0 66"/></g><path d="M72 70c8 6 12 2 14 10" fill="none" stroke="#3E6B48" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="20" r="11" fill="#F6D65B"/><path d="M72 26v-11m-5 5 5-5 5 5" fill="none" stroke="#22362A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function updPop(ver, force, msg){ if(document.getElementById('updpop')) return; const and=!!(CAP&&CAP.getPlatform&&CAP.getPlatform()==='android');
+  const url=and?'https://play.google.com/store/apps/details?id=kr.co.firmtech.knitneighbors':'https://apps.apple.com/kr/app/knitup/id6811913066';
+  const tx=s=>String(s||'').replace(/[<>&"']/g,''); const d=document.createElement('div'); d.id='updpop'; if(force) d.className='force';
+  d.innerHTML='<div class="bx"><div class="hero">'+(ver?'<span class="ver">v'+tx(ver)+'</span>':'')+UPD_YARN+'</div><div class="bd"><b>'+(force?'업데이트가 필요해요':'새로운 버전이 나왔어요')+'</b><p>'+(force?tx(msg||'새 버전으로 업데이트해 주세요'):'업데이트하고 더 편하게 써 보세요')+'</p><a class="go" href="'+url+'" target="_blank" rel="noopener noreferrer">업데이트 하러 가기</a>'+(force?'':'<button type="button" class="later">나중에 할게요</button>')+'</div></div>';
+  const lt=d.querySelector('.later'); if(lt) lt.onclick=()=>d.remove();
+  document.body.appendChild(d); try{ hnOnce=true; sessionStorage.setItem('kn_hn_once','1'); }catch(e){} }   /* 이 창이 뜬 날은 시작 공지를 띄우지 않는다 */
+if(isNative) sb.from('app_config').select('key,value').in('key',['min_version','latest_version']).then(({data})=>{ const os=CAP.getPlatform&&CAP.getPlatform()==='android'?'android':'ios', get=k=>{ const r=(data||[]).find(x=>x.key===k); return r&&r.value; };
+  const mv=get('min_version'), lv=get('latest_version'), need=mv&&mv[os], last=lv&&lv[os];
+  if(need && verLt(APP_VERSION, need)) return updPop(last&&!verLt(last, need)?last:need, true, mv.message);
+  if(last && verLt(APP_VERSION, last)){ const day=new Date().toLocaleDateString('sv'); let seen=''; try{ seen=localStorage.getItem('kn_upd_day')||''; }catch(e){}
+    if(seen!==day+'|'+last){ try{ localStorage.setItem('kn_upd_day', day+'|'+last); }catch(e){} updPop(last, false); } } }).catch(()=>{});
 // 네이티브 앱: 시스템 브라우저(Custom Tab / SFSafariViewController)로 로그인 → knitneighbors://auth?code=… 로 복귀
 async function nativeOAuth(provider){
   const { data, error } = await sb.auth.signInWithOAuth({ provider, options:{ redirectTo: NATIVE_REDIRECT, skipBrowserRedirect: true } });

@@ -152,6 +152,7 @@
 ## 8. 스토어·소식
 - 스토어 제출은 대표가 "○.○.○ 올려줘(스토어)"라고 할 때 Claude 가 Chrome 으로 진행(App Store Connect: 새 버전 → 빌드 선택 → 심사 제출 / Play: 프로덕션 새 버전 → .aab → 검토 전송). 출시 노트는 양쪽 같은 내용
 - **스토어에 어떤 버전이 공개되면 그 번호로는 TestFlight 빌드도 올라가지 않는다 — 공개된 날 다음 번호로 올리고, 빌드는 결과(check-runs)까지 확인할 것**
+- **새 버전 알림 창(2026-12-22 대표 확정 시안 `update_popup_v2` ②, `updPop`)**: 앱을 열 때 `app_config.latest_version {ios, android}` 보다 낮은 판이면 털실 그림 창 + [업데이트 하러 가기](그 기기의 스토어로) · [나중에 할게요] 뒤에는 다음 날 다시 · 그 창이 뜬 날은 시작 공지를 띄우지 않음 · `min_version` 미만은 같은 모양의 닫을 수 없는 창 · **어떤 버전이 스토어에 공개된 날 `latest_version` 의 그 스토어 번호를 올릴 것(심사 중인 번호를 미리 적지 말 것 — 스토어에 없는 판으로 보내게 됨)** · 이 코드가 든 판(1.0.22)부터 뜸, 달라진 점 세 줄(①)은 넣지 않음
 - "소식 올려줘": 스토어에 **실제로 나온 버전만**, 문구·이미지 시안을 먼저 보여 주고 승인 뒤, **홈페이지 `#updates` 와 앱 안 '공지·새 소식'(`news_posts`) 두 곳**에. 여러 버전은 한 건으로 묶는다. 이미지에 다른 회원의 이름·사진이 보이면 안 됨. 시안·도구 `resources/home-news/`
 - 스토어 링크: App Store https://apps.apple.com/kr/app/knitup/id6811913066 · Play https://play.google.com/store/apps/details?id=kr.co.firmtech.knitneighbors
 
