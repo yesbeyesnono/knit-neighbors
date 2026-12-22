@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=420">
+<style>
+*{box-sizing:border-box}body{margin:0;width:420px;background:#F3F1EA;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#22362A;padding:18px 16px 26px}
+h1{font-size:19px;margin:0 0 4px}p.sub{margin:0 0 18px;font-size:13px;color:#55604F;line-height:1.5}
+h2{font-size:15px;margin:26px 0 4px;display:flex;gap:8px;align-items:center}h2 b{background:#3E6B48;color:#fff;border-radius:8px;padding:2px 9px;font-size:13px}
+p.d{margin:0 0 10px;font-size:12.5px;color:#55604F;line-height:1.5}
+.ph{position:relative;height:560px;border-radius:26px;overflow:hidden;border:6px solid #22362A;background:#e9ece4}
+.top{height:54px;background:#fff;border-bottom:1px solid #e3e0d6;padding:16px;font-weight:800;font-size:16px}
+.card{margin:12px;height:96px;border-radius:14px;background:#fff}
+.dim{position:absolute;inset:0;background:rgba(34,54,42,.55);display:grid;place-items:center;padding:30px}
+.bx{background:#fff;border-radius:24px;width:100%;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.32);text-align:center}
+.hero{background:linear-gradient(180deg,#DDE8D6,#EEF3E9);padding:26px 0 18px;position:relative}
+.hero svg{display:block;margin:0 auto}
+.ver{position:absolute;right:16px;top:14px;background:#fff;color:#3E6B48;border-radius:12px;font-size:11.5px;font-weight:800;padding:3px 10px}
+.bd{padding:20px 20px 16px}
+.bd b.t{font-size:18px;display:block}.bd p{font-size:13.5px;color:#55604F;margin:6px 0 0;line-height:1.55}
+ul{list-style:none;margin:14px 0 0;padding:12px 14px;background:#F3F1EA;border-radius:14px;text-align:left;font-size:13px;line-height:1.5}
+li{display:flex;gap:8px;padding:3px 0}li i{flex:none;width:16px;height:16px;border-radius:50%;background:#3E6B48;margin-top:2px;position:relative}
+li i:after{content:'';position:absolute;left:5px;top:3px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.go{display:block;width:100%;border:0;border-radius:14px;padding:15px 0;font-size:15.5px;font-weight:800;background:#3E6B48;color:#fff;margin-top:18px}
+.later{display:block;width:100%;border:0;background:none;color:#55604F;font-size:13.5px;padding:12px 0 2px;font-weight:600}
+.note{margin:8px 2px 0;font-size:12px;color:#55604F;line-height:1.55}
+.rec{background:#fff;border-radius:14px;padding:12px 14px;margin-top:22px;font-size:13px;line-height:1.7}
+</style></head><body>
+<h1>새 버전 알림 창 — 다듬은 모양</h1>
+<p class="sub">첫 시안은 보통 확인 창과 똑같아 밋밋했어요. 털실 그림 · 버전 표시 · 큰 버튼 하나로 바꾸고 [나중에]는 아래 작은 글로 내렸어요.</p>
+
+<h2><b>①</b> 달라진 점 세 줄까지</h2>
+<p class="d">무엇이 좋아졌는지 보여 주면 더 누르고 싶어져요. 세 줄은 출시 노트에서 가져와 서버에 적어요(앱을 다시 올리지 않고 바꿈).</p>
+<div class="ph"><div class="top">knitup</div><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div>
+<div class="dim"><div class="bx"><div class="hero"><span class="ver">v1.0.22</span>
+<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="#3E6B48"/><g fill="none" stroke="#DDE8D6" stroke-width="3" stroke-linecap="round"><path d="M18 36c16-12 40-12 56 0"/><path d="M14 50c20-14 44-14 64 0"/><path d="M20 64c14-10 38-10 52 0"/><path d="M34 15c-12 18-12 44 0 62"/><path d="M52 13c12 20 12 46 0 66"/></g><path d="M72 70c8 6 12 2 14 10" fill="none" stroke="#3E6B48" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="20" r="11" fill="#F6D65B"/><path d="M72 26v-11m-5 5 5-5 5 5" fill="none" stroke="#22362A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="bd"><b class="t">새로운 버전이 나왔어요</b><p>업데이트하고 더 편하게 써 보세요</p>
+<ul><li><i></i>뜨개 마을에서 이웃 이름이 바르게 보여요</li><li><i></i>화면 아래가 가려지던 것을 고쳤어요</li><li><i></i>마을 대화가 쌓여서 보여요</li></ul>
+<button class="go">업데이트 하러 가기</button><button class="later">나중에 할게요</button></div></div></div></div>
+
+<h2><b>②</b> 간결하게 — 세 줄 없이</h2>
+<p class="d">매번 문구를 준비하지 않아도 돼요.</p>
+<div class="ph" style="height:480px"><div class="top">knitup</div><div class="card"></div><div class="card"></div><div class="card"></div>
+<div class="dim"><div class="bx"><div class="hero"><span class="ver">v1.0.22</span>
+<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="34" fill="#3E6B48"/><g fill="none" stroke="#DDE8D6" stroke-width="3" stroke-linecap="round"><path d="M18 36c16-12 40-12 56 0"/><path d="M14 50c20-14 44-14 64 0"/><path d="M20 64c14-10 38-10 52 0"/><path d="M34 15c-12 18-12 44 0 62"/><path d="M52 13c12 20 12 46 0 66"/></g><path d="M72 70c8 6 12 2 14 10" fill="none" stroke="#3E6B48" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="20" r="11" fill="#F6D65B"/><path d="M72 26v-11m-5 5 5-5 5 5" fill="none" stroke="#22362A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="bd"><b class="t">새로운 버전이 나왔어요</b><p>업데이트하고 더 편하게 써 보세요</p>
+<button class="go">업데이트 하러 가기</button><button class="later">나중에 할게요</button></div></div></div></div>
+<p class="note">꼭 해야 하는 창(오래된 버전)은 같은 모양에서 [나중에 할게요]만 빠지고 제목이 '업데이트가 필요해요'.</p>
+
+<div class="rec"><b>추천 ①</b> — 세 줄을 서버에 안 적은 날은 저절로 ② 모양으로 떠요(둘 다 만듦). [나중에 할게요] 뒤에는 다음 날 다시.</div>
+</body></html>
