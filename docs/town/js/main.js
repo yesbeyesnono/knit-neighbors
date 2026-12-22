@@ -911,10 +911,19 @@ const Q = { n: 1, t0: 0, c: 0, pt: 0, low: 0, hold: performance.now() + 8000,
     if (ts - Q.t0 >= 2000) { const fps = Q.c * 1000 / (ts - Q.t0); Q.t0 = ts; Q.c = 0; Q.low = fps < 40 ? Q.low + 1 : 0; if (Q.low >= 2 && Q.n < 5) Q.set(Q.n + 1, true); } } };
 try { const fq = +(new URLSearchParams(location.search).get('q') || 0), o = JSON.parse(localStorage.getItem('kn_town_q') || 'null'); if (fq) { Q.set(fq); Q.hold = Infinity; } else if (o && o.n > 1 && Date.now() - o.t < 14 * 864e5) Q.set(o.n); } catch (e) {}
 const Loop = { off: false, last: 0, set(off) { off = !!off; if (off === Loop.off) return; Loop.off = off; if (!off) { clearTimeout(Loop.to); Loop.to = 0; clock.getDelta(); if (Q.hold !== Infinity) Q.hold = Math.max(Q.hold, performance.now() + 3000); Loop.req(); } }, req() { if (!Loop.q) { Loop.q = 1; requestAnimationFrame(frame); } } };
+// 그림 장치가 끊기면 다시 잇는다(2026-12-22 대표 — 돌아다니다 화면이 하늘색으로만 남음): 휴대폰이 메모리를 거두거나 다른 앱에 다녀오면 그림 장치(WebGL)가 끊겨 바탕색만 보였다. 되살아나면 이어 그리고, 3초 안에 안 되살아나면 마을을 한 번 다시 연다(함께 뜨기 영상이 덮고 있을 때는 끝난 뒤에 · 2분에 두 번까지만)
+const Ctx = { lost: false, to: 0,
+  err(m) { try { if (window.KN_TOWN_ERR) window.KN_TOWN_ERR('perf', m, '', { q: Q.n }); } catch (e) {} },
+  check() { clearTimeout(Ctx.to); if (!Ctx.lost) return; if (document.hidden || Loop.cover) { Ctx.to = setTimeout(Ctx.check, 1500); return; }
+    let o = null; try { o = JSON.parse(sessionStorage.getItem('kn_town_ctx') || 'null'); } catch (e) {} const now = Date.now(); if (!o || now - o.t > 120000) o = { t: now, n: 0 }; if (o.n >= 2) return;
+    o.n++; try { sessionStorage.setItem('kn_town_ctx', JSON.stringify(o)); } catch (e) {} Ctx.err('town_ctx reload'); location.reload(); } };
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); Ctx.lost = true; Ctx.err('town_ctx lost'); clearTimeout(Ctx.to); Ctx.to = setTimeout(Ctx.check, 3000); });
+canvas.addEventListener('webglcontextrestored', () => { Ctx.lost = false; clearTimeout(Ctx.to); try { renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); resize(); } catch (e) {} if (Q.hold !== Infinity) Q.hold = performance.now() + 4000; Loop.req(); });
 function frame(ts) {
   Loop.q = 0;
   if (Loop.off) { const d = Math.min(2, clock.getDelta()); if (document.hidden) Net.away(); else { if (S.seat && S.seat.area !== 'city') S.sessT += d; Net.tick(d); X.step(0, T); } clearTimeout(Loop.to); Loop.to = setTimeout(frame, 1000); return; }   /* 화면이 아예 꺼졌거나 다른 탭·앱으로 갔으면 자리 알리기도 멈춘다(2026-12-21 — 웹 탭을 뒤에 둔 채 다른 기기로 들어오면 '내'가 둘로 보였음) */   // 그리지 않는 동안에도 이웃에게 내 자리 알리기·함뜨 미션 시간 세기는 1초마다 이어 간다
   if (ts && ts - Loop.last < 14) { Loop.req(); return; } Loop.last = ts || 0;
+  if (Ctx.lost) { clock.getDelta(); Loop.req(); return; }
   const dt = Math.min(0.05, clock.getDelta()); T += dt; const p = player.group.position;
   // 움직임
   let ix = inp.x + (inp.keys.KeyD || inp.keys.ArrowRight ? 1 : 0) - (inp.keys.KeyA || inp.keys.ArrowLeft ? 1 : 0), iy = inp.y + (inp.keys.KeyW || inp.keys.ArrowUp ? 1 : 0) - (inp.keys.KeyS || inp.keys.ArrowDown ? 1 : 0);
