@@ -17,7 +17,7 @@ async function open(email, extra = '') {
   await p.goto(URL + extra, { waitUntil: 'networkidle2' });
   await p.evaluate(async (email) => { localStorage.setItem('kn_notice_s', '20261114-ddeuchin'); localStorage.setItem('kn_fq_acc', '[]'); window.TOASTS = []; await sb.auth.signInWithPassword({ email, password: 'knit1234' }); }, email);
   await wait(7000);
-  await p.evaluate(() => { try { closeSheet(); } catch (e) { } const t0 = window.toast; window.toast = t => { TOASTS.push(String(t)); return t0(t); }; });
+  await p.evaluate(() => { try { closeSheet(); } catch (e) { } window.TOASTS = window.TOASTS || []; const t0 = window.toast; window.toast = t => { TOASTS.push(String(t)); return t0(t); }; });
   return p;
 }
 const step = async (p, name, fn, arg, ms = 1500) => { const e0 = p.errs.length, n0 = p.net.length; let r, err = ''; try { r = await p.evaluate(fn, arg); } catch (e) { err = e.message.split('\n')[0]; } await wait(ms); const bad = p.errs.slice(e0).concat(p.net.slice(n0)); ok(name, !err && !bad.length && r !== false, err || bad.join(' | ') || (r === false ? 'check failed' : (typeof r === 'string' ? r : ''))); return r; };
@@ -100,7 +100,8 @@ for (const [name, fn, ms] of [['상점', () => openStore(), 2500], ['장바구�
 await L.evaluate(async () => { localStorage.setItem('kn_edition', 'meet'); });
 // ── 6. 뒷정리(앱에서 할 수 있는 것) ──
 if (pid) await step(A, '글 삭제', async (id) => { go('comm'); await new Promise(r => setTimeout(r, 2000)); await deletePost(id, true); await new Promise(r => setTimeout(r, 1500)); return ((await sb.from('posts').select('id').eq('id', id)).data || []).length === 0; }, pid, 500);
-const toasts = { A: await A.evaluate(() => TOASTS.filter(t => /실패|오류|못 |없어요|안 돼/.test(t))), B: await B.evaluate(() => TOASTS.filter(t => /실패|오류|못 |없어요|안 돼/.test(t))) };
+const tq = () => (window.TOASTS ? TOASTS.filter(t => /실패|오류|못 |없어요|안 돼/.test(t)) : ['(TOASTS 없음 — 화면이 다시 열림)']);
+const toasts = { A: await A.evaluate(tq), B: await B.evaluate(tq) };
 for (const p of [A, B, L]) await p.evaluate(async () => { await sb.auth.signOut(); localStorage.clear(); });
 await b.close();
 const fail = results.filter(r => !r.pass);
