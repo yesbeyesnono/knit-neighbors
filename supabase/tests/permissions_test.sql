@@ -318,6 +318,7 @@ begin
   out := pg_temp.must_fail(out, 'xmas_draw_run(member)', $q$select public.xmas_draw_run('real', true)$q$);
   out := pg_temp.must_fail(out, 'xmas_link_send(member)', 'select public.xmas_link_send()');
   out := pg_temp.must_fail(out, 'xmas_draw_push(member)', 'select public.xmas_draw_push()');
+  out := pg_temp.must_fail(out, 'xmas_result_notice(member)', 'select public.xmas_result_notice()');
   out := pg_temp.must_fail(out, '_xd_pool(member)', $q$select * from public._xd_pool('real')$q$);
   out := pg_temp.must_fail(out, 'admin_xmas_draw(member)', 'select public.admin_xmas_draw()');
   out := pg_temp.must_fail(out, 'admin_xmas_draw_done(member)', 'select public.admin_xmas_draw_done(auth.uid())');
