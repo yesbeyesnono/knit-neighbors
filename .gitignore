@@ -72,3 +72,6 @@ resources/mockups/xmas_event_v1/
 
 # 올리지 않는 자료의 드라이브 백업 묶음(tools/backup/pack_private.py)
 .private-backup/
+
+# 해외 실 수집 자료(남의 사진·규격 — 올리지 않음, 2026-12-25)
+resources/yarn_world/
