@@ -75,3 +75,7 @@ resources/mockups/xmas_event_v1/
 
 # 해외 실 수집 자료(남의 사진·규격 — 올리지 않음, 2026-12-25)
 resources/yarn_world/
+
+# 해외 실 콘솔 시안(남의 실 사진이 들어 있음)
+resources/mockups/console_yarn_world_v1/
+resources/mockups/console_yarn_world_v1*.png
