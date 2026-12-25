@@ -127,8 +127,8 @@ def save_jpg(urls, d, name):
         urls = [urls]
     for u in [x for x in urls if x]:
         code, b = fetch(u)
-        if code == '429':
-            raise Blocked('%s -> 429' % u)
+        if code in ('403', '429'):  # 사진도 한 번 거절당하면 그 자리에서 멈춘다(다시 시도하지 않음)
+            raise Blocked('%s -> %s' % (u, code))
         if code != '200' or not b or b[:1] == b'<':
             _img_fail[0] += 1
             if _img_fail[0] >= 12:
