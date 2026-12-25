@@ -7311,7 +7311,6 @@ async function renderMy(){
   $('#myBody').innerHTML=`
     <div id="myDash" ${myPage==='thread'?'hidden':''}>
     <div class="mepro" onclick="openOnboard(true)"><div class="av">${avatar(p,true)}</div><div style="flex:1;min-width:0"><div class="nm">${esc(p.nickname||'')}${lvBadge(p)}${p.is_author?'<span class="authbadge">작가</span>':''}${idxChip(p)}</div><div class="sub">${esc(handle)}${p.mbti?' · '+esc(p.mbti):''}</div></div><span class="car">›</span></div>
-    ${p.is_author?`<div class="shopcard" onclick="openProfile(me.id,false,true)"><div class="sq">${ico('cert')}</div><div style="flex:1;min-width:0"><b>내 작가 화면 보기</b><div class="muted">다른 회원에게 보이는 모습</div></div><span style="color:var(--ink3)">›</span></div>`:''}
     <div id="myWave"></div><div id="myGuide"></div><div id="myQuest"></div>
     <div id="myLv">${myLvCard()}</div>
     <div class="shopcard" id="myStashCard" onclick="openStash()"><div class="sq">${ico('yarn')}</div><div style="flex:1;min-width:0"><b>내 실함</b><div class="muted" id="myStashSub">볼밴드를 찍어 두면 인증 때 한 번에 들어가고, 쓴 만큼 줄어요</div></div><span style="color:var(--ink3)">›</span></div>
