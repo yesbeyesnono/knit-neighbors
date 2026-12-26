@@ -6468,7 +6468,7 @@ insert into ops_schedule(kind, title, note, d_start, d_end, at_time, start_auto,
 
 -- 추첨(0시) 뒤 00:02·00:05·00:15·00:35 에 시도 — 성공하면 스스로 지움
 select cron.schedule('xmas-result-notice', '2,5,15,35 15 25 12 *', 'select public.xmas_result_notice()');
-=======
+
 -- 246. 해외 실 사전 (2026-12-26 대표, 서버 마이그레이션 이름은 s245_world_yarns 그대로 — 245 는 다른 세션이 먼저 씀 — 원본 supabase/world_yarns.sql)
 --   world_yarns(실 한 줄) · world_yarn_colors(색 한 줄): 한국 yarn_catalog 와 같은 칸(굵기 7단계 · 소재 한국어 이름 · 촉감 · 맞는 작품 · 시즌 · 색 17계열). RLS, 직접 권한 없음
 --   넣기 world_yarn_put(열쇠, 'yarns'|'colors', 줄들) — 노트북 tools/yarn_world/db_put.py, 서버에는 해시만 jigi_config.world_yarn_key_hash
@@ -6589,3 +6589,5 @@ end $$;
 revoke all on function public.ops_draft_tidy() from public, anon, authenticated;
 grant execute on function public.ops_draft_tidy() to service_role;
 select cron.schedule('ops-draft-tidy', '20 * * * *', 'select public.ops_draft_tidy()');
+
+-- 250. 해외 실 호환: 한국 실의 글 게이지("16코 25단")도 계산에(2026-12-26) — 본문 supabase/world_match3.sql (서버 마이그레이션 이름은 s249_world_match_text_gauge 그대로 — 249 는 다른 세션이 먼저 씀)
