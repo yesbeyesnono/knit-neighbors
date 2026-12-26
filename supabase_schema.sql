@@ -6546,3 +6546,46 @@ create trigger messages_room_tg after insert on public.messages for each row exe
 insert into public.tg_room_links(room_id, label) values ('27ade6b4-ab0e-4534-af96-1915d97d0441', '서포터즈-1기') on conflict (room_id) do update set enabled = true;
 
 select cron.schedule('room-tg', '* * * * *', $$select public._room_tg_poke() where exists (select 1 from public.tg_room_out where sent_at is null and tries < 5)$$);
+
+-- 249. 끝난 일이 콘솔에 '미해결'로 남지 않게 (2026-12-26 대표, s249_console_tidy)
+-- ① 지기 문의가 답변·종료되면 '오늘' 화면의 같은 건도 닫는다
+create or replace function public._tk_close_item() returns trigger language plpgsql security definer set search_path to 'public' as $$
+begin
+  begin
+    update mod_items set status='done', resolved_at=now(), resolved_by='admin', resolution=case new.status when 'answered' then '답변' else '해결' end
+      where kind='support' and status='open' and target_id = new.id::text;
+  exception when others then null; end;
+  return new;
+end $$;
+revoke all on function public._tk_close_item() from public, anon, authenticated;
+drop trigger if exists trg_tk_close_item on public.support_tickets;
+create trigger trg_tk_close_item after update of status on public.support_tickets for each row
+  when (new.status in ('answered','closed') and new.status is distinct from old.status) execute function public._tk_close_item();
+-- ② 링크·전화번호가 없는 완성작품 인증 글은 광고 의심으로 올리지 않는다(욕설·신고·사기는 그대로)
+create or replace function public._mod_skip_cert_spam() returns trigger language plpgsql security definer set search_path to 'public' as $$
+declare b text;
+begin
+  begin
+    if new.kind='spam' and new.target_type='post' and new.status='open' then
+      select p.body into b from posts p where p.id::text = new.target_id and p.work_id is not null and p.parent_id is null;
+      if found and coalesce(b,'') !~* '(https?://|www\.|open\.kakao|01[016789][- ]?[0-9]{3,4}[- ]?[0-9]{4})' then return null; end if;
+    end if;
+  exception when others then null; end;
+  return new;
+end $$;
+revoke all on function public._mod_skip_cert_spam() from public, anon, authenticated;
+drop trigger if exists trg_mod_skip_cert_spam on public.mod_items;
+create trigger trg_mod_skip_cert_spam before insert on public.mod_items for each row execute function public._mod_skip_cert_spam();
+-- ③ 모임이 끝났거나 없어지면 '모임 공지 카드 승인' 할 일을 스스로 닫는다
+create or replace function public.ops_draft_tidy() returns integer language plpgsql security definer set search_path to 'public' as $$
+declare n int;
+begin
+  update ops_schedule o set done_at=now(), note=concat_ws(' · ', nullif(o.note,''), '모임이 끝났거나 없어져 자동으로 닫음')
+   where o.done_at is null and o.kind='todo' and o.ref like 'notice-draft:meetup-%'
+     and not exists (select 1 from meetups m where 'notice-draft:meetup-'||m.id = o.ref and not coalesce(m.hidden,false)
+                       and public._mt_next(m.starts_at, m.duration_min, m.repeat) + make_interval(mins => coalesce(m.duration_min,120)) > now());
+  get diagnostics n = row_count; return n;
+end $$;
+revoke all on function public.ops_draft_tidy() from public, anon, authenticated;
+grant execute on function public.ops_draft_tidy() to service_role;
+select cron.schedule('ops-draft-tidy', '20 * * * *', 'select public.ops_draft_tidy()');

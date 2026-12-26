@@ -556,6 +556,9 @@ begin
   out := pg_temp.must_fail(out, 'xmas_ev_grant select(anon)', 'select 1 from public.xmas_ev_grant limit 1');
   out := pg_temp.must_fail(out, 'xmas_grant_sweep(anon)', 'select public.xmas_grant_sweep()');
   out := pg_temp.must_fail(out, '_xe_grant_sync(anon)', $q$select public._xe_grant_sync('00000000-0000-0000-0000-000000000000')$q$);
+  out := pg_temp.must_fail(out, 'tg_room_links select(anon)', 'select 1 from public.tg_room_links limit 1');
+  out := pg_temp.must_fail(out, 'tg_room_out select(anon)', 'select 1 from public.tg_room_out limit 1');
+  out := pg_temp.must_fail(out, 'ops_draft_tidy(anon)', 'select public.ops_draft_tidy()');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
