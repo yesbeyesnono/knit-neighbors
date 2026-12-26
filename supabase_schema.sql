@@ -1679,7 +1679,7 @@ alter table public.profiles add column if not exists wave_until timestamptz;
 --   meetup_decide(meetup, profile, accept) : 개설자만. 정원 확인 → 확정이면 room_members 추가(채팅방 입장) + 신청자에게 알림
 --   트리거 room_members_meetup_gate(before insert) : join_mode='apply' 모임의 방에는 개설자와 확정된 사람만 들어온다(옛 앱의 join_meetup·친구 초대도 여기서 막힘)
 
--- ============================================================
+-- =====================================================
 -- 110. 글 수정 · 프로필에 고정 · 보관하기 (2026-11-14) — 원본 supabase/post_edit.sql (+ 마이그레이션 post_edit, post_archive_pin)
 -- ============================================================
 --   posts.edited_at(고친 시각 — 앱이 '수정됨' 표시) · posts.pinned_at(프로필 맨 위 고정, 회원당 3개) · posts.archived_at(보관 = 나만 보기)
@@ -6468,3 +6468,10 @@ insert into ops_schedule(kind, title, note, d_start, d_end, at_time, start_auto,
 
 -- 추첨(0시) 뒤 00:02·00:05·00:15·00:35 에 시도 — 성공하면 스스로 지움
 select cron.schedule('xmas-result-notice', '2,5,15,35 15 25 12 *', 'select public.xmas_result_notice()');
+=======
+-- 246. 해외 실 사전 (2026-12-26 대표, 서버 마이그레이션 이름은 s245_world_yarns 그대로 — 245 는 다른 세션이 먼저 씀 — 원본 supabase/world_yarns.sql)
+--   world_yarns(실 한 줄) · world_yarn_colors(색 한 줄): 한국 yarn_catalog 와 같은 칸(굵기 7단계 · 소재 한국어 이름 · 촉감 · 맞는 작품 · 시즌 · 색 17계열). RLS, 직접 권한 없음
+--   넣기 world_yarn_put(열쇠, 'yarns'|'colors', 줄들) — 노트북 tools/yarn_world/db_put.py, 서버에는 해시만 jigi_config.world_yarn_key_hash
+--   보기(관리자): admin_world_overview · admin_world_yarns · admin_world_yarn · admin_world_kr_search
+--   호환 admin_world_match(p_key | p_catalog, p_country, p_limit, p_family, p_strict): 촉감 같음 + 맞는 작품 겹침이 필수(p_strict), 점수 = 소재 0.40 + 굵기 0.25 + 게이지 0.15 + 바늘 0.10 + 맞는 작품 0.10
+--   회원 앱·지기 AI 와 잇지 않는다. 콘솔 › 실 데이터 › 해외 실(VIEWS.wyarns)

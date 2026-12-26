@@ -338,6 +338,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <div class="grp">실 데이터</div>
     <a href="#yarns" data-v="yarns">실 사전 (표준화)</a>
     <a href="#stash" data-v="stash">회원 실 현황</a>
+    <a href="#wyarns" data-v="wyarns">해외 실</a>
     <div class="grp">현황·분석</div>
     <a href="#dash" data-v="dash">대시보드</a>
     <a href="#dong" data-v="dong">동네 분포</a>
@@ -454,7 +455,7 @@ const NAV=[
   {l:'뜨개마을', items:[['town','산타마을']]},
   {l:'알리기', items:[['broadcast','공지·알림 보내기'],['automsg','자동 메시지'],['events','이벤트']]},
   {l:'가게·작가·도안', items:[['shops','파트너 가게'],['authors','작가 신청'],['invites','초대·안내'],['patterns','도안'],['labpat','Lab 도안'],['store','상점 (Lab)']]},
-  {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황']]},
+  {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황'],['wyarns','해외 실']]},
   {l:'현황·분석', items:[['dash','대시보드'],['dong','동네 분포'],['ai-photos','AI 데이터',[['ai-photos','사진↔기법 라벨'],['ai-path','학습 경로'],['ai-qa','질문·해결 댓글'],['ai-yarn','실·바늘 통계']]],['export','내보내기']]},
   {l:'지기 AI 관리', items:[['rules','규칙'],['modlog','기록·되돌리기'],['kb','지식 창고'],['badwords','금지어',[['badwords','욕설 사전 (지기 AI 감지)'],['banned','금칙어 (글쓰기 차단)']]],['techcand','기법 후보'],['sources','도안 후보']]},
   {l:'시스템', items:[['logs','관리자 로그'],['apperr','앱 오류'],['settings','설정'],['supporters','서포터즈']]}
@@ -2469,6 +2470,80 @@ const svSeColor=s=>(SV_SE.find(x=>x[0]===s)||SV_SE[3])[1];
 const svChip=s=>`<span class="svz"><i style="background:${svSeColor(s)}"></i>${esc(s||'미정')}</span>`;
 const svSw=y=>{ const c=(y.colors||[]).filter(h=>/^#[0-9a-f]{3,8}$/i.test(h)); return c.length?`<div class="svsw">${c.slice(0,5).map(h=>`<i style="background:${h}"></i>`).join('')}${(+y.ncolors||0)>5?`<em>+${y.ncolors-5}</em>`:''}</div>`:'<div class="svsw"></div>'; };
 const svOpen=y=>y.id?` style="cursor:pointer" onclick="openYarnForm('${y.id}')"`:'';
+// ===== 해외 실 (schema 246 — 보기만) =====
+// 도안의 실을 현지에서 살 수 있는 실로 바꿔 보여 주려고 모은 자료. 한국 실 사전과 같은 칸(굵기·소재·촉감·맞는 작품·색 계열)으로 옮겨 둠.
+// 촉감·맞는 작품·색 계열은 추정값. 사진은 지금 출처 주소를 그대로 보여 준다(관리자 화면에서만).
+const WY={ov:null, region:'', loc:'KR', mc:'', fam:'', strict:true};
+const WY_CN={JP:'일본',TW:'대만',CN:'중국',TR:'튀르키예',DE:'독일',US:'미국',GB:'영국',NO:'노르웨이',DK:'덴마크',NL:'네덜란드',IT:'이탈리아',PT:'포르투갈',ES:'스페인',SE:'스웨덴',CA:'캐나다',UY:'우루과이',IS:'아이슬란드',BE:'벨기에',KR:'한국'};
+const WY_AM=['US','CA','UY'], WY_FAM=['화이트·아이보리','베이지·크림','그레이','블랙','브라운','핑크','레드','와인·버건디','오렌지','옐로·머스터드','카키·올리브','그린','민트·청록','블루·스카이','네이비','퍼플·라벤더','멀티·믹스'];
+const WY_JPK=[[2.1,'0号'],[2.4,'1号'],[2.7,'2号'],[3.0,'3号'],[3.3,'4号'],[3.6,'5号'],[3.9,'6号'],[4.2,'7号'],[4.5,'8号'],[4.8,'9号'],[5.1,'10号'],[5.4,'11号'],[5.7,'12号'],[6.0,'13号'],[6.3,'14号'],[6.6,'15号'],[7,'7mm'],[8,'8mm'],[10,'10mm'],[12,'12mm']];
+const WY_USK=[[2.0,'US 0'],[2.25,'US 1'],[2.75,'US 2'],[3.25,'US 3'],[3.5,'US 4'],[3.75,'US 5'],[4.0,'US 6'],[4.5,'US 7'],[5.0,'US 8'],[5.5,'US 9'],[6.0,'US 10'],[6.5,'US 10.5'],[8.0,'US 11'],[9.0,'US 13'],[10.0,'US 15'],[12.0,'US 17'],[15.0,'US 19']];
+const WY_WC={'레이스·극세':{JP:'極細',EU:'Lace',US:'0 Lace'},'합세(Fingering)':{JP:'中細',EU:'4ply / Fingering',US:'1 Super Fine'},'중세(Sport)':{JP:'合太',EU:'Sport / 5ply',US:'2 Fine'},'합태(DK)':{JP:'並太(細め)',EU:'DK',US:'3 Light'},'병태(Worsted)':{JP:'並太',EU:'Aran / Worsted',US:'4 Medium'},'극태(Bulky)':{JP:'極太',EU:'Chunky',US:'5 Bulky'},'초극태':{JP:'超極太',EU:'Super Chunky',US:'6 Super Bulky'}};
+function wyNear(tbl,mm){ let b=tbl[0]; for(const t of tbl) if(Math.abs(t[0]-mm)<Math.abs(b[0]-mm)) b=t; return b[1]; }
+function wyNeedle(a,b,loc){ if(a==null) return ''; const f=x=>loc==='JP'?wyNear(WY_JPK,x):loc==='US'?wyNear(WY_USK,x):(+x)+'mm'; const A=f(+a), B=f(+(b??a)); return A===B?A:A+'~'+B; }
+// 한 실의 규격을 보는 나라의 방식으로 (비교는 mm·10cm, 보여 줄 때만 바꿈)
+function wyLocal(y,loc){ const o=[]; const g=+y.ball_g, m=+y.ball_m;
+  if(g&&m) o.push(loc==='US'?`${(g/28.3495).toFixed(2)} oz · ${Math.round(m*1.09361)} yd`:`${g} g · ${m} m`);
+  const wc=WY_WC[y.weight_class]; if(y.weight_class) o.push(loc==='KR'?y.weight_class:(wc?wc[loc==='JP'?'JP':loc==='US'?'US':'EU']:y.weight_class));
+  if(y.needle_min!=null) o.push((loc==='JP'?'棒針 ':loc==='KR'?'대바늘 ':'')+wyNeedle(y.needle_min,y.needle_max,loc));
+  if(y.gauge_st_min!=null){ const s=y.gauge_st_min==y.gauge_st_max?(+y.gauge_st_min):(+y.gauge_st_min)+'~'+(+y.gauge_st_max); o.push(loc==='JP'?`${s}目 / 10cm`:loc==='US'?`${s} sts / 4"`:loc==='KR'?`${s}코 / 10cm`:`${s} sts / 10cm`); }
+  return o; }
+function wyFib(f){ if(!f) return ''; return Object.entries(f).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(+v)+'%').join(' · '); }
+function wyImg(u,cls){ return u?`<img class="${cls}" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" onerror="this.style.visibility='hidden'">`:`<span class="${cls} wynoimg"></span>`; }
+function wyCss(){ if($('#wyCss')) return; const s=document.createElement('style'); s.id='wyCss'; s.textContent=`
+.wyrow{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.wyrow>div{flex:1;min-width:0}.wyrow .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.wyth{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:var(--bg2)}.wynoimg{display:inline-block}
+.wyhero{width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;display:block;margin:8px 0;background:var(--bg2)}
+.wysw{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.wysw>div{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:11px;text-align:center;padding-bottom:3px}
+.wysw img,.wysw .wynoimg{width:100%;height:74px;object-fit:cover;display:block;background:var(--bg2)}.wydot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0002;vertical-align:-1px;margin-right:3px}
+.wysel{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.wysel select,.wysel input{padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13px}
+.wyt{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin:3px 4px 0 0;background:var(--chip)}.wyt.y{background:#fff3c4}
+.wyspec{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:13px}.wyspec th{width:34%;text-align:left;font-weight:400;color:var(--muted,#667);padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.wyspec td{padding:7px 10px;border-bottom:1px solid var(--line)}
+`; document.head.appendChild(s); }
+function wyGo(a){ location.hash='#wyarns'+(a?':'+a:''); }
+VIEWS.wyarns = async(arg)=>{
+  wyCss(); const [k,...rest]=(arg||'').split('='); const val=decodeURIComponent(rest.join('='));
+  if(k==='y') return wyYarn(val); if(k==='src') return wyBrand(val); if(k==='kr') return wyKr(val);
+  if(!WY.ov){ const r=await sb.rpc('admin_world_overview'); if(r.error){ $('#main').innerHTML='<h1>해외 실</h1><p class="muted">'+esc(r.error.message)+'</p>'; return; } WY.ov=r.data; }
+  wyHome();
+};
+function wyRegion(c){ return c==='JP'||c==='TW'||c==='CN'?c:WY_AM.includes(c)?'AM':'EU'; }
+function wyHome(){ const o=WY.ov, bs=o.brands||[]; const cnt=r=>bs.filter(b=>!r||wyRegion(b.country)===r).reduce((a,b)=>a+b.yarns,0);
+  const chips=[['','전체'],['JP','일본'],['TW','대만'],['CN','중국'],['EU','유럽'],['AM','북미·남미']].map(([r,l])=>`<button class="${WY.region===r?'p':''}" data-r="${r}" onclick="WY.region=this.dataset.r;wyHome()">${l} ${cnt(r).toLocaleString()}</button>`).join(' ');
+  const list=bs.filter(b=>!WY.region||wyRegion(b.country)===WY.region).map(b=>`<div class="wyrow" data-s="${esc(b.src)}" onclick="wyGo('src='+encodeURIComponent(this.dataset.s))"><div><b>${esc(b.brand||b.src)}</b> <span class="chip">${WY_CN[b.country]||esc(b.country||'')}</span><div class="muted">실 ${b.yarns.toLocaleString()} · 색 ${(+b.colors).toLocaleString()} · 규격 있는 실 ${b.spec.toLocaleString()} · 게이지 ${b.gauge.toLocaleString()}</div></div><span class="muted">›</span></div>`).join('');
+  $('#main').innerHTML=`<h1>해외 실</h1><p class="muted">도안의 실을 나라별로 바꿔 보여 주려고 모은 자료예요 · 보기만 · 촉감·맞는 작품·색 계열은 추정값</p>
+  <div class="kpis"><div class="kpi"><b>${bs.length}</b><div class="muted">브랜드·가게</div></div><div class="kpi"><b>${o.yarns.toLocaleString()}</b><div class="muted">실</div></div><div class="kpi"><b>${o.colors.toLocaleString()}</b><div class="muted">색</div></div><div class="kpi"><b>${o.spec.toLocaleString()}</b><div class="muted">규격 있는 실</div></div></div>
+  <div class="card" style="margin-bottom:12px"><b>한국 실에서 시작하기</b><div class="muted">한국 실 사전의 실을 고르면 현지에서 살 수 있는 가장 비슷한 실을 찾아요</div><div class="wysel"><input id="wyKrQ" placeholder="한국 실 이름·브랜드" style="flex:1" oninput="wyKrFind(this.value)"></div><div id="wyKrList"></div></div>
+  <div class="tabs">${chips}</div><div class="wysel"><input id="wyQ" placeholder="해외 실 이름으로 찾기" style="flex:1" onkeydown="if(event.key==='Enter')wyGo('src='+encodeURIComponent('?'+this.value))"></div>${list}`; }
+let wyKrT; function wyKrFind(q){ clearTimeout(wyKrT); q=q.trim(); if(q.length<2){ $('#wyKrList').innerHTML=''; return; } wyKrT=setTimeout(async()=>{ const {data,error}=await sb.rpc('admin_world_kr_search',{p_q:q}); $('#wyKrList').innerHTML=error?esc(error.message):((data||[]).map(y=>`<div class="wyrow" data-id="${y.id}" onclick="wyGo('kr='+this.dataset.id)"><div><b>${esc((y.brand?y.brand+' ':'')+y.product)}</b><div class="muted">${+y.ball_g} g · ${+y.ball_m} m · ${esc(y.weight_class||'')} · ${esc(y.texture||'')}</div></div><span class="muted">›</span></div>`).join('')||'<div class="muted">규격이 있는 실 가운데 찾지 못했어요</div>'); },250); }
+async function wyBrand(src){ const isQ=src.startsWith('?'); const r=await sb.rpc('admin_world_yarns',isQ?{p_q:src.slice(1),p_limit:300}:{p_src:src,p_limit:500}); if(r.error){ $('#main').innerHTML=esc(r.error.message); return; } const ys=r.data||[];
+  $('#main').innerHTML=`<a href="#wyarns" class="muted">‹ 해외 실</a><h1>${isQ?'“'+esc(src.slice(1))+'” 찾은 실':esc(ys[0]?.brand||src)} <span class="chip">${isQ?'':(WY_CN[ys[0]?.country]||'')}</span></h1><p class="muted">실 ${ys.length}${ys.length>=300&&isQ?'+ (앞 300개)':''}</p>`+ys.map(y=>`<div class="wyrow" data-k="${esc(y.key)}" onclick="wyGo('y='+encodeURIComponent(this.dataset.k))">${wyImg(y.img_url,'wyth')}<div><b>${esc(y.name||'')}</b>${isQ?` <span class="chip">${esc(y.brand||'')}</span>`:''}<div class="muted">${y.ball_g&&y.ball_m?(+y.ball_g)+' g · '+(+y.ball_m)+' m · '+esc(y.weight_class||''):'규격 없음'}</div><div class="muted">${esc(wyFib(y.fibers)||y.fibers_raw||'')}</div></div><span class="chip">색 ${y.n_colors}</span></div>`).join(''); }
+function wyMatchUi(){ const cs=[...new Set((WY.ov?.brands||[]).map(b=>b.country))].filter(Boolean).sort();
+  return `<div class="wysel"><select onchange="WY.mc=this.value;wyMatchRun()"><option value="">모든 나라</option>${cs.map(c=>`<option value="${c}" ${WY.mc===c?'selected':''}>${WY_CN[c]||c}</option>`).join('')}</select>
+  <select onchange="WY.fam=this.value;wyMatchRun()"><option value="">색 상관없이</option>${WY_FAM.map(f=>`<option ${WY.fam===f?'selected':''}>${f}</option>`).join('')}</select>
+  <select onchange="WY.strict=this.value==='1';wyMatchRun()"><option value="1" ${WY.strict?'selected':''}>촉감·작품이 맞는 실만</option><option value="0" ${WY.strict?'':'selected'}>굵기·소재만 보고 넓게</option></select>
+  <select onchange="WY.loc=this.value;wyMatchRun()">${[['KR','한국식 표기'],['JP','일본식 표기'],['EU','유럽식 표기'],['US','미국식 표기']].map(([v,l])=>`<option value="${v}" ${WY.loc===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="wyBase"></div><div id="wyMatch" class="muted">찾는 중…</div>`; }
+let wyBaseArg=null;
+async function wyMatchRun(){ const el=$('#wyMatch'); if(!el||!wyBaseArg) return; el.innerHTML='찾는 중…';
+  const r=await sb.rpc('admin_world_match',{...wyBaseArg,p_country:WY.mc||null,p_family:WY.fam||null,p_strict:WY.strict,p_limit:30}); if(r.error){ el.innerHTML=esc(r.error.message); return; }
+  const b=r.data?.base, L=r.data?.list||[]; if(!b){ el.innerHTML='기준 실을 찾지 못했어요'; return; }
+  const bl={ball_g:b.ball_g,ball_m:b.ball_m,weight_class:b.weight_class,needle_min:b.needle,needle_max:b.needle,gauge_st_min:b.gst,gauge_st_max:b.gst};
+  $('#wyBase').innerHTML=`<div class="card" style="margin-bottom:8px"><b>기준 실 — ${esc((b.brand?b.brand+' ':'')+(b.name||''))}</b><div class="muted">${wyLocal(bl,WY.loc).map(esc).join(' · ')}</div><div class="muted">${esc(wyFib(b.fibers))} · ${esc(b.texture||'촉감 미정')} · ${esc((b.use_tags||[]).join(', ')||'맞는 작품 미정')}</div></div>`;
+  el.innerHTML=(L.length?`<div class="muted" style="margin-bottom:6px">가까운 순서 ${L.length}개</div>`:'<div class="muted">조건에 맞는 실이 없어요 — 넓게 보기로 바꿔 보세요</div>')+L.map(y=>{ const t=[]; if(y.dpct!=null) t.push([y.dpct<=5?'굵기 같음':y.dpct<=15?'굵기 비슷':'굵기 차이 '+y.dpct+'%',y.dpct>15]); t.push([y.fsim>=0.7?'소재 비슷':y.fsim>=0.5?'소재 절반쯤':'소재 다름',y.fsim<0.5]); if(y.gdiff!=null) t.push([y.gdiff<=1?'게이지 같음':'게이지 '+y.gdiff+'코 차이',y.gdiff>2]); else t.push(['게이지 확인 필요',true]); if(y.ndiff!=null) t.push([y.ndiff<=0.3?'바늘 같음':'바늘 '+y.ndiff+'mm 차이',y.ndiff>0.6]);
+    const c=y.color; return `<div class="wyrow" data-k="${esc(y.key)}" onclick="wyGo('y='+encodeURIComponent(this.dataset.k))">${wyImg(c?.img_url||y.img_url,'wyth')}<div><b>${esc(y.name||'')}</b> <span class="chip">${WY_CN[y.country]||esc(y.country||'')}</span> <span class="muted">${esc(y.brand||'')}</span><div class="muted">${wyLocal(y,WY.loc).map(esc).join(' · ')}</div><div class="muted">${esc(wyFib(y.fibers)||y.fibers_raw||'')}</div>${c?`<div class="muted">${c.hex?`<span class="wydot" style="background:${esc(c.hex[0])}"></span>`:''}색 ${esc(c.no||'')} ${esc(c.name||'')}</div>`:''}<div><span class="wyt">${esc(y.verdict)}</span>${t.map(([x,w])=>`<span class="wyt ${w?'y':''}">${esc(x)}</span>`).join('')}</div></div><span class="muted">${Math.round(y.score*100)}</span></div>`; }).join('')+'<p class="muted">점수 = 소재 40 · 굵기 25 · 게이지 15 · 바늘 10 · 맞는 작품 10. 촉감(꼬임·탄성)은 숫자로 비교하지 못해요.</p>'; }
+async function wyYarn(key){ if(!WY.ov){ const o=await sb.rpc('admin_world_overview'); WY.ov=o.data||{brands:[]}; }
+  const r=await sb.rpc('admin_world_yarn',{p_key:key}); const y=r.data; if(r.error||!y){ $('#main').innerHTML='<a href="#wyarns">‹ 해외 실</a><p class="muted">'+esc(r.error?.message||'없는 실이에요')+'</p>'; return; }
+  const rows=[['1볼',y.ball_g&&y.ball_m?(+y.ball_g)+' g · '+(+y.ball_m)+' m':'—'],['굵기',(y.weight_class||'—')+(y.m_per_100g?' · 100g 에 '+Math.round(y.m_per_100g)+' m':'')+(y.weight_class_raw?' · 원문 '+y.weight_class_raw:'')],['소재',wyFib(y.fibers)||'—'],['소재(원문)',y.fibers_raw||'—'],['대바늘',(y.needle_min!=null?wyNeedle(y.needle_min,y.needle_max,'EU')+' · ':'')+(y.needle_raw||'—')],['코바늘',(y.hook_min!=null?wyNeedle(y.hook_min,y.hook_max,'EU')+' · ':'')+(y.hook_raw||'—')],['게이지',(y.gauge_st_min!=null?'10cm 에 '+(+y.gauge_st_min)+(y.gauge_st_max!=y.gauge_st_min?'~'+(+y.gauge_st_max):'')+'코'+(y.gauge_row_min!=null?' '+(+y.gauge_row_min)+(y.gauge_row_max!=y.gauge_row_min?'~'+(+y.gauge_row_max):'')+'단':'')+' · ':'')+(y.gauge_raw||'—')],['촉감(추정)',y.texture||'—'],['맞는 작품(추정)',(y.use_tags||[]).join(', ')||'—'],['시즌(추정)',y.season||'—'],['가격(원문)',y.price_raw||'—']];
+  wyBaseArg={p_key:key};
+  $('#main').innerHTML=`<a href="#wyarns:src=${encodeURIComponent(y.src)}" class="muted">‹ ${esc(y.brand||y.src)}</a><h1>${esc(y.name||'')}</h1><p class="muted">${esc(y.brand||'')} · ${WY_CN[y.country]||esc(y.country||'')}${y.discontinued?' · 단종':''}</p>${wyImg(y.img_url,'wyhero')}
+  <table class="wyspec nomc">${rows.map(([a,b])=>`<tr><th>${a}</th><td>${esc(String(b))}</td></tr>`).join('')}</table>
+  ${y.source_url?`<p><a href="${esc(y.source_url)}" target="_blank" rel="noopener noreferrer">출처 페이지 열기</a></p>`:''}
+  <h2>색 ${y.colors.length}개</h2><div class="wysw">${y.colors.map(c=>`<div>${wyImg(c.img_url,'')}${c.hex?`<span class="wydot" style="background:${esc(c.hex[0])}"></span>`:''}${esc(c.no||'')} ${esc((c.name||'').slice(0,14))}<div class="muted">${esc(c.family||'')}</div></div>`).join('')}</div>
+  <h2>호환되는 실</h2>${wyMatchUi()}`; wyMatchRun(); }
+async function wyKr(id){ if(!WY.ov){ const o=await sb.rpc('admin_world_overview'); WY.ov=o.data||{brands:[]}; } wyBaseArg={p_catalog:id}; if(!WY.mc) WY.mc='JP';
+  $('#main').innerHTML=`<a href="#wyarns" class="muted">‹ 해외 실</a><h1>한국 실 → 현지 실</h1><p class="muted">한국 실 사전의 실을 기준으로, 고른 나라에서 살 수 있는 가장 비슷한 실을 찾아요</p>${wyMatchUi()}`; wyMatchRun(); }
+
 function svSet(k,v){ SV[k]=v; if(k==='days'){ SV.data=null; return VIEWS.stash(); } renderStash(); }
 VIEWS.stash = async()=>{
   if(!SV.data) $('#main').innerHTML='<h1>회원 실 현황</h1><div class="muted">불러오는 중…</div>';
