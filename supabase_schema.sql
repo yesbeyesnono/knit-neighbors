@@ -6590,4 +6590,6 @@ revoke all on function public.ops_draft_tidy() from public, anon, authenticated;
 grant execute on function public.ops_draft_tidy() to service_role;
 select cron.schedule('ops-draft-tidy', '20 * * * *', 'select public.ops_draft_tidy()');
 
--- 250. 해외 실 호환: 한국 실의 글 게이지("16코 25단")도 계산에(2026-12-26) — 본문 supabase/world_match3.sql (서버 마이그레이션 이름은 s249_world_match_text_gauge 그대로 — 249 는 다른 세션이 먼저 씀)
+-- 250. 해외 실 호환: 한국 실의 글 게이지("16코 25단")도 계산에(2026-12-26) — 본문은 251 로 바뀜(supabase/world_match4.sql) (서버 마이그레이션 이름은 s249_world_match_text_gauge 그대로 — 249 는 다른 세션이 먼저 씀)
+
+-- 251. 해외 실 호환: 코바늘 게이지를 대바늘 게이지로 쓰지 않는다(2026-12-26) — 글 게이지에서 '코바늘' 앞의 첫 '코' 숫자, 없으면 '대바늘' 뒤의 첫 '코' 숫자 · 본문 supabase/world_match4.sql (서버 마이그레이션 이름 s251_world_match_knit_gauge_only)

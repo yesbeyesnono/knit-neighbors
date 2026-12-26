@@ -1,4 +1,4 @@
--- 250. (서버 마이그레이션 이름 s249_world_match_text_gauge) 해외 실 호환: 한국 실의 글로 적힌 게이지("16코 25단")도 계산에 쓴다(2026-12-26) — gauge_knit 이 없으면 gauge 글의 첫 '코' 숫자
+-- 251. (250 을 고침) 해외 실 호환: 한국 실의 글로 적힌 게이지도 계산에 쓰되 **코바늘 게이지는 대바늘 게이지로 쓰지 않는다**(2026-12-26) — '코바늘' 앞의 첫 '코' 숫자, 없으면 '대바늘' 뒤의 첫 '코' 숫자
 
 create or replace function public.admin_world_match(p_key text default null, p_catalog uuid default null, p_country text default null,
     p_limit integer default 20, p_family text default null, p_strict boolean default true)
@@ -14,7 +14,7 @@ begin
   else
     select null::text as bkey, 'KR'::text country, c.brand, c.product as name, c.m_per_100g m100, public.yarn_fiber_norm(c.fibers) fibers, c.texture,
            coalesce(c.use_tags, '{}') use_tags, public._wy_mm(coalesce(c.gauge_knit->>'needle', c.needle_knit)) needle, public._wy_hook_mm(c.needle_crochet) hook,
-           coalesce(nullif(c.gauge_knit->>'sts', '')::numeric, (regexp_match(c.gauge, '([0-9]+(?:\.[0-9]+)?)\s*코'))[1]::numeric) gst, c.weight_class, c.ball_g, c.ball_m
+           coalesce(nullif(c.gauge_knit->>'sts', '')::numeric, coalesce((regexp_match(split_part(c.gauge, '코바늘', 1), '([0-9]+(?:\.[0-9]+)?)\s*코'))[1], (regexp_match(c.gauge, '대바늘.*?([0-9]+(?:\.[0-9]+)?)\s*코'))[1])::numeric) gst, c.weight_class, c.ball_g, c.ball_m
       into b from yarn_catalog c where c.id = p_catalog;
   end if;
   if not found then return null; end if;

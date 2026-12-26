@@ -3,6 +3,7 @@
 
   python tools/yarn/fill_fetch.py list            # 빈칸 있는 실 목록을 서버에서 받아 fill/list.json
   python tools/yarn/fill_fetch.py fetch [host…]   # 페이지·상세 그림 받기(받은 것은 건너뜀)
+  python tools/yarn/fill_fetch.py wide [host…]    # 규격을 못 찾은 쪽(look.json 의 no-spec-tile)만 페이지 전체의 그림으로 다시
 그다음: powershell -File tools/yarn/ocr_dir.ps1 <조각 폴더> → fill_parse.py
 
 지키는 것: robots 가 막은 곳은 읽지 않는다 · 403·429 가 한 번 나오면 그 가게는 멈춘다 · 페이지 사이 2초.
@@ -18,6 +19,8 @@ UA = 'knitup-yarn-dictionary/1.0'
 # robots 를 읽어 상품 페이지가 허용된 가게만(somsomknit.cafe24.com 은 전체 금지라 뺌, 쿠팡·네이버는 열지 않음)
 HOSTS = ['tgesil.com', 'ancalls.com', 'www.sevy.co.kr', 'mimisalon.kr', 'sieunmom.com']
 SKIP_IMG = re.compile(r'review|notice|event|commom|common|delivery|banner|coupon|icon|btn|/skin|guide|info_|exchange|tit_|logo|\.gif', re.I)
+# 다시 받을 때 쓰는 좁은 거르기 — 'Petit_' 가 'tit_' 에, 'silicon' 이 'icon' 에 걸리지 않게
+SKIP_WIDE = re.compile(r'review|notice|commom|common|delivery|banner|coupon|/skin|exchange|logo|\.gif|\.svg|/icon|icon[-_]|btn_|(?<![a-z])tit_|title_|swatch|catalog|/dfloor|custom_|echosting|event\.', re.I)
 TILE, LAP = 2000, 200
 
 
@@ -126,6 +129,52 @@ def fetch(hosts):
             time.sleep(2)
 
 
+def wide(hosts):
+    """규격 조각을 못 찾은 쪽만: 상세 영역을 자르지 않고 페이지 전체의 그림을 40장까지."""
+    import glob
+    look = json.load(open(os.path.join(OUT, 'look.json'), encoding='utf-8'))
+    rows = {r['id']: r for r in json.load(open(os.path.join(OUT, 'list.json'), encoding='utf-8'))}
+    todo = [x for x in look if x['why'] == 'no-spec-tile' and x['id'] in rows and host(rows[x['id']]['url']) in hosts]
+    print(len(todo), flush=True)
+    dead = set()
+    for x in todo:
+        r = rows[x['id']]; h = host(r['url'])
+        if h in dead: continue
+        d = os.path.join(OUT, h, r['id'])
+        if os.path.exists(os.path.join(d, 'wide')): continue
+        try:
+            html = get(r['url']).decode('utf-8', 'ignore')
+        except urllib.error.HTTPError as e:
+            print('  HTTP', e.code, r['product'], flush=True)
+            if e.code in (403, 429): dead.add(h); print('  막힘 — 이 가게는 멈춤', flush=True)
+            continue
+        except Exception as e:
+            print('  ERR', r['product'], e, flush=True); continue
+        imgs = []
+        for m in re.finditer(r'<img[^>]+?(?:ec-data-src|data-src|src)\s*=\s*["\']([^"\']+)["\']', html):
+            s = m.group(1).strip().replace('&amp;', '&')
+            if not re.search(r'\.(jpe?g|png|webp)', s, re.I) or '/web/product/' in s or 'facebook.com' in s or SKIP_WIDE.search(s): continue
+            s = urllib.parse.urljoin(r['url'], s)
+            if s not in imgs: imgs.append(s)
+        for f in glob.glob(os.path.join(d, 'i*.png')) + glob.glob(os.path.join(d, 'i*.txt')): os.remove(f)
+        nt = 0
+        for j, u in enumerate(imgs[:40]):
+            if nt >= 90 or host(u) in dead: break
+            try:
+                raw = get(u, r['url'])
+                if len(raw) > 15_000_000: continue
+                nt += tiles(raw, d, 'i%02d' % j)
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429): dead.add(host(u)); print('  막힘', host(u), flush=True); break
+            except Exception:
+                pass
+            time.sleep(0.5)
+        json.dump({'imgs': imgs[:40], 'tiles': nt, 'wide': True}, open(os.path.join(d, 'meta.json'), 'w'))
+        open(os.path.join(d, 'wide'), 'w').write('ok')
+        print('  ', r['product'][:24], len(imgs), nt, flush=True)
+        time.sleep(2)
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     os.makedirs(OUT, exist_ok=True)
@@ -136,5 +185,7 @@ if __name__ == '__main__':
         print(len(rows), Counter(host(r['url']) for r in rows).most_common(12))
     elif cmd == 'fetch':
         fetch(sys.argv[2:] or HOSTS)
+    elif cmd == 'wide':
+        wide(sys.argv[2:] or ['ancalls.com', 'www.sevy.co.kr'])
     else:
         print(__doc__)
