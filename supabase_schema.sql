@@ -6475,3 +6475,11 @@ select cron.schedule('xmas-result-notice', '2,5,15,35 15 25 12 *', 'select publi
 --   보기(관리자): admin_world_overview · admin_world_yarns · admin_world_yarn · admin_world_kr_search
 --   호환 admin_world_match(p_key | p_catalog, p_country, p_limit, p_family, p_strict): 촉감 같음 + 맞는 작품 겹침이 필수(p_strict), 점수 = 소재 0.40 + 굵기 0.25 + 게이지 0.15 + 바늘 0.10 + 맞는 작품 0.10
 --   회원 앱·지기 AI 와 잇지 않는다. 콘솔 › 실 데이터 › 해외 실(VIEWS.wyarns)
+
+-- 247. 한국 실 사전 빈칸 채우기(2026-12-26) — 본문 supabase/yarn_fill.sql (서버 마이그레이션 s247_yarn_fill)
+--   yarn_fill_log(넣은 칸마다 한 줄) · yarn_fill_list(p_key) · yarn_fill_put(p_key, p_rows) — 연결 열쇠는 해외 실과 같은 것, 빈칸에만 넣음
+--   가게 상세 그림을 노트북에서 읽어(tools/yarn/fill_fetch.py → ocr_dir.ps1 → fill_parse.py) 출처에 적힌 값만 넣는다
+
+-- 248. 해외 실 호환: 길이가 없는 한국 실도 기준 실로(2026-12-26) — 본문 supabase/world_match2.sql (s248_world_match_no_length)
+--   _wy_mm(단위 없는 "5-6"도 mm 로) · _wy_hook_mm(코바늘 호 → mm) · admin_world_match(길이가 없으면 바늘·코바늘·굵기 단계로 좁힘, hdiff)
+--   · admin_world_kr_search(길이가 없어도 바늘·굵기 단계가 있으면 고를 수 있음)

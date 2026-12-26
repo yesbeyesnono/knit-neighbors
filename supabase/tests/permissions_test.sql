@@ -541,6 +541,9 @@ begin
   out := pg_temp.must_fail(out, 'admin_world_overview(anon)', 'select public.admin_world_overview()');
   out := pg_temp.must_fail(out, 'admin_world_match(anon)', $q$select public.admin_world_match('x')$q$);
   out := pg_temp.must_fail(out, 'world_yarn_put(anon, 틀린 열쇠)', $q$select public.world_yarn_put('x','yarns','[]'::jsonb)$q$);
+  out := pg_temp.must_fail(out, 'yarn_fill_log select(anon)', 'select 1 from public.yarn_fill_log limit 1');
+  out := pg_temp.must_fail(out, 'yarn_fill_list(anon, 틀린 열쇠)', $q$select public.yarn_fill_list('x')$q$);
+  out := pg_temp.must_fail(out, 'yarn_fill_put(anon, 틀린 열쇠)', $q$select public.yarn_fill_put('x','[]'::jsonb)$q$);
   out := pg_temp.must_fail(out, 'srv_errors select(anon)', 'select 1 from public.srv_errors limit 1');
   out := pg_temp.must_fail(out, 'srv_err_state select(anon)', 'select 1 from public.srv_err_state limit 1');
   out := pg_temp.must_fail(out, 'srv_err_put(anon)', $q$select public.srv_err_put('http','x','x',1)$q$);
