@@ -1126,8 +1126,7 @@ body.kb #nav{display:none!important}
 #msgs .jrow{display:flex;gap:7px;align-items:flex-start}#msgs .jrow.me{justify-content:flex-end}
 #msgs .sav{flex:none;width:36px;height:36px;border-radius:14px;display:grid;place-items:center;background:var(--color-primary-light);color:var(--color-primary)}#msgs .sav svg{width:20px;height:20px}
 #msgs .scol{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:82%}#msgs .jrow.me .scol{align-items:flex-end}
-#msgs .snm{font-size:11.5px;font-weight:600;margin-left:3px;color:var(--color-text-muted)}#msgs .snm em,.supai{font-style:normal;font-size:9.5px;font-weight:800;background:var(--color-primary-light);color:var(--color-primary-dark);border-radius:6px;padding:1px 5px;margin-left:5px;vertical-align:1px}
-.supai{font-size:11px;background:rgba(127,127,127,.18);color:inherit;padding:2px 6px;border-radius:7px}
+#msgs .snm{font-size:11.5px;font-weight:600;margin-left:3px;color:var(--color-text-muted)}#msgs .snm em{font-style:normal;font-size:9.5px;font-weight:800;background:var(--color-primary-light);color:var(--color-primary-dark);border-radius:6px;padding:1px 5px;margin-left:5px;vertical-align:1px}
 #msgs .sln{display:flex;align-items:flex-end;gap:5px;min-width:0}#msgs .jrow.me .sln{flex-direction:row-reverse}
 #msgs .jrow .bub{max-width:none;min-width:0}#msgs .jrow .bub:not(.ph){font-size:14.5px;line-height:1.6;padding:10px 14px;border-radius:18px;white-space:normal;word-break:keep-all}
 #msgs .jrow .bub p{margin:0;white-space:pre-wrap}#msgs .jrow .bub p+p{margin-top:8px}
@@ -4269,7 +4268,7 @@ async function openRoom(id){
   if(!r) return toast('방을 열 수 없어요');
   roomInfo=r; const others=r.room_members.map(m=>m.profiles).filter(p=>p&&p.id!==me.id);
   supMode = isSupportRoom(r) && me.id!==SUPPORT_ID; supDay=''; supNewEl=null; chatPrev=null; $('#msgs').classList.toggle('sup', supMode);
-  $('#roomTitle').textContent = r.kind==='direct'?(others[0]?.nickname||'채팅'):(r.title||others.map(p=>p.nickname).join(', ')); if(supMode) $('#roomTitle').insertAdjacentHTML('beforeend','<span class="supai">AI</span>');
+  $('#roomTitle').textContent = r.kind==='direct'?(others[0]?.nickname||'채팅'):(r.title||others.map(p=>p.nickname).join(', '));
   roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true; $('#kdBtn').hidden=true; $('#kdBar').hidden=true; kdInfo=null; clearInterval(kdTimer); $('#invBtn').hidden=true; roomPlain=false;
   let mtP=null; if(r.kind==='group') mtP=sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(roomMeetup.starts_at))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||r.room_members.length}명`; });
   show('room');
