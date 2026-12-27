@@ -34,7 +34,7 @@ export function start({ THREE, R, sc, cam, cv, W, Z0, Z1, H, tables, people, doo
   const keys = new Set(), MAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
   let yaw = 0, pitch = 0.2, dist = 5.2, goal = null, view = null, seat = null, back = null, stuck = 0;
   const walkMode = () => { if (view) { view = null; mark(); } }, stand = () => { if (!seat) return; seat = null; pos.copy(back); pos.y = 0; me.mode = 'idle'; };
-  addEventListener('keydown', e => { const k = MAP[e.code]; if (!k || e.ctrlKey || e.metaKey) return; e.preventDefault(); keys.add(k); goal = null; walkMode(); stand(); }); addEventListener('keyup', e => keys.delete(MAP[e.code])); addEventListener('blur', () => keys.clear());
+  addEventListener('keydown', e => { if (e.target === $('say')) { if (e.key === 'Escape') cv.focus(); return; } if (e.key === 'Enter' && e.target === cv) { e.preventDefault(); $('say').focus(); return; } const k = MAP[e.code]; if (!k || e.ctrlKey || e.metaKey) return; e.preventDefault(); keys.add(k); goal = null; walkMode(); stand(); }); addEventListener('keyup', e => keys.delete(MAP[e.code])); addEventListener('blur', () => keys.clear());
   let dn = null; const ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   cv.addEventListener('pointerdown', e => { if (dn) return; dn = { id: e.pointerId, x: e.clientX, y: e.clientY, m: 0 }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!dn || e.pointerId !== dn.id) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn.m += Math.abs(dx) + Math.abs(dy); dn.x = e.clientX; dn.y = e.clientY; if (dn.m > 6) { walkMode(); yaw -= dx * 0.005; pitch = Math.max(-0.75, Math.min(1.1, pitch + dy * 0.004)); } });
@@ -47,9 +47,16 @@ export function start({ THREE, R, sc, cam, cv, W, Z0, Z1, H, tables, people, doo
   $('views').innerHTML = Object.entries(V).map(([k, v]) => `<button data-v="${k}">${v[0]}</button>`).join('');
   const mark = () => { for (const b of $('views').children) { const on = b.dataset.v === (view || 'walk'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } top.visible = view !== 'down'; };
   $('views').onclick = e => { const k = e.target.dataset.v; if (!k) return; view = k === 'walk' ? null : k; goal = null; snap = true; mark(); cv.focus(); };
-  $('help').textContent = touch ? '바닥을 누르면 걸어가요 · 화면을 끌면 둘러봐요' : '방향키로 걷기 · 마우스로 끌어 둘러보기 · 바닥을 눌러 이동 · 휠로 가까이';
+  $('help').textContent = touch ? '바닥을 누르면 걸어가요 · 화면을 끌면 둘러봐요' : '방향키로 걷기 · 마우스로 끌어 둘러보기 · 바닥을 눌러 이동 · 엔터로 말하기';
   $('sit').onclick = () => { if (seat) { stand(); return; } const q = near(); if (!q) return; back = pos.clone(); seat = q; goal = null; pos.set(q[0], 0.08, q[1]); me.group.rotation.y = q[2]; me.mode = 'knit'; yaw = q[2] + Math.PI + 0.7; pitch = 0.42; walkMode(); cv.focus(); };
   const near = () => { let b = null, m = 1.05; for (const q of seats) { const d = Math.hypot(q[0] - pos.x, q[1] - pos.z); if (d < m) { m = d; b = q; } } return b; };
+
+  // 말하기: 내 머리 위 말풍선 + 왼쪽 대화 줄. 가까운 꾸민 이웃이 정해 둔 말로 대답한다(시안용 — 어디에도 저장 · 전송하지 않음)
+  const line = (n, t) => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = n; p.append(b, t); $('log').append(p); while ($('log').children.length > 5) $('log').firstChild.remove(); };
+  const ANS = ['반가워요! 여기 앉아서 같이 떠요', '저는 지금 목도리를 뜨고 있어요', '벽난로 앞이라 참 따뜻해요', '어떤 실로 뜨고 계세요?', '천천히 떠도 괜찮아요', '색이 정말 곱네요']; let ai = 0;
+  $('talk').querySelector('form').onsubmit = e => { e.preventDefault(); const t = $('say').value.trim(); if (!t) return; $('say').value = ''; walkMode(); me.say(t, 6); line('나', t); if (!touch) cv.focus();
+    const q = people.filter(a => a.nm && a !== me).map(a => [a.group.position.distanceTo(pos), a]).sort((a, b) => a[0] - b[0])[0]; if (q && q[0] < 4.5) setTimeout(() => { const r = ANS[ai++ % ANS.length]; q[1].say(r, 6); line(q[1].nm, r); }, 1400); };
+  if (window.visualViewport) { const kb = () => { $('talk').style.transform = `translateY(-${Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop - 70)}px)`; }; visualViewport.addEventListener('resize', kb); visualViewport.addEventListener('scroll', kb); }
 
   // 카메라가 벽을 뚫지 않게: 안이면 방 안으로, 밖이면 집 밖으로
   const eye = new THREE.Vector3(), see = new THREE.Vector3(), cp = new THREE.Vector3(), cs = new THREE.Vector3(); let snap = true;

@@ -20,13 +20,23 @@ button:focus-visible{outline:3px solid #22362A;outline-offset:2px}
 #help{position:fixed;left:16px;top:16px;margin:0;background:#fff;border-radius:14px;padding:10px 15px;font-size:15px}
 #sit{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#F6D58A;border-radius:14px;padding:0 24px;box-shadow:0 4px 16px rgba(34,54,42,.22)}
 #wait{position:fixed;inset:0;display:grid;place-items:center;background:#EAD9BC;font:28px Jua,"Noto Sans KR",sans-serif}
-#help,#sit,#views{opacity:.995}
+#talk{position:fixed;left:16px;bottom:86px;width:min(320px,calc(100vw - 32px))}
+#log{max-height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;margin-bottom:8px;pointer-events:none}
+#log p{margin:0;align-self:flex-start;max-width:100%;background:#fff;border-radius:12px;padding:5px 11px;font-size:15px;overflow-wrap:anywhere}
+#log b{color:#3E6B48;margin-right:7px}
+#talk form{display:flex;gap:6px;margin:0;background:#fff;border-radius:16px;padding:5px;box-shadow:0 4px 16px rgba(34,54,42,.22)}
+#talk input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px;padding:0 10px}
+#talk form:focus-within{outline:3px solid #3E6B48}
+#talk button{background:#3E6B48;color:#fff;border-radius:12px;padding:0 15px}
+@media(max-width:900px){#sit{bottom:160px}#log{margin-bottom:62px;max-height:110px}}
+#help,#sit,#views,#talk{opacity:.995}
 [hidden]{display:none!important}
 @media(max-width:640px){#views button{padding:0 12px;font-size:15px}#help{right:16px;font-size:14px}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="통나무 카페"></canvas><div id="ui"></div>
 <p id="help"></p>
 <button id="sit" hidden>여기 앉기</button>
+<div id="talk"><div id="log" aria-live="polite"></div><form><input id="say" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="하고 싶은 말을 적어 주세요" aria-label="하고 싶은 말"><button>말하기</button></form></div>
 <div id="views"></div>
 <div id="wait">카페 문을 여는 중이에요</div>
 <script>window.LODGE_LIVE = true; addEventListener('error', e => { document.getElementById('wait').textContent = '화면을 열지 못했어요. 새로고침해 주세요.'; });</script>
