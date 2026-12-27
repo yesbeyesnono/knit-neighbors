@@ -11,6 +11,7 @@
 import json, os, re, sys, colorsys
 from concurrent.futures import ThreadPoolExecutor
 from normalize import ROOT, load, norm_one, clean
+import market
 
 KR = {'wool': '울', 'cotton': '면', 'acrylic': '아크릴', 'nylon': '나일론', 'polyester': '폴리에스터', 'viscose': '레이온',
       'linen': '린넨', 'silk': '실크', 'alpaca': '알파카', 'mohair': '모헤어', 'cashmere': '캐시미어', 'angora': '앙고라',
@@ -130,48 +131,58 @@ def family(hexes):
 
 
 def img_color(path):
-    """가운데 절반을 보고 대표 색 1~3개(hex)와 단색/멀티를 정한다."""
+    """실 색 1~3개(hex)와 단색/멀티. 실뭉치 사진은 배경(가장자리 색)과 라벨(흰 종이)을 빼고 읽는다.
+    (2026-12-27: 가운데 절반의 중간값을 쓰던 방식은 회색 배경·흰 라벨을 실 색으로 읽어 회색이 부풀었음)"""
     try:
         from PIL import Image
-        im = Image.open(path).convert('RGB')
-        w, h = im.size
-        im = im.crop((w // 4, h // 4, w - w // 4, h - h // 4)).resize((24, 24))
-        px = list(im.getdata())
+        im = Image.open(path).convert('RGB').resize((64, 64))
+        px = list((im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata()))
     except Exception:
         return None
-    hs = [colorsys.rgb_to_hsv(r / 255, g / 255, b / 255) for r, g, b in px]
-    sat = [(h, s, v) for h, s, v in hs if s > 0.25 and v > 0.2]
-    def hexof(p):
-        p = sorted(p)
-        return '#%02x%02x%02x' % p[len(p) // 2]
-    # 흰 배경(스튜디오 사진)은 빼고 본다 — 남는 것이 충분할 때만
-    fg = [p for p, (h, s, v) in zip(px, hs) if not (v > 0.93 and s < 0.07)]
-    if len(px) * 0.2 <= len(fg) < len(px):
-        hs = [colorsys.rgb_to_hsv(r / 255, g / 255, b / 255) for r, g, b in fg]
-        px = fg
-        sat = [(h, s, v) for h, s, v in hs if s > 0.25 and v > 0.2]
-    med = '#%02x%02x%02x' % tuple(sorted(c[i] for c in px)[len(px) // 2] for i in range(3))
-    if len(sat) > len(px) * 0.5:
-        bins = [0] * 12
-        for h, s, v in sat:
-            bins[int(h * 12) % 12] += 1
-        top = sorted(range(12), key=lambda i: -bins[i])
-        big = [i for i in top[:4] if bins[i] > len(sat) * 0.18]
-        far = [i for i in big if min(abs(i - big[0]), 12 - abs(i - big[0])) >= 3]
+    N = 64
+    def med(ps):
+        return tuple(sorted(c[i] for c in ps)[len(ps) // 2] for i in range(3))
+    def hx(c):
+        return '#%02x%02x%02x' % c
+    ring = [px[y * N + x] for y in range(N) for x in range(N) if x < 4 or y < 4 or x >= N - 4 or y >= N - 4]
+    bg = med(ring)
+    dev = sorted(max(abs(p[i] - bg[i]) for i in range(3)) for p in ring)
+    spread = dev[int(len(dev) * 0.8)]
+    flat = spread < 60                      # 가장자리가 한 가지 색 = 배경이 있는 사진(아니면 편물·실 확대 사진)
+    tol = max(30, spread * 1.6)
+    core = [(x, y) for y in range(int(N * .14), int(N * .70)) for x in range(int(N * .2), int(N * .8))]
+    cand = [px[y * N + x] for x, y in core]
+    if flat:
+        fg = [p for p in cand if max(abs(p[i] - bg[i]) for i in range(3)) > tol]
+        if len(fg) < len(cand) * 0.10:      # 실이 배경과 같은 색(회색 배경의 회색 실 등)
+            fg = cand
+    else:
+        fg = cand
+    hs = [colorsys.rgb_to_hsv(r / 255, g / 255, b / 255) for r, g, b in fg]
+    chrom = [(p, h) for p, (h, s, v) in zip(fg, hs) if s > 0.16 and v > 0.16]
+    if len(chrom) >= len(fg) * 0.28:
+        bins = [[] for _ in range(12)]
+        for p, h in chrom:
+            bins[int(h * 12) % 12].append(p)
+        top = sorted(range(12), key=lambda i: -len(bins[i]))
+        # 이웃한 색상 칸은 한 색으로 본다
+        main = bins[top[0]] + bins[(top[0] + 1) % 12] + bins[(top[0] - 1) % 12]
+        far = [i for i in top[1:4] if len(bins[i]) > len(chrom) * 0.20 and min(abs(i - top[0]), 12 - abs(i - top[0])) >= 3]
         if far:
-            hx = []
-            for i in [big[0]] + far[:2]:
-                grp = [px[j] for j, (h, s, v) in enumerate(hs) if s > 0.25 and v > 0.2 and int(h * 12) % 12 == i]
-                hx.append('#%02x%02x%02x' % tuple(sorted(c[k] for c in grp)[len(grp) // 2] for k in range(3)))
-            return hx, 'multi'
-    return [med], 'solid'
+            return [hx(med(main))] + [hx(med(bins[i])) for i in far[:2]], 'multi'
+        return [hx(med(main))], 'solid'
+    # 무채색 실(흰·회·검정): 밝은 무리와 어두운 무리 가운데 큰 쪽 — 흰 라벨이 작은 쪽으로 빠진다
+    lum = [(0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], p) for p in fg]
+    lo = [p for l, p in lum if l < 110]; hi = [p for l, p in lum if l >= 200]; mid = [p for l, p in lum if 110 <= l < 200]
+    grp = max((lo, mid, hi), key=len)
+    return [hx(med(grp or fg))], 'solid'
 
 
 def main():
     out = os.path.join(ROOT, 'norm')
     os.makedirs(out, exist_ok=True)
     no_img = '--no-img' in sys.argv
-    yarns, jobs, seen = [], [], set()
+    yarns, jobs, seen, raws = [], [], set(), []
     for top, k, i, r in load():
         o = norm_one(top, k, i, r)
         if o['key'] in seen:
@@ -204,18 +215,33 @@ def main():
              'needle_raw': raw('needle_knit'), 'hook_raw': raw('needle_crochet'), 'gauge_raw': raw('gauge'),
              'price_raw': raw('price_raw'), 'discontinued': o['discontinued'], 'n_colors': o['n_colors'],
              'img': (base + r['img_main_file']) if r.get('img_main_file') else None, 'img_url': r.get('img_main')}
-        yarns.append(y)
+        yarns.append(y); raws.append(r)
         for j, c in enumerate(r.get('colors') or []):
             if not isinstance(c, dict):
                 continue
-            jobs.append({'yarn_key': o['key'], 'ord': j, 'no': str(c.get('no') or '')[:60] or None,
-                         'name': str(c.get('name') or c.get('name_en') or '')[:120] or None,
+            cno = str(c.get('no') or '')[:60] or None
+            cname, promo = market.color_name(c.get('name') or c.get('name_en'))
+            if promo or (not cno and not cname):      # 색이 아닌 선택지(행사 문구 · 용량만 적힌 것)
+                continue
+            jobs.append({'yarn_key': o['key'], 'ord': j, 'no': cno,
+                         'name': cname,
                          'img': (base + c['img_file']) if c.get('img_file') else None, 'img_url': c.get('img'),
                          '_p': os.path.join(ROOT, top, k, c['img_file']) if c.get('img_file') else None})
+
+    market.apply(yarns, raws)
+
+    # --keep-color: 사진은 다시 읽지 않고 앞서 읽은 색을 그대로(묶기·가격만 고칠 때)
+    kept = {}
+    if '--keep-color' in sys.argv:
+        for l in open(os.path.join(out, 'world_colors.jsonl'), encoding='utf-8'):
+            c = json.loads(l); kept[c['img']] = (c['hex'], c['mode'], c['family'])
 
     def work(c):
         p = c.pop('_p')
         c['hex'] = c['mode'] = c['family'] = None
+        if c['img'] and c['img'] in kept:
+            c['hex'], c['mode'], c['family'] = kept[c['img']]
+            return c
         if p and not no_img and os.path.isfile(p):
             res = img_color(p)
             if res:
@@ -236,6 +262,10 @@ def main():
         print(fld, collections.Counter(y[fld] for y in yarns).most_common(12))
     print('uses', collections.Counter(u for y in yarns for u in y['use_tags']).most_common())
     print('family', collections.Counter(c['family'] for c in cols).most_common())
+    tw = [y for y in yarns if y['country'] == 'TW']
+    print('TW', len(tw), '묶음', len({y['grp'] for y in tw}), '가격', sum(1 for y in tw if y['price_num']), '100g값', sum(1 for y in tw if y['price_100g']),
+          '원산지', collections.Counter(y['origin'] for y in tw).most_common(8), '브랜드 채움', sum(1 for y in tw if y['brand_est']),
+          '브랜드 없음', sum(1 for y in tw if not y['brand_std']))
 
 
 if __name__ == '__main__':

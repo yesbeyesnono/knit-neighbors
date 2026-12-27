@@ -6593,3 +6593,5 @@ select cron.schedule('ops-draft-tidy', '20 * * * *', 'select public.ops_draft_ti
 -- 250. 해외 실 호환: 한국 실의 글 게이지("16코 25단")도 계산에(2026-12-26) — 본문은 251 로 바뀜(supabase/world_match4.sql) (서버 마이그레이션 이름은 s249_world_match_text_gauge 그대로 — 249 는 다른 세션이 먼저 씀)
 
 -- 251. 해외 실 호환: 코바늘 게이지를 대바늘 게이지로 쓰지 않는다(2026-12-26) — 글 게이지에서 '코바늘' 앞의 첫 '코' 숫자, 없으면 '대바늘' 뒤의 첫 '코' 숫자 · 본문 supabase/world_match4.sql (서버 마이그레이션 이름 s251_world_match_knit_gauge_only)
+
+-- 252. 해외 실 시장 자료(2026-12-27 대표 — 대만부터): world_yarns 에 파는 곳·원산지·가격 숫자(100g 당)·브랜드 표기 통일·같은 실 묶음(grp) 칸 · admin_world_market(나라별 숫자) · 호환 찾기는 같은 실을 한 줄로 + 파는 곳 목록 — 본문 supabase/world_market.sql (서버 마이그레이션 이름 s252_world_market)
