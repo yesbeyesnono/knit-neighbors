@@ -17,7 +17,7 @@ ORIGIN = [('대만', r'台灣|臺灣|taiwan'), ('일본', r'日本|japan'), ('�
           ('덴마크', r'丹麥|denmark'), ('노르웨이', r'挪威|norway'), ('우루과이', r'烏拉圭|uruguay'), ('인도', r'印度|india'), ('유럽', r'歐洲|europe')]
 CUR = [('TWD', r'NT\$|元'), ('JPY', r'¥|￥|\\|円'), ('EUR', r'€|EUR'), ('GBP', r'£|GBP'), ('USD', r'\$|USD')]
 PACK = re.compile(r'(\d+)\s*(?:顆|球|入|捲|卷|粒|玉|個|balls?|pack)\s*(?:組|/包|セット|set)|買\s*\d+\s*送\s*\d+|セット|\bset of\b|(\d+)\s*(?:顆|球)組', re.I)
-PREFIX = re.compile(r'^(?:瑞士|英國|德國|義大利|日本|法國|美國|牧童牌|蝴蝶牌)+')
+PREFIX = re.compile(r'^(?:瑞士|英國|德國|義大利|日本|法國|美國|牧童牌)+')
 
 
 def origin(raw):
@@ -55,7 +55,8 @@ def brand_key(b):
     """브랜드 표기 → 비교용 열쇠와 보여 줄 이름."""
     if not b:
         return '', None
-    s = PREFIX.sub('', str(b).strip())
+    b = str(b).strip()
+    s = PREFIX.sub('', b) or ('KID' if b == '牧童牌' else b)     # 머리말만 있는 브랜드는 그대로
     lat = re.sub(r'\([^)]*\)', '', s)                 # 'Isager (DK)' 의 나라 표시는 뺀다
     k = re.sub(r'[^A-Za-z0-9]', '', lat).upper()
     if k in ('ONLINIE', 'ONLINE'):
@@ -92,9 +93,16 @@ def apply(yarns, raws):
     for y in yarns:
         k, disp = brand_key(y.get('brand'))
         y['_bk'], y['brand_std'], y['brand_est'] = k, disp, False
-        if k and re.fullmatch(r'[A-Z0-9]{4,}', k):
+        if k and re.fullmatch(r'[A-Z0-9]{3,}', k):
             known[(k, disp)] += 1
-    tokens = sorted({kd for kd, n in known.items() if n >= 3}, key=lambda x: -len(x[0]))
+    best = {}                                          # 같은 브랜드의 보여 줄 이름은 가장 많이 쓰인 하나로(鑽石DIA·DIA → 하나)
+    for (k, disp), n in known.items():
+        if n > best.get(k, ('', 0))[1]:
+            best[k] = (disp, n)
+    for y in yarns:
+        if y['_bk'] in best:
+            y['brand_std'] = best[y['_bk']][0]
+    tokens = sorted({kd for kd, n in known.items() if n >= 3 and len(kd[0]) >= 4}, key=lambda x: -len(x[0]))
     for y, r in zip(yarns, raws):
         y['shop'] = (str(r.get('shop')).strip()[:80] if r.get('shop') else None)
         y['origin'] = origin(r.get('origin_raw'))
