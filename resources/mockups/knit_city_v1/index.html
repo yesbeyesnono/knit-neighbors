@@ -38,7 +38,7 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 #reg{position:absolute;left:12px;top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 56px);height:38px;padding:0 13px;gap:7px;font-size:12.5px;cursor:pointer;white-space:nowrap}#reg i{width:9px;height:9px;border-radius:50%;background:#4CC36B}#reg b{font-weight:800}#reg span{color:var(--mut);font-size:11px}
 #walk{position:absolute;left:12px;top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 104px);width:206px;background:rgba(255,255,255,.92);border-radius:18px;box-shadow:var(--sh);padding:9px 12px;font-size:12.5px}
 #homeB{position:absolute;left:12px;top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 104px);display:none;flex-direction:column;gap:8px}body.athome #homeB{display:flex}body.athome #walk{display:none}#cafeB{position:absolute;left:12px;top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 104px);display:none}body.atcafe #cafeB{display:block}body.atcafe #walk{display:none}
-#walk h4{margin:0;font-size:14px;display:flex;justify-content:space-between;cursor:pointer}#walk h4 span{color:var(--g)}
+#walk[hidden]{display:none!important}#walk h4{margin:0;font-size:14px;display:flex;justify-content:space-between;cursor:pointer}#walk h4 span{color:var(--g)}
 #walk ul{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:4px}#walk.fold ul{display:none}
 #walk li{display:flex;gap:6px;align-items:center;color:var(--mut);font-weight:500}#walk li i{width:15px;height:15px;border-radius:50%;border:2px solid #B9C4B4;flex:none}
 #walk li.ok{color:var(--g);font-weight:700}#walk li.ok i{background:var(--g);border-color:var(--g);box-shadow:inset 0 0 0 2px #fff}
@@ -152,7 +152,7 @@ body.xmas #reg{display:none!important}
   <div id="cafeB"><button class="btn p" id="bCafe">카페 컨셉 바꾸기</button></div>
   <button class="rb" id="bDecor"><svg viewBox="0 0 24 24"><path d="M4 18v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M3 18h18M6 11V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M7 18v2M17 18v2"/></svg>집 꾸미기</button><div id="homeB"><button class="btn b" id="bInvite" style="display:none">뜨친 초대하기 (3명까지)</button></div>
   <div id="coin" class="pill"><div class="ball"></div><b class="j" id="coinN">120</b><div class="plus j">+</div></div>
-  <div id="walk"><h4 class="j">오늘의 산책 <span id="walkN">0/6</span></h4><ul id="walkL"></ul></div>
+  <!-- 오늘의 산책: 당분간 숨김(2026-12-27 대표) — 다시 보이려면 hidden 만 지울 것 --><div id="walk" hidden><h4 class="j">오늘의 산책 <span id="walkN">0/6</span></h4><ul id="walkL"></ul></div>
   <div id="side" class="fold">
     <button class="rb" id="bMore"><span><svg class="o" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><svg class="c" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span class="o">메뉴</span><span class="c">접기</span></span></button>
     <button class="rb" id="bMap"><span><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>지도</span></button>

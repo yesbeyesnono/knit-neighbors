@@ -211,7 +211,7 @@ function setCoins(n) { const from = S.coins; S.coins = n; const t0 = performance
 // 2026-12-10 대표: 구매(실타래·바구니·도안 사기·실 가게·도안 서점)는 나중에 보여 준다 — 지금은 숨김. 시안에서 다시 보려면 주소에 ?shop=1
 const SHOP = new URLSearchParams(location.search).has('shop'); if (!SHOP) document.documentElement.classList.add('noshop');
 const WALK = [['look', '이웃이 입은 작품 구경하기'], ['try', '마음에 드는 작품 입어 보기'], ['pat', '도안 하나 사 보기'], ['knit', '공방에서 함께 뜨기'], ['yarn', '실 가게에서 실 담기'], ['run', '런웨이 걷기']].filter(w => SHOP || (w[0] !== 'pat' && w[0] !== 'yarn'));
-function walk(k) { if (k) S.walk.add(k); $('walkN').textContent = `${S.walk.size}/${WALK.length}`; $('walkL').innerHTML = WALK.map(([id, t]) => `<li class="${S.walk.has(id) ? 'ok' : ''}"><i></i>${t}</li>`).join(''); if (k && S.walk.size === WALK.length && !S.walkDone) { S.walkDone = true; setTimeout(() => { toast('마을을 한 바퀴 다 도셨어요 🧶'); burst(player.group.position, 14); }, 900); } }
+function walk(k) { if (k) S.walk.add(k); $('walkN').textContent = `${S.walk.size}/${WALK.length}`; $('walkL').innerHTML = WALK.map(([id, t]) => `<li class="${S.walk.has(id) ? 'ok' : ''}"><i></i>${t}</li>`).join(''); if (k && !$('walk').hidden && S.walk.size === WALK.length && !S.walkDone) { S.walkDone = true; setTimeout(() => { toast('마을을 한 바퀴 다 도셨어요 🧶'); burst(player.group.position, 14); }, 900); } }
 walk(); $('walk').querySelector('h4').onclick = () => $('walk').classList.toggle('fold'); if (innerWidth < 640) $('walk').classList.add('fold');
 
 // ---------- 작품 · 구매
