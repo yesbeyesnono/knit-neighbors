@@ -1139,9 +1139,6 @@ body.kb #nav{display:none!important}
 /* 카톡식 상대 줄(2026-12-14 [이정표 #9-1]) · 운영진 테(#9-3) · 간격(#9-4: 말풍선 사이 6px, 다른 분으로 바뀌면 16px) */
 #v-room #msgs{gap:6px;padding:14px 14px 18px}#msgs .orow:not(.ss),#msgs .trow:not(.ss){margin-top:10px}#msgs .sday+.orow,#msgs .sday+.trow,#msgs .snew+.orow,#msgs .snew+.trow{margin-top:2px}#msgs .orow .scol{gap:5px}#msgs .orow .sln,#msgs .trow{gap:6px}#msgs .sday{margin:10px 0 4px}
 #msgs .orow{display:flex;gap:7px;align-items:flex-start;min-width:0}#msgs .orow .scol{max-width:80%}#msgs .orow .bub{max-width:none;min-width:0;align-self:auto}#msgs .orow .bub>time{display:none!important}#msgs .orow .bub.kdc{max-width:100%}#msgs .oav{flex:none;width:36px;height:36px;border-radius:14px;padding:0;border:0;overflow:hidden;display:grid;place-items:center;background:var(--color-primary-light);color:var(--color-primary);cursor:pointer}#msgs .oav img{width:100%;height:100%;object-fit:cover;display:block}#msgs .oav svg{width:20px;height:20px}#msgs .oav.sp{visibility:hidden;cursor:default}#msgs .oav.staff{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--color-primary);margin:4px 4px 0}#msgs .snm em.stf{background:var(--color-primary);color:#fff}#v-room.cthd #msgs .oav.staff{box-shadow:0 0 0 2px #22384A,0 0 0 4px #CFE3D2}
-#msgs .swait{display:flex;align-items:center;gap:9px;font-size:12.5px!important;color:var(--color-text-muted)}
-.sdots{display:inline-flex;gap:4px}.sdots i{width:7px;height:7px;border-radius:50%;background:var(--color-primary);opacity:.35;animation:sdot 1.2s infinite}.sdots i:nth-child(2){animation-delay:.2s}.sdots i:nth-child(3){animation-delay:.4s}
-@keyframes sdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 #v-room.cthd #msgs .snm,#v-room.cthd #msgs .stm{color:#DCE5EC}#v-room.cthd #msgs .sday{background:rgba(255,255,255,.14);color:#DCE5EC}#v-room.cthd #msgs .snew{color:#CFE3D2}
 #msgs .bub{white-space:pre-wrap;overflow-wrap:anywhere}#msgs .bub .card-btns,#msgs .bub .who,#msgs .bub time{white-space:normal}
 /* 가입 2단계 · 동네 (2026-11-15): 먼저 고르기 · 위치를 거절해도 큰 버튼 · '한 번 정하면 그대로' */
@@ -4193,7 +4190,7 @@ async function pushStatusText(){ if(!PushN) return ''; try{ const p = await Push
 
 // ============ 채팅 ============
 const SUPPORT_ID = 'e120eb67-b254-4008-92d8-08c95c821e9e';   // 뜨개동네 지기(운영진) 계정
-const SUPPORT_NOTICE = '뜨개동네를 만드는 사람들에게 바로 닿는 창구예요. 궁금한 점, 불편한 점, 바라는 기능을 편하게 남겨 주세요. 먼저 <b>지기 AI</b>가 몇 가지 여쭤보고 대표에게 정확히 전달해요.';
+const SUPPORT_NOTICE = '뜨개동네를 만드는 사람들에게 바로 닿는 창구예요. 궁금한 점, 불편한 점, 바라는 기능을 편하게 남겨 주세요. 남겨 주신 글은 운영진이 직접 읽고 이 채팅으로 답해 드려요.';
 async function openSupportRoom(){
   const { data, error } = await sb.rpc('open_support_room', { p_support: SUPPORT_ID });
   if(error) return toast('채팅방을 열 수 없어요: '+error.message);
@@ -4271,7 +4268,7 @@ async function openRoom(id){
   if(!r) ({ data:r } = await sb.from('rooms').select('id,kind,title,created_by, room_members(profile_id, profiles(id,nickname,avatar_url))').eq('id',id).single());
   if(!r) return toast('방을 열 수 없어요');
   roomInfo=r; const others=r.room_members.map(m=>m.profiles).filter(p=>p&&p.id!==me.id);
-  supMode = isSupportRoom(r) && me.id!==SUPPORT_ID; supDay=''; supNewEl=null; chatPrev=null; supWaitOff(); $('#msgs').classList.toggle('sup', supMode);
+  supMode = isSupportRoom(r) && me.id!==SUPPORT_ID; supDay=''; supNewEl=null; chatPrev=null; $('#msgs').classList.toggle('sup', supMode);
   $('#roomTitle').textContent = r.kind==='direct'?(others[0]?.nickname||'채팅'):(r.title||others.map(p=>p.nickname).join(', ')); if(supMode) $('#roomTitle').insertAdjacentHTML('beforeend','<span class="supai">AI</span>');
   roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true; $('#kdBtn').hidden=true; $('#kdBar').hidden=true; kdInfo=null; clearInterval(kdTimer); $('#invBtn').hidden=true; roomPlain=false;
   let mtP=null; if(r.kind==='group') mtP=sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(roomMeetup.starts_at))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||r.room_members.length}명`; });
@@ -4289,7 +4286,7 @@ async function openRoom(id){
   $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach((m,i)=>{ if(supRead && !supNewEl && i>0 && m.sender_id!==me.id && +new Date(m.created_at)>supRead){ supNewEl=document.createElement('div'); supNewEl.className='snew'; supNewEl.textContent='여기부터 새 메시지'; $('#msgs').appendChild(supNewEl); } appendMsg(m); }); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
   await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id); badgeSync();
   if(roomChan) sb.removeChannel(roomChan);
-  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ supNewEl=null; if(supMode){ if(p.new.sender_id!==me.id) supWaitOff(); } if(p.new.card?.type==='invite') roomMemReload(id); appendMsg(p.new); if(supMode && p.new.sender_id===me.id) supWait(!!p.new.photo_url); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).on('broadcast',{event:'sup'},()=>supWaitOff()).subscribe();
+  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ supNewEl=null; if(p.new.card?.type==='invite') roomMemReload(id); appendMsg(p.new); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).subscribe();
   chatDot(); chatWarns(id);
 }
 // 채팅 안전 점검(schema 96): 기계가 위험 신호를 찾은 메시지 아래에, 받는 사람에게만 주의 문구를 작게 붙인다(보낸 사람에게는 안 보임). 점검이 꺼져 있으면 아무것도 안 옴
@@ -4348,7 +4345,7 @@ function chatAva(uid){
   return `<button type="button" class="oav${p?.avatar_url?'':' yarn'}${ring}" data-uid="${esc(uid||'')}" onclick="if(this.dataset.uid)openProfile(this.dataset.uid)">${img}</button>`;
 }
 // 지기 채팅 화면(시안 jigi_chat_v1): 다른 대화방은 그대로, 지기와의 방만 이 모양으로 그린다
-let supMode=false, supDay='', supNewEl=null, supWaitT=null;
+let supMode=false, supDay='', supNewEl=null;
 const SUP_GO=['cert','diary','skills','map','meets','stash','author','shopclaim','wave'];
 function supGo(el){ openLink({ type:'view', view:el.dataset.v, id:el.dataset.id||undefined }); }
 function supText(t, hl){ return String(t).split(/\n{2,}/).map(p=>'<p>'+(hl ? p.split(/['‘]([^'‘’\n]{1,24}(?: › [^'‘’\n]{1,24})+)['’]/).map((x,i)=>i%2?`<span class="spath">${esc(x)}</span>`:esc(x)).join('') : esc(p))+'</p>').join(''); }
@@ -4359,11 +4356,6 @@ function supWrap(el, m, mine){
   row.innerHTML = (mine?'':`<div class="sav">${ico('yarn')}</div>`)+`<div class="scol">${mine?'':`<div class="snm">뜨개동네 지기${m.by_ai?'<em>AI</em>':''}</div>`}<div class="sln"><time class="stm">${d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}</time></div></div>`;
   row.querySelector('.sln').prepend(el); box.appendChild(row);
 }
-function supWaitOff(){ clearTimeout(supWaitT); document.getElementById('supWait')?.remove(); }
-function supWait(photo){ supWaitOff(); if(!supMode) return;   // 보내자마자 점 세 개 — 답이 오거나 40초가 지나면 거둠
-  const row=document.createElement('div'); row.className='jrow'; row.id='supWait';
-  row.innerHTML=`<div class="sav">${ico('yarn')}</div><div class="scol"><div class="snm">뜨개동네 지기<em>AI</em></div><div class="sln"><div class="bub swait"><span class="sdots"><i></i><i></i><i></i></span><span>${photo?'사진을 보고 있어요':'답을 쓰고 있어요'}</span></div></div></div>`;
-  $('#msgs').appendChild(row); supWaitT=setTimeout(supWaitOff, 40000); }
 // ============ 온라인 함뜨 (Lab 만 — 시안 friend_knit_v6 · friend_knit_notice_v1 A안 · friend_knit_report_v1, schema 190) ============
 // 뜨친과의 1:1 대화방 위 [약속잡기] → 약속 화면(날짜·시간·미리 알림) → 대화방의 약속 카드 → 시간이 되면 [입장하기] → 함뜨 방(마을의 카메라 화면, 두 사람만).
 // 약속은 만드는 순간 정해진다(상대가 누를 것 없음). 영상·소리는 저장하지 않는다. 함뜨 방 안에서는 마이 버튼·아래 메뉴를 감춘다(body.kdon — 무심결에 눌러 방 밖으로 나가지 않게)
