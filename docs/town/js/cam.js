@@ -234,7 +234,8 @@ function seatPoll() {
 }
 function backToWait() {   // 함께 뜨던 이웃이 모두 떠나면 다시 기다리는 목록으로(카메라·마이크는 끈다)
   if (!room || !cb.seat || startBox.hidden === false || peers.size > 0) return;
-  camOff(); micOff(); talkSet(false); clearTimeout(barT); box.classList.remove('bar', 'focus', 'typing'); typeBox.classList.remove('on'); startBox.hidden = false; box.classList.add('start'); had = false; who(); hush(); seatPoll();
+  sayBox.innerHTML = ''; newB.style.display = 'none'; typeIn.value = '';   // 함께 나눈 글은 상대가 모두 일어나면 비운다 — 다음에 앉는 이웃과의 화면에 앞 대화가 남지 않게(2026-12-27 대표)
+  camOff(); micOff(); talkSet(false); bTalk.classList.remove('new'); clearTimeout(peekT); peekB.style.display = 'none'; clearTimeout(barT); box.classList.remove('bar', 'focus', 'typing'); typeBox.classList.remove('on'); startBox.hidden = false; box.classList.add('start'); had = false; who(); hush(); seatPoll();
 }
 function say(nm, t, mine) {   // 글은 사라지지 않고 아래 글 칸에 쌓인다(밀어 올리면 지난 글)
   if (!sayBox) return; const stick = mine || sayBox.scrollHeight - sayBox.scrollTop - sayBox.clientHeight < 30, p = document.createElement('p');
