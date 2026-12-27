@@ -179,6 +179,16 @@ export function coverTexture(title, spec) {   // 도안 책 표지
 }
 
 // 이름표·말풍선(스프라이트)
+// 카메라 바로 앞을 지나가는 이웃의 말풍선·이름표가 화면을 덮지 않게(2026-12-27 대표 화면 — 말풍선이 아래 절반을 하얗게 가림): 화면에서 차지하는 크기가 mw(너비)·mh(높이) 비율을 넘으면 그만큼만 줄여 그린다. 평소 거리에서는 그대로
+const capV = new THREE.Vector3();
+export function capSize(sp, mw, mh) {
+  sp.onBeforeRender = (r, s, cam) => {
+    if (!cam.isPerspectiveCamera) return; const e = sp.matrixWorld.elements, d = -capV.setFromMatrixPosition(sp.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z; if (d <= 0) return;
+    const vh = 2 * d * Math.tan(cam.fov * Math.PI / 360) / cam.zoom, vw = vh * cam.aspect, w = Math.hypot(e[0], e[1], e[2]), h = Math.hypot(e[4], e[5], e[6]), k = Math.min(1, mw * vw / w, mh * vh / h);
+    if (k < 1) for (let i = 0; i < 11; i++) e[i] *= k;   // 세계 행렬은 매 장 다시 계산되므로 다음 장에는 원래 크기부터
+  };
+  return sp;
+}
 export function makeLabel(text, { bg = 'rgba(255,255,255,.94)', fg = '#22362A', h = 0.3, bold = 800 } = {}) {
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), used = fontTrack(g), fs = 46, LF = `400 ${fs}px "Jua",${FONT}`, H = 72; let W = 0;
   const draw = () => {
@@ -189,7 +199,7 @@ export function makeLabel(text, { bg = 'rgba(255,255,255,.94)', fg = '#22362A', 
   draw();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }));
-  sp.scale.set(h * W / H, h, 1); sp.renderOrder = 5;
+  sp.scale.set(h * W / H, h, 1); sp.renderOrder = 5; capSize(sp, 0.6, 0.07);
   afterFonts(used, () => { draw(); reTex(sp, cv); sp.scale.x = sp.scale.y * W / H; });
   return sp;
 }
@@ -212,7 +222,7 @@ export function makeBubble(text) {
   draw();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true, depthTest: false }));
-  sp.scale.set(hh * W / H, hh, 1); sp.center.set(0.5, 0); sp.renderOrder = 9;
+  sp.scale.set(hh * W / H, hh, 1); sp.center.set(0.5, 0); sp.renderOrder = 9; capSize(sp, 0.62, 0.14);
   afterFonts(used, () => { const k = sp.scale.y / hh; draw(); reTex(sp, cv); sp.scale.set(k * hh * W / H, k * hh, 1); });
   return sp;
 }
@@ -301,7 +311,7 @@ export function makeCard(item) {
   getImg(itemThumb(item)).then(im => { draw(im); tex.needsUpdate = true; }).catch(() => {});
   afterFonts(used, () => { draw(last); tex.needsUpdate = true; });
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
-  sp.center.set(0.5, 0); sp.renderOrder = 6; sp.visible = false; return sp;
+  sp.center.set(0.5, 0); sp.renderOrder = 6; sp.visible = false; return capSize(sp, 0.5, 0.3);
 }
 
 // 제주: 현무암 돌담 · 초가 지붕(새끼줄 그물)
