@@ -519,6 +519,26 @@ const SUP_GO: Record<string, string> = { cert: "완성작품 인증하러 가기
 async function supPing(roomId: string) { try { const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!; await fetch(`${URL_}/realtime/v1/api/broadcast`, { method: "POST", headers: { apikey: k, Authorization: `Bearer ${k}`, "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ topic: `room:${roomId}`, event: "sup", payload: { s: "none" } }] }) }); } catch (_e) { /* 못 보내도 앱이 40초 뒤 스스로 거둠 */ } }
 const supCut = (v: unknown, n: number) => String(v ?? "").replace(/[<>]/g, " ").slice(0, n);
 const supAgo = (d: unknown, now = 0) => { if (!d) return "?"; const m = Math.floor(((now || Date.now()) - +new Date(String(d))) / 60000); return m < 2 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
+// 2026-12-27 대표: 회원의 물음에 지기 AI 가 답하지 않는다(라우럴 님이 콘솔 › 지기 문의함에서 직접 답함). 접수 문구·다음 날 확인 문구도 보내지 않는다.
+// 스위치 jigi_config.sup_reply — 'on' 일 때만 회원에게 보낸다(값이 없거나 못 읽으면 보내지 않음). AI 는 관리자용 정리와 답변 초안만 만든다
+async function supReplyOn() { const { data } = await db.from("jigi_config").select("value").eq("key", "sup_reply").maybeSingle(); return String(data?.value ?? "").replace(/"/g, "") === "on"; }
+// 관리자용 정리: 회원에게는 아무것도 보내지 않고, 답이 필요한 글만 문의로 올린다. 인사·맺음말은 문의함의 대화에만 남는다
+async function supQuiet(roomId: string, member: string | null, thread: J[], know: string) {
+  const { data: tk } = await db.from("support_tickets").select("*").eq("room_id", roomId).in("status", ["open", "waiting_admin", "answered"]).order("id", { ascending: false }).limit(1);
+  const ticket = tk?.[0] ?? null; const last = [...thread].reverse().find((m) => m.sender_id !== SUPPORT_ID); const lastText = String(last?.body ?? "").trim();
+  if (!last?.photo_url && lastText.length <= 20 && !/[?？]/.test(lastText) && /^(네+|넵|넹|예|감사|고맙|고마워|알겠|확인했|ㄳ|ㄱㅅ|좋아요|ok|okay|thanks|thank you)/i.test(lastText)) return;
+  let out: J = null; if (provider()) { try { out = (await supBrain(member, thread, ticket, know)).out; } catch (_e) { out = null; } }
+  if (!out) out = { action: ticket ? "note" : "escalate", category: "기타", urgency: "today", summary: lastText.slice(0, 400), detail: {} };
+  const draft = String(out.recommend?.draft || (out.action === "answer" ? out.reply : "") || "").trim().slice(0, 1000);   // 다듬기 전에 담아 둔다(supShape 는 접수 문구를 붙임)
+  const sh = supShape(out, ticket, thread);
+  if (sh.urg !== "urgent" && ["none", "chat"].includes(sh.act)) return;
+  if (sh.act === "resolved" && ticket) {
+    await db.from("support_tickets").update({ status: "closed", closed_at: new Date().toISOString(), resolution: "회원 확인", followup_at: null, updated_at: new Date().toISOString() }).eq("id", ticket.id);
+    await db.from("support_events").insert({ ticket_id: ticket.id, actor: "member", kind: "resolved", body: null }); return;
+  }
+  const rec = { ...(out.recommend ?? {}), draft: draft || null };
+  await ensureTicket(roomId, member, ticket, { category: sh.cat, urgency: sh.urg, summary: String(out.summary || lastText || "(글 없이 사진만 올림)").slice(0, 400), detail: { ...(out.detail ?? {}), recommend: rec } }, thread, ticket?.status === "waiting_admin");
+}
 async function supOn() { const { data } = await db.from("jigi_config").select("value").eq("key", "sup_v2").maybeSingle(); return String(data?.value ?? "").replace(/"/g, "") === "on"; }
 // 응대에 쓰는 지식: 고정 안내서 + 앱 안 사용법 카드(app_config.guides) + 최근 공지 제목 + 지금 알아둘 것(jigi_config.sup_notes — 배포 없이 고침) + 승인된 FAQ
 async function supKnow(kb: J[]): Promise<string> {
@@ -748,7 +768,7 @@ async function supportScan() {
   const rooms = [...new Set((fresh ?? []).map((m) => m.room_id))]; let handled = 0;
   if (!rooms.length) return { rooms: 0 };
   const { data: kbRows } = await db.from("support_kb").select("id,kind,category,q,a").eq("enabled", true); const kb = kbRows ?? [];
-  const v2 = await supOn(); const know = v2 ? await supKnow(kb) : "";
+  const say = await supReplyOn(); const v2 = await supOn(); const know = v2 || !say ? await supKnow(kb) : "";
   for (const roomId of rooms) {
     const { data: mem } = await db.from("room_members").select("profile_id").eq("room_id", roomId);
     if (!(mem ?? []).some((m) => m.profile_id === SUPPORT_ID)) { await db.from("messages").update({ support_seen: true }).eq("room_id", roomId); continue; }
@@ -757,6 +777,7 @@ async function supportScan() {
     const thread = (msgs ?? []).reverse();
     await db.from("messages").update({ support_seen: true }).eq("room_id", roomId).eq("support_seen", false);   // 먼저 선점(중복 응답 방지)
     if (!thread.length || thread[thread.length - 1].sender_id === SUPPORT_ID) continue;   // 마지막이 지기/AI 메시지면 회원이 아직 답하지 않은 것 — 다시 묻지 않는다
+    if (!say) { await supPing(roomId); try { await supQuiet(roomId, member, thread, know); } catch (e) { console.error("[support] quiet", String((e as Error).message).slice(0, 200)); } handled++; continue; }   // supPing: 앱의 '답을 쓰고 있어요' 점을 바로 거둔다
     // 작가 카페 제안을 수락한 분의 방은 카페 대화로(schema 206) — 문의 접수 흐름을 타지 않는다
     if (member) { let cafe = false; try { cafe = await cafeTalk(roomId, member); } catch (_e) { cafe = false; } if (cafe) { handled++; continue; } }
     const { data: tk } = await db.from("support_tickets").select("*").eq("room_id", roomId).in("status", ["open", "waiting_admin", "answered"]).order("id", { ascending: false }).limit(1);
@@ -831,6 +852,7 @@ async function supportScan() {
   return { rooms: rooms.length, handled };
 }
 async function sendSup(roomId: string, text: string, byAi: boolean, card: J = null) {
+  if (byAi && !(await supReplyOn())) return;   // AI 이름으로 나가는 글은 스위치가 켜져 있을 때만
   await db.from("messages").insert({ room_id: roomId, sender_id: SUPPORT_ID, body: text.slice(0, 1000), by_ai: byAi, support_seen: true, card });
   await db.from("room_members").update({ last_read_at: new Date().toISOString() }).eq("room_id", roomId).eq("profile_id", SUPPORT_ID);
 }
@@ -868,8 +890,9 @@ async function supportTgReply(replyToId: number, text: string, byTicketId = fals
 }
 // 답변 다음 날 "해결되셨나요?" 한 번
 async function supportFollowup() {
-  const { data: due } = await db.from("support_tickets").select("id,room_id").eq("status", "answered").lte("followup_at", new Date().toISOString()).limit(50); let n = 0;
-  for (const t of due ?? []) { await sendSup(t.room_id, "지기 AI예요. 어제 드린 답변으로 불편이 해결되셨나요? 아직이면 이 채팅에 편하게 남겨 주세요.", true); await db.from("support_tickets").update({ followup_at: null, updated_at: new Date().toISOString() }).eq("id", t.id); await db.from("support_events").insert({ ticket_id: t.id, actor: "ai", kind: "followup", body: null }); n++; }
+  const { data: due } = await db.from("support_tickets").select("id,room_id").eq("status", "answered").lte("followup_at", new Date().toISOString()).limit(50); let n = 0; const say = await supReplyOn();
+  if (!say) { if (due?.length) await db.from("support_tickets").update({ followup_at: null }).in("id", due.map((t) => t.id)); }   // 확인 문구는 보내지 않고, 아래의 자동 종료만 그대로
+  else for (const t of due ?? []) { await sendSup(t.room_id, "지기 AI예요. 어제 드린 답변으로 불편이 해결되셨나요? 아직이면 이 채팅에 편하게 남겨 주세요.", true); await db.from("support_tickets").update({ followup_at: null, updated_at: new Date().toISOString() }).eq("id", t.id); await db.from("support_events").insert({ ticket_id: t.id, actor: "ai", kind: "followup", body: null }); n++; }
   // 이틀 더 답이 없으면 조용히 닫음
   await db.from("support_tickets").update({ status: "closed", closed_at: new Date().toISOString(), resolution: "무응답 종료" }).eq("status", "answered").is("followup_at", null).lt("answered_at", new Date(Date.now() - 3 * 864e5).toISOString());
   return { followup: n };
