@@ -5602,7 +5602,7 @@ function openPhoto(u){
     <div class="phdots" id="phDots">${list.length>1?list.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join(''):''}</div>`;
   w.classList.add('on');
   const tr=$('#phTrack'); tr.scrollLeft = idx*tr.clientWidth;
-  tr.onscroll=()=>{ const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); [...$('#phDots').children].forEach((d,k)=>d.classList.toggle('on',k===i)); const c=$('#phCap'); if(c) c.textContent=caps[i]||''; };
+  tr.onscroll=()=>{ const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); [...($('#phDots')?.children||[])].forEach((d,k)=>d.classList.toggle('on',k===i)); const c=$('#phCap'); if(c) c.textContent=caps[i]||''; };
   phvZ={ s:0 }; phvZoomBind(tr);
 }
 function closePhoto(){ const w=$('#phv'); if(!w) return; w.classList.remove('on'); w.innerHTML='';
@@ -7410,7 +7410,7 @@ async function openHub(tab){ const t=tab==='guide'?'guide':'news';
 async function openGuide(id){ const T=await guidesLoad(); const t=T.find(x=>x.id===id); if(!t) return; const n=t.cards.length;
   openSub(t.title, `<div class="gtrack" id="gTrack">${t.cards.map((c,i)=>{ const im=gImg(c.img); return `<div class="gcard"><div class="in">${im?`<img src="${im}" alt="" onerror="this.style.display='none'">`:''}<div class="tx"><div class="k">${esc(t.title)} · ${i+1}/${n}</div><b>${esc(c.title||'')}</b><p>${esc(c.body||'')}</p>${c.btn&&c.link?`<button type="button" class="btn" data-g="${esc(t.id)}" onclick="guideGo(this.dataset.g, ${i})">${esc(c.btn)}</button>`:''}</div></div></div>`; }).join('')}</div><div class="gdots" id="gDots">${t.cards.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>${n>1?'<p class="muted" style="text-align:center;font-size:.76rem;margin:0">옆으로 넘겨 보세요</p>':''}`);
   subOnBack=()=>{ closeSub(); if(view==='my') renderMyHub(); };
-  const tr=$('#gTrack'); if(n<=1) gMark(id); tr.onscroll=()=>{ const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); [...$('#gDots').children].forEach((d,k)=>d.classList.toggle('on',k===i)); if(i>=n-1) gMark(id); }; }
+  const tr=$('#gTrack'); if(n<=1) gMark(id); tr.onscroll=()=>{ const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); [...($('#gDots')?.children||[])].forEach((d,k)=>d.classList.toggle('on',k===i)); if(i>=n-1) gMark(id); }; }
 function guideGo(id, i){ const t=(GUIDES||[]).find(x=>x.id===id); const c=t&&t.cards[i]; if(!c||!c.link) return; gMark(id); closeSub(); openLink(c.link); }
 async function renderMyTop(){
   renderMyHub();

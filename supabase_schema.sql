@@ -6846,3 +6846,5 @@ revoke all on function public._mcp_uid(text), public.mcp_who(text), public._mcp_
 grant execute on function public.mcp_who(text), public.mcp_actions(), public.mcp_look(text, text, jsonb), public.mcp_prepare(text, text, jsonb), public.mcp_do(text, text),
   public.mcp_log(text, text, text, text), public.mcp_sql_run(text) to service_role;
 revoke all on function public._mcp_run(uuid, text, jsonb), public._mcp_uid(text) from service_role;
+
+-- 254. 콘솔 대화 목록 속도(4초 → 0.15초) · 예약 작업 시작 분 나누기 (2026-12-29 대표 "세 가지 모두 고쳐줘") — 본문 supabase/talk_fast.sql (서버 마이그레이션 이름 s254_talk_list_fast_cron_spread)
