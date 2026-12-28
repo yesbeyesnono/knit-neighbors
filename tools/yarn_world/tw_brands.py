@@ -20,6 +20,12 @@ L = [
          note='Cyberbiz. 타이베이 수예 재료점 — 제조사 표기가 거의 없음(제목 앞 괄호는 공급처 표시)'),
     dict(key='tingknitting', name='織物學 Ting Knitting', website='https://shop.tingknitting.design/', type='shop',
          note='Shopline. 대만 손염색 玄染 Sevenfold + 수입 인디 브랜드(Isager·Woolfolk·Habu 등). 색별 사진 있음'),
+    dict(key='tomoknitfever', name='TOMO KNIT FEVER 編織狂熱工作室', website='https://www.tomoknitfever.com/', type='shop',
+         note='EasyStore. 손염색 수입 실이 많음(색 하나가 상품 하나 → 같은 실로 묶음)'),
+    dict(key='grandpaknits', name='Grandpa Knits', website='https://www.grandpaknits.com/', type='shop',
+         note='EasyStore. LAMANA·Garthenor·Nurturing Fibres 등 수입'),
+    dict(key='lucidisletknit', name='Lucid Islet Knit', website='https://www.lucidisletknit.com/', type='shop',
+         note='EasyStore. Gabo Wool·mYak·Nomadnoos·Lanivendole 등 수입'),
     # 수집하지 않은 곳
     dict(name='毛線森林 Yarn Forest', website='https://yarnforest.waca.tw/', type='shop', status='blocked', reason='403 (CloudFront 가 자동 접근 거절) — 돌아가지 않음'),
     dict(name='azukigo', website='https://www.azukigo.com/', type='shop', status='blocked', reason='403 (CloudFront)'),
@@ -27,9 +33,6 @@ L = [
     dict(name='上鶴毛線批發舖', website='https://sulan.p8.com.tw/', type='shop/wholesale', status='blocked', reason='https 연결 안 됨, http 는 상품 대신 접속자 IP·브라우저만 돌려줌'),
     dict(name='琦舖毛線坊', website='http://wands2914.webdiy.com.tw/', type='shop', status='skipped', reason='자사 사이트 410(없어짐) — 지금은 쇼피만'),
     dict(name='瑞山手藝 REDSUN', website='https://www.redsun.com.tw/', type='shop', status='skipped', reason='91APP — 상품이 화면 스크립트로만 뜸(공개 목록 없음). 시간상 하지 않음'),
-    dict(name='TOMO KNIT FEVER 編織狂熱工作室', website='https://www.tomoknitfever.com/', type='shop(+house lines KOKON)', status='skipped', reason='EasyStore — products.json 없음(HTML 만). 시간상 하지 않음, 다음 후보'),
-    dict(name='Grandpa Knits', website='https://www.grandpaknits.com/', type='shop', status='skipped', reason='EasyStore. 시간상 하지 않음'),
-    dict(name='Lucid Islet Knit', website='https://www.lucidisletknit.com/', type='shop', status='skipped', reason='EasyStore. 시간상 하지 않음'),
     dict(name='北方牧人 Shangdrok', website='https://www.shangdrok.com/', type='maker(yak wool brand)', status='skipped', reason='Shopline — _tw_shopline.py 로 읽을 수 있음. 시간상 하지 않음, 다음 후보'),
     dict(name='手作森林 handmori', website='https://www.handmori.com/', type='shop', status='skipped', reason='재봉 중심, 실은 6종뿐(台灣製 1oz 毛線·DMC·Himalaya·Olympus)'),
     dict(name='線人 xianner', website='https://www.xianner.com/', type='maker(threads/cords)', status='skipped', reason='끈·재봉실 중심(뜨개실은 手混線 일부)'),
@@ -46,7 +49,7 @@ def main():
         if k:
             p = os.path.join(ROOT, k, 'yarns.json')
             d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
-            b.update(key=k, script='tools/yarn_world/tw_%s.py' % k, status='done' if d else 'partial', reason=None,
+            b.update(key=k, script='tools/yarn_world/tw_%s.py' % ('easystore' if k in ('tomoknitfever', 'grandpaknits', 'lucidisletknit') else k), status='done' if d else 'partial', reason=None,
                      yarn_count=len(d), with_g_and_m=sum(1 for y in d if y['ball_g'] and y['ball_m']),
                      with_fibers=sum(1 for y in d if y['fibers']), colors=sum(len(y['colors']) for y in d),
                      swatch_images=sum(1 for y in d for c in y['colors'] if c.get('img_file')),

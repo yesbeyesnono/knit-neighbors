@@ -47,6 +47,7 @@ resources/reports/private/
 resources/yarn/lala/
 resources/yarn/fineart/
 resources/yarn/fill/
+resources/yarn/kr_new/
 
 # 뜨개 도시 시안: 회원 사진 주소
 resources/mockups/knit_city_v1/js/works.local.js

@@ -12,6 +12,7 @@
  규격 값 자체는 출처에 적힌 것만 쓴다. 100g 당 길이(m100)는 무게·길이로 셈한 값이다.
 """
 import json, os, re, sys, collections
+import fixes
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'resources', 'yarn_world')
 SKIP = {'shangdrok', 'charmkey'}
@@ -21,31 +22,31 @@ SKIP = {'shangdrok', 'charmkey'}
 FIBERS = [
     ('cotton', ['baumwolle', 'bomuld', 'bomull', 'katoen', 'cotton', 'coton', 'cotone', 'algod', 'pamuk', '綿', '棉',
                 'コットン', 'puuvilla', 'bawełna', 'koton']),
-    ('metallic', ['metal', 'metaal', 'paillet', 'payette', 'sequin', '亮片', '蔥', 'lurex', 'ラメ', '金蔥', '金屬', '金属', 'glitter', 'simli', 'sim ', 'metalize']),
-    ('acrylic', ['acryl', '丙烯酸', 'acril', 'akril', 'akryl', 'アクリル', '亞克力', '亚克力', '壓克力', '压克力', '腈', 'dralon', 'アクリ']),
-    ('nylon', ['nylon', 'polyamid', 'polymide', 'tactel', 'tacter', 'poliamid', 'poliammid', 'ナイロン', '尼龍', '尼龙', '聚醯胺', '聚酰胺', 'naylon', '錦綸', '锦纶']),
+    ('metallic', ['metal', 'metaal', 'paillet', 'payette', 'sequin', '亮片', '蔥', 'lurex', 'ラメ', '金蔥', '金屬', '金属', 'glitter', 'simli', 'sim ', 'metalize', 'pailet', ' met ', '不鏽鋼']),
+    ('acrylic', ['acryl', '丙烯酸', 'acril', 'acríl', 'akril', 'akryl', 'アクリル', '亞克力', '亚克力', '壓克力', '压克力', '腈', 'dralon', 'アクリ']),
+    ('nylon', ['nylon', 'polyamid', 'polymide', 'tactel', 'tacter', 'poliamid', 'poliammid', 'ナイロン', 'ポリアミド', '尼龍', '尼龙', '聚醯胺', '聚酰胺', 'naylon', '錦綸', '锦纶']),
     ('elastane', ['elast', 'lycra', 'likra', 'spandex', 'ポリウレタン', '彈性', '弹性', '氨綸', '氨纶', 'polyureth', 'pbt']),
     ('polypropylene', ['polyprop', 'poliprop', 'ポリプロピレン', '聚丙烯']),
     ('polyester', ['polyest', 'poliest', 'polyster', '聚脂', 'ポリエステル', '聚酯', '滌綸', '涤纶', 'polyéster', 'pes']),
     ('viscose', ['viscos', 'viskon', 'cupra', '銅氨', 'wood pulp', '木漿', 'milk', '牛奶', '人造纖維', 'viskos', 'viskoz', 'rayon', 'レーヨン', '嫘縈', '人造絲', '人造丝', 'bamboo', 'bambu', 'bambus',
                  '竹', 'tencel', 'lyocell', 'liyosel', 'modal', 'テンセル', '天絲', '天丝', '莫代爾', 'cupro', 'キュプラ',
-                 'acetat', 'アセテート', '黏膠', '粘胶', '粘膠', 'viscose', 'ビスコース', 'リヨセル']),
-    ('linen', ['linen', 'leinen', 'lino', 'hør', 'keten', 'リネン', '亞麻', '亚麻', 'flax', 'lin ', 'linho', 'lin', '麻',
+                 'acetat', 'アセテート', '黏膠', '粘胶', '粘膠', 'viscose', 'viccose', 'ecovero', 'bamboe', 'ビスコース', 'リヨセル']),
+    ('linen', ['linen', 'leinen', 'lino', 'hør', 'keten', 'リネン', '亞麻', '亚麻', 'flax', 'lin ', 'linho', 'pellava', 'lin', '麻',
                'hemp', 'hanf', 'ヘンプ', 'ramie', 'ラミー', 'jute', 'ジュート', 'canapa', 'kenevir']),
     ('paper', ['paper', '和紙', '紙', 'papier', 'raffia', 'ラフィア', 'rafia', 'kağıt']),
     ('alpaca', ['alpa', 'アルパカ', '羊駝', '羊驼', '阿爾帕卡', 'llama', 'lama ', 'suri']),
     ('mohair', ['mohair', 'モヘア', 'モヘヤ', 'tiftik', '馬海', '马海', '毛海', 'moher', 'mohér']),
-    ('cashmere', ['cashmere', 'kaschmir', 'kashmir', 'kasjmier', 'カシミヤ', 'カシミア', '喀什米爾', '羊絨', '羊绒', '山羊絨',
+    ('cashmere', ['cashmere', 'kaschmir', 'kashmir', 'kasjmier', 'kasjmir', 'カシミヤ', 'カシミア', '喀什米爾', '羊絨', '羊绒', '山羊絨',
                   'cachemir', 'kaşmir', 'cachem']),
     ('angora', ['angora', 'アンゴラ', '安哥拉', '兔毛']),
-    ('yak', ['yak', 'ヤク', '氂牛', '犛牛', '牦牛']),
+    ('yak', ['yak', ' jak ', 'ヤク', '氂牛', '犛牛', '牦牛']),
     ('camel', ['camel', 'kamel', 'キャメル', '駱駝', '骆驼', '駝毛']),
     ('silk', ['silk', 'seide', 'soie', 'seta', 'seda', 'ipek', 'シルク', '絹', '蠶絲', '蚕丝', '絲', '丝', 'zijde']),
     ('wool', ['wool', 'wolle', 'uld', 'ull', 'lana', 'laine', 'yün', 'yun', 'ウール', '羊毛', '毛', 'lã', 'merino', 'メリノ',
               '美麗諾', '美丽诺', '美利奴', '美麗奴', 'lambs', 'shetland', 'villa', 'wełna', 'wol', 'bfl', 'corriedale',
-              'highland', 'schurw', 'yapağı', 'yapagi', 'superwash', 'ラムウール', 'ラム']),
+              'highland', 'meriono', 'schurw', 'yapağı', 'yapagi', 'superwash', 'ラムウール', 'ラム']),
     ('microfiber', ['microf', 'mikrof', 'micro']),
-    ('other', ['other', '分類外', '指定外', '其他', 'ポリエチレン', 'andere', 'altre', 'autres', 'diğer']),
+    ('other', ['other', 'polylactid', 'glasfaser', '分類外', '指定外', '其他', 'ポリエチレン', 'andere', 'altre', 'autres', 'diğer']),
 ]
 FAMILY = {'wool': 'wool', 'alpaca': 'hair', 'mohair': 'hair', 'cashmere': 'hair', 'angora': 'hair', 'yak': 'hair',
           'camel': 'hair', 'silk': 'silk', 'cotton': 'plant', 'linen': 'plant', 'paper': 'plant', 'viscose': 'regen',
@@ -54,7 +55,7 @@ FAMILY = {'wool': 'wool', 'alpaca': 'hair', 'mohair': 'hair', 'cashmere': 'hair'
 
 
 def fiber_std(name):
-    n = ' ' + str(name).strip().lower() + ' '
+    n = ' ' + str(name).strip(' .:·•˙‧\u0307').lower() + ' '
     for std, kws in FIBERS:
         for k in kws:
             if k in n:
@@ -226,6 +227,8 @@ def gauge(raw, needle_raw=None):
     if re.search(r'長編|长针|長針|crochet|かぎ|鉤針|钩针|細編', s) and not re.search(r'棒針|knit', s, re.I):
         return None, None, 'crochet'
     s = re.split(r'[|／]|鉤針|かぎ針', s)[0] if '棒針' in s else s.split('|')[0]
+    if re.search(r'=\s*1\s*(?:"|″|”|in)', s) and re.search(r'=\s*4\s*(?:"|″|”|in)', s):
+        s = next((q for q in re.split(r'/\s*(?=\d)|;|,\s+', s) if re.search(r'=\s*4\s*(?:"|″|”|in)', q) and re.search(ST, q)), s)
     mul = 1.0
     seg = s
     if re.search(r'=\s*4\s*(?:"|″|”|in)|per\s*4\s*(?:"|″|”|in)|10\s*(?:x|×|\*)?\s*(?:10)?\s*cm', s, re.I):
@@ -305,7 +308,9 @@ def load():
                 y = y.get('yarns') or list(y.values())
             for i, r in enumerate(y):
                 if isinstance(r, dict):
-                    yield top, k, i, r
+                    r['_i'] = i
+            for r in fixes.apply(top + '/' + k, [r for r in y if isinstance(r, dict)]):
+                yield top, k, r['_i'], r
 
 
 def norm_one(top, k, i, r):

@@ -7,6 +7,7 @@
  열쇠는 resources/yarn_world/.dbkey (올리지 않는 파일). 화면에 찍지 않는다.
 """
 import hashlib, json, os, secrets, sys, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'resources', 'yarn_world')
 URL = 'https://api.knitup.co.kr/rest/v1/rpc/world_yarn_put'
@@ -32,16 +33,22 @@ def main():
     for kind, fn, size in (('yarns', 'world_yarns.jsonl', 400), ('colors', 'world_colors.jsonl', 1500)):
         rows = [json.loads(l) for l in open(os.path.join(ROOT, 'norm', fn), encoding='utf-8')]
         done = 0
-        for i in range(0, len(rows), size):
-            try:
-                done += call(key, kind, rows[i:i + size])
-            except Exception as e:
-                detail = e.read().decode('utf-8', 'replace')[:300] if hasattr(e, 'read') else str(e)
-                print('FAIL', kind, i, detail)
-                return
-            if (i // size) % 10 == 0:
-                print(kind, done, '/', len(rows), flush=True)
+        parts = [rows[i:i + size] for i in range(0, len(rows), size)]
+        try:
+            with ThreadPoolExecutor(3) as ex:                 # 실을 다 넣은 뒤 색 — 묶음끼리는 서로 겹치지 않는다
+                done = sum(ex.map(lambda q: call(key, kind, q), parts))
+        except Exception as e:
+            print('FAIL', kind, e.read().decode('utf-8', 'replace')[:300] if hasattr(e, 'read') else str(e))
+            return
         print(kind, 'done', done, '/', len(rows))
+
+    prev = os.path.join(ROOT, 'norm', 'world_colors.prev.jsonl')   # 앞서 넣은 것 가운데 걸러진 색 줄은 서버에서도 뺀다
+    if os.path.isfile(prev):
+        k = lambda c: (c['yarn_key'], c['ord'])
+        now = {k(c) for c in rows}
+        gone = [q for q in (k(json.loads(l)) for l in open(prev, encoding='utf-8')) if q not in now]
+        n = sum(call(key, 'colors_del', [{'yarn_key': a, 'ord': b} for a, b in gone[i:i + 1000]]) for i in range(0, len(gone), 1000))
+        print('빠진 색', len(gone), '지움', n)
 
 
 if __name__ == '__main__':
