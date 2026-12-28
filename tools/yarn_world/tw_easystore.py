@@ -287,7 +287,8 @@ def parse(p, url, shop):
     y['origin_raw'] = made_in(org)
     y['weight_class_raw'] = pick(spec, r'粗細')
     y['price_raw'] = ('NT$%s' % format(int(round(float(p['price']))), ',')) if p.get('price') else None
-    y['desc'] = '\n'.join(lines)[:600] or None
+    y['desc'] = '\n'.join(lines) or None
+    y['desc_full'] = True
     y['category_raw'] = [c.get('title') for c in (p.get('collections') or []) if c.get('title')][:8]
     fill_blanks(y)
     return y
@@ -300,10 +301,10 @@ FIBER = re.compile(r'毛|棉|麻|絲|尼龍|錦綸|羊|駝|纖|海|竹|絨|聚|�
 STOPHEAD = re.compile(r'^(?:洗滌|注意|清潔|保養)')
 
 
-def spec_part(desc):
+def spec_part(desc, full=False):
     # 글을 줄로 — 600자에서 잘린 글은 마지막 줄을 버린다. '規格' 줄이 있으면 그 아래(洗滌 앞까지)가 규격 칸.
     lines = [x.strip() for x in nk(desc or '').split('\n') if x.strip()]
-    cut = len(desc or '') >= 600
+    cut = not full and len(desc or '') == 600
     if cut and lines:
         lines = lines[:-1]
     at = [i for i, x in enumerate(lines) if re.match(r'^.{0,8}規格\s*[:：]?$', x)]
@@ -329,14 +330,17 @@ def pairs_of(text):
     return out if out and abs(sum(v for _, v in out) - 100) <= 0.5 else None
 
 
-def read_fibers(desc):
+def read_fibers(desc, full=False):
     # 적힌 조성 하나만. 합이 100 이 아니거나 서로 다른 조성이 둘 이상이면 빈칸.
-    lines, sec, cut = spec_part(desc)
+    lines, sec, cut = spec_part(desc, full)
     if sec is not None:
         sl = [re.sub(r'^(?:成[分份]|材質|纖維成[分份]|線材成[分份])\s*[:：]?\s*', '', x) for x in sec]
         pl = [x for x in sl if re.match(r'^(?:由\s*)?\d+(?:\.\d+)?\s*%', x)]
         if pl:
             r = pairs_of(', '.join(pl))
+            m = re.match(r'^100\s*%\s*[^。，,]*的([^的。，,%]{2,20})$', pl[0]) if not r and len(pl) == 1 else None
+            if m:
+                r = pairs_of('100% ' + m.group(1).strip())
             return (dict(r), ', '.join(pl)) if r else (None, None)
     found = {}
     heads = [x for x in lines if re.match(r'^\d+(?:\.\d+)?\s*%', x)]
@@ -353,13 +357,13 @@ def read_fibers(desc):
 
 
 MM = re.compile(r'(?<![\d.])\d+(?:\.\d+)?\s*(?:mm)?\s*(?:[-~～〜–]\s*\d+(?:\.\d+)?\s*)?mm', re.I)
-GA = re.compile(r'10\s*(?:cm|公分)\s*[x×*]?\s*(?:10\s*(?:cm|公分))?\s*(?:平方)?\s*[=:：]?\s*(?:約|约)?\s*(?<![\d.])(\d{1,2}(?:\.\d)?(?:\s*[~～〜\-–]\s*\d{1,2}(?:\.\d)?)?)\s*(?:針|sts?(?![a-z]))', re.I)
-LBL = re.compile(r'^(?:建議|適用)?\s*(?:使用)?\s*(?:棒針|針號|針具|needle|gauge|密度|織片|10\s*(?:cm|公分))', re.I)
+GA = re.compile(r'10\s*(?:cm|公分)?\s*(?:[x×*]\s*10\s*)?(?:cm|公分)\s*(?:平方)?\s*[）)]?[\s=:：～~為是]*(?:約|约)?\s*(?<![\d.])(\d{1,2}(?:\.\d)?(?:\s*[~～〜\-–]\s*\d{1,2}(?:\.\d)?)?)\s*(?:針|sts?(?![a-z]))(?:\s*[x×*,，、/]?\s*\d{1,2}(?:\s*[~～\-–]\s*\d{1,2})?\s*(?:行|rows?))?', re.I)
+LBL = re.compile(r'^(?:使用\s*\d+(?:\.\d+)?\s*mm|(?:建議|適用)?\s*(?:使用)?\s*(?:棒針|針號|針具|needle|gauge|密度|織片|10\s*(?:cm|公分)|[（(]?\s*10\s*[x×*]))', re.I)
 MULTI = re.compile(r'[一二三1-3]\s*[股條]')
 
 
-def spec_lines(desc):
-    lines, sec, cut = spec_part(desc)
+def spec_lines(desc, full=False):
+    lines, sec, cut = spec_part(desc, full)
     if sec is not None:
         return sec, cut
     out = []
@@ -371,8 +375,8 @@ def spec_lines(desc):
     return out, cut
 
 
-def read_needle(desc):
-    ls, cut = spec_lines(desc)
+def read_needle(desc, full=False):
+    ls, cut = spec_lines(desc, full)
     if cut and any(MULTI.search(x) for x in ls):
         return None
     got = {}
@@ -386,8 +390,17 @@ def read_needle(desc):
     return next(iter(got.values())) if len(got) == 1 else None
 
 
-def read_gauge(desc):
-    ls, cut = spec_lines(desc)
+def read_gauge(desc, full=False):
+    ls, cut = spec_lines(desc, full)
+    j = []                                          # '（10 x 10公分）' 만 있는 줄은 다음 줄과 붙임
+    for x in ls:
+        if j and re.search(r'10\s*(?:cm|公分)\s*[）)]?\s*[:：]?$', j[-1]):
+            j[-1] += ' ' + x
+        else:
+            j.append(x)
+    ls = j
+    if len({m for x in ls for m in re.findall(r'(?<![\d.])(\d{1,2}(?:\.\d)?)\s*針\s*[x×*]\s*\d', x)}) > 1:
+        return None                                 # 바늘별로 게이지가 둘 이상
     if cut and any(MULTI.search(x) for x in ls):
         return None
     got = {}
@@ -395,7 +408,7 @@ def read_gauge(desc):
         if re.search(r'鉤|钩|crochet|短針|長針', x, re.I):
             continue
         for m in GA.finditer(x):
-            got.setdefault(re.sub(r'\s|~|～|〜|–', lambda a: '' if a.group(0).isspace() else '-', m.group(1)), m.group(0))
+            got.setdefault(re.sub(r'\s|~|～|〜|–', lambda a: '' if a.group(0).isspace() else '-', m.group(1)), re.sub(r'\s*[）)]', '', m.group(0)))
     return next(iter(got.values())) if len(got) == 1 else None
 
 
@@ -415,7 +428,7 @@ def mend_fibers(y):
             return 'name' if g.keys() != f.keys() else None
     elif not f:
         return None
-    new, _ = read_fibers(y.get('desc'))
+    new, _ = read_fibers(y.get('desc'), y.get('desc_full'))
     if not new:                                   # 원문 칸이 '60% A, 20% B, 20% C' 꼴이면 적힌 그대로
         m = [re.match(r'^\s*(\d+(?:\.\d+)?)\s*%\s*(\S.*?)\s*$', x) for x in re.split(r'[,，、]', y.get('fibers_raw') or '')]
         if all(m) and abs(sum(float(x.group(1)) for x in m) - 100) <= 0.5:
@@ -432,12 +445,12 @@ def fill_blanks(y):
     if m == 'blanked':
         return done
     if not y.get('fibers'):
-        f, raw = read_fibers(y.get('desc'))
+        f, raw = read_fibers(y.get('desc'), y.get('desc_full'))
         if f:
             y['fibers'] = f; y['fibers_raw'] = y.get('fibers_raw') or raw; done.append('fibers')
     for k, fn in (('needle_knit', read_needle), ('gauge', read_gauge)):
         if not y.get(k):
-            v = fn(y.get('desc'))
+            v = fn(y.get('desc'), y.get('desc_full'))
             if v:
                 y[k] = v; done.append(k)
     return done
@@ -457,6 +470,96 @@ def fill(key):
     print('있던 소재 바로잡음:', {k: sum(1 for e in log if k in e['filled']) for k in ('mend_name', 'mend_reread', 'mend_blanked')})
     print('채운 줄', len(log), '| 글이 600자에서 잘린 줄', sum(1 for y in rows if len(y.get('desc') or '') >= 600),
           '| 잘렸고 빈칸 있는 줄', sum(1 for y in rows if len(y.get('desc') or '') >= 600 and any(not y.get(k) for k in K)))
+
+
+def refetch(key):
+    """설명이 600자에서 잘린 상품 가운데, 빈칸이 있는 실의 상품만 글을 다시 받는다(사진 안 받음, 실마다 2~3개).
+       묶음은 다시 만들지 않고 있는 줄의 빈칸만 채운다(slug 그대로)."""
+    d = out_dir(key)
+    jl = lambda n: json.load(open(os.path.join(d, n), encoding='utf-8'))
+    dump = lambda n, v: json.dump(v, open(os.path.join(d, n), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    lines, rows = jl('yarns.json'), jl('_products.json')
+    for n, v in (('_yarns_before_refetch.json', lines), ('_products_before_refetch.json', rows)):
+        if not os.path.exists(os.path.join(d, n)):
+            dump(n, v)
+    cache = jl('_refetch.json') if os.path.exists(os.path.join(d, '_refetch.json')) else {}
+    by_url = {r['source_url']: r for r in rows}
+    K = ('fibers', 'needle_knit', 'gauge')
+    fn = {'fibers': lambda r: read_fibers(r.get('desc'), r.get('desc_full'))[0],
+          'needle_knit': lambda r: read_needle(r.get('desc'), r.get('desc_full')),
+          'gauge': lambda r: read_gauge(r.get('desc'), r.get('desc_full'))}
+    for u, t in cache.items():
+        if u in by_url:
+            by_url[u]['desc'], by_url[u]['desc_full'] = t, True
+
+    def values(mem, k):
+        got = {}
+        for r in mem:
+            v = fn[k](r)
+            if v:
+                got.setdefault(json.dumps(sorted(v.values()) if k == 'fibers' else re.sub(r'[^\d.~～\-]', '', v)), v)
+        return got
+
+    log, asked, miss, bad, stop = [], 0, [], 0, None
+    for i, y in enumerate(lines):
+        blank = [k for k in K if not y.get(k)]
+        if not blank:
+            continue
+        urls = list(dict.fromkeys([y['source_url']] + [c['url'] for c in y['colors'] if c.get('url')]))
+        mem = [by_url[u] for u in urls if u in by_url]
+        cut = [r for r in mem if not r.get('desc_full') and len(r.get('desc') or '') == 600]
+        had = sum(1 for r in mem if r.get('desc_full'))
+        for r in cut[:max(0, 3 - had)]:
+            if had >= 2 and all(values(mem, k) for k in blank):
+                break
+            try:
+                s = get(urllib.parse.quote(r['source_url'], safe=':/?&=%#')); time.sleep(1.0)
+            except Blocked as e:
+                stop = str(e); break
+            asked += 1
+            p = product_of(s) if s else None
+            if not p:
+                miss.append(r['slug']); bad += 1
+                if bad >= 3 or re.search(r'captcha|cf-challenge|challenge-platform', s or '', re.I) and not s.count('product'):
+                    stop = '상품 글을 못 받음: ' + r['source_url']; break
+                continue
+            bad = 0
+            t = '\n'.join(lines_of(p.get('description') or p.get('content') or ''))
+            r['desc'], r['desc_full'], cache[r['source_url']] = t, True, t
+            had += 1
+            if asked % 20 == 0:
+                dump('_refetch.json', cache); print('  요청', asked, '| 실', i + 1, '/', len(lines), flush=True)
+        if stop:
+            break
+        full = [r for r in mem if r.get('desc_full')] + [r for r in mem if not r.get('desc_full')]
+        for k in blank:
+            got = values(full, k)
+            if len(got) == 1:
+                y[k] = next(iter(got.values()))
+                src = next(r for r in full if fn[k](r))
+                if k == 'fibers':
+                    y['fibers_raw'] = read_fibers(src.get('desc'), src.get('desc_full'))[1]
+                log.append({'slug': y['slug'], 'field': k, 'value': y[k], 'url': src['source_url']})
+        for r in mem:
+            if r['source_url'] == y['source_url'] and r.get('desc_full'):
+                y['desc'], y['desc_full'] = r['desc'], True
+    fixf = os.path.join(ROOT, '..', 'fix', 'tw__%s.json' % key)
+    if os.path.exists(fixf):                                  # 원본 세션이 고쳐 둔 값을 원자료에도
+        for e in json.load(open(fixf, encoding='utf-8')):
+            for r in lines + rows:
+                if r['slug'] == e['slug'] and r.get(e['field']) != e['new']:
+                    r[e['field']] = e['new']
+    for r in rows:                                            # 상품 줄 자체의 빈칸도
+        if r.get('desc_full'):
+            for k in K:
+                if not r.get(k):
+                    v = fn[k](r)
+                    if v:
+                        r[k] = v
+    dump('_refetch.json', cache); dump('_products.json', rows); write(d, lines); dump('_refetch_filled.json', log)
+    print('요청', asked, '| 못 받음', len(miss), '| 멈춤', stop)
+    print('채운 칸', {k: sum(1 for e in log if e['field'] == k) for k in K})
+    print('235줄 빈칸', {k: sum(1 for y in lines if not y.get(k)) for k in K})
 
 
 def is_yarn(y):
@@ -534,5 +637,7 @@ if __name__ == '__main__':
         group(sys.argv[1])
     elif sys.argv[2:] == ['fill']:
         fill(sys.argv[1])
+    elif sys.argv[2:] == ['refetch']:
+        refetch(sys.argv[1])
     else:
         main(sys.argv[1])
