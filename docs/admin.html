@@ -358,6 +358,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6
     <div class="grp">시스템</div>
     <a href="#logs" data-v="logs">관리자 로그</a>
     <a href="#apperr" data-v="apperr">앱 오류</a>
+    <a href="#claude" data-v="claude">Claude 연결</a>
     <a href="#settings" data-v="settings">설정</a>
     <a href="#supporters" data-v="supporters">서포터즈</a>
     <div style="padding:14px 16px"><button onclick="logout()" style="width:100%">로그아웃</button></div>
@@ -458,7 +459,7 @@ const NAV=[
   {l:'실 데이터', items:[['yarns','실 사전'],['stash','회원 실 현황'],['wyarns','해외 실']]},
   {l:'현황·분석', items:[['dash','대시보드'],['dong','동네 분포'],['ai-photos','AI 데이터',[['ai-photos','사진↔기법 라벨'],['ai-path','학습 경로'],['ai-qa','질문·해결 댓글'],['ai-yarn','실·바늘 통계']]],['export','내보내기']]},
   {l:'지기 AI 관리', items:[['rules','규칙'],['modlog','기록·되돌리기'],['kb','지식 창고'],['badwords','금지어',[['badwords','욕설 사전 (지기 AI 감지)'],['banned','금칙어 (글쓰기 차단)']]],['techcand','기법 후보'],['sources','도안 후보']]},
-  {l:'시스템', items:[['logs','관리자 로그'],['apperr','앱 오류'],['settings','설정'],['supporters','서포터즈']]}
+  {l:'시스템', items:[['logs','관리자 로그'],['apperr','앱 오류'],['claude','Claude 연결'],['settings','설정'],['supporters','서포터즈']]}
 ];
 let navCur='today';
 function navBadge(k){ const e=document.querySelector(`aside a[data-v="${k}"] .n`); return e&&!e.hidden&&e.textContent.trim()?e.textContent.trim():''; }
@@ -2255,6 +2256,24 @@ async function prgStats(){ const {data:d,error}=await sb.rpc('admin_notice_stats
 // ===== 도안 후보(2026-11-20 대표 확정, schema 157): 회원이 인증에서 새로 적은 도안·영상·수업 — [확인] / [합치기] / [제외]. 비슷한 이름은 서버가 찾아 준다(글자 비교 — 한글·영문 표기가 다른 것은 '합칠 곳'을 직접 골라 합친다)
 const SRC_KIND={ pattern:'도안', video:'영상', class:'수업', original:'창작' };
 let SRC={ rows:[], tab:'candidate' };
+// ===== Claude 연결(2026-12-28 대표 — 라우럴 님의 Claude 에서도 관리, schema 253): 관리자가 자기 Claude 에 넣을 열쇠를 만든다. 만들 때 한 번만 보이고 서버에는 해시만. 받는 곳은 Edge admin-mcp =====
+const MCP_URL='https://api.knitup.co.kr/functions/v1/admin-mcp';
+VIEWS.claude = async()=>{ const {data,error}=await sb.rpc('admin_mcp_key_list'); if(error){ $('#main').innerHTML=`<h1>Claude 연결</h1><div class="card muted">${esc(error.message)}</div>`; return; }
+  const L=data||[], mine=L.find(k=>k.mine);
+  $('#main').innerHTML=`<h1>Claude 연결 <small>내 Claude 에서 뜨개동네를 관리해요</small></h1>
+  <div class="card"><b>내 연결 열쇠</b><div class="muted" style="margin:4px 0 10px">${mine?`열쇠가 있어요 (만든 날 ${fmtd(mine.at)} · ${mine.used?'마지막으로 쓴 때 '+fmtd(mine.used):'아직 쓰지 않았어요'})`:'아직 열쇠가 없어요. 아래 버튼으로 만들어 내 Claude 에 한 번만 넣으면 돼요.'}</div>
+    <button class="${mine?'':'p'}" onclick="mcpKeyNew(${mine?1:0})">${mine?'열쇠 새로 만들기':'내 열쇠 만들기'}</button><div id="mcpKeyBox"></div></div>
+  <div class="card"><b>Claude 에 넣는 법</b><ol style="margin:8px 0 0;padding-left:20px;line-height:1.8"><li>claude.ai 를 컴퓨터로 열고 커넥터 화면에서 '커스텀 커넥터 추가'를 눌러요</li><li>이름은 <b>뜨개동네 관리</b>, 주소는 아래 것을 넣어요<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap"><input id="mcpUrl" readonly value="${MCP_URL}" style="flex:1;min-width:200px;font-family:monospace"><button onclick="mcpCopy('mcpUrl')">복사</button></div></li><li>인증은 '로그인 없음(No sign-in)'을 고르고, 요청 헤더(Request headers)에 이름 <b>x-api-key</b>, 값에 열쇠를 넣어요</li><li>새 대화에서 "답을 기다리는 문의 보여 줘"라고 말해 보세요</li></ol>
+    <div class="muted" style="margin-top:8px">열쇠는 비밀번호와 같아요. 채팅이나 메일로 보내지 마세요. 잃어버렸으면 새로 만들면 되고, 앞의 열쇠는 바로 끊겨요.</div></div>
+  <div class="card"><b>지금 연결된 관리자</b>${L.length?L.map(k=>`<div class="row" style="gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>${esc(k.nick)}</b> <span class="muted">만든 날 ${fmtd(k.at)} · ${k.used?'마지막 '+fmtd(k.used):'아직 안 씀'} · ${k.n}번</span></span><button data-id="${k.id}" data-t="${esc(k.nick)}" onclick="mcpKeyCut(this)">끊기</button></div>`).join(''):'<div class="muted" style="margin-top:6px">아직 없어요</div>'}</div>`; };
+async function mcpKeyNew(has){ if(has && !confirm('새로 만들면 지금 쓰는 열쇠는 바로 끊겨요. 새로 만들까요?')) return;
+  const {data,error}=await sb.rpc('admin_mcp_key_new',{p_label:null}); if(error||!data) return toast('열쇠를 만들지 못했어요: '+((error&&error.message)||''));
+  await VIEWS.claude(); const b=$('#mcpKeyBox');
+  b.innerHTML=`<div style="margin-top:12px;padding:12px;border:1.5px dashed var(--amber);border-radius:10px"><b>연결 열쇠</b> <span class="muted">— 지금 한 번만 보여요. 복사해서 바로 Claude 에 넣으세요.</span><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input id="mcpKeyVal" readonly style="flex:1;min-width:200px;font-family:monospace"><button class="p" onclick="mcpCopy('mcpKeyVal')">복사</button></div></div>`;
+  $('#mcpKeyVal').value=data; }
+async function mcpCopy(id){ const el=$('#'+id); try{ await navigator.clipboard.writeText(el.value); toast('복사했어요'); }catch(e){ el.select(); toast('칸을 길게 눌러 복사해 주세요'); } }
+async function mcpKeyCut(btn){ if(!confirm(btn.dataset.t+' 님의 Claude 연결을 끊을까요?')) return;
+  const {error}=await sb.rpc('admin_mcp_key_revoke',{p_id:+btn.dataset.id}); if(error) return toast('끊지 못했어요: '+error.message); toast('끊었어요'); VIEWS.claude(); }
 // ===== Lab 도안(2026-11-26 대표 확정 시안 lab_pattern_preview_v1, schema 170): Studio 가 저장할 때마다 자동으로 올린 시험용 도안. Lab 앱에서 관리자 계정만 본다 =====
 //   올리기는 Studio 가 연결 열쇠로 한다(lab_pattern_put). 열쇠는 만들 때 한 번만 보이고 서버에는 해시만 남는다
 VIEWS.labpat = async()=>{ const [{data:rows,error},{data:ki}]=await Promise.all([sb.from('lab_patterns').select('id,title,meta,bytes,updated_at').order('updated_at',{ascending:false}), sb.rpc('lab_key_info')]);
