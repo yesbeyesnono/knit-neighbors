@@ -12,7 +12,7 @@
 import collections, json, os, random, re, statistics, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kr_std, market, normalize as N  # noqa: E402
+import color_read, kr_std, market, normalize as N  # noqa: E402
 
 ROOT = os.path.abspath(N.ROOT)
 # 색 이름 → 계열. 두 계열이 함께 걸리는 이름(blue green 등)은 판단하지 않는다.
@@ -36,7 +36,7 @@ NEAR = {'네이비': '블루·스카이 블랙 퍼플·라벤더 그레이', '�
         '그린': '카키·올리브 민트·청록', '카키·올리브': '그린 브라운 옐로·머스터드 베이지·크림 그레이', '민트·청록': '그린 블루·스카이',
         '옐로·머스터드': '오렌지 베이지·크림 카키·올리브 브라운', '오렌지': '레드 옐로·머스터드 브라운', '퍼플·라벤더': '와인·버건디 핑크 네이비 블루·스카이 그레이',
         '와인·버건디': '레드 브라운 퍼플·라벤더 핑크 블랙', '그레이': '블랙 화이트·아이보리 베이지·크림 블루·스카이', '블랙': '그레이 네이비 브라운'}
-NOTCOLOR = re.compile(r'\d+\s*(?:入|球|顆|個セット|玉セット|balls?\b|pack\b|볼\s*세트)|請備註|加購|運費|배송|옵션|선택|품절|재입고|SOLD ?OUT|缺貨|お選び|選択|choose|select\b|kit\b|도안', re.I)
+NOTCOLOR = re.compile(r'\d+\s*(?:入|球|顆|個セット|玉セット|balls?\b|pack\b|볼\s*세트)|請備註|加購|運費|배송|옵션|선택|품절|재입고|SOLD ?OUT|缺貨|お選び|選択|choose|select\b|\bkit\b|도안', re.I)
 NOTYARN = re.compile(r'needle|\bhook\b|pattern book|\bkit\b|키트|세트|패키지|도안|바늘|棒針|鉤針|材料包|キット|編み針|かぎ針|ボタン|button|gift card|stricknadel|häkelnadel', re.I)
 # 상품 이름에 적힌 소재 — 소재 칸에 없으면 의심
 NAMEFIB = [('cotton', r'\bcotton\b|棉|コットン|코튼'), ('mohair', r'mohair|モヘア|馬海|모헤어'), ('alpaca', r'alpaca|アルパカ|羊駝|알파카'),
@@ -63,6 +63,12 @@ def rows(p):
             r.setdefault('name', r.get('product')); r['_dir'] = os.path.dirname(f); r['_i'] = i
             r['_src'] = os.path.basename(os.path.dirname(f))
             yield r
+
+
+def read_color(fp):
+    """사진 한 장만 보고 읽는다(정리할 때는 같은 실의 사진들을 함께 봐서 더 정확하다)"""
+    r = color_read.read(color_read.clusters(fp))
+    return ([color_read.unlab(l) for l in r[0]], r[1]) if r else None
 
 
 def main():
@@ -123,7 +129,7 @@ def main():
         elif r.get('fibers_raw'):
             hit(r, 'C4 원문은 있는데 소재 칸이 빔', str(r['fibers_raw'])[:120])
         # 가격
-        p, cur, st = market.price(r.get('price_raw'), name + ' ' + str(r.get('title_raw') or ''))
+        p, cur, st = market.price(r.get('price_raw'), name + ' ' + str(r.get('title_raw') or ''), r.get('country'))
         if p and g and not st:
             price[(r['_src'], cur)].append((p / g * 100, r))
         elif r.get('price_raw') and not p:
@@ -183,7 +189,7 @@ def main():
             if q['img'] and q['hex']:
                 kept[q['img']] = (q['hex'], q['mode'])
     for r, x, nm, fp in cols:
-        res = kept.get(os.path.relpath(fp, ROOT).replace(os.sep, '/')) or kr_std.img_color(fp)
+        res = kept.get(os.path.relpath(fp, ROOT).replace(os.sep, '/')) or read_color(fp)
         if not res:
             hit(r, 'E7 색 사진이 열리지 않음', x['img_file']); continue
         x['_hex'] = res[0]
@@ -191,7 +197,7 @@ def main():
         f = fam(nm)
         if not f:
             continue
-        got = kr_std.family(res[0][:1]); ok = got == f or got in NEAR[f]
+        got = color_read.family([color_read.lab([[int(res[0][0][i:i + 2], 16) for i in (1, 3, 5)]])[0]], 'solid'); ok = got == f or got in NEAR[f]
         st[r['_src']][0] += 1; st[r['_src']][1] += ok
         if not ok:
             bad.append((r, x, nm, fp))

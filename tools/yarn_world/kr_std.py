@@ -8,10 +8,10 @@
  촉감 8종 · 맞는 작품 9종 · 시즌 · 색 17계열.
  촉감·맞는 작품·시즌·색 계열은 이름·소재·사진에서 추정한 값이다(est=true). 규격(g·m·바늘·게이지)은 출처 그대로.
 """
-import json, os, re, sys, colorsys
-from concurrent.futures import ThreadPoolExecutor
+import collections, json, os, pickle, re, sys
+from concurrent.futures import ProcessPoolExecutor
 from normalize import ROOT, load, norm_one, clean
-import market
+import color_read, fixes, market
 
 KR = {'wool': '울', 'cotton': '면', 'acrylic': '아크릴', 'nylon': '나일론', 'polyester': '폴리에스터', 'viscose': '레이온',
       'linen': '린넨', 'silk': '실크', 'alpaca': '알파카', 'mohair': '모헤어', 'cashmere': '캐시미어', 'angora': '앙고라',
@@ -97,87 +97,6 @@ def uses(name, tex, se, fk, extra=''):
     return sorted(u)
 
 
-def family(hexes):
-    if len(hexes) > 1:
-        return '멀티·믹스'
-    r, g, b = (int(hexes[0][i:i + 2], 16) / 255 for i in (1, 3, 5))
-    h, s, v = colorsys.rgb_to_hsv(r, g, b)
-    h *= 360
-    if v < 0.17:
-        return '블랙'
-    if s < 0.10:
-        return '화이트·아이보리' if v > 0.85 else '블랙' if v < 0.25 else '그레이'
-    if s < 0.30 and v > 0.72 and 15 <= h <= 75:
-        return '화이트·아이보리' if s < 0.14 and v > 0.88 else '베이지·크림'
-    if s < 0.20 and v < 0.72 and not (15 <= h <= 75):
-        return '그레이'
-    if h < 15 or h >= 345:
-        return '와인·버건디' if v < 0.5 else '핑크' if s < 0.5 and v > 0.7 else '레드'
-    if h < 40:
-        return '브라운' if v < 0.6 else '베이지·크림' if s < 0.4 else '오렌지'
-    if h < 65:
-        return ('브라운' if h < 50 else '카키·올리브') if v < 0.5 else '베이지·크림' if s < 0.35 else '옐로·머스터드'
-    if h < 95:
-        return '카키·올리브' if (v < 0.6 or s < 0.45) else '그린'
-    if h < 160:
-        return '그린'
-    if h < 195:
-        return '민트·청록'
-    if h < 250:
-        return '네이비' if v < 0.42 else '블루·스카이'
-    if h < 320:
-        return '와인·버건디' if (h > 300 and v < 0.45) else '퍼플·라벤더'
-    return '와인·버건디' if v < 0.5 else '핑크'
-
-
-def img_color(path):
-    """실 색 1~3개(hex)와 단색/멀티. 실뭉치 사진은 배경(가장자리 색)과 라벨(흰 종이)을 빼고 읽는다.
-    (2026-12-27: 가운데 절반의 중간값을 쓰던 방식은 회색 배경·흰 라벨을 실 색으로 읽어 회색이 부풀었음)"""
-    try:
-        from PIL import Image
-        im = Image.open(path).convert('RGB').resize((64, 64))
-        px = list((im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata()))
-    except Exception:
-        return None
-    N = 64
-    def med(ps):
-        return tuple(sorted(c[i] for c in ps)[len(ps) // 2] for i in range(3))
-    def hx(c):
-        return '#%02x%02x%02x' % c
-    ring = [px[y * N + x] for y in range(N) for x in range(N) if x < 4 or y < 4 or x >= N - 4 or y >= N - 4]
-    bg = med(ring)
-    dev = sorted(max(abs(p[i] - bg[i]) for i in range(3)) for p in ring)
-    spread = dev[int(len(dev) * 0.8)]
-    flat = spread < 60                      # 가장자리가 한 가지 색 = 배경이 있는 사진(아니면 편물·실 확대 사진)
-    tol = max(30, spread * 1.6)
-    core = [(x, y) for y in range(int(N * .14), int(N * .70)) for x in range(int(N * .2), int(N * .8))]
-    cand = [px[y * N + x] for x, y in core]
-    if flat:
-        fg = [p for p in cand if max(abs(p[i] - bg[i]) for i in range(3)) > tol]
-        if len(fg) < len(cand) * 0.10:      # 실이 배경과 같은 색(회색 배경의 회색 실 등)
-            fg = cand
-    else:
-        fg = cand
-    hs = [colorsys.rgb_to_hsv(r / 255, g / 255, b / 255) for r, g, b in fg]
-    chrom = [(p, h) for p, (h, s, v) in zip(fg, hs) if s > 0.16 and v > 0.16]
-    if len(chrom) >= len(fg) * 0.28:
-        bins = [[] for _ in range(12)]
-        for p, h in chrom:
-            bins[int(h * 12) % 12].append(p)
-        top = sorted(range(12), key=lambda i: -len(bins[i]))
-        # 이웃한 색상 칸은 한 색으로 본다
-        main = bins[top[0]] + bins[(top[0] + 1) % 12] + bins[(top[0] - 1) % 12]
-        far = [i for i in top[1:4] if len(bins[i]) > len(chrom) * 0.20 and min(abs(i - top[0]), 12 - abs(i - top[0])) >= 3]
-        if far:
-            return [hx(med(main))] + [hx(med(bins[i])) for i in far[:2]], 'multi'
-        return [hx(med(main))], 'solid'
-    # 무채색 실(흰·회·검정): 밝은 무리와 어두운 무리 가운데 큰 쪽 — 흰 라벨이 작은 쪽으로 빠진다
-    lum = [(0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], p) for p in fg]
-    lo = [p for l, p in lum if l < 110]; hi = [p for l, p in lum if l >= 200]; mid = [p for l, p in lum if 110 <= l < 200]
-    grp = max((lo, mid, hi), key=len)
-    return [hx(med(grp or fg))], 'solid'
-
-
 def main():
     out = os.path.join(ROOT, 'norm')
     os.makedirs(out, exist_ok=True)
@@ -217,7 +136,7 @@ def main():
              'img': (base + r['img_main_file']) if r.get('img_main_file') else None, 'img_url': r.get('img_main')}
         yarns.append(y); raws.append(r)
         for j, c in enumerate(r.get('colors') or []):
-            if not isinstance(c, dict):
+            if not isinstance(c, dict) or c.get('_dup'):
                 continue
             cno = str(c.get('no') or '')[:60] or None
             cname, promo = market.color_name(c.get('name') or c.get('name_en'))
@@ -236,27 +155,44 @@ def main():
         for l in open(os.path.join(out, 'world_colors.jsonl'), encoding='utf-8'):
             c = json.loads(l); kept[c['img']] = (c['hex'], c['mode'], c['family'])
 
-    def work(c):
-        p = c.pop('_p')
+    for c in jobs:
         c['hex'] = c['mode'] = c['family'] = None
         if c['img'] and c['img'] in kept:
             c['hex'], c['mode'], c['family'] = kept[c['img']]
-            return c
-        if p and not no_img and os.path.isfile(p):
-            res = img_color(p)
-            if res:
-                c['hex'], c['mode'] = res
-                c['family'] = family(res[0])
-        return c
-    with ThreadPoolExecutor(8) as ex:
-        cols = list(ex.map(work, jobs))
+    if not no_img and not kept:
+        # 사진마다 색 무리를 나눈 값은 적어 두고 다시 쓴다(경계만 고칠 때 빨리) · 실 하나의 사진들을 함께 봐야 띠지·배경을 가린다
+        cf = os.path.join(out, 'clusters.pkl')
+        cache = pickle.load(open(cf, 'rb')) if os.path.isfile(cf) else {}
+        need = sorted({c['_p'] for c in jobs if c['_p'] and os.path.isfile(c['_p'])} - set(cache))
+        print('사진 읽기', len(need), flush=True)
+        if need:
+            with ProcessPoolExecutor(10) as ex:
+                cache.update(zip(need, ex.map(color_read.clusters, need, chunksize=100)))
+            pickle.dump(cache, open(cf, 'wb'))
+        by = collections.defaultdict(dict)
+        for c in jobs:
+            if cache.get(c['_p']):
+                by[c['yarn_key']][c['_p']] = cache[c['_p']]
+        rates = {k: color_read.common(list(v.values())[:60]) for k, v in by.items()}
+        got = {}
+        for c in jobs:
+            p = c['_p']
+            if not cache.get(p):
+                continue
+            if p not in got:
+                labs, mode = color_read.read(cache[p], rates[c['yarn_key']])
+                got[p] = [color_read.unlab(l) for l in labs], mode, color_read.family(labs, mode)
+            c['hex'], c['mode'], c['family'] = got[p]
+    for c in jobs:
+        c.pop('_p')
+    cols = jobs
     with open(os.path.join(out, 'world_yarns.jsonl'), 'w', encoding='utf-8') as f:
         for y in yarns:
             f.write(json.dumps(y, ensure_ascii=False) + '\n')
     with open(os.path.join(out, 'world_colors.jsonl'), 'w', encoding='utf-8') as f:
         for c in cols:
             f.write(json.dumps(c, ensure_ascii=False) + '\n')
-    import collections
+    print('수정 반영', dict(fixes.stat))
     print('yarns', len(yarns), 'colors', len(cols), 'with hex', sum(1 for c in cols if c['hex']))
     for fld in ('weight_class', 'texture', 'season', 'fiber_main'):
         print(fld, collections.Counter(y[fld] for y in yarns).most_common(12))

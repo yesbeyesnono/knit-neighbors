@@ -2505,7 +2505,7 @@ function wyLocal(y,loc){ const o=[]; const g=+y.ball_g, m=+y.ball_m;
   if(y.needle_min!=null) o.push((loc==='JP'?'棒針 ':loc==='KR'?'대바늘 ':'')+wyNeedle(y.needle_min,y.needle_max,loc));
   if(y.gauge_st_min!=null){ const s=y.gauge_st_min==y.gauge_st_max?(+y.gauge_st_min):(+y.gauge_st_min)+'~'+(+y.gauge_st_max); o.push(loc==='JP'?`${s}目 / 10cm`:loc==='US'?`${s} sts / 4"`:loc==='KR'?`${s}코 / 10cm`:`${s} sts / 10cm`); }
   return o; }
-const WY_CUR={TWD:'NT$',JPY:'¥',USD:'$',EUR:'€',GBP:'£'};
+const WY_CUR={TWD:'NT$',JPY:'¥',USD:'$',EUR:'€',GBP:'£',CAD:'C$',CNY:'CN¥',TRY:'₺',NOK:'NOK ',SEK:'SEK ',DKK:'DKK '};
 function wyPrice(n,cur,set,p100){ if(n==null) return ''; const c=WY_CUR[cur]||''; return c+(+n).toLocaleString()+(set?' (묶음)':'')+(p100!=null?' · 100g 당 '+c+Math.round(+p100).toLocaleString():''); }
 function wyShops(L){ return (L||[]).map(x=>`<div class="muted">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(x.shop||'')}</a>`:esc(x.shop||'')} ${esc(wyPrice(x.price,x.cur,x.set,x.p100)||'가격 미표기')}</div>`).join(''); }
 function wyFib(f){ if(!f) return ''; return Object.entries(f).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(+v)+'%').join(' · '); }

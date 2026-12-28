@@ -15,7 +15,7 @@ ORIGIN = [('대만', r'台灣|臺灣|taiwan'), ('일본', r'日本|japan'), ('�
           ('튀르키예', r'土耳其|turkey|türkiye'), ('독일', r'德國|germany'), ('스위스', r'瑞士|switzerland'), ('페루', r'秘魯|peru'),
           ('영국', r'英國|united kingdom|\buk\b'), ('미국', r'美國|usa|united states'), ('프랑스', r'法國|france'), ('아일랜드', r'愛爾蘭|ireland'),
           ('덴마크', r'丹麥|denmark'), ('노르웨이', r'挪威|norway'), ('우루과이', r'烏拉圭|uruguay'), ('인도', r'印度|india'), ('유럽', r'歐洲|europe')]
-CUR = [('TWD', r'NT\$|元'), ('JPY', r'¥|￥|\\|円'), ('EUR', r'€|EUR'), ('GBP', r'£|GBP'), ('USD', r'\$|USD')]
+CUR = [('CAD', r'\bCAD\b'), ('NOK', r'\bNOK\b'), ('DKK', r'\bDKK\b'), ('SEK', r'\bSEK\b'), ('TRY', r'₺|\bTRY\b|\bTL\b'), ('KRW', r'₩|원'), ('TWD', r'NT\$|元'), ('JPY', r'¥|￥|\\|円'), ('EUR', r'€|EUR'), ('GBP', r'£|GBP'), ('USD', r'\$|USD')]
 PACK = re.compile(r'(\d+)\s*(?:顆|球|入|捲|卷|粒|玉|個|balls?|pack)\s*(?:組|/包|セット|set)|買\s*\d+\s*送\s*\d+|セット|\bset of\b|(\d+)\s*(?:顆|球)組', re.I)
 PREFIX = re.compile(r'^(?:瑞士|英國|德國|義大利|日本|法國|美國|牧童牌)+')
 
@@ -30,25 +30,44 @@ def origin(raw):
     return None
 
 
-def price(raw, name=''):
-    """(금액, 통화, 묶음 여부) — 금액이 둘이면 세금 포함 쪽(일본) 또는 낮은 쪽(범위)."""
+def _num(t):
+    """'10,99' 은 10.99 · '1,430' 은 1430 · '1.299,00' 은 1299"""
+    t = t.strip('.,')
+    if re.fullmatch(r'\d{1,3}(?:\.\d{3})+,\d{1,2}|\d+,\d{1,2}', t):
+        t = t.replace('.', '').replace(',', '.')
+    return float(t.replace(',', ''))
+
+
+def price(raw, name='', country=None):
+    """(금액, 통화, 묶음 여부) — 세금 포함 값, 범위면 낮은 쪽. kg 당 값만 적힌 줄은 금액 없음(per_kg 로)."""
     if not raw:
         return None, None, False
-    s = str(raw)
-    cur = next((c for c, rx in CUR if re.search(rx, s)), None)
+    s = str(raw).replace('\xa0', ' ')
+    cur = next((c for c, rx in CUR if re.search(rx, s, re.I)), None)
+    if cur is None and re.search(r'\bkr\b', s, re.I):
+        cur = {'NO': 'NOK', 'SE': 'SEK', 'DK': 'DKK', 'IS': 'ISK'}.get(country)
+    if cur == 'JPY' and country == 'CN':
+        cur = 'CNY'
     m = re.search(r'税込\s*[¥￥\\]?\s*([\d,]+(?:\.\d+)?)', s)
-    nums = [m.group(1)] if m else re.findall(r'(?:NT\$|[¥￥\\$€£]|售價[：:]?)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:元|円|€|kr)', s)
-    vals = []
-    for n in nums:
-        n = n if isinstance(n, str) else (n[0] or n[1])
-        try:
-            vals.append(float(n.replace(',', '')))
-        except ValueError:
-            pass
-    vals = [v for v in vals if v > 0]
+    if m:
+        nums = [m.group(1)]
+    else:
+        t = re.split(r'\|', s)[0]
+        if re.match(r'\s*Inhalt', t):
+            return None, cur, False
+        t = re.sub(r'[〈<(（]?\s*税[別抜][^〉>)）]*[〉>)）]?', ' ', t)       # 세금 뺀 값은 보지 않는다
+        t = re.sub(r'/\s*\d+(?:[.,]\d+)?\s*(?:g|m|kg)\b.*$', ' ', t)     # '€ 9,45 / 50 g' 의 무게
+        nums = re.findall(r'\d[\d.,]*', t)
+    vals = [v for v in (_num(n) for n in nums) if v > 0]
     if not vals or not cur:
         return None, cur, False
     return min(vals), cur, bool(PACK.search(name or ''))
+
+
+def per_kg(raw):
+    """독일 가게가 적어 둔 1kg 값('( 97,80 € / 1 kg)') → 100g 값"""
+    m = re.search(r'([\d.,]+)\s*€\s*\*?\s*/\s*1\s*(?:kg|Kilogramm)', str(raw or ''))
+    return round(_num(m.group(1)) / 10, 2) if m else None
 
 
 def brand_key(b):
@@ -107,9 +126,9 @@ def apply(yarns, raws):
         y['shop'] = (str(r.get('shop')).strip()[:80] if r.get('shop') else None)
         y['origin'] = origin(r.get('origin_raw'))
         y['origin_raw'] = (str(r.get('origin_raw'))[:120] if r.get('origin_raw') else None)
-        p, cur, st = price(y.get('price_raw'), str(y.get('name') or '') + ' ' + str(r.get('title_raw') or ''))
+        p, cur, st = price(y.get('price_raw'), str(y.get('name') or '') + ' ' + str(r.get('title_raw') or ''), y.get('country'))
         y['price_num'], y['price_cur'], y['price_set'] = p, cur, st
-        y['price_100g'] = round(p / y['ball_g'] * 100, 1) if p and not st and y.get('ball_g') else None
+        y['price_100g'] = round(p / y['ball_g'] * 100, 1) if p and not st and y.get('ball_g') else per_kg(y.get('price_raw'))
         if not y['_bk']:                                # 브랜드가 빈 줄: 이름에 아는 브랜드가 통째로 들어 있을 때만
             up = re.sub(r'[^A-Za-z0-9]', ' ', str(y.get('name') or '')).upper().split()
             for k, disp in tokens:
