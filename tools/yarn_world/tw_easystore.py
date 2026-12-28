@@ -3,7 +3,7 @@
    상품 사이트맵 → 상품 화면에 박혀 있는 상품 JSON 을 읽는다(robots 가 막은 /api · /search 는 쓰지 않음).
    결과: resources/yarn_world/tw/<key>/yarns.json + img/
    실행: python tools/yarn_world/tw_easystore.py <key>"""
-import re, sys, os, html, json, time, urllib.parse, difflib
+import unicodedata, re, sys, os, html, json, time, urllib.parse, difflib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tw import *
 
@@ -12,7 +12,7 @@ SITES = {
     'grandpaknits': ('https://www.grandpaknits.com', 'Grandpa Knits'),
     'lucidisletknit': ('https://www.lucidisletknit.com', 'Lucid Islet Knit'),
 }
-SKIP = re.compile(r'kit|材料包|線材包|配色包|組合|套組|線材組|分裝組|福袋|禮物|gift|book|書|雜誌|magazine|needle|棒針|輪針|鉤針|針具|pattern|織圖|button|鈕扣|bag|袋|tote|pin|徽章|扣|剪刀|工具|香皂|洗滌|課|class|workshop|降臨曆|advent', re.I)
+SKIP = re.compile(r'kit|材料包|線材包|配色包|口金包|刺繡布料|組合|套組|線材組|分裝組|福袋|禮物|gift|book|書|雜誌|magazine|needle|棒針|輪針|鉤針|針具|pattern|織圖|button|鈕扣|bag|袋|tote|pin|徽章|扣|剪刀|工具|香皂|洗滌|課|class|workshop|降臨曆|advent', re.I)
 PAUSE_PAGE = 1.0
 
 
@@ -92,6 +92,47 @@ def split_name(y):
     return color.strip(), line.strip(), hit[0] != hit[1]
 
 
+def fold(t):
+    return nz(''.join(c for c in unicodedata.normalize('NFKD', t or '') if not 0x300 <= ord(c) <= 0x36f))
+
+
+def toks(name):
+    t = re.sub(r'[(（][^()（）]*[)）]', ' ', NOTE.sub('', name))
+    return [x for x in re.split(r'\s*(?:[•·‧]|//|[–—]|-(?=\s)|(?<=\s)-)\s*|\s+', t) if x]
+
+
+def affix_split(rows):
+    """같은 규격 상품끼리 이름의 앞·뒤에 똑같이 붙는 말을 실 이름으로(가게 분류 이름에 그 말이 있을 때만).
+       '6 紅 Soft Lino' · 'Mousse • Roussin-Alpaga •' · 'Ulysse Biche 雌鹿' 처럼 색이 앞이나 뒤에 오는 이름."""
+    bucket = {}
+    for y in rows:
+        if not y['colors'] and y['ball_g'] and (y['ball_m'] or y['fibers']):
+            bucket.setdefault((y['brand'], y['ball_g'], y['ball_m'], tuple(sorted(nz(c) for c in y.get('category_raw') or []))), []).append(y)
+    out = {}
+    for g in bucket.values():
+        grams = lambda t: [(i, i + n) for n in range(1, len(t)) for i in range(len(t) - n + 1)]
+        cnt = {}
+        for y in g:
+            t = toks(y['name'])
+            for a in {tuple(fold(x) for x in t[i:j]) for i, j in grams(t)}:
+                cnt[a] = cnt.get(a, 0) + 1
+        for y in g:
+            t = toks(y['name'])
+            colls = [fold(c) for c in y.get('category_raw') or []]
+            cands = []
+            for i, j in grams(t):
+                c = cnt.get(tuple(fold(x) for x in t[i:j]), 0)
+                w = fold(' '.join(t[i:j]))
+                latin = re.sub(r'[^a-z]', '', w)
+                if c >= 2 and any((len(w) >= 3 and w in x) or (len(latin) >= 5 and latin in x) for x in colls):
+                    cands.append((c, j - i, ' '.join(t[:i] + t[j:]), ' '.join(t[i:j])))
+            if cands:                       # 가장 많이 겹치는 말의 8할 이상 가운데 가장 긴 것
+                top = max(c[0] for c in cands)
+                best = max((c for c in cands if c[0] >= top * 0.8), key=lambda c: (c[1], c[0]))
+                out[y['slug']] = (best[2], best[3], True)
+    return out
+
+
 def group(key):
     """색 하나를 상품 하나로 올린 가게: 같은 실(브랜드·실 이름·무게·길이·소재가 모두 같음. 브랜드가 없으면 가게 분류까지)을
        한 줄 + 색 여럿으로. 상품별 원래 줄은 _products.json 에 남긴다."""
@@ -106,15 +147,30 @@ def group(key):
         y['brand'] = y['brand'] or brand_of(y)
         y['origin_raw'] = made_in(y['origin_raw'])
         y['fibers'] = clean_fibers(y['fibers'])
+    affix = affix_split(rows)
+    for y in rows:
         sp = split_name(y)
+        if not (sp and sp[2]):
+            sp = affix.get(y['slug']) or sp
+        if sp:
+            sp = (sp[0], re.sub(r'\s*[(（]照片[^)）]*[)）]|\s*單[絞球]價格', '', sp[1]).strip(), sp[2])
         sig = ('one', y['slug'])
         if sp:
-            sig = (y['brand'], nz(sp[1]), y['ball_g'], y['ball_m'], json.dumps(y['fibers'], sort_keys=True, ensure_ascii=False),
+            sig = (y['brand'], nz(sp[1]), y['ball_g'], y['ball_m'], json.dumps(sorted(y['fibers'].values())),
                    None if y['brand'] else tuple(sorted(nz(c) for c in y.get('category_raw') or [])))
         groups.setdefault(sig, []).append((sp, y))
+    # 소재를 못 읽은 색은, 이름·무게·길이가 같은 묶음의 조성이 하나뿐일 때만 그 실에 붙인다(조성이 둘 이상이면 따로)
+    joined = 0
+    for sig in [x for x in groups if x[0] != 'one' and x[4] == '[]']:
+        same = [x for x in groups if x[0] != 'one' and x != sig and x[:4] == sig[:4] and x[5] == sig[5]]
+        if len(same) == 1:
+            g = groups.pop(sig)
+            joined += len(g)
+            groups[same[0]] += g
+    print('  소재 빈칸인데 같은 이름·무게·길이 묶음에 붙인 색', joined)
     out = []
     for sig, g in groups.items():
-        base = dict(g[0][1])
+        base = dict(max((y for _, y in g), key=lambda y: sum(1 for k in ('fibers', 'needle_knit', 'gauge', 'img_main', 'origin_raw') if y.get(k))))
         base['grouped'] = True
         if not g[0][0] or (len(g) == 1 and not g[0][0][2]):      # 나눌 수 없거나, 혼자인데 어느 쪽이 실 이름인지 모르면 그대로
             out.append(base); continue
@@ -233,7 +289,174 @@ def parse(p, url, shop):
     y['price_raw'] = ('NT$%s' % format(int(round(float(p['price']))), ',')) if p.get('price') else None
     y['desc'] = '\n'.join(lines)[:600] or None
     y['category_raw'] = [c.get('title') for c in (p.get('collections') or []) if c.get('title')][:8]
+    fill_blanks(y)
     return y
+
+
+# ── 저장된 글(desc)만 다시 읽어 빈칸 채우기 ─────────────────────────
+PCT = re.compile(r'(\d+(?:\.\d+)?)\s*%\s*([^%\d,，、;；+＋/|。！!？?（(]{1,60}?)(?=\s*(?:[,，、;；+＋/|。！!？?（(]|(?:和|與|及)\s*\d|\d|$|獨家|混紡|組成|製成|紡織|紡製|紡紗|而成|所|構成|精心|完美|巧妙|結合))')
+BADNAME = re.compile(r'紡|於|飼養|來自|紡製|編織|打造|這|款|我們|其中|線芯|為主|的|是|可|讓|約|公尺|折|off', re.I)
+FIBER = re.compile(r'毛|棉|麻|絲|尼龍|錦綸|羊|駝|纖|海|竹|絨|聚|壓克力|莫代爾|天絲|牛|兔|Wool|Merino|Cotton|Silk|Linen|Alpaca|Mohair|Cashmere|Nylon|Polyamid|Polyester|Acryl|Yak|Viscose|Tencel|Lyocell|Bamboo|Hemp|Rayon|Lurex|Modal|Cupro|Ramie|Paper|Elastan', re.I)
+STOPHEAD = re.compile(r'^(?:洗滌|注意|清潔|保養)')
+
+
+def spec_part(desc):
+    # 글을 줄로 — 600자에서 잘린 글은 마지막 줄을 버린다. '規格' 줄이 있으면 그 아래(洗滌 앞까지)가 규격 칸.
+    lines = [x.strip() for x in nk(desc or '').split('\n') if x.strip()]
+    cut = len(desc or '') >= 600
+    if cut and lines:
+        lines = lines[:-1]
+    at = [i for i, x in enumerate(lines) if re.match(r'^.{0,8}規格\s*[:：]?$', x)]
+    sec = None
+    if at:
+        sec = []
+        for x in lines[at[0] + 1:]:
+            if STOPHEAD.match(x):
+                break
+            sec.append(x)
+    return lines, sec, cut
+
+
+def pairs_of(text):
+    out = []
+    for v, n in PCT.findall(text):
+        n = n.strip(' .:：-*~')
+        if not n or BADNAME.search(n) or not FIBER.search(n):
+            return None
+        out.append((n, float(v) if '.' in v else int(v)))
+    if len(out) != len(re.findall(r'\d\s*%', text)) or len({n for n, _ in out}) != len(out):
+        return None
+    return out if out and abs(sum(v for _, v in out) - 100) <= 0.5 else None
+
+
+def read_fibers(desc):
+    # 적힌 조성 하나만. 합이 100 이 아니거나 서로 다른 조성이 둘 이상이면 빈칸.
+    lines, sec, cut = spec_part(desc)
+    if sec is not None:
+        sl = [re.sub(r'^(?:成[分份]|材質|纖維成[分份]|線材成[分份])\s*[:：]?\s*', '', x) for x in sec]
+        pl = [x for x in sl if re.match(r'^(?:由\s*)?\d+(?:\.\d+)?\s*%', x)]
+        if pl:
+            r = pairs_of(', '.join(pl))
+            return (dict(r), ', '.join(pl)) if r else (None, None)
+    found = {}
+    heads = [x for x in lines if re.match(r'^\d+(?:\.\d+)?\s*%', x)]
+    cands = [', '.join(dict.fromkeys(heads))] if heads else []
+    for sent in re.split(r'[。！!？?\n]', '\n'.join(lines)):
+        m = re.search(r'\d+(?:\.\d+)?\s*%', sent)
+        if m and len(re.findall(r'\d\s*%', sent)) >= 1:
+            cands.append(sent[m.start():].strip())
+    for c in cands:
+        r = pairs_of(c)
+        if r:
+            found.setdefault(tuple(sorted(v for _, v in r)), (dict(r), c[:200]))
+    return next(iter(found.values())) if len(found) == 1 else (None, None)
+
+
+MM = re.compile(r'(?<![\d.])\d+(?:\.\d+)?\s*(?:mm)?\s*(?:[-~～〜–]\s*\d+(?:\.\d+)?\s*)?mm', re.I)
+GA = re.compile(r'10\s*(?:cm|公分)\s*[x×*]?\s*(?:10\s*(?:cm|公分))?\s*(?:平方)?\s*[=:：]?\s*(?:約|约)?\s*(?<![\d.])(\d{1,2}(?:\.\d)?(?:\s*[~～〜\-–]\s*\d{1,2}(?:\.\d)?)?)\s*(?:針|sts?(?![a-z]))', re.I)
+LBL = re.compile(r'^(?:建議|適用)?\s*(?:使用)?\s*(?:棒針|針號|針具|needle|gauge|密度|織片|10\s*(?:cm|公分))', re.I)
+MULTI = re.compile(r'[一二三1-3]\s*[股條]')
+
+
+def spec_lines(desc):
+    lines, sec, cut = spec_part(desc)
+    if sec is not None:
+        return sec, cut
+    out = []
+    for i, x in enumerate(lines):
+        if LBL.match(x):
+            out.append(x)
+            if not re.search(r'\d', x) and i + 1 < len(lines):
+                out.append(lines[i + 1])
+    return out, cut
+
+
+def read_needle(desc):
+    ls, cut = spec_lines(desc)
+    if cut and any(MULTI.search(x) for x in ls):
+        return None
+    got = {}
+    for x in ls:
+        x = re.split(r'鉤針|钩针|crochet', x, flags=re.I)[0]
+        if not (re.search(r'針|needle|10\s*(?:cm|公分)|密度|gauge', x, re.I) or MM.match(x)):
+            continue
+        for m in MM.finditer(x):
+            key = tuple(float(v) for v in re.findall(r'\d+(?:\.\d+)?', m.group(0)))
+            got.setdefault(key, m.group(0))
+    return next(iter(got.values())) if len(got) == 1 else None
+
+
+def read_gauge(desc):
+    ls, cut = spec_lines(desc)
+    if cut and any(MULTI.search(x) for x in ls):
+        return None
+    got = {}
+    for x in ls:
+        if re.search(r'鉤|钩|crochet|短針|長針', x, re.I):
+            continue
+        for m in GA.finditer(x):
+            got.setdefault(re.sub(r'\s|~|～|〜|–', lambda a: '' if a.group(0).isspace() else '-', m.group(1)), m.group(0))
+    return next(iter(got.values())) if len(got) == 1 else None
+
+
+JUNK = re.compile(r'^由\s*|(?:所)?(?:混紡而成|紡織而成|混紡|組成|紡織|而成)\s*$|(?:與|和)\s*$')
+
+
+def mend_fibers(y):
+    f = y.get('fibers') or {}
+    ok = f and abs(sum(f.values()) - 100) <= 1
+    if f and ok:
+        g = {}
+        for k, v in f.items():
+            n = JUNK.sub('', JUNK.sub('', k)).strip()
+            g[n] = v
+        if len(g) == len(f) and all(g) and all(len(n) <= 30 for n in g):
+            y['fibers'] = g
+            return 'name' if g.keys() != f.keys() else None
+    elif not f:
+        return None
+    new, _ = read_fibers(y.get('desc'))
+    if not new:                                   # 원문 칸이 '60% A, 20% B, 20% C' 꼴이면 적힌 그대로
+        m = [re.match(r'^\s*(\d+(?:\.\d+)?)\s*%\s*(\S.*?)\s*$', x) for x in re.split(r'[,，、]', y.get('fibers_raw') or '')]
+        if all(m) and abs(sum(float(x.group(1)) for x in m) - 100) <= 0.5:
+            new = {x.group(2): (float(x.group(1)) if '.' in x.group(1) else int(x.group(1))) for x in m}
+    y['fibers'] = new or {}
+    return 'reread' if new else 'blanked'
+
+
+def fill_blanks(y):
+    done = []
+    m = mend_fibers(y)
+    if m:
+        done.append('mend_' + m)
+    if m == 'blanked':
+        return done
+    if not y.get('fibers'):
+        f, raw = read_fibers(y.get('desc'))
+        if f:
+            y['fibers'] = f; y['fibers_raw'] = y.get('fibers_raw') or raw; done.append('fibers')
+    for k, fn in (('needle_knit', read_needle), ('gauge', read_gauge)):
+        if not y.get(k):
+            v = fn(y.get('desc'))
+            if v:
+                y[k] = v; done.append(k)
+    return done
+
+
+def fill(key):
+    d = out_dir(key)
+    rows = json.load(open(os.path.join(d, 'yarns.json'), encoding='utf-8'))
+    K = ('fibers', 'needle_knit', 'gauge')
+    before = {k: sum(1 for y in rows if not y.get(k)) for k in K}
+    log = [{'slug': y['slug'], 'filled': f} for y in rows for f in [fill_blanks(y)] if f]
+    write(d, rows)
+    json.dump(log, open(os.path.join(d, '_filled.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    for k in K:
+        left = [y for y in rows if not y.get(k)]
+        print(k, '빈칸', before[k], '→', len(left), '| 그중 글이 잘린 줄', sum(1 for y in left if len(y.get('desc') or '') >= 600))
+    print('있던 소재 바로잡음:', {k: sum(1 for e in log if k in e['filled']) for k in ('mend_name', 'mend_reread', 'mend_blanked')})
+    print('채운 줄', len(log), '| 글이 600자에서 잘린 줄', sum(1 for y in rows if len(y.get('desc') or '') >= 600),
+          '| 잘렸고 빈칸 있는 줄', sum(1 for y in rows if len(y.get('desc') or '') >= 600 and any(not y.get(k) for k in K)))
 
 
 def is_yarn(y):
@@ -309,5 +532,7 @@ def main(key):
 if __name__ == '__main__':
     if sys.argv[2:] == ['group']:
         group(sys.argv[1])
+    elif sys.argv[2:] == ['fill']:
+        fill(sys.argv[1])
     else:
         main(sys.argv[1])

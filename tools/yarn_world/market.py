@@ -175,7 +175,7 @@ def color_name(n):
     if n is None:
         return None, False
     s = str(n)
-    if re.search(r'活動|請備註|加購|贈品|運費|補差', s):
+    if re.search(r'活動|請備註|加購|贈品|運費|補差|^[一二兩三四五]絞|合計', s):
         return None, True
     s = re.sub(r'[(（][^)）]*(?:缺貨|到貨|剩|絕版|預購|現貨|售完|斷貨)[^)）]*[)）]', '', s)
     s = re.sub(r'\s*/\s*\d+\s*g\b|\s+\d{2,4}\s*g\b', '', s, flags=re.I).strip(' -/')

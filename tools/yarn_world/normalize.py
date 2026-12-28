@@ -15,14 +15,14 @@ import json, os, re, sys, collections
 import fixes
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'resources', 'yarn_world')
-SKIP = {'shangdrok', 'charmkey', 'tomoknitfever'}      # tomoknitfever: 수집이 끝난 뒤 넣는다(2026-12-28)
+SKIP = {'shangdrok', 'charmkey'}
 
 # ---------- 소재 ----------
 # 순서가 중요하다: 면(Baumwolle·bomuld·bomull)을 울보다 먼저, 특수 동물섬유를 울(毛)보다 먼저.
 FIBERS = [
     ('cotton', ['baumwolle', 'bomuld', 'bomull', 'katoen', 'cotton', 'coton', 'cotone', 'algod', 'pamuk', '綿', '棉',
                 'コットン', 'puuvilla', 'bawełna', 'koton']),
-    ('metallic', ['metal', 'metaal', 'paillet', 'payette', 'sequin', '亮片', '蔥', 'lurex', 'ラメ', '金蔥', '金屬', '金属', 'glitter', 'simli', 'sim ', 'metalize', 'pailet', ' met ']),
+    ('metallic', ['metal', 'metaal', 'paillet', 'payette', 'sequin', '亮片', '蔥', 'lurex', 'ラメ', '金蔥', '金屬', '金属', 'glitter', 'simli', 'sim ', 'metalize', 'pailet', ' met ', '不鏽鋼']),
     ('acrylic', ['acryl', '丙烯酸', 'acril', 'acríl', 'akril', 'akryl', 'アクリル', '亞克力', '亚克力', '壓克力', '压克力', '腈', 'dralon', 'アクリ']),
     ('nylon', ['nylon', 'polyamid', 'polymide', 'tactel', 'tacter', 'poliamid', 'poliammid', 'ナイロン', 'ポリアミド', '尼龍', '尼龙', '聚醯胺', '聚酰胺', 'naylon', '錦綸', '锦纶']),
     ('elastane', ['elast', 'lycra', 'likra', 'spandex', 'ポリウレタン', '彈性', '弹性', '氨綸', '氨纶', 'polyureth', 'pbt']),
@@ -44,7 +44,7 @@ FIBERS = [
     ('silk', ['silk', 'seide', 'soie', 'seta', 'seda', 'ipek', 'シルク', '絹', '蠶絲', '蚕丝', '絲', '丝', 'zijde']),
     ('wool', ['wool', 'wolle', 'uld', 'ull', 'lana', 'laine', 'yün', 'yun', 'ウール', '羊毛', '毛', 'lã', 'merino', 'メリノ',
               '美麗諾', '美丽诺', '美利奴', '美麗奴', 'lambs', 'shetland', 'villa', 'wełna', 'wol', 'bfl', 'corriedale',
-              'highland', 'schurw', 'yapağı', 'yapagi', 'superwash', 'ラムウール', 'ラム']),
+              'highland', 'meriono', 'schurw', 'yapağı', 'yapagi', 'superwash', 'ラムウール', 'ラム']),
     ('microfiber', ['microf', 'mikrof', 'micro']),
     ('other', ['other', 'polylactid', 'glasfaser', '分類外', '指定外', '其他', 'ポリエチレン', 'andere', 'altre', 'autres', 'diğer']),
 ]
