@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>공지 그림 올리기 · knitup</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F3F1EA;color:#22362A;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;word-break:keep-all}
+main{max-width:460px;margin:0 auto;padding:40px 20px}h1{font-size:22px;margin:0 0 6px}p{margin:0 0 20px;color:#55604F;font-size:15px}
+img{width:100%;border-radius:14px;display:block;margin:0 0 16px}button{width:100%;min-height:54px;border:0;border-radius:14px;background:#3E6B48;color:#fff;font:700 17px inherit;font-family:inherit;margin-bottom:10px}button.s{background:#DDE8D6;color:#22362A}button:disabled{opacity:.5}[hidden]{display:none!important}#m{font-weight:700;color:#22362A}</style></head>
+<body><main><h1>공지 그림 올리기</h1><p>그림 한 장을 골라 올려 주세요. 가로 1020×714 크기가 좋아요.</p>
+<img id="v" alt="고른 그림" hidden><p id="m" role="status" hidden></p><input id="f" type="file" accept="image/*" hidden><button id="up" hidden>이 그림 올리기</button><button id="b">그림 고르기</button></main>
+<script>
+// 관리자의 Claude 가 내준 한 번짜리 올리기 주소(admin-mcp image_upload_link)로 그림 한 장을 보낸다. 주소 뒤 #이름.토큰
+const $=i=>document.getElementById(i),h=location.hash.slice(1),n=h.indexOf('.'),name=h.slice(0,n),tok=h.slice(n+1);let blob=null;
+const say=t=>{$('m').textContent=t;$('m').hidden=!t};
+if(!/^up-\d{8}-[0-9a-f]{6}$/.test(name)||!tok){say('주소가 온전하지 않아요. Claude 에게 그림 올리는 주소를 다시 달라고 해 주세요.');$('b').hidden=true}
+$('b').onclick=()=>$('f').click();
+$('f').onchange=()=>{const f=$('f').files[0];$('f').value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
+ i.onerror=()=>say('이 파일은 그림으로 열리지 않아요. JPG 나 PNG 를 골라 주세요.');
+ i.onload=()=>{const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+  c.toBlob(o=>{if(!o)return say('그림을 바꾸지 못했어요. 다른 그림으로 해 주세요.');blob=o;$('v').src=URL.createObjectURL(o);$('v').hidden=false;$('up').hidden=false;$('b').textContent='다른 그림 고르기';$('b').className='s';say('')},'image/jpeg',.9)};i.src=u};
+$('up').onclick=async()=>{$('up').disabled=$('b').disabled=true;say('올리는 중…');
+ try{const r=await fetch('https://api.knitup.co.kr/storage/v1/object/upload/sign/posts/notices/'+name+'.jpg?token='+encodeURIComponent(tok),{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:blob});
+  if(r.ok){say('올렸어요. Claude 로 돌아가 "그림 올렸어"라고 말해 주세요.');$('up').hidden=$('b').hidden=true;return}
+  const t=await r.text();say(/exist|Duplicate/i.test(t)?'이 주소로는 이미 그림을 올렸어요. 바꾸려면 Claude 에게 새 주소를 받아 주세요.':'올리지 못했어요(시간이 지났을 수 있어요). Claude 에게 새 주소를 받아 주세요.')}
+ catch(e){say('인터넷 연결을 확인하고 다시 눌러 주세요.')}
+ $('up').disabled=$('b').disabled=false};
+</script></body></html>

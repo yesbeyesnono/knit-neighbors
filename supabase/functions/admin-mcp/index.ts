@@ -3,6 +3,7 @@
 //   · 하는 일은 모두 DB 함수(mcp_look · mcp_prepare · mcp_do · mcp_sql_run)로 — 콘솔과 같은 admin_* 함수가 그 관리자 이름으로 돈다
 //   · 바꾸는 일은 두 단계: 첫 호출은 미리 보기와 확인 번호만, 그 번호를 넣은 두 번째 호출에서 실행
 //   · 2026-12-29 대표 '권한 다 주라고'(schema 254): 공지 카드 만들기·예약, 콘솔 일정, 오늘 화면 처리, 관리자 더하기·빼기까지 연다
+//   · 그림 올리기(2026-12-29 대표): image_upload_link — 한 번 쓰는 올리기 주소를 내준다(보관함 posts/notices/, 두 시간). Claude 가 직접 보내거나 관리자가 docs/upload.html 에서 고른다
 //   · 여기서 못 하는 것: 채팅 자동 점검 켜기, 회원끼리의 채팅 본문 조회, 앱 코드, 다른 회사 자료
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -36,13 +37,13 @@ const RULES = `뜨개동네(knitup 앱) 관리자 연결입니다. 콘솔과 같
 - query 는 읽기만 되는 SQL 입니다(500줄까지). 표 모양은 schema 로 봅니다. 지기와의 대화와 지기가 든 단체방 글은 mcp_support_messages, 그 밖의 채팅은 글 없이 mcp_message_meta(보낸 때·보낸 사람)만 있습니다.
 
 [시작 공지 카드 올리기 — 앱을 열면 뜨는 그림 카드]
-1. 그림: 채팅에 붙인 그림은 바로 못 올립니다. 관리자에게 콘솔(https://yesbeyesnono.github.io/knit-neighbors/admin.html#broadcast)의 '시작 공지 카드' 칸에서 [그림 올리기]를 눌러 달라고 하고, 올린 뒤 look admin_notice_images 로 주소를 받습니다(맨 위가 방금 올린 것 — 올린 시각을 말해 확인). 그림은 가로 1020×714(10:7)가 좋습니다.
+1. 그림: image_upload_link 도구를 부릅니다(도구가 안 보이면 look 의 action=image_upload_link). 콘솔에 들어갈 필요 없습니다. 돌려받은 안내대로 (가) 이 대화에서 만든 파일이면 코드 실행으로 직접 올려 보고 (나) 막히면 바로 관리자에게 그림 올리는 화면 주소를 드립니다 — 눌러서 그림을 고르면 끝입니다. 올린 뒤 image_url 이 카드의 img 값입니다. look admin_notice_images 로 올라갔는지 확인합니다. 그림은 가로 1020×714(10:7)가 좋습니다. '그림을 올리는 기능이 없다'고 답하지 마세요.
 2. 버튼을 누르면 펼쳐질 글이 있으면 먼저 admin_news_save 로 글을 만듭니다(카드와 같은 때에 보이게 published_at 을 맞춤). 돌려받은 글 id 를 카드의 link {"type":"news","id":…} 에 넣습니다.
 3. admin_notice_save 로 카드를 만듭니다. start_at 을 미래로 넣으면 그때 저절로 켜지고 until 에 저절로 내려갑니다. 콘솔 일정에도 저절로 적힙니다. 시각은 늘 +09:00 을 붙입니다.
 4. 문구·시각·갈 곳을 모두 보여 주고 확인받습니다. admin_set_home_notice 는 아주 옛 앱용이라 쓰지 않습니다.
 - 켜고 끄기 admin_home_notices_toggle · 지우기 admin_notice_delete · 지금 카드 보기: query 로 select e from app_config, jsonb_array_elements(value) e where key='home_notices_v2'
 - 모임 카드는 새로 만들지 않습니다: 회원이 공개 모임을 열면 10분 안에 서버가 꺼진 초안(id 가 meetup- 으로 시작, 그림은 주최자 사진 + 지도)을 만들고 일정에 '모임 공지 카드 승인' 할 일을 넣습니다. 올리기 = admin_home_notices_toggle 로 켜기뿐입니다. 문구는 모임이 바뀌면 서버가 따라 고치고, 가까운 날짜 4장까지만 보이며, 끝나면 저절로 내려갑니다.
-- 카드 모양: 작은 제목(예: 우리 동네 새 모임 · 성북구) / 제목 한 줄 / 문구 두 줄 / 버튼. 그림이 가장 중요합니다. 그림은 이 대화에서 1020×714 로 만들어 파일로 드린 뒤 콘솔에서 올려 달라고 하세요. 회원이 앱에 올린 사진 주소(api.knitup.co.kr 의 posts·shops)도 img 에 바로 쓸 수 있는데, 그 회원의 모임·가게를 알리는 카드에만 씁니다.
+- 카드 모양: 작은 제목(예: 우리 동네 새 모임 · 성북구) / 제목 한 줄 / 문구 두 줄 / 버튼. 그림이 가장 중요합니다. 그림은 이 대화에서 1020×714 로 만들어 image_upload_link 로 올립니다. 회원이 앱에 올린 사진 주소(api.knitup.co.kr 의 posts·shops)도 img 에 바로 쓸 수 있는데, 그 회원의 모임·가게를 알리는 카드에만 씁니다.
 
 [그 밖에 할 수 있는 일] 콘솔 일정 넣기·고치기·끝냄 표시는 admin_table_save(표 ops_schedule) · 오늘 화면의 일을 문제없음으로 닫기는 admin_jigi_tool(p_name=dismiss_item) · 관리자 더하기·빼기는 admin_set_admin(대표 텔레그램으로 알림이 갑니다 — 누구인지 닉네임으로 다시 확인).
 - 값의 모양을 모르겠으면 list_actions 에 기능 이름 전체를 넣어 본문을 봅니다. 못 한다고 말하기 전에 list_actions 를 먼저 찾아보세요.
@@ -59,6 +60,8 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { sql: { type: "string" } }, required: ["sql"] }, annotations: { title: "자료 조회", readOnlyHint: true } },
   { name: "schema", description: "query 로 볼 수 있는 표와 칸 이름. table 을 넣으면 그 표만.",
     inputSchema: { type: "object", properties: { table: { type: "string" } } }, annotations: { title: "표 모양", readOnlyHint: true } },
+  { name: "image_upload_link", description: "그림 올리기. 공지 카드에 쓸 그림 한 장을 올릴 주소를 만들어 줍니다(한 번만, 두 시간). 이 대화에서 만든 파일을 직접 올리거나, 관리자가 눌러서 그림을 고르는 화면 주소를 드립니다. 그림을 더 올리려면 다시 부릅니다.",
+    inputSchema: { type: "object", properties: {} }, annotations: { title: "그림 올리기", readOnlyHint: false, destructiveHint: false, idempotentHint: false } },
   { name: "do_action", description: "바꾸는 기능(write·danger)을 합니다. 1) action 과 args 로 부르면 실행하지 않고 미리 보기와 확인 번호를 줍니다. 2) 관리자가 이 대화에서 확인한 뒤 confirm_code 만 넣어 다시 부르면 실행합니다.",
     inputSchema: { type: "object", properties: { action: { type: "string" }, args: { type: "object" }, confirm_code: { type: "string", description: "관리자가 확인한 뒤에만" } } },
     annotations: { title: "바꾸기", readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
@@ -72,12 +75,34 @@ async function rpc(fn: string, args: Record<string, unknown>) {
   return data;
 }
 
+// 그림 한 장을 올릴 한 번짜리 주소 — 콘솔 [그림 올리기]와 같은 자리(posts/notices/up-날짜-여섯글자.jpg)
+async function uploadLink(key: string) {
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+  const path = `notices/up-${day}-${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}.jpg`;
+  const { data, error } = await sb.storage.from("posts").createSignedUploadUrl(path);
+  if (error || !data) throw new Error("올리기 주소를 만들지 못했어요: " + (error?.message || ""));
+  await sb.rpc("mcp_log", { p_key: key, p_tool: "image_upload_link", p_target: path, p_err: null });
+  const put = `https://api.knitup.co.kr/storage/v1/object/upload/sign/posts/${path}?token=${data.token}`;
+  const img = `https://api.knitup.co.kr/storage/v1/object/public/posts/${path}`;
+  return text(`그림 한 장을 올릴 주소예요(한 번만, 두 시간).
+
+(가) 이 대화에서 만든 그림 파일이 있으면 코드 실행으로 JPG(1020×714)로 바꿔 직접 올려 보세요:
+curl -sS -X PUT -H "Content-Type: image/jpeg" --data-binary @card.jpg "${put}"
+(나) 네트워크가 막히면 다른 방법을 찾지 말고 관리자에게 이 주소를 드리세요. 누르면 로그인 없이 그림을 골라 올리는 화면이 열려요(먼저 그림 파일을 내려받게 해 주세요):
+https://yesbeyesnono.github.io/knit-neighbors/upload.html#${path.slice(8, -4)}.${data.token}
+
+image_url(카드의 img 값): ${img}
+올린 뒤 look admin_notice_images 로 확인하고 카드를 만드세요. 이 주소는 관리자 말고 다른 사람에게 주지 마세요.`);
+}
+
 async function call(key: string, name: string, a: Record<string, any>) {
   if (name === "guide") return text(RULES);
+  if (name === "image_upload_link" || (name === "look" && a.action === "image_upload_link")) return await uploadLink(key);
   if (name === "list_actions") {
     const q = String(a.search || "").toLowerCase();
     const l = ((await rpc("mcp_actions", {})) as any[]).filter((x) => !q || x.action.includes(q));
     const src = l.some((x) => x.action === q) ? await rpc("mcp_action_src", { p_fn: q }) as string : "";
+    if (!q || "image_upload_link".includes(q)) l.push({ kind: "read", action: "image_upload_link", args: "", about: "그림 올리기 — 공지 카드 그림을 올릴 주소를 만든다(도구 image_upload_link 와 같음)" });
     return text((l.map((x) => `${x.kind}\t${x.action}(${x.args})${x.about ? "\n\t" + x.about : ""}`).join("\n") || "없어요") + (src ? `\n\n[${q} 본문]\n${src}` : ""));
   }
   if (name === "look") return text(wrap(await rpc("mcp_look", { p_key: key, p_fn: String(a.action || ""), p_args: a.args || {} })));
