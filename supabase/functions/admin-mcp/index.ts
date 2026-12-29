@@ -2,7 +2,8 @@
 //   · 열쇠: 콘솔 › 시스템 › Claude 연결에서 본인이 만든 것(서버에는 해시만). Authorization: Bearer 또는 x-api-key 로 받는다
 //   · 하는 일은 모두 DB 함수(mcp_look · mcp_prepare · mcp_do · mcp_sql_run)로 — 콘솔과 같은 admin_* 함수가 그 관리자 이름으로 돈다
 //   · 바꾸는 일은 두 단계: 첫 호출은 미리 보기와 확인 번호만, 그 번호를 넣은 두 번째 호출에서 실행
-//   · 여기서 못 하는 것: 관리자 더하기·빼기, 채팅 자동 점검 켜기, 회원끼리의 채팅 본문 조회, 앱 코드, 다른 회사 자료
+//   · 2026-12-29 대표 '권한 다 주라고'(schema 254): 공지 카드 만들기·예약, 콘솔 일정, 오늘 화면 처리, 관리자 더하기·빼기까지 연다
+//   · 여기서 못 하는 것: 채팅 자동 점검 켜기, 회원끼리의 채팅 본문 조회, 앱 코드, 다른 회사 자료
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -34,12 +35,24 @@ const RULES = `뜨개동네(knitup 앱) 관리자 연결입니다. 콘솔과 같
 - 답을 기다리는 문의: admin_talk_list · 한 분과의 대화: admin_talk_room(p_user) · 가게·작가 신청과 처리할 일은 query 로 mod_items(status), author_applications, support_tickets, ops_schedule 을 봅니다. 가게 신청은 admin_partner_list.
 - query 는 읽기만 되는 SQL 입니다(500줄까지). 표 모양은 schema 로 봅니다. 지기와의 대화와 지기가 든 단체방 글은 mcp_support_messages, 그 밖의 채팅은 글 없이 mcp_message_meta(보낸 때·보낸 사람)만 있습니다.
 
-[이 연결에서 못 하는 것] 관리자 더하기·빼기, 채팅 자동 점검 켜고 끄기, 앱 코드 수정과 배포, 다른 회사 자료. 이런 일은 대표에게 말씀드리라고 안내하세요.`;
+[시작 공지 카드 올리기 — 앱을 열면 뜨는 그림 카드]
+1. 그림: 채팅에 붙인 그림은 바로 못 올립니다. 관리자에게 콘솔(https://yesbeyesnono.github.io/knit-neighbors/admin.html#broadcast)의 '시작 공지 카드' 칸에서 [그림 올리기]를 눌러 달라고 하고, 올린 뒤 look admin_notice_images 로 주소를 받습니다(맨 위가 방금 올린 것 — 올린 시각을 말해 확인). 그림은 가로 1020×714(10:7)가 좋습니다.
+2. 버튼을 누르면 펼쳐질 글이 있으면 먼저 admin_news_save 로 글을 만듭니다(카드와 같은 때에 보이게 published_at 을 맞춤). 돌려받은 글 id 를 카드의 link {"type":"news","id":…} 에 넣습니다.
+3. admin_notice_save 로 카드를 만듭니다. start_at 을 미래로 넣으면 그때 저절로 켜지고 until 에 저절로 내려갑니다. 콘솔 일정에도 저절로 적힙니다. 시각은 늘 +09:00 을 붙입니다.
+4. 문구·시각·갈 곳을 모두 보여 주고 확인받습니다. admin_set_home_notice 는 아주 옛 앱용이라 쓰지 않습니다.
+- 켜고 끄기 admin_home_notices_toggle · 지우기 admin_notice_delete · 지금 카드 보기: query 로 select e from app_config, jsonb_array_elements(value) e where key='home_notices_v2'
+- 모임 카드는 새로 만들지 않습니다: 회원이 공개 모임을 열면 10분 안에 서버가 꺼진 초안(id 가 meetup- 으로 시작, 그림은 주최자 사진 + 지도)을 만들고 일정에 '모임 공지 카드 승인' 할 일을 넣습니다. 올리기 = admin_home_notices_toggle 로 켜기뿐입니다. 문구는 모임이 바뀌면 서버가 따라 고치고, 가까운 날짜 4장까지만 보이며, 끝나면 저절로 내려갑니다.
+- 카드 모양: 작은 제목(예: 우리 동네 새 모임 · 성북구) / 제목 한 줄 / 문구 두 줄 / 버튼. 그림이 가장 중요합니다. 그림은 이 대화에서 1020×714 로 만들어 파일로 드린 뒤 콘솔에서 올려 달라고 하세요. 회원이 앱에 올린 사진 주소(api.knitup.co.kr 의 posts·shops)도 img 에 바로 쓸 수 있는데, 그 회원의 모임·가게를 알리는 카드에만 씁니다.
+
+[그 밖에 할 수 있는 일] 콘솔 일정 넣기·고치기·끝냄 표시는 admin_table_save(표 ops_schedule) · 오늘 화면의 일을 문제없음으로 닫기는 admin_jigi_tool(p_name=dismiss_item) · 관리자 더하기·빼기는 admin_set_admin(대표 텔레그램으로 알림이 갑니다 — 누구인지 닉네임으로 다시 확인).
+- 값의 모양을 모르겠으면 list_actions 에 기능 이름 전체를 넣어 본문을 봅니다. 못 한다고 말하기 전에 list_actions 를 먼저 찾아보세요.
+
+[이 연결에서 못 하는 것] 채팅 자동 점검 켜고 끄기, 앱 코드 수정과 배포, 다른 회사 자료. 이런 일은 대표에게 말씀드리라고 안내하세요.`;
 
 const TOOLS = [
   { name: "guide", description: "운영 규칙과 자주 쓰는 표·기능 안내. 처음 한 번 읽으세요.", inputSchema: { type: "object", properties: {} }, annotations: { title: "운영 안내", readOnlyHint: true } },
   { name: "list_actions", description: "관리 기능 목록(이름·필요한 값·종류). kind: read 보기, write 바꾸기, danger 되돌리기 어렵거나 여러 회원에게 닿는 일.",
-    inputSchema: { type: "object", properties: { search: { type: "string", description: "이름에 든 낱말(예: talk, shop, xmas). 비우면 전부" } } }, annotations: { title: "기능 목록", readOnlyHint: true } },
+    inputSchema: { type: "object", properties: { search: { type: "string", description: "이름에 든 낱말(예: talk, shop, xmas). 비우면 전부. 기능 이름 전체를 넣으면 받는 값을 알 수 있게 본문도 보여 줌" } } }, annotations: { title: "기능 목록", readOnlyHint: true } },
   { name: "look", description: "보기 기능(kind=read) 하나를 부릅니다. 예: action=admin_talk_list, args={}",
     inputSchema: { type: "object", properties: { action: { type: "string" }, args: { type: "object", description: "필요한 값. 예: {\"p_q\":\"닉네임\"}" } }, required: ["action"] }, annotations: { title: "보기", readOnlyHint: true } },
   { name: "query", description: "읽기 전용 SQL(select 하나, 끝에 ; 없이, 500줄까지). 집계나 찾기에 씁니다.",
@@ -64,7 +77,8 @@ async function call(key: string, name: string, a: Record<string, any>) {
   if (name === "list_actions") {
     const q = String(a.search || "").toLowerCase();
     const l = ((await rpc("mcp_actions", {})) as any[]).filter((x) => !q || x.action.includes(q));
-    return text(l.map((x) => `${x.kind}\t${x.action}(${x.args})`).join("\n") || "없어요");
+    const src = l.some((x) => x.action === q) ? await rpc("mcp_action_src", { p_fn: q }) as string : "";
+    return text((l.map((x) => `${x.kind}\t${x.action}(${x.args})${x.about ? "\n\t" + x.about : ""}`).join("\n") || "없어요") + (src ? `\n\n[${q} 본문]\n${src}` : ""));
   }
   if (name === "look") return text(wrap(await rpc("mcp_look", { p_key: key, p_fn: String(a.action || ""), p_args: a.args || {} })));
   if (name === "query" || name === "schema") {
