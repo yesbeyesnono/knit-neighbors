@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>쓰기 화면 시안</title>
+<meta name="claude:search" content="knitup 앱의 가운데 ＋ 버튼과 쓰기 화면 새 디자인 시안. 뜨개 일기와 완성작품 인증을 하나로 합친 화면을 처음부터 게시까지 눌러 볼 수 있고, 지금 화면과 나란히 비교한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="write-simple.css"><link rel="stylesheet" href="page.css"></head>
+<body><div class="pg"><div class="pghd"><h1>쓰기 화면 시안</h1><div class="tabs" role="tablist"><button role="tab" data-t="try" aria-selected="true">눌러 보기</button><button role="tab" data-t="cmp" aria-selected="false">지금과 비교</button></div></div>
+<div class="try" id="p-try"><div class="frame"><div id="app"></div></div>
+<aside class="side"><div><h2>누른 횟수</h2><p id="tapn" aria-live="polite"></p></div>
+<div><h2>어떤 회원으로 볼까요?</h2><div class="opt" data-k="who"><button data-v="log">뜨던 작품 있음</button><button data-v="new">처음 쓰는 분</button><button data-v="pro">가게 · 작가</button></div></div>
+<div><h2>상황</h2><div class="opt"><button data-k="today">오늘 이미 인증함</button><button data-k="ev">이벤트에 선정됨</button></div></div>
+<div class="only-w"><h2>화면 폭</h2><div class="opt" data-k="w"><button data-v="390">390</button><button data-v="360">360</button></div></div>
+<p class="note">사진과 이름은 모두 예시이고, 게시를 눌러도 실제로 올라가지 않아요.</p></aside></div>
+<div class="cmp" id="p-cmp" hidden><div class="opt" data-k="cw" style="margin-bottom:16px"><button data-v="390">폭 390</button><button data-v="360">폭 360</button></div><div id="cmpin"></div></div></div>
+<script src="proto.js"></script><script src="cmp.js"></script><script src="counts.js"></script>
+<script>
+let W=390,CW=390;const q=s=>[...document.querySelectorAll(s)];
+function side(){ q('[data-k=who] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.who)); q('.opt>[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.k])); q('[data-k=w] button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===W)); q('[data-k=cw] button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===CW)); document.body.classList.toggle('w360',W===360); }
+const cmp=()=>window.COUNTS&&CMP($('#cmpin'),CW,COUNTS);
+function tab(t){ q('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); $('#p-try').hidden=t!=='try'; $('#p-cmp').hidden=t!=='cmp'; }
+q('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+q('.side .opt button,[data-k=cw] button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k||b.parentNode.dataset.k,v=b.dataset.v; if(k==='w') W=+v; else if(k==='cw'){ CW=+v; cmp(); } else { if(k==='who') st.who=v; else st[k]=!st[k]; st.scr='home'; st.sheet=null; st.d=blank(); st.draft=null; reset(); render(false); } side(); });
+const P=new URLSearchParams(location.search); if(P.has('shot')) document.body.classList.add('shot'); if(P.has('wide')) document.body.classList.add('wide'); if(P.get('cw')) CW=+P.get('cw');
+/* 페이지가 새 판으로 바뀌어도 쓰던 것이 남게 */
+try{ const h=window.claude&&window.claude.hot; if(h){ h.snapshot&&h.snapshot(()=>({st,W,CW})); const r=d=>{ if(d&&d.st){ Object.assign(st,d.st,{toast:''}); W=d.W; CW=d.CW; render(); side(); cmp(); } }; h.ready&&h.ready(r); } }catch(e){}
+side(); cmp(); if(P.has('wide')||location.hash==='#cmp') tab('cmp');
+</script></body></html>

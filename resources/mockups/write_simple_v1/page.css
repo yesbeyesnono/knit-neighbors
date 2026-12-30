@@ -1,0 +1,74 @@
+/* 시안 페이지의 틀(앱에 옮기지 않음) + 휴대폰 틀 · 그림 키보드 · 예시 홈 */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#EFEFEA;color:#22362A;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.pg button,.pg select{font:inherit;color:inherit}
+.pg{max-width:1360px;margin:0 auto;padding:16px}
+.pg h1{font-size:20px;margin:0}
+.pghd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-bottom:16px}
+.tabs{display:flex;gap:4px;background:#fff;border-radius:99px;padding:4px}
+.tabs button{border:0;background:none;border-radius:99px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}
+.tabs [aria-selected=true]{background:#22362A;color:#fff}
+[hidden]{display:none!important}
+.try{display:flex;gap:32px;justify-content:center;align-items:flex-start}
+.frame{flex:none;border-radius:32px;overflow:hidden;box-shadow:0 0 0 8px #22362A,0 16px 40px rgba(34,54,42,.24);margin:8px}
+#app{width:390px;height:760px}
+.w360 #app{width:360px}
+.side{width:320px;padding-top:8px;display:flex;flex-direction:column;gap:20px}
+.side h2{font-size:15px;margin:0 0 8px}
+.opt{display:flex;flex-wrap:wrap;gap:8px}
+.opt button{border:0;background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font-size:15px;cursor:pointer}
+.opt [aria-pressed=true]{background:#22362A;color:#fff}
+.side p{margin:0}.side #tapn{font-size:17px}
+.side .note{font-size:13px;color:#55604F}
+@media(max-width:800px){ .pg{padding:8px 0 24px}.pghd{padding:0 12px;margin-bottom:8px;gap:8px}.try{flex-direction:column;align-items:center;gap:16px}.frame{margin:0;width:100%;border-radius:0;box-shadow:none}.frame #app,.w360 .frame #app{width:100%;height:calc(100dvh - 116px);min-height:480px}.side{width:100%;padding:0 12px}.cmp{padding:0 12px} }
+/* 비교 */
+.cmp section{background:#fff;border-radius:20px;padding:20px;margin-bottom:16px}
+.cmp h2{font-size:20px;margin:0 0 4px}.cmp section>p{margin:0 0 16px;color:#55604F}
+.cmp h3{font-size:15px;margin:0 0 8px}.cmp h3 b{font-size:20px;margin-left:8px}
+.strip{display:flex;gap:16px;overflow-x:auto;padding-bottom:12px;margin-bottom:16px}
+.strip figure{margin:0;flex:none;width:234px}.strip.n figure{width:216px}
+.strip img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 0 0 1px #C9D0C4}
+.strip figcaption{font-size:13px;margin-top:8px;color:#22362A}
+.tb{overflow-x:auto}.cmp table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid #DFE4DB;vertical-align:top}.cmp td b{font-size:20px}
+body.wide .pg{max-width:none;width:max-content;min-width:900px;padding:24px}body.wide .strip{overflow:visible}
+/* 아래는 휴대폰 안의 예시 그림 */
+.kbd{display:none;flex:none;height:300px;background:#D3D6DC;padding:8px 4px 40px;flex-direction:column;gap:8px}
+#app.kbf .kbd{display:flex}
+#app.kbf .kbd,.kbd *{pointer-events:none}
+.kbd div{flex:1;display:flex;gap:6px;justify-content:center}
+.kbd b{flex:1;max-width:36px;background:#fff;border-radius:6px;display:grid;place-items:center;font-size:20px;font-weight:400;color:#111}
+.kbd b.w{max-width:72px;flex:1.5;background:#B4B9C2;font-size:15px}.kbd b.sp{max-width:none;flex:5;font-size:15px}
+.dim.os{align-items:flex-end;background:rgba(0,0,0,.4)}
+.osp{width:100%;height:82%;background:#fff;border-radius:12px 12px 0 0;display:flex;flex-direction:column;overflow:hidden;color:#111}
+.osb{display:flex;justify-content:space-between;align-items:center;padding:0 16px;min-height:56px;font-size:15px}
+#app .osb button{min-height:44px;color:#0A60C2;font-size:17px;font-weight:600}#app .osb button:disabled{color:#767676}
+.osg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;overflow-y:auto}
+#app .osg button{aspect-ratio:1;background:#eee center/cover;position:relative}
+#app .osg button:disabled{opacity:.35}
+#app .osg .cm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px}
+.osg i{position:absolute;right:8px;bottom:8px;width:28px;height:28px;border-radius:99px;background:#0A60C2;color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;box-shadow:0 0 0 2px #fff}
+.tst{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;z-index:30;background:#22362A;color:#fff;border-radius:99px;padding:12px 20px;font-size:15px;font-weight:600;white-space:nowrap;max-width:calc(100% - 24px)}
+#app.kbf .tst{bottom:372px}
+.stp{display:flex;justify-content:center;align-items:center;gap:24px}.stp b{font-size:24px;min-width:72px;text-align:center}.stp small{font-size:17px;font-weight:400;margin-left:4px}
+#app .stp button{width:56px;height:56px;border-radius:99px;background:var(--soft);color:var(--color-primary);font-size:24px;text-align:center}
+.htop{flex:none;display:flex;align-items:center;gap:16px;padding:12px 16px}.htop h1{flex:1;margin:0;font-size:20px;font-weight:700}
+.htop span{display:grid}
+.htab{flex:none;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:15px;color:var(--mut);padding-bottom:12px}.htab b{color:var(--ink);font-weight:700}
+.hfeed{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.pc{flex:none;background:var(--card);border-radius:20px;overflow:hidden}
+.pc .hd{display:flex;gap:12px;padding:16px}.pc .hd b{font-weight:600}.pc p{margin:4px 0 0!important}
+.av{width:36px;height:36px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:600;flex:none}
+.pp{aspect-ratio:1;background:center/cover;position:relative}
+#app .pp button{position:absolute;left:12px;bottom:12px;min-height:44px;padding:0 12px 0 16px;border-radius:99px;background:#fff;display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600}
+#app .pp button svg{width:18px;height:18px}
+.pp em{position:absolute;right:12px;top:12px;background:rgba(34,54,42,.72);color:#fff;font-style:normal;font-size:13px;border-radius:99px;padding:4px 12px}
+.inf{padding:16px 16px 0;font-size:15px}.inf>b{font-size:17px;font-weight:600}.inf p{display:flex;gap:12px}.inf p span{flex:0 0 64px;color:var(--mut)}
+.ac{display:flex;gap:16px;padding:8px 16px;font-size:15px}.ac span{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px}
+.hnav{flex:none;display:flex;justify-content:space-around;align-items:center;height:72px;background:var(--card);padding:0 8px}
+#app .hnav button{width:52px;height:52px;border-radius:99px;background:var(--color-primary);color:#fff;display:grid;place-items:center}
+.pvw{overflow-y:auto}
+.sh>*{flex:none}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+body.shot{background:#fff}body.shot .pg{max-width:none;padding:0;margin:0}body.shot .pghd,body.shot .side{display:none}body.shot .try{display:block}body.shot .frame{margin:0;border-radius:0;box-shadow:none;width:auto}body.shot #app{width:100vw!important;height:100vh!important;min-height:0!important}
