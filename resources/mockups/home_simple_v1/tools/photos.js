@@ -12,6 +12,10 @@ const wrap=(w,h,b)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height
 let cid=0; const piece=(d,tex)=>{ const i='c'+(++cid); return `<clipPath id="${i}"><path d="${d}"/></clipPath><g filter="url(#s)"><g clip-path="url(#${i})">${tex}</g></g>`; };
 const ball=(x,y,r,c)=>{ let o=`<g filter="url(#s)"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/></g>`; const i='c'+(++cid); o+=`<clipPath id="${i}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${i})" fill="none" stroke-width="${r*.07}">`; for(let a=0;a<3;a++) for(let k=-6;k<=6;k++) o+=`<ellipse cx="${x+k*r*.09}" cy="${y+k*r*.11}" rx="${r*1.05}" ry="${r*(.42+a*.12)}" transform="rotate(${a*58-35+k*2} ${x} ${y})" stroke="${mix(c,(k%2?-24:14)+a*5)}" opacity=".55"/>`; return o+'</g>'; };
 const P={
+ // 사진 꽉 채우기 시안(photo.html)용: 아주 밝은 세로 · 아주 어두운 세로 · 가로
+ lace(){ const w=600,h=800; return [w,h,linen(w,h,'#fbfaf7')+piece('M165 150Q300 300 435 150L520 240 470 400 480 690H120L130 400 80 240Z',knit(70,130,470,580,17,(c,r)=>((c+r)%6===0||(c-r+60)%6===0)?'#e4ddd0':'#fffdf8'))]; },
+ night(){ const w=600,h=800; return [w,h,`<rect width="600" height="800" fill="#1b1d22"/>`+piece('M190 60H410V640H190Z',knit(180,50,250,610,17,(c,r)=>r%12<2?'#5d6b86':'#28324a'))+piece('M200 640H225V740H200ZM245 640H270V740H245ZM290 640H315V740H290ZM335 640H360V740H335ZM380 640H405V740H380Z',knit(190,630,230,120,12,()=>'#28324a'))]; },
+ shawl(){ const w=800,h=600; return [w,h,linen(w,h,'#d9cfbf')+piece('M60 130H740L400 540Z',knit(50,120,710,440,17,(c,r)=>r%8<2?'#f0e4cf':(r%8<5?'#6d8f74':'#4f7458')))]; },
  sweater(){ const w=600,h=680; const cream=(c,r)=>{ const m=c%14; return (m===3||m===10)?'#d9c7a6':((m>4&&m<9&&(r+c)%8<2)?'#fbf3e2':'#efe2c8'); };
   return [w,h,linen(w,h,'#9fb0a4')+piece('M190 110Q300 170 410 110L560 230 520 560 450 550 452 330 450 610 150 610 148 330 150 550 80 560 40 230Z',knit(30,90,560,540,15,cream))]; },
  cable(){ const w=600,h=600; return [w,h,knit(-10,-10,640,640,30,(c,r)=>{const m=c%8; return (m===0||m===7)?'#cdb891':((m+r)%6<3?'#f4e8d0':'#e8d9ba');})]; },

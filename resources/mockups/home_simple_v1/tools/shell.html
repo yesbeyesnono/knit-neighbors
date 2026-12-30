@@ -22,12 +22,14 @@ html,body{height:100dvh}body{background:#2B302C;display:flex;flex-direction:colu
 #app{width:100%;margin:0;height:100%}
 .wonly{display:none!important}
 @media (min-width:520px){#stage{padding:14px 0}#app{width:var(--pw,390px);max-height:844px;border-radius:22px}.wonly{display:flex!important;flex:0 0 130px!important}}
+body:not(.photo) #ctl .ponly,body.photo #ctl .r:not(.ponly){display:none}
 body.shot #ctl{display:none}body.shot #stage{padding:0}body.shot #app{border-radius:0;max-height:none;width:100%}
 #app.nx.yt .top h1 svg{display:block}#app.nx .top h1 svg{display:none}#app.nx.yt .top h1 span{display:none}#app:not(.nx) .top h1 span{display:none}
 #app.nx.yt .top h1 svg [fill],#app.nx.yt .top h1 svg{color:var(--ink)}
 </style></head>
 <body class="icons lab" data-v="comm">
 <div id="ctl">
+ <div class="r ponly"><div class="g" data-k="pv"><button data-v="w">4칸 시안</button><button data-v="a">① 두 줄</button><button data-v="b">② 한 장씩</button><button data-v="c">③ 사진만</button></div></div>
  <div class="r"><div class="g" data-k="mode"><button data-v="now">지금</button><button data-v="nx">새 화면</button></div><div class="g wonly" data-k="w"><button data-v="360">360</button><button data-v="390">390</button></div></div>
  <div class="r"><div class="g" data-k="n"><button data-v="4">탭 4칸</button><button data-v="6">탭 6칸</button></div></div>
  <div class="r"><div class="g" data-k="col"><button data-v="c2">연한 초록</button><button data-v="c1">크림</button><button data-v="c3">흰색</button></div></div>
@@ -37,12 +39,12 @@ body.shot #ctl{display:none}body.shot #stage{padding:0}body.shot #app{border-rad
 <script>
 /*DATA*/
 const $=s=>document.querySelector(s), v=$('#v-comm'), app=$('#app');
-const st={mode:'nx',col:'c2',ttl:'tx',w:'390',tab:'rank',n:'4',soon:''};
+const st={mode:'nx',col:'c2',ttl:'tx',w:'390',tab:'rank',n:'4',soon:'',list:'rank',pv:'w'};
 new URLSearchParams(location.search).forEach((x,k)=>{ if(k in st) st[k]=x; });
-for(const k in TABS) TABS[k]=TABS[k].replace(/\/ph\/(\w+)\.jpg/g,(m,x)=>IMG[x]);
+for(const k in TABS) TABS[k]=TABS[k].replace(/src="\/ph\/(\w+)\.jpg"/g,(m,x)=>`src="${IMG[x]}" data-r="${RATIO[x]}"`).replace(/\/ph\/(\w+)\.jpg/g,(m,x)=>IMG[x]);
 let last=0, up=0;
 function hup(h){ v.classList.toggle('hup',h); document.body.classList.toggle('hup',h); }
-function skin(){ app.className=st.mode==='nx'?`nx ${st.col} ${st.ttl}`:''; app.style.setProperty('--pw',st.w+'px');
+function skin(){ app.className=st.mode==='nx'?`nx ${st.col} ${st.ttl}${st.pv==='w'?'':' px p'+st.pv}`:''; app.style.setProperty('--pw',st.w+'px');
  document.querySelectorAll('#ctl .g').forEach(g=>g.querySelectorAll('button').forEach(b=>{ b.setAttribute('aria-pressed',st[g.dataset.k]===b.dataset.v); if(g.dataset.k!=='mode'&&g.dataset.k!=='w') b.disabled=st.mode!=='nx'; })); }
 /* 4칸 안: 떠낸 6칸 화면의 조각을 옮겨 만든다. 모임·친구 칸을 빼고, 추천 뜨친 → 추천, 팔로우 소식 → 최신, 예정 모임 → 동네 */
 const part=(tab,q)=>{ const d=document.createElement('div'); d.innerHTML=TABS[tab]; return [...d.querySelectorAll(q)]; };
@@ -53,11 +55,38 @@ function four(){ v.querySelectorAll('#commTabs [data-f=meet],#commTabs [data-f=f
  if(st.tab==='dong'){ const m=part('meet','.mcard').slice(0,st.soon===''?9:+st.soon), box=document.createElement('div'); box.id='meetSoon';
   box.innerHTML='<div class="mshd"><b>예정 모임</b>'+(m.length>1?'<small>가까운 날짜부터</small>':'')+'</div>'+(m.length?'<div class="msrow"></div>':'<p class="mszero">예정된 모임이 없어요.<br>＋ 버튼 › 모임 탭에서 첫 모임을 만들어 보세요</p>');
   if(m.length) box.querySelector('.msrow').append(...m); feed.before(box); } }
-function draw(){ const f4=st.mode==='nx'&&st.n==='4'; if(f4) st.tab={meet:'dong',friends:'rank'}[st.tab]||st.tab; v.innerHTML=TABS[st.tab]; if(f4) four(); const h=v.querySelector('.top h1'); if(h) h.insertAdjacentHTML('beforeend','<span>우리 동네 뜨개 이야기</span>'); hup(false); v.classList.remove('hfix'); last=0; v.scrollTop=0; }
-document.querySelectorAll('#ctl .g').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=g.dataset.k; st[k]=b.dataset.v; skin(); if(k==='n'||k==='mode') draw(); });
+/* 사진 있는 글을 사진으로 꽉 채운다: 같은 글 조각을 사진 위로 옮겨 담기만 한다 */
+const el=(c,h='')=>{ const d=document.createElement('div'); d.className=c; d.innerHTML=h; return d; };
+function sheet(n){ app.querySelector('.fxsh')?.remove(); if(!n) return; const s=el('fxsh','<div class="fxshb"><button class="fxshx" aria-label="닫기">✕</button></div>'); n.hidden=false; s.firstChild.append(n); s.onclick=e=>{ if(e.target===s||e.target.closest('.fxshx')) sheet(); }; app.append(s); }
+function full(){ v.style.setProperty('--fh',(v.clientHeight-56)+'px');
+ v.querySelectorAll('.pgroup').forEach(pg=>{ const g=pg.querySelector('.pgrid'); if(!g) return; const q=s=>pg.querySelector(s), ims=[...g.querySelectorAll('img')], r=+ims[0].dataset.r, big=st.pv==='b';
+  const fx=el('fx'), row=el('fxrow'), top=el('fxtop'), bot=el('fxbot'), txt=q('.txt'), w=q('.wcard'), m=q('.mcard'), kl=q('.kltag'), acts=q('.acts'), old=q('.rthread');
+  const fr=st.pv==='a'?(r>=1.2?1:Math.max(.75,Math.min(.8,r))):Math.max(.75,Math.min(st.pv==='c'?1.34:1,r)), vr=big?v.clientWidth/(v.clientHeight-56):fr; fx.style.setProperty('--r',fr);   /* ①: 정사각은 4:5, 가로는 정사각 틀 */
+  ims.forEach(i=>{ const ir=+i.dataset.r, c=el('fxi'+(big&&ir<=.8?' cov':ir<vr-.02?' tall':''),'<div class="fxm"></div>'); c.style.setProperty('--im',`url("${i.src}")`); c.style.setProperty('--ir',ir); c.firstChild.append(i); row.append(c); });
+  top.append(q('.avacol'),q('.who')); if(txt&&txt.textContent.trim()) bot.append(txt); else txt?.remove();
+  const pill=(t,f)=>{ const b=document.createElement('button'); b.className='fxp'; b.innerHTML=t+' <i>›</i>'; b.onclick=e=>{ e.stopPropagation(); f(); }; bot.append(b); };
+  const down=el('fxdown');
+  if(w){ w.classList.add('open'); down.append(w); w.hidden=true; pill('완성작품 인증 · '+w.querySelector('.wl>b').textContent,()=>big?sheet(w.cloneNode(true)):w.hidden=!w.hidden); }
+  if(m){ down.append(m); if(big) pill('모임 · '+m.querySelector(':scope>b').textContent,()=>sheet(m.cloneNode(true))); }
+  if(kl) down.append(kl);
+  bot.append(acts); if(ims.length>1){ const c=el('fxc',`1/${ims.length}`); fx.append(c); row.addEventListener('scroll',()=>{ c.textContent=`${Math.round(row.scrollLeft/row.clientWidth)+1}/${ims.length}`; },{passive:true}); }
+  fx.prepend(row,top,bot); old?.remove(); pg.replaceChildren(fx,down); pg.classList.add('fxg');
+  const reps=()=>part('mix','.rthread')[0];
+  acts.children[1].onclick=e=>{ e.stopPropagation(); if(big) return sheet(reps()); const t=down.querySelector('.rthread'); t?t.remove():down.append(reps()); };
+  acts.children[0].onclick=e=>{ e.stopPropagation(); const b=e.currentTarget, s=b.querySelector('span'); s.textContent=+s.textContent+(b.classList.toggle('on')?1:-1); };
+  if(txt&&txt.isConnected&&(st.pv==='c'||txt.scrollHeight>txt.clientHeight+2)){ const b=document.createElement('button'), tg=e=>{ e.stopPropagation(); b.textContent=txt.classList.toggle('all')?'접기':'더 보기'; txt.scrollTop=0; }; b.className='fxmore'; b.textContent='더 보기'; b.onclick=txt.onclick=tg; if(st.pv==='c') txt.classList.add('all'); else txt.after(b); }
+  if(st.pv==='c'){ const h=el('fxh',txt&&txt.isConnected?'글 보기':'좋아요·댓글'); fx.append(h); fx.onclick=e=>{ if(!e.target.closest('.fxtop')) fx.classList.toggle('show'); }; } }); }
+function draw(){ const f4=st.mode==='nx'&&st.n==='4'; if(f4) st.tab={meet:'dong',friends:'rank'}[st.tab]||st.tab; v.innerHTML=TABS[st.tab==='rank'&&st.list==='pic'?'pic':st.tab]; if(f4) four(); sheet(); if(st.mode==='nx'&&st.pv!=='w') full(); const h=v.querySelector('.top h1'); if(h) h.insertAdjacentHTML('beforeend','<span>우리 동네 뜨개 이야기</span>'); hup(false); v.classList.remove('hfix'); last=0; v.scrollTop=0; }
+document.querySelectorAll('#ctl .g').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=g.dataset.k; st[k]=b.dataset.v; skin(); if(k==='n'||k==='mode'||k==='pv') draw(); });
 v.addEventListener('click',e=>{ const b=e.target.closest('#commTabs button'); if(b){ st.tab=b.dataset.f; draw(); } });
+/* 탭 좌우 쓸기(앱의 bindTabSwipe 와 같은 셈). 단, 사진이 여러 장인 글 위에서는 끝까지 넘겨도 탭이 바뀌지 않는다 */
+let sx=null, sy=0, sc=null, sl=0;
+v.addEventListener('touchstart',e=>{ if(e.touches.length!==1||e.target.closest('textarea')){ sx=null; return; } sc=e.target.closest('.fxrow,.pgrid,.fncards,.msrow,.tagrow'); sl=sc?sc.scrollLeft:0; sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+v.addEventListener('touchend',e=>{ if(sx===null) return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null; if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8) return;
+ if(sc&&sc.scrollWidth>sc.clientWidth+4){ if(sc.matches('.fxrow')) return; if(dx<0?sl+sc.clientWidth<sc.scrollWidth-4:sl>4) return; }
+ const bs=[...v.querySelectorAll('#commTabs button')], n=bs[bs.findIndex(b=>b.classList.contains('on'))+(dx<0?1:-1)]; if(n) n.click(); },{passive:true});
 /* 앱과 같은 움직임: 아래로 내리면 제목 줄이 숨고, 위로 6px 만 올리면 다시 나온다 */
 v.addEventListener('scroll',()=>{ const t=v.querySelector('.top'), y=v.scrollTop, H=t.offsetHeight, d=y-last; last=y; v.style.setProperty('--commH',H+'px'); v.classList.toggle('hfix',y>H);
- if(y<=H){ up=0; return hup(false); } if(d>0){ up=0; if(d>2) hup(true); } else if(d<0){ up-=d; if(up>=6) hup(false); } },{passive:true});
+ if(y<=H){ up=0; return hup(false); } if(st.pv==='b'&&st.mode==='nx') return hup(true); /* ②: 제목 줄이 사진을 덮지 않게 맨 위에서만 */ if(d>0){ up=0; if(d>2) hup(true); } else if(d<0){ up-=d; if(up>=6) hup(false); } },{passive:true});
 window.MOCK={st,draw,skin}; skin(); draw();
 </script></body></html>

@@ -22,10 +22,14 @@ const FIX=()=>{
    w2: P('b',900,'조카 선물로 곰 인형을 떴어요. 목도리는 떼었다 붙일 수 있어요', { photos:[ph('bear')], like_count:42, reply_count:9, work_id:'w2', work:W('목도리 두른 곰',{ yarn_info:'예시 코튼 · 모사용 5호', techniques:['짧은뜨기','원형뜨기'], took:'KEY', knowhow:'솜은 조금씩 여러 번 나누어 넣어야 울퉁불퉁하지 않아요' }) }),
    w3: P('d',2000,'그래니 스퀘어 열여섯 장을 이어서 가방으로', { photos:[ph('bag')], like_count:27, reply_count:4, work_id:'w3', work:W('그래니 스퀘어 가방',{ yarn_info:'집에 있던 실', techniques:['그래니 스퀘어'] }) }),
    d1: P('c',30,'오늘 예시동 카페에 뜨개 하시는 분이 두 분이나 계셨어요. 인사할 걸 그랬어요', { like_count:13, reply_count:4 }),
+   lace: P('a',18,'레이스 조끼 완성했어요', { id:'lace', photos:[ph('lace'),ph('cable')], like_count:38, reply_count:7 }),
+   night: P('e',150,'', { id:'night', photos:[ph('night')], like_count:15, reply_count:1 }),
+   shawl: P('f',210,'가로로 긴 숄이에요. 끝단에 술을 달지 그대로 둘지 고민 중이에요', { id:'shawl', photos:[ph('shawl')], like_count:21, reply_count:6 }),
+   long: P('d',330,'두 달 걸린 톱다운 스웨터예요. 목둘레를 세 번 다시 떴고, 소매는 왼쪽이 조금 길어서 한 단 풀었어요. 실은 집에 있던 것이고 바늘은 4mm로 시작해 고무단만 3.5mm로 바꿨어요. 다음에는 품을 조금 줄여 보려고요. 뜨다가 막힐 때 댓글로 알려 주신 분들 고맙습니다 #질문', { id:'long', photos:[ph('sweater'),ph('cable'),ph('yarn')], like_count:52, reply_count:14 }),
    f1: P('b',70,'목도리 무늬 바꿨어요. 두 코 고무뜨기로 가려고요', { photos:[ph('scarf')], like_count:8, reply_count:2 })
   };
   const reps=[ ['c',30,'저도 뒤늦게 한 치수 올렸더니 훨씬 나아졌어요',3], ['d',25,'기둥코를 세지 않고 떴을 때 그랬어요. 한 번 세어 보세요',2] ].map(([au,m,b,l],i)=>({ id:'c'+i, parent_id:p.q.id, author_id:au, author:U[au], created_at:ago(m), body:b, like_count:l, mentions:[] }));
-  return { U, p, reps, tabs:{ rank:[p.knit,p.meet,p.work,p.q,p.yarn], all:[p.d1,p.knit,p.meet,p.q,p.yarn,p.diary], meet:[p.m3,p.meet,p.m2], work:[p.work,p.w2,p.w3], dong:[p.d1,p.knit,p.q], friends:[p.f1,p.diary,p.w2], mix:[p.d1,p.meet,p.work,p.yarn,p.m2,p.q] } };
+  return { U, p, reps, tabs:{ rank:[p.knit,p.meet,p.work,p.q,p.yarn], all:[p.d1,p.knit,p.meet,p.q,p.yarn,p.diary], meet:[p.m3,p.meet,p.m2], work:[p.work,p.w2,p.w3], dong:[p.d1,p.knit,p.q], friends:[p.f1,p.diary,p.w2], pic:[p.lace,p.work,p.night,p.shawl,p.d1,p.m2,p.long,p.q], mix:[p.d1,p.meet,p.work,p.yarn,p.m2,p.q] } };
 };
 (async()=>{
   const b=await chromium.launch(), ctx=await b.newContext({ viewport:{width:390,height:844}, timezoneId:'Asia/Seoul', locale:'ko-KR' });
@@ -46,7 +50,7 @@ const FIX=()=>{
     tsScan();
     const tags=$('#tagRow'); const setTags=()=>{ tags.hidden=false; tags.innerHTML=[['함뜨',18],['질문',14],['코바늘',11],['실정리',9],['양말',6]].map(([t,n])=>`<button class="tagchip">#${t}<i>${n}</i></button>`).join(''); };
     const fr=$('#frRec'), fn=$('#fnStrip');
-    for(const t of Object.keys(FX.tabs)){ const f=t==='mix'?'rank':t; commFilter=f; feedRows=FX.tabs[t]; expandedReplies.clear(); [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===f)); fr.hidden=fn.hidden=true;
+    for(const t of Object.keys(FX.tabs)){ const f=t==='mix'||t==='pic'?'rank':t; commFilter=f; feedRows=FX.tabs[t]; expandedReplies.clear(); [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===f)); fr.hidden=fn.hidden=true;
       if(t==='mix'){ FX.p.q.replies=FX.reps; FX.p.q.reply_count=2; expandedReplies.add(FX.p.q.id); }
       hnStrip(t==='mix'?[]:[{ id:'x', title:'새해 첫 모임 이야기를 들려주세요', body:'다녀온 모임 사진을 올리면 이웃이 함께 볼 수 있어요', link:{type:'x'} }]); setTags(); if(t==='mix') tags.hidden=true;
       if(['meet','work'].includes(f)) $('#feed').innerHTML=feedRows.map(p=>postGroup(p)).join(''); else renderFeed();

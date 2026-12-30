@@ -1,0 +1,83 @@
+
+/* ── 사진 꽉 채우기 안(#app.nx.px) — .pa ① 두 줄 · .pb ② 한 장씩 · .pc ③ 사진만 ──
+   글자 뒤 어두운 막 .62: 새하얀 사진 위에서도 흰 글자가 읽히는 값 */
+#app.nx.px{--veil:rgba(16,24,19,.62)}
+#app.nx.px .pgroup.fxg{margin:0 0 8px;border-radius:0;background:none}
+#app.nx.px .fx{position:relative;aspect-ratio:var(--r);background:#22362A;overflow:hidden;color:#fff}
+#app.nx.px .fxrow{isolation:isolate;position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#app.nx.px .fxrow::-webkit-scrollbar{display:none}
+#app.nx.px .fxi{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+/* 비율이 다른 사진은 자르지 않는다. 남는 위아래는 같은 사진을 뒤집어 흐리게 이어 붙이고, 이름과 문구가 주로 그 자리에 온다 */
+#app.nx.px .fxm{position:absolute;left:0;width:100%;top:35%;transform:translateY(-35%);aspect-ratio:var(--ir)}
+#app.nx.px .fxm::before,#app.nx.px .fxm::after{content:"";position:absolute;left:-16px;right:-16px;height:100%;background:var(--im) center/100% 100%;transform:scaleY(-1);filter:blur(10px)}
+#app.nx.px .fxm::before{bottom:calc(100% - 24px)}#app.nx.px .fxm::after{top:calc(100% - 24px)}
+#app.nx.px .fxi img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+#app.nx.px .fxi.cov .fxm{inset:0;top:0;height:100%;transform:none;aspect-ratio:auto}
+#app.nx.pb .fxm::before,#app.nx.pb .fxm::after{filter:blur(28px)}#app.nx.pb .fxm::before{bottom:calc(100% - 64px)}#app.nx.pb .fxm::after{top:calc(100% - 64px)}
+#app.nx.pb .fxbot .txt.all{max-height:320px}
+/* 여러 장 가운데 첫 사진보다 길쭉한 사진: 양옆을 흐린 사진으로 */
+#app.nx.px .fxi.tall::before{content:"";position:absolute;inset:-32px;background:var(--im) center/cover;filter:blur(20px)}
+#app.nx.px .fxi.tall .fxm{width:auto;height:100%;top:0;left:50%;transform:translateX(-50%)}
+#app.nx.px .fxi.tall .fxm::before,#app.nx.px .fxi.tall .fxm::after{display:none}
+/* 위: 얼굴·이름 */
+#app.nx.px .fxtop{position:absolute;inset:0 0 auto;padding:8px 0 28px 16px;display:flex;gap:12px;background:linear-gradient(var(--veil) calc(100% - 32px),transparent)}
+#app.nx.px .fxtop .ava{width:44px;height:44px;font-size:17px;font-weight:600;color:var(--ink)}
+#app.nx.px .fxtop .who{position:relative;flex:1;min-width:0;min-height:44px;padding-right:48px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:0 8px;line-height:1.35;margin:0}
+#app.nx.px .fxtop .who b{font-size:17px;font-weight:600;color:#fff}
+#app.nx.px .fxtop .who time,#app.nx.px .fxtop .who .sub,#app.nx.px .fxtop .lvb{font-size:13px;color:#fff;margin:0}
+#app.nx.px .fxtop .who .sub{flex-basis:100%}
+#app.nx.px .fxtop .who .menu{position:absolute;right:4px;top:0;width:44px;height:44px;padding:0;margin:0;font-size:17px;color:#fff;background:none;border:0}
+/* 아래: 문구 두 줄 · 인증 줄 · 좋아요 */
+#app.nx.px .fxbot{position:absolute;inset:auto 0 0;padding:32px 16px 4px;background:linear-gradient(transparent,var(--veil) 32px)}
+#app.nx.px .fxbot .txt{position:relative;font-size:17px;line-height:26px;color:#fff;margin:0;max-height:52px;overflow:hidden;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+#app.nx.px .fxbot .txt.all{max-height:calc(390px / var(--r) - 230px);overflow-y:auto}
+#app.nx.px .fxmore{display:block;min-height:44px;margin:-4px 0 -8px;padding:0;border:0;background:none;color:#fff;font-size:15px;font-weight:600}
+#app.nx.px .fxbot:has(.txt.all){background:linear-gradient(transparent,rgba(16,24,19,.8) 32px)}
+#app.nx.px .fxbot .mention{color:#fff;font-weight:600}
+#app.nx.px .fxp{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0;border:0;background:none;color:#fff;font-size:15px;font-weight:600;text-align:left}
+#app.nx.px .fxbot .acts{display:flex;gap:16px;margin:0 0 0 -4px;max-width:none}
+#app.nx.px .fxbot .acts button,#app.nx.px .fxbot .acts button.on{color:#fff}
+#app.nx.px .fxbot .acts button.on svg{fill:#FF6B75;stroke:#FF6B75}
+#app.nx.px .fxc{position:absolute;right:12px;top:68px;background:var(--veil);border-radius:var(--r3);font-size:13px;font-weight:600;line-height:24px;padding:0 12px}
+/* 사진 아래로 펼치는 것: 인증 자세히 · 모임 · 댓글 */
+#app.nx.px .fxdown{background:var(--card);padding:0 16px}
+#app.nx.px .fxdown:has(>.mcard,>.kltag,>.wcard:not([hidden]),>.rthread){padding:12px 16px}
+#app.nx.px .fxdown>.wcard[hidden]{display:none}
+#app.nx.px .fxdown>*{margin:0}#app.nx.px .fxdown>*+*{margin-top:8px}
+#app.nx.px .wcard .wtg{display:none}
+#app.nx.px .wcard{background:var(--soft);border:0;border-radius:var(--r2);padding:16px}
+#app.nx.px .wcard .wh{font-size:13px;font-weight:600;color:var(--mut);display:flex;gap:4px;align-items:center;margin-bottom:4px}
+#app.nx.px .wcard .wl>b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+#app.nx.px .wcard .ml{font-size:15px;line-height:1.5;color:var(--mut);margin-top:4px}
+#app.nx.px .wcard .tchips{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+#app.nx.px .wcard .tchips span{border:0;background:none;padding:0;font-size:13px;color:var(--ink)}
+#app.nx.px .wcard .muted{font-size:13px;color:var(--mut)}
+#app.nx.px .wcard .wyd summary{font-size:15px;font-weight:600}
+#app.nx.px .fxdown .rthread{padding:0}
+/* ② 화면 하나에 사진 하나 */
+#app.nx.pb #v-comm{scroll-snap-type:y mandatory;scroll-padding-top:56px}
+#app.nx.pb #v-comm .top,#app.nx.pb .pgroup,#app.nx.pb #frRec,#app.nx.pb #fnStrip,#app.nx.pb #meetSoon{scroll-snap-align:start}
+#app.nx.pb .pgroup.fxg{margin:0;scroll-snap-stop:always}
+#app.nx.pb .pgroup:not(.fxg),#app.nx.pb #frRec{margin-top:8px}
+#app.nx.pb .fx{aspect-ratio:auto;height:var(--fh)}
+#app.nx.pb .fxbot{padding-right:76px;padding-bottom:12px}
+#app.nx.pb .fxbot .acts{position:absolute;right:8px;bottom:12px;flex-direction:column;gap:4px;margin:0;background:var(--veil);border-radius:var(--r3);padding:8px 0}
+#app.nx.pb .fxbot .acts button{flex-direction:column;gap:0;width:52px;min-height:52px;justify-content:center;font-size:13px}
+#app.nx.pb .fxbot .acts button svg{width:26px;height:26px}
+#app.nx.pb .fxdown{display:none}
+.fxsh{position:absolute;inset:0;z-index:40;background:rgba(16,24,19,.5);display:flex;align-items:flex-end}
+.fxshb{position:relative;width:100%;box-sizing:border-box;max-height:75%;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:48px 16px 24px}
+.fxshx{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:17px;color:#55604F}
+/* ③ 사진만: 얼굴과 이름만 작게, 누르면 나머지 */
+#app.nx.pc .fxtop{background:none;padding:12px;pointer-events:none}
+#app.nx.pc .fxtop>*{pointer-events:auto}
+#app.nx.pc .fx:not(.show) .fxtop{inset:12px auto auto 12px;gap:8px;padding:4px 16px 4px 4px;background:var(--veil);border-radius:var(--r3);align-items:center}
+#app.nx.pc .fx:not(.show) .fxtop .ava{width:32px;height:32px;font-size:15px}
+#app.nx.pc .fx:not(.show) .fxtop .who{min-height:0;padding:0}
+#app.nx.pc .fx:not(.show) .fxtop .who>:not(b){display:none}
+#app.nx.pc .fx:not(.show) .fxtop .who b{font-size:15px}
+#app.nx.pc .fx.show .fxtop{padding:8px 0 28px 16px;background:linear-gradient(var(--veil) calc(100% - 32px),transparent)}
+#app.nx.pc .fx:not(.show) .fxbot{display:none}
+#app.nx.pc .fxh{position:absolute;right:12px;bottom:12px;background:var(--veil);border-radius:var(--r3);font-size:13px;font-weight:600;line-height:32px;padding:0 12px}
+#app.nx.pc .fx.show .fxh{display:none}
+#app.nx.pc .fxc{top:16px}#app.nx.pc .fx.show .fxc{top:68px}
