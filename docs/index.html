@@ -3915,7 +3915,7 @@ function hnClose(){ try{ localStorage.setItem('kn_notice_day', hnDay()); }catch(
 function hnGo(i){ const n=($('#hnpop')?._ls||[])[i]; hnShut(); if(!n) return;   // 버튼으로 본 공지만 오늘 본 것으로 적는다 — 남은 공지는 다음에 앱을 열면 다시 뜬다(✕ 는 지금처럼 그날 전체를 쉼)
   try{ const ids=hnSeenToday(); ids.push(String(n.id)); localStorage.setItem('kn_notice_seen', JSON.stringify({ day:hnDay(), ids })); }catch(e){}
   if(n.btn && n.link && typeof n.link==='object') openLink(n.link); }
-function openCertGuide(){ openSub('완성작품 인증', `<img src="events/cert-guide.jpg" alt="완성작품 인증 안내: 인증이 쌓이면 내 뜨개 단계·모임 열기·작가 자격의 바탕이 돼요. 하루에 한 작품씩 knitup 이 확인한 뒤 올려 드려요. 전체 사진, 기법이 보이는 가까운 사진, 걸린 시간과 뜨기 노하우를 담아 주세요. 뜨는 중인 이야기는 일반 글로 올려 주세요." style="display:block;width:calc(100% + 32px);max-width:none;margin:0 -16px">`); }
+function openCertGuide(){ openSub('완성작품 인증', `<img src="events/cert-guide.jpg" alt="완성작품 인증 안내: 인증이 쌓이면 내 뜨개 단계·모임 열기·작가 자격의 바탕이 돼요. 하루에 한 작품씩, 올리면 커뮤니티에 바로 게시돼요. 전체 사진, 기법이 보이는 가까운 사진, 걸린 시간과 뜨기 노하우를 담아 주세요. 뜨는 중인 이야기는 일반 글로 올려 주세요." style="display:block;width:calc(100% + 32px);max-width:none;margin:0 -16px">`); }
 async function loadEvents(){
   const box=$('#evStrip'); if(!box||!me) return;
   const [{ data:evs }, { data:apps }] = await Promise.all([
@@ -4414,7 +4414,7 @@ function kdClose(){ const w=$('#kdWrap'); if(w){ w.className=''; w.innerHTML='';
 // 사용법(안내 줄을 누르면). 공개할 때는 공지·새 소식 글로 옮긴다
 function kdGuide(){ if(!KD) return; const w=kdWrap(), st=(n,a,b)=>`<div class="st"><i>${n}</i><div><b>${a}</b><span>${b}</span></div></div>`; w.className='on';
   w.innerHTML=`<div class="kdpg"><button type="button" class="kx" onclick="kdClose()" aria-label="닫기">${KD_IC.x}</button><span class="tg2">새 기능</span><h3>뜨친과 온라인으로 함께 떠요<br>— 온라인 함뜨</h3><div class="hero">🧶</div>
-    ${st(1,'채팅방 위 [약속잡기]','뜨친과의 대화방에서 날짜와 시간을 정해요')}${st(2,'약속 시간에 알림','두 분 모두에게 알려 드려요. 알림을 켜 두세요')}${st(3,'채팅방 카드의 [입장하기]','함뜨 방에 두 분만 앉아요')}${st(4,'카메라는 직접 켤 때만','손과 뜨개만 비춰 주세요. 켜지 않아도 괜찮아요')}${st(5,'불편한 일이 있으면 [신고하기]','화면을 누르면 나오는 [더 보기]에 있어요. 영상은 저장되지 않아요')}
+    ${st(1,'채팅방 위 [온라인 함뜨]','[바로 시작]은 지금, [예약하기]는 날짜와 시간을 정해서 만나요')}${st(2,'약속 시간에 알림','두 분 모두에게 알려 드려요. 알림을 켜 두세요')}${st(3,'채팅방 카드의 [입장하기]','함뜨 방에 두 분만 앉아요')}${st(4,'카메라는 직접 켤 때만','손과 뜨개만 비춰 주세요. 켜지 않아도 괜찮아요')}${st(5,'불편한 일이 있으면 [신고하기]','화면을 누르면 나오는 [더 보기]에 있어요. 영상은 저장되지 않아요')}
     <div style="height:14px"></div>${kdLive?'':`<button type="button" class="big" onclick="kdClose();kdAsk()">뜨친과 약속 잡으러 가기</button>`}</div>`; }
 // 약속 화면. id 를 주거나 이미 잡아 둔 약속이 있으면 '시간 바꾸기'
 // [온라인 함뜨] → 바로 시작 · 예약하기 (시안 friend_knit_now_v1, schema 199). 바로 시작 = 지금 방을 열고 들어감, 상대에게 알림 한 번 + 대화방 카드. 열려 있는 방이 있으면 그 방으로

@@ -563,6 +563,11 @@ begin
   out := pg_temp.must_fail(out, 'admin_mcp_keys select(anon)', $q$select 1 from public.admin_mcp_keys limit 1$q$);
   out := pg_temp.must_fail(out, 'mcp_support_messages select(anon)', $q$select 1 from public.mcp_support_messages limit 1$q$);
   out := pg_temp.must_fail(out, 'admin_mcp_key_new(anon)', $q$select public.admin_mcp_key_new(null)$q$);
+  out := pg_temp.must_fail(out, 'admin_notice_save(anon)', $q$select public.admin_notice_save('{}')$q$);
+  out := pg_temp.must_fail(out, 'admin_notice_delete(anon)', $q$select public.admin_notice_delete('x')$q$);
+  out := pg_temp.must_fail(out, 'admin_table_save(anon)', $q$select public.admin_table_save('ops_schedule','insert',null,'{}')$q$);
+  out := pg_temp.must_fail(out, 'notice_due(anon)', $q$select public.notice_due()$q$);
+  out := pg_temp.must_fail(out, 'mcp_action_src(anon)', $q$select public.mcp_action_src('admin_stats')$q$);
   out := pg_temp.must_fail(out, 'admin_room_delete(anon)', $q$select public.admin_room_delete(null)$q$);
   out := pg_temp.must_fail(out, 'mcp_sql_run(anon)', $q$select public.mcp_sql_run($s$select 1$s$)$q$);
   out := pg_temp.must_fail(out, 'mcp_do(anon)', $q$select public.mcp_do($s$a$s$,$s$b$s$)$q$);

@@ -136,9 +136,10 @@ body.shot #hud,body.shot #sheetWrap{opacity:0;pointer-events:none}
 @media(max-width:640px){#walk{width:168px;font-size:11.5px}#chat,#log{width:calc(100vw - 24px);left:12px;transform:none}#chat{bottom:calc(max(20px,max(env(safe-area-inset-bottom),var(--ksb,0px))) + 158px);width:150px;left:auto;right:14px}#chat input{height:38px;font-size:12.5px}#log{bottom:calc(max(26px,max(env(safe-area-inset-bottom),var(--ksb,0px))) + 136px);width:58vw}#emotes .em{width:40px;height:40px;font-size:11px}#acts{bottom:max(30px,max(env(safe-area-inset-bottom),var(--ksb,0px)))}#try{bottom:auto;top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 150px);left:12px;font-size:11.5px}#try span{white-space:normal;max-width:150px}#load h1{font-size:40px}.act{font-size:17px;height:56px;padding:0 20px}}
 /* 화면을 덜 가리게(town_slim_v1): '나' 카드 없음 · 말하기는 버튼 */
 #me{display:none}#reg{top:max(12px,max(env(safe-area-inset-top),var(--kst,0px)))}#walk,#xmis{top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 48px)!important}
-#side{top:max(12px,max(env(safe-area-inset-top),var(--kst,0px)))}
+/* 메뉴 버튼은 윗줄에서 16 띄운다(2026-12-30 대표 — 시안 town_menu_pos_v1 A) */
+#side{top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 16px)}
 /* [이정표 #1-42] 집 꾸미기는 메뉴 버튼 바로 왼쪽(집 안에서만) */
-#bDecor{position:absolute;right:73px;top:max(12px,max(env(safe-area-inset-top),var(--kst,0px)));width:52px;display:none;font-size:10.5px;white-space:nowrap}body.athome #bDecor{display:grid}body.xmison #bDecor{top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 20px)}
+#bDecor{position:absolute;right:73px;top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 16px);width:52px;display:none;font-size:10.5px;white-space:nowrap}body.athome #bDecor{display:grid}body.xmison #bDecor{top:calc(max(12px,max(env(safe-area-inset-top),var(--kst,0px))) + 20px)}
 #joy{width:92px;height:92px;left:16px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);backdrop-filter:none;-webkit-backdrop-filter:none;opacity:.6;transition:opacity .15s}#joy i{width:38px;height:38px;margin:-19px;opacity:.85}#joy.on{opacity:1}
 #chat{display:none}#chat.on{display:flex;z-index:60}
 #chatS{flex:none;height:44px;border:0;border-radius:22px;padding:0 16px;font:800 14px inherit;background:var(--g);color:#fff;box-shadow:var(--sh);cursor:pointer}
