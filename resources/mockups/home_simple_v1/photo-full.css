@@ -156,3 +156,14 @@
 #app.nx.pd .mcard.two.date .btn.mact::after{content:"";position:absolute;inset:-4px 0}
 #app.nx.pd .mcard.two.date .mbg.cardtop{margin-bottom:8px}
 #app.nx.pd .mcard.two.date span.mact{min-height:36px}
+/* 모임 표시 안의 거리: '우리 동네'만 흰 바탕으로 뒤집어 눈에 띄게 */
+#app.nx.pd .mbg:not([hidden]){display:flex;align-items:center;overflow:hidden}
+#app.nx.pd .mbg.in{display:inline-flex}
+#app.nx.pd .mbg span,#app.nx.pd .mbg s,#app.nx.pd .mbg u{flex:none;text-decoration:none}
+#app.nx.pd .mbg s{white-space:pre;margin:0 .28em}
+#app.nx.pd .mbg u{width:8px}
+#app.nx.pd .mbg i{font-style:normal;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app.nx.pd .mbg i.our{flex:none;background:#fff;color:var(--color-primary);border-radius:var(--r3);padding:0 8px}
+#app.nx.pd .mcard.two .mbg.cardin{grid-column:1/3;grid-row:1;justify-self:start;margin-bottom:4px}
+#app.nx.pd .mcard.two:has(.cardin) .m1,#app.nx.pd .mcard.two.date:has(.cardin) .mact{grid-row:2}
+#app.nx.pd .mcard.two.date:has(.cardin) .m2,#app.nx.pd .mcard.two.date:has(.cardtop) .m2{grid-row:3}
