@@ -42,9 +42,9 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  await board('16_photo_4_options.png','④ 안의 두 가지 고르기','사진 폭과 짧은 문구 한 줄. '+X,[['작품 인증 글',opt('p3')],['긴 문구',opt('long')]]);
  const mt=(k,h)=>[['모집 중','사진 세 장','mo'],['마감','','m2'],['지난 모임','회색','mz'],['사진 없는 모임','카드 맨 위에','meet']].map(([n,d,id])=>[n,d,{photo:1,q:P4+'&list=mpic&mb='+k,y:'#pg-'+ID[id]}]);
  const ID={mo:'p17',m2:'p7',mz:'p18',meet:'p2'};
- await board('17_photo_4_meet.png','④ 모임 글을 바로 알아보게','가와 나 두 가지. '+X,[['가: 사진 위 초록 표시',mt('chip')],['나: 사진과 같은 폭의 초록 띠 (추천)',mt('band')]]);
+ await board('17_photo_4_meet.png','④ 모임 글을 바로 알아보게','가와 나 두 가지. '+X,[['가: 사진 위 초록 표시 (정한 안)',mt('chip')],['나: 사진과 같은 폭의 초록 띠 (비교용)',mt('band')]]);
  const dg=(n,d,mb,act)=>[n,d,{photo:1,q:P4+'&tab=dong&mb='+mb,y:'#meetSoon',act}];
- await board('18_photo_4_meet_more.png','④ 모임 카드 두 줄: 다른 곳',X,[['',[dg('동네 탭 예정 모임','가','chip'),dg('동네 탭 예정 모임','나','band'),['카드를 누르면','숨긴 내용은 모임 화면에서',{photo:1,q:P4+'&list=mpic&mb=band',y:'#pg-'+ID.m2,act:'#pg-'+ID.m2+' .mcard.two .m1'}],['사진을 눌러 글을 펼쳐도','모임 카드는 두 줄 그대로',{photo:1,q:P4+'&list=mpic&mb=band',y:'#pg-'+ID.m2,act:'#pg-'+ID.m2+' .fx'}]]]]);
+ await board('18_photo_4_meet_more.png','④ 모임 카드 두 줄: 다른 곳',X,[['',[dg('동네 탭 예정 모임','','chip'),['카드를 누르면','숨긴 내용은 모임 화면에서',{photo:1,q:P4+'&list=mpic&mb=chip',y:'#pg-'+ID.m2,act:'#pg-'+ID.m2+' .mcard.two .m1'}],['사진을 눌러 글을 펼쳐도','모임 카드는 두 줄 그대로',{photo:1,q:P4+'&list=mpic&mb=chip',y:'#pg-'+ID.m2,act:'#pg-'+ID.m2+' .fx'}]]]]);
  const ds=(mb,w,l)=>[['우리 동네','1.5km 안','near'],['3.2km','1.5km 밖부터 10km까지','mid'],['고양시 대화동','10km 밖','far'],l?['남양주시 다산1동','긴 동네 이름','long']:['위치를 모를 때','날짜만','none']].map(([n,d,k])=>[n,d,{photo:1,q:P4+'&list=mpic&mb='+mb+'&dist='+k,y:'#pg-'+ID.mo,w,h:560}]);
- await board('19_photo_4_meet_distance.png','④ 모임까지의 거리','1.5km와 10km에서 표시가 바뀝니다. '+X,[['가: 사진 위 초록 표시',ds('chip',390)],['나: 사진과 같은 폭의 초록 띠 (추천)',ds('band',390)],['나, 좁은 휴대폰 (폭 360)',ds('band',360,1)]]);
+ await board('19_photo_4_meet_distance.png','④ 모임까지의 거리','1.5km와 10km에서 표시가 바뀝니다. '+X,[['모집 중',ds('chip',390)],['마감과 지난 모임, 좁은 휴대폰 (폭 360)',[['우리 동네','마감','near','m2'],['고양시 대화동','마감','far','m2'],['남양주시 다산1동','긴 동네 이름, 마감','long','m2'],['지난 모임','거리 없음','near','mz']].map(([n,d,k,id])=>[n,d,{photo:1,q:P4+'&list=mpic&mb=chip&dist='+k,y:'#pg-'+ID[id],w:360,h:560}])]]);
  await b.close(); })();

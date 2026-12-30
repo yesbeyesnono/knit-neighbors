@@ -43,7 +43,7 @@ body.shot #ctl{display:none}body.shot #stage{padding:0}body.shot #app{border-rad
 <script>
 /*DATA*/
 const $=s=>document.querySelector(s), v=$('#v-comm'), app=$('#app');
-const st={mode:'nx',col:'c2',ttl:'tx',w:'390',tab:'rank',n:'4',soon:'',list:'rank',pv:'w',cap:'line',fw:'in',mb:'band',dist:''};
+const st={mode:'nx',col:'c2',ttl:'tx',w:'390',tab:'rank',n:'4',soon:'',list:'rank',pv:'w',cap:'line',fw:'in',mb:'chip',dist:''};
 new URLSearchParams(location.search).forEach((x,k)=>{ if(k in st) st[k]=x; });
 for(const k in TABS) TABS[k]=TABS[k].replace(/src="\/ph\/(\w+)\.jpg"/g,(m,x)=>`src="${IMG[x]}" data-r="${RATIO[x]}"`).replace(/\/ph\/(\w+)\.jpg/g,(m,x)=>IMG[x]);
 let last=0, up=0;
@@ -73,7 +73,7 @@ const areaOf=place=>{ const [km,dong]=TRY[st.dist]||SPOT[place]||[null,'']; retu
 function meetMark(r){ r.querySelectorAll('.mcard').forEach(m=>{ const pg=m.closest('.pgroup.fxg'), at=[...m.querySelectorAll('.ml')].map(x=>x.textContent).find(x=>/\d+월 \d+일 \(.\)/.test(x))||'', [day,hm]=[at.match(/\d+월 \d+일 \(.\)/)?.[0]||'',at.match(/오[전후] \d+:\d+/)?.[0]||''];
   const who=m.querySelector('.mwho'), past=/^종료/.test(who.textContent.trim()), full=!past&&!!m.querySelector('.mtags .full'), band=st.mb==='band';
   const place=m.querySelector('.ml').textContent, area=past?'':areaOf(place), ar=area&&(area==='우리 동네'?`<i class="our">${area}</i>`:`<i>${area}</i>`);
-  const t=past?'<span>지난 모임</span>':['<span>모임</span>',ar,full?'<span>마감</span>':band||!area?`<span>${day}</span>`:''].filter(Boolean).join('<s>·</s>').replace(/<s>·<\/s>(?=<i class="our")|(?<=우리 동네<\/i>)<s>·<\/s>/g,'<u></u>'), tag=(c,x)=>el('mbg '+c+(past?' old':''),x);   /* 가는 거리만(날짜는 카드에), 나는 거리와 날짜(시간은 카드에) */
+  const t=past?'<span>지난 모임</span>':[ar,'<span>모임</span>',full?'<span>마감</span>':band||!area?`<span>${day}</span>`:''].filter(Boolean).join('<s>·</s>').replace(/(?<=우리 동네<\/i>)<s>·<\/s>/,'<u></u>'), tag=(c,x)=>el('mbg '+c+(past?' old':''),x);   /* 가는 거리만(날짜는 카드에), 나는 거리와 날짜(시간은 카드에) */
   /* 카드는 두 줄: 이름 / 날짜 · 장소 · 참가비. 나머지는 눌러서 모임 화면에서. 나안은 띠에 이미 적힌 날짜를 둘째 줄에서 뺀다 */
   const more=el('msheet'), body=m.cloneNode(true); more.append(body);
   const tags=[...m.querySelectorAll('.mtags span')].map(x=>x.textContent), cap=tags.findIndex(x=>/^정원/.test(x)), fee=tags[cap<0?tags.length-1:cap-1], inBand=(band||!area)&&!past&&!full;
