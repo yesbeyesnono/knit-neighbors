@@ -15,7 +15,7 @@ ORIGIN = [('대만', r'台灣|臺灣|taiwan'), ('일본', r'日本|japan'), ('�
           ('튀르키예', r'土耳其|turkey|türkiye'), ('독일', r'德國|germany'), ('스위스', r'瑞士|switzerland'), ('페루', r'秘魯|peru'),
           ('영국', r'英國|united kingdom|\buk\b'), ('미국', r'美國|usa|united states'), ('프랑스', r'法國|france'), ('아일랜드', r'愛爾蘭|ireland'),
           ('덴마크', r'丹麥|denmark'), ('노르웨이', r'挪威|norway'), ('우루과이', r'烏拉圭|uruguay'), ('인도', r'印度|india'), ('유럽', r'歐洲|europe')]
-CUR = [('CAD', r'\bCAD\b'), ('NOK', r'\bNOK\b'), ('DKK', r'\bDKK\b'), ('SEK', r'\bSEK\b'), ('TRY', r'₺|\bTRY\b|\bTL\b'), ('KRW', r'₩|원'), ('TWD', r'NT\$|元'), ('JPY', r'¥|￥|\\|円'), ('EUR', r'€|EUR'), ('GBP', r'£|GBP'), ('USD', r'\$|USD')]
+CUR = [('CAD', r'\bCAD\b'), ('NOK', r'\bNOK\b'), ('DKK', r'\bDKK\b'), ('SEK', r'\bSEK\b'), ('TRY', r'₺|\bTRY\b|\bTL\b'), ('CZK', r'\bCZK\b|Kč'), ('CHF', r'\bCHF\b'), ('PLN', r'\bPLN\b|zł'), ('HUF', r'\bHUF\b|\bFt\b'), ('ISK', r'\bISK\b'), ('KRW', r'₩|원'), ('TWD', r'NT\$|元'), ('JPY', r'¥|￥|\\|円'), ('EUR', r'€|EUR'), ('GBP', r'£|GBP'), ('USD', r'\$|USD')]
 PACK = re.compile(r'(\d+)\s*(?:顆|球|入|捲|卷|粒|玉|個|balls?|pack)\s*(?:組|/包|セット|set)|買\s*\d+\s*送\s*\d+|セット|\bset of\b|(\d+)\s*(?:顆|球)組', re.I)
 PREFIX = re.compile(r'^(?:瑞士|英國|德國|義大利|日本|法國|美國|牧童牌)+')
 
@@ -31,8 +31,10 @@ def origin(raw):
 
 
 def _num(t):
-    """'10,99' 은 10.99 · '1,430' 은 1430 · '1.299,00' 은 1299"""
-    t = t.strip('.,')
+    """'10,99' 은 10.99 · '1,430' 은 1430 · '1.299,00'·'1 299,00'·'1.299' 은 1299 (쉼표나 점 뒤가 두 자리면 소수, 세 자리면 천 단위)"""
+    t = re.sub(r'\s', '', t).strip('.,')
+    if re.fullmatch(r'\d{1,3}(?:\.\d{3})+', t):
+        t = t.replace('.', '')
     if re.fullmatch(r'\d{1,3}(?:\.\d{3})+,\d{1,2}|\d+,\d{1,2}', t):
         t = t.replace('.', '').replace(',', '.')
     return float(t.replace(',', ''))
@@ -57,7 +59,7 @@ def price(raw, name='', country=None):
             return None, cur, False
         t = re.sub(r'[〈<(（]?\s*税[別抜][^〉>)）]*[〉>)）]?', ' ', t)       # 세금 뺀 값은 보지 않는다
         t = re.sub(r'/\s*\d+(?:[.,]\d+)?\s*(?:g|m|kg)\b.*$', ' ', t)     # '€ 9,45 / 50 g' 의 무게
-        nums = re.findall(r'\d[\d.,]*', t)
+        nums = re.findall(r'(?<![\d.,])\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?(?![\d])|\d[\d.,]*', t)     # '1 299,00 kr' 은 한 숫자
     vals = [v for v in (_num(n) for n in nums) if v > 0]
     if not vals or not cur:
         return None, cur, False
