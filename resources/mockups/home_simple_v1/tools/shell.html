@@ -68,11 +68,15 @@ const plain=r=>{ r.querySelectorAll('.pgroup .who').forEach(w=>w.querySelectorAl
 function meetMark(r){ r.querySelectorAll('.mcard').forEach(m=>{ const pg=m.closest('.pgroup.fxg'), at=[...m.querySelectorAll('.ml')].map(x=>x.textContent).find(x=>/\d+월 \d+일 \(.\)/.test(x))||'', [day,hm]=[at.match(/\d+월 \d+일 \(.\)/)?.[0]||'',at.match(/오[전후] \d+:\d+/)?.[0]||''];
   const who=m.querySelector('.mwho'), past=/^종료/.test(who.textContent.trim()), full=!past&&!!m.querySelector('.mtags .full'), band=st.mb==='band';
   const t=past?'지난 모임':full?'모임 · 마감':`모임 · ${day}`+(band?' '+hm:''), tag=(c,x)=>el('mbg '+c+(past?' old':''),x);
-  if(past){ const f=[...who.childNodes].find(n=>n.nodeType===3); if(f) f.textContent=f.textContent.replace('종료 · ',''); }
-  if(full){ m.querySelector('.mtags .full').remove(); if(!pg) [...m.querySelectorAll('.mrow .muted')].find(x=>x.textContent==='마감')?.remove(); }   /* '마감'은 한 번만 */
-  const mh=m.querySelector('.mh'), kind=m.querySelector('.kind'), inv=/초대만/.test(mh.textContent)?'초대만 · ':''; kind.textContent=inv+kind.textContent;
-  if(pg){ mh.replaceChildren(tag('in',past?'지난 모임':'모임'),kind); const fx=pg.querySelector('.fx'), b=tag(band?'band':'chip',t); if(band){ fx.before(b); pg.classList.add('mbon'); b.onclick=()=>fx.click(); } else fx.append(b); }
-  else if(band){   /* 띠에 날짜와 시간이 있으니 카드의 같은 줄은 뺀다('매주'는 아래 줄에 이미 있음) */ mh.replaceChildren(kind); m.prepend(tag('band cardtop',t)); const w=[...m.querySelectorAll('.ml')].find(x=>x.textContent.startsWith(at)&&at); if(!past&&!full&&w) w.remove();; } else mh.replaceChildren(tag('in',t),kind); }); }
+  /* 카드는 두 줄: 이름 / 날짜 · 장소 · 참가비. 나머지는 눌러서 모임 화면에서. 나안은 띠에 이미 적힌 날짜를 둘째 줄에서 뺀다 */
+  const more=el('msheet'), body=m.cloneNode(true); more.append(body);
+  const tags=[...m.querySelectorAll('.mtags span')].map(x=>x.textContent), cap=tags.findIndex(x=>/^정원/.test(x)), fee=tags[cap<0?tags.length-1:cap-1], place=m.querySelector('.ml').textContent, inBand=band&&!past&&!full;
+  const act=m.querySelector('.mrow .btn,.mrow .muted'); if(act.textContent==='참여 중 · 채팅') act.textContent='참여 중'; act.classList.add('mact');
+  const l1=el('m1'), l2=el('m2',(inBand?'':`<span>${day} ${hm} ·&nbsp;</span>`)+`<span class="mpl"></span><span>&nbsp;· ${fee}</span>`), nm=document.createElement('b'); nm.textContent=m.querySelector(':scope>b').textContent; l2.querySelector('.mpl').textContent=place;
+  if(pg){ const fx=pg.querySelector('.fx'), b=tag(band?'band':'chip',t); if(band){ fx.before(b); pg.classList.add('mbon'); b.onclick=()=>fx.click(); } else fx.append(b); }
+  else if(!band) l1.append(tag('in',past?'지난 모임':'모임'));   /* 사진이 없으면 이름 앞에 */
+  l1.append(nm); m.replaceChildren(...(!pg&&band?[tag('band cardtop',t)]:[]),l1,l2,act); m.classList.add('two'); m.classList.toggle('date',!inBand);
+  m.onclick=e=>{ if(!e.target.closest('.btn')) sheet(more); }; }); }
 /* ④ 사진은 그대로 두고, 누르면 그 아래로 문구·작품 정보가 펼쳐진다 */
 function down4(pg,{fx,row,ims,txt,w,m,kl,acts,av,who}){ const hd=el('dhd'), rt=el('dhr'), fold=el('dfold'), inn=el('dinn'), said=txt&&txt.textContent.trim(); let cut=false;
  rt.append(who); hd.append(av,rt); fx.append(row); fold.append(inn);

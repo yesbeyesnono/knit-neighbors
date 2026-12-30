@@ -43,4 +43,6 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  const mt=(k,h)=>[['모집 중','사진 세 장','mo'],['마감','','m2'],['지난 모임','회색','mz'],['사진 없는 모임','카드 맨 위에','meet']].map(([n,d,id])=>[n,d,{photo:1,q:P4+'&list=mpic&mb='+k,y:'#pg-'+ID[id]}]);
  const ID={mo:'p17',m2:'p7',mz:'p18',meet:'p2'};
  await board('17_photo_4_meet.png','④ 모임 글을 바로 알아보게','가와 나 두 가지. '+X,[['가: 사진 위 초록 표시',mt('chip')],['나: 사진과 같은 폭의 초록 띠 (추천)',mt('band')]]);
+ const dg=(n,d,mb,act)=>[n,d,{photo:1,q:P4+'&tab=dong&mb='+mb,y:'#meetSoon',act}];
+ await board('18_photo_4_meet_more.png','④ 모임 카드 두 줄: 다른 곳',X,[['',[dg('동네 탭 예정 모임','가','chip'),dg('동네 탭 예정 모임','나','band'),['카드를 누르면','숨긴 내용은 모임 화면에서',{photo:1,q:P4+'&list=mpic&mb=band',y:'#pg-'+ID.m2,act:'#pg-'+ID.m2+' .mcard.two .m1'}],['사진을 눌러 글을 펼쳐도','모임 카드는 두 줄 그대로',{photo:1,q:P4+'&list=mpic&mb=band',y:'#pg-'+ID.m2,act:'#pg-'+ID.m2+' .fx'}]]]]);
  await b.close(); })();
