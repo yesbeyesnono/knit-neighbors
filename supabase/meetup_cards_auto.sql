@@ -19,3 +19,4 @@
 -- 수동 실행: select public.meetup_cards_sync();
 
 -- 2026-12-30 schema 255: 그림 주소를 images/meetup/<id>.jpg → images/meetup-<id>.jpg 로(앱은 images/ 바로 아래 그림만 보여 줘서 자동 카드 그림이 모두 빈 칸이었음)
+-- 2026-12-30 schema 256: 그림은 GitHub 작업이 아니라 Edge meetup-card 가 만든다(위 4 는 옛말) — supabase/meetup_card_img.sql
