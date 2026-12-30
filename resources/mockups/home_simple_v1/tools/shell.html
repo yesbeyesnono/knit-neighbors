@@ -43,8 +43,6 @@ body.shot:not(.ctl) #ctl{display:none}body.shot #stage{padding:0}body.shot #app{
 <div id="ctl">
  <button type="button" id="fold" aria-expanded="false" aria-controls="ctl">시안 설정<i></i></button>
  <div class="pan">
- <div class="r ponly donly"><div class="g" data-k="cap"><button data-v="line">문구 한 줄</button><button data-v="hide">문구 숨김</button></div><div class="g" data-k="fw"><button data-v="in">얼굴 옆부터</button><button data-v="full">화면 폭</button></div></div>
- <div class="r ponly donly"><div class="g" data-k="list"><button data-v="pic">섞인 글</button><button data-v="mpic">모임 글만</button></div><div class="g" data-k="mb"><button data-v="chip">모임 가</button><button data-v="band">모임 나</button></div></div>
  <div class="r ponly donly"><div class="g" data-k="dist"><button data-v="">거리 섞음</button><button data-v="near">우리 동네</button><button data-v="mid">3.2km</button><button data-v="far">시·동</button><button data-v="none">위치 없음</button></div></div>
  <div class="r ponly donly"><div class="g" data-k="own"><button data-v="on">knitup 카드 있음</button><button data-v="off">knitup 카드 없음</button></div></div>
  <div class="r"><div class="g" data-k="mode"><button data-v="now">지금</button><button data-v="nx">새 화면</button></div><div class="g wonly" data-k="w"><button data-v="360">360</button><button data-v="390">390</button></div></div>
@@ -57,7 +55,7 @@ body.shot:not(.ctl) #ctl{display:none}body.shot #stage{padding:0}body.shot #app{
 <script>
 /*DATA*/
 const $=s=>document.querySelector(s), v=$('#v-comm'), app=$('#app');
-const st={mode:'nx',col:'c2',ttl:'tx',w:'390',tab:'rank',n:'4',soon:'',list:'rank',pv:'w',cap:'line',fw:'in',mb:'chip',dist:'',own:'on'};
+const st={mode:'nx',col:'c2',ttl:'tx',w:'390',tab:'rank',n:'4',soon:'',list:'rank',pv:'w',cap:'hide',fw:'in',mb:'chip',dist:'',own:'on'};
 new URLSearchParams(location.search).forEach((x,k)=>{ if(k in st) st[k]=x; });
 for(const k in TABS) TABS[k]=TABS[k].replace(/src="\/ph\/(\w+)\.jpg"/g,(m,x)=>`src="${IMG[x]}" data-r="${RATIO[x]}"`).replace(/\/ph\/(\w+)\.jpg/g,(m,x)=>IMG[x]);
 let last=0, up=0;
@@ -144,7 +142,9 @@ function full(){ if(st.pv==='d') plain(v); v.style.setProperty('--fh',(v.clientH
 function draw(){ const f4=st.mode==='nx'&&st.n==='4'; if(f4) st.tab={meet:'dong',friends:'rank'}[st.tab]||st.tab; v.innerHTML=TABS[st.tab==='rank'&&st.list!=='rank'?st.list:st.tab]; if(f4){ four(); if(st.pv==='d'&&st.tab==='rank'&&st.own==='on'&&st.list==='pic') own(); } sheet(); if(st.mode==='nx'&&st.pv!=='w') full(); if(st.mode==='nx'&&st.pv==='d') meetMark(v); const h=v.querySelector('.top h1'); if(h) h.insertAdjacentHTML('beforeend','<span>우리 동네 뜨개 이야기</span>'); hup(false); v.classList.remove('hfix'); last=0; v.scrollTop=0; }
 const ctl=$('#ctl'), fold=o=>{ ctl.classList.toggle('open',o); $('#fold').setAttribute('aria-expanded',ctl.classList.contains('open')); };
 $('#fold').onclick=()=>fold(); $('#stage').addEventListener('click',e=>{ if(ctl.classList.contains('open')){ e.stopPropagation(); e.preventDefault(); fold(false); } },true);
-document.querySelectorAll('#ctl .g').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=g.dataset.k; st[k]=b.dataset.v; skin(); if(k==='n'||k==='mode'||k==='pv'||k==='cap'||k==='fw'||k==='mb'||k==='dist'||k==='own'||k==='list'||k==='w'&&st.pv==='d') draw(); });
+/* 거리나 knitup 카드를 고르면, 바뀐 것이 보이는 자리로 */
+const seek=k=>{ if(k==='own'&&st.tab!=='rank'){ st.tab='rank'; draw(); } const t=k==='own'?v.querySelector('.own')?.previousElementSibling||v.querySelector('#pg-p11'):v.querySelector('#meetSoon')||v.querySelector('.mbg')?.closest('.pgroup'); if(t){ hup(true); v.scrollTop+=t.getBoundingClientRect().top-Math.max(document.querySelector('#ctl .pan').getBoundingClientRect().bottom,v.querySelector('#commTabs').getBoundingClientRect().bottom)-4; } };
+document.querySelectorAll('#ctl .g').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=g.dataset.k; st[k]=b.dataset.v; skin(); if(k==='n'||k==='mode'||k==='pv'||k==='cap'||k==='fw'||k==='mb'||k==='dist'||k==='own'||k==='list'||k==='w'&&st.pv==='d') { draw(); if(k==='dist'||k==='own'){ seek(k); requestAnimationFrame(()=>seek(k)); } } });
 v.addEventListener('click',e=>{ const b=e.target.closest('#commTabs button'); if(b){ st.tab=b.dataset.f; draw(); } });
 /* 탭 좌우 쓸기(앱의 bindTabSwipe 와 같은 셈). 단, 사진이 여러 장인 글 위에서는 끝까지 넘겨도 탭이 바뀌지 않는다 */
 let sx=null, sy=0, sc=null, sl=0;

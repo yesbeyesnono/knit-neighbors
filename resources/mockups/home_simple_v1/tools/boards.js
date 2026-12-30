@@ -39,7 +39,7 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  await board('14_photo_4.png','④ 사진 크게, 누르면 아래로 펼침',X,[['누르기 전과 뒤',[d4('작품 인증 글','처음','p3'),d4('작품 인증 글','사진을 누른 뒤','p3',tap('p3')),d4('긴 문구, 사진 세 장','처음','long'),d4('긴 문구, 사진 세 장','사진을 누른 뒤','long',tap('long'))]],['여러 경우',[d4('뜨개 일기','누른 뒤','p6',tap('p6')),d4('많이 지난 글','12월 20일처럼 날짜로','shawl'),d4('문구 없는 글','이름과 시간만','night'),d4('사진 없는 글 · 모임 글','흰 카드 그대로 · 모임 카드는 늘 보임','p11')]]]);
  const v1=(n,id,act)=>[n,'글이 사진 위에',{photo:1,q:'pv=a',y:id?'#pg-'+id:0,act}], v4=(n,id,act)=>[n,'글이 사진 바깥에',{photo:1,q:P4,y:id?'#pg-'+id:0,act},1];
  await board('15_photo_1vs4.png','①과 ④ 나란히',X,[['처음 열었을 때 · 작품 인증 글',[v1('① 두 줄'),v4('④ 아래로'),v1('① 두 줄','p3'),v4('④ 아래로','p3')]],['누른 뒤',[v1('① 인증 줄을 누른 뒤','p3','#pg-p3 .fxp'),v4('④ 사진을 누른 뒤','p3',tap('p3')),v1('① [더 보기]를 누른 뒤','long','#pg-long .fxmore'),v4('④ 사진을 누른 뒤','long',tap('long'))]]]);
- const o4=(n,d,q,best,id)=>[n,d,{photo:1,q:P4+q,y:'#pg-'+id},best], opt=id=>[o4('얼굴 옆부터 · 문구 한 줄','처음 보이는 쪽','',1,id),o4('얼굴 옆부터 · 문구 숨김','누르면 문구도 나옴','&cap=hide',0,id),o4('화면 폭 · 문구 한 줄','','&fw=full',0,id),o4('화면 폭 · 문구 숨김','','&fw=full&cap=hide',0,id)];
+ const o4=(n,d,q,best,id)=>[n,d,{photo:1,q:P4+q,y:'#pg-'+id},best], opt=id=>[o4('얼굴 옆부터 · 문구 숨김','정한 모양','&cap=hide',0,id),o4('얼굴 옆부터 · 문구 한 줄','','&cap=line',0,id),o4('화면 폭 · 문구 한 줄','','&fw=full&cap=line',0,id),o4('화면 폭 · 문구 숨김','','&fw=full&cap=hide',0,id)];
  await board('16_photo_4_options.png','④ 안의 두 가지 고르기','사진 폭과 짧은 문구 한 줄. '+X,[['작품 인증 글',opt('p3')],['긴 문구',opt('long')]]);
  const mt=(k,h)=>[['모집 중','사진 세 장','mo'],['마감','','m2'],['지난 모임','회색','mz'],['사진 없는 모임','카드 맨 위에','meet']].map(([n,d,id])=>[n,d,{photo:1,q:P4+'&list=mpic&mb='+k,y:'#pg-'+ID[id]}]);
  const ID={mo:'p17',m2:'p7',mz:'p18',meet:'p2'};
@@ -52,5 +52,5 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  await board('20_photo_4_two_shapes.png','④ 회원 글과 앱 카드를 두 모양으로','회원 글은 모두 얼굴 옆 같은 선에서 시작하고, 둥근 카드는 앱이 보여 주는 것에만 씁니다. '+X,[['폭 390',tabs4(390)],['좁은 휴대폰 (폭 360)',tabs4(360)]]);
  const ow=w=>[['knitup 추천 도안','가격과 구매 버튼','pg-p11'],['작가 인터뷰','짧은 영상, 뜨는 방법과 키트로 이어짐','pg-p4'],['knitup 키트','가격과 구매 버튼','pg-p2']].map(([n,d,id])=>[n,d,{photo:1,q:P4+'&list=pic',y:'#'+id,w,h:900}]);
  await board('21_photo_4_knitup_cards.png','④ 글 사이의 knitup 카드','추천 칸에서 회원 글 네 개마다 하나씩 넣었습니다. 상품·이름·가격·사진은 모두 예시입니다.',[['폭 390',ow(390)],['좁은 휴대폰 (폭 360)',ow(360)]]);
- await board('22_photo_page_settings.png','시안 페이지: 설정 접기','휴대폰 폭 390. '+X,[['',[['접은 모습','처음 열었을 때',{photo:1,q:'',ctl:1}],['펼친 모습','시안 설정을 누르면 화면 위로',{photo:1,q:'',ctl:1,act:'#fold'}]]]]);
+ await board('22_photo_page_settings.png','정한 모양과 시안 설정','휴대폰 폭 390. '+X,[['',[['접은 모습','처음 열었을 때',{photo:1,q:'',ctl:1}],['펼친 모습','시안 설정을 누르면 화면 위로',{photo:1,q:'',ctl:1,act:'#fold'}],['사진 글','문구는 숨김',{photo:1,q:'',ctl:1,y:'#pg-p3'}],['사진을 누르면','문구와 작품 정보가 아래로',{photo:1,q:'',ctl:1,y:'#pg-p3',act:'#pg-p3 .fx'}]]]]);
  await b.close(); })();
