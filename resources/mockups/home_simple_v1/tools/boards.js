@@ -49,4 +49,6 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  await board('19_photo_4_meet_distance.png','④ 모임까지의 거리','1.5km와 10km에서 표시가 바뀝니다. '+X,[['모집 중',ds('chip',390)],['마감과 지난 모임, 좁은 휴대폰 (폭 360)',[['우리 동네','마감','near','m2'],['고양시 대화동','마감','far','m2'],['남양주시 다산1동','긴 동네 이름, 마감','long','m2'],['지난 모임','거리 없음','near','mz']].map(([n,d,k,id])=>[n,d,{photo:1,q:P4+'&list=mpic&mb=chip&dist='+k,y:'#pg-'+ID[id],w:360,h:560}])]]);
  const tabs4=w=>[['추천','오늘의 추천 뜨친이 카드','rank',0],['최신','팔로우한 가게·작가 소식이 카드','all',0],['작품','모두 회원 글','work',0],['동네','예정 모임이 카드','dong',0]].map(([n,d,t,y])=>[n,d,{photo:1,q:P4+'&tab='+t,y,w,h:1500}]);
  await board('20_photo_4_two_shapes.png','④ 회원 글과 앱 카드를 두 모양으로','회원 글은 모두 얼굴 옆 같은 선에서 시작하고, 둥근 카드는 앱이 보여 주는 것에만 씁니다. '+X,[['폭 390',tabs4(390)],['좁은 휴대폰 (폭 360)',tabs4(360)]]);
+ const ow=w=>[['knitup 추천 도안','가격과 구매 버튼','pg-p11'],['작가 인터뷰','짧은 영상, 뜨는 방법과 키트로 이어짐','pg-p4'],['knitup 키트','가격과 구매 버튼','pg-p2']].map(([n,d,id])=>[n,d,{photo:1,q:P4+'&list=pic',y:'#'+id,w,h:900}]);
+ await board('21_photo_4_knitup_cards.png','④ 글 사이의 knitup 카드','추천 칸에서 회원 글 네 개마다 하나씩 넣었습니다. 상품·이름·가격·사진은 모두 예시입니다.',[['폭 390',ow(390)],['좁은 휴대폰 (폭 360)',ow(360)]]);
  await b.close(); })();
