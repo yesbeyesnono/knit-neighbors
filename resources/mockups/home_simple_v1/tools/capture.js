@@ -29,7 +29,7 @@ const FIX=()=>{
    f1: P('b',70,'목도리 무늬 바꿨어요. 두 코 고무뜨기로 가려고요', { photos:[ph('scarf')], like_count:8, reply_count:2 })
   };
   const reps=[ ['c',30,'저도 뒤늦게 한 치수 올렸더니 훨씬 나아졌어요',3], ['d',25,'기둥코를 세지 않고 떴을 때 그랬어요. 한 번 세어 보세요',2] ].map(([au,m,b,l],i)=>({ id:'c'+i, parent_id:p.q.id, author_id:au, author:U[au], created_at:ago(m), body:b, like_count:l, mentions:[] }));
-  return { U, p, reps, tabs:{ rank:[p.knit,p.meet,p.work,p.q,p.yarn], all:[p.d1,p.knit,p.meet,p.q,p.yarn,p.diary], meet:[p.m3,p.meet,p.m2], work:[p.work,p.w2,p.w3], dong:[p.d1,p.knit,p.q], friends:[p.f1,p.diary,p.w2], pic:[p.lace,p.work,p.night,p.shawl,p.d1,p.m2,p.long,p.q], mix:[p.d1,p.meet,p.work,p.yarn,p.m2,p.q] } };
+  return { U, p, reps, tabs:{ rank:[p.knit,p.meet,p.work,p.q,p.yarn], all:[p.d1,p.knit,p.meet,p.q,p.yarn,p.diary], meet:[p.m3,p.meet,p.m2], work:[p.work,p.w2,p.w3], dong:[p.d1,p.knit,p.q], friends:[p.f1,p.diary,p.w2], pic:[p.lace,p.work,p.night,p.shawl,p.d1,p.m2,p.long,p.diary,p.q], mix:[p.d1,p.meet,p.work,p.yarn,p.m2,p.q] } };
 };
 (async()=>{
   const b=await chromium.launch(), ctx=await b.newContext({ viewport:{width:390,height:844}, timezoneId:'Asia/Seoul', locale:'ko-KR' });

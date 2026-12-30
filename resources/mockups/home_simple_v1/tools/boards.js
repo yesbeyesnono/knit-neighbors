@@ -30,7 +30,14 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  /* 사진 꽉 채우기(photo.html) */
  const K={w:['4칸 시안','흰 카드 (비교용)'],a:['① 두 줄','사진 위에 두 줄, 누르면 펼침'],b:['② 한 장씩','화면 하나에 사진 하나'],c:['③ 사진만','누르면 글이 나옴']}, X='이름·글·사진은 모두 예시입니다.';
  const four=(t,o,best)=>[t,Object.keys(K).map(k=>[...K[k],{photo:1,q:'pv='+k,...o,act:o.act?.[k]},best&&k==='a'])];
- await board('10_photo_compare.png','사진을 꽉 채운 세 가지 안',X,[four('처음 열었을 때',{},1),four('작품 인증이 붙은 글',{y:'#pg-p3'},1),four('긴 문구 (처음)',{y:'#pg-long'},1),four('긴 문구 (누른 뒤)',{y:'#pg-long',act:{a:'#pg-long .fxmore',b:'#pg-long .fxmore',c:'#pg-long .fx'}},1)]);
+ await board('10_photo_compare.png','사진을 꽉 채운 세 가지 안',X,[four('처음 열었을 때',{}),four('작품 인증이 붙은 글',{y:'#pg-p3'}),four('긴 문구 (처음)',{y:'#pg-long'}),four('긴 문구 (누른 뒤)',{y:'#pg-long',act:{a:'#pg-long .fxmore',b:'#pg-long .fxmore',c:'#pg-long .fx'}})]);
  for(const [f,k,t] of [['11_photo_1.png','a','① 두 줄 보이고 누르면 펼침'],['12_photo_2.png','b','② 화면 하나에 사진 하나'],['13_photo_3.png','c','③ 사진만 보이고 누르면 글']]){ const c=(n,d,id,act)=>[n,d,{photo:1,q:'pv='+k,y:'#pg-'+id,act}], o=k==='c'?'누른 뒤':'';
   await board(f,t,X,[['',[c('아주 밝은 사진',k==='c'?'누른 뒤':'세로, 짧은 문구','lace',k==='c'?'#pg-lace .fx':0),c('아주 어두운 사진','세로, 문구 없음','night'),c('가로 사진','중간 문구','shawl'),c('모임이 붙은 글','정사각 사진','p7')]],['',[c('인증 자세히','인증 줄을 누른 뒤','p3',k==='c'?['#pg-p3 .fx','#pg-p3 .fxp']:'#pg-p3 .fxp'),c('댓글','댓글을 누른 뒤','shawl',k==='c'?['#pg-shawl .fx','#pg-shawl .acts button:nth-child(2)']:'#pg-shawl .acts button:nth-child(2)'),c('사진 없는 글','흰 카드 그대로','p11'),c('긴 문구','펼친 뒤','long',k==='c'?'#pg-long .fx':'#pg-long .fxmore')]]]); }
+ /* ④ */
+ const P4='pv=d', d4=(n,d,id,act,q='')=>[n,d,{photo:1,q:P4+q,y:id?'#pg-'+id:0,act}], tap=id=>'#pg-'+id+' .fx';
+ await board('14_photo_4.png','④ 사진 크게, 누르면 아래로 펼침',X,[['누르기 전과 뒤',[d4('작품 인증 글','처음','p3'),d4('작품 인증 글','사진을 누른 뒤','p3',tap('p3')),d4('긴 문구, 사진 세 장','처음','long'),d4('긴 문구, 사진 세 장','사진을 누른 뒤','long',tap('long'))]],['여러 경우',[d4('뜨개 일기','누른 뒤','p6',tap('p6')),d4('세로 사진 두 장','짧은 문구. 펼칠 것이 없어 표시도 없음','lace'),d4('문구 없는 글','아래는 가로 사진','night'),d4('사진 없는 글 · 모임 글','흰 카드 그대로 · 모임 카드는 늘 보임','p11')]]]);
+ const v1=(n,id,act)=>[n,'글이 사진 위에',{photo:1,q:'pv=a',y:id?'#pg-'+id:0,act}], v4=(n,id,act)=>[n,'글이 사진 바깥에',{photo:1,q:P4,y:id?'#pg-'+id:0,act},1];
+ await board('15_photo_1vs4.png','①과 ④ 나란히',X,[['처음 열었을 때 · 작품 인증 글',[v1('① 두 줄'),v4('④ 아래로'),v1('① 두 줄','p3'),v4('④ 아래로','p3')]],['누른 뒤',[v1('① 인증 줄을 누른 뒤','p3','#pg-p3 .fxp'),v4('④ 사진을 누른 뒤','p3',tap('p3')),v1('① [더 보기]를 누른 뒤','long','#pg-long .fxmore'),v4('④ 사진을 누른 뒤','long',tap('long'))]]]);
+ const o4=(n,d,q,best,id)=>[n,d,{photo:1,q:P4+q,y:'#pg-'+id},best], opt=id=>[o4('화면 폭 · 문구 한 줄','기본으로 정한 쪽','',1,id),o4('화면 폭 · 문구 숨김','누르면 문구도 나옴','&cap=hide',0,id),o4('얼굴 옆부터 · 문구 한 줄','빨간 칠과 같은 자리','&fw=in',0,id),o4('얼굴 옆부터 · 문구 숨김','','&fw=in&cap=hide',0,id)];
+ await board('16_photo_4_options.png','④ 안의 두 가지 고르기','사진 폭과 짧은 문구 한 줄. '+X,[['작품 인증 글',opt('p3')],['긴 문구',opt('long')]]);
  await b.close(); })();

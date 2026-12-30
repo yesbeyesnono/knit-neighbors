@@ -81,3 +81,34 @@
 #app.nx.pc .fxh{position:absolute;right:12px;bottom:12px;background:var(--veil);border-radius:var(--r3);font-size:13px;font-weight:600;line-height:32px;padding:0 12px}
 #app.nx.pc .fx.show .fxh{display:none}
 #app.nx.pc .fxc{top:16px}#app.nx.pc .fx.show .fxc{top:68px}
+/* ④ 사진 크게, 누르면 아래로: 이름 줄과 좋아요 줄은 사진 바깥, 사진 위에는 작은 표시 하나뿐 */
+#app.nx.pd .pgroup.fxg{background:var(--card)}
+#app.nx.pd .dhd{display:flex;gap:12px;padding:12px 0 12px 16px}
+#app.nx.pd .dhd .ava{width:44px;height:44px;font-size:17px;font-weight:600}
+#app.nx.pd .dhr{flex:1;min-width:0}
+#app.nx.pd .dhr .who{position:relative;min-height:44px;padding-right:48px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:0 8px;line-height:1.35;margin:0}
+#app.nx.pd .dhr .who b{font-size:17px;font-weight:600}
+#app.nx.pd .dhr .who time,#app.nx.pd .dhr .who .sub{font-size:13px;color:var(--mut);margin:0}
+#app.nx.pd .dhr .who .sub{flex-basis:100%}
+#app.nx.pd .dhr .who .menu{position:absolute;right:4px;top:0;width:44px;height:44px;padding:0;margin:0;border:0;background:none;font-size:17px;color:var(--mut)}
+#app.nx.pd .dcap{font-size:17px;line-height:26px;margin-top:4px;padding-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.nx.pd .fx{cursor:pointer}
+#app.nx.pd .fxc{top:12px}
+#app.nx.pd .dchip{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r3);background:var(--veil);color:#fff;font-size:13px;font-weight:600}
+#app.nx.pd .dchip::after{content:"";position:absolute;inset:-6px}
+#app.nx.pd .dchip i{width:7px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#app.nx.pd .dopen .dchip i{transform:translateY(2px) rotate(225deg)}
+#app.nx.pd .dfold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s}
+#app.nx.pd .dopen .dfold{grid-template-rows:1fr}
+#app.nx.pd .dinn{min-height:0;overflow:hidden;visibility:hidden;padding:0 16px}
+#app.nx.pd .dopen .dinn{visibility:visible}
+#app.nx.pd .dinn>*{margin:12px 0 0}
+#app.nx.pd .dinn .txt{font-size:17px;line-height:26px;word-break:keep-all;overflow-wrap:anywhere}
+#app.nx.pd .pgroup.fxg>.mcard{margin:12px 16px 0}
+#app.nx.pd .pgroup.fxg>.acts{padding:4px 16px;max-width:none}
+#app.nx.pd .pgroup.fxg>.rthread{padding:0 16px 12px}
+/* 견줘 볼 폭: 얼굴 오른쪽부터 */
+#app.nx.pd.pin .fx{margin:0 16px 0 72px;border-radius:var(--r2)}
+#app.nx.pd.pin .dinn,#app.nx.pd.pin .pgroup.fxg>.acts{padding-left:72px}
+#app.nx.pd.pin .pgroup.fxg>.mcard{margin-left:72px}
+@media (prefers-reduced-motion:reduce){#app.nx.pd .dfold{transition:none}}
