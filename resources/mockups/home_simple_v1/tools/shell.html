@@ -70,7 +70,7 @@ const NEAR_KM=1.5, FAR_KM=10;
 const SPOT={ '예시 카페 2층':[.8,'고양시 대화동'], '나무동 작은 도서관':[3.2,'고양시 주엽동'], '예시 공방':[24,'고양시 대화동'], '예시 뜨개방':[2.1,'고양시 주엽동'] }, TRY={ near:[.8,'고양시 대화동'], mid:[3.2,'고양시 대화동'], far:[24,'고양시 대화동'], long:[41,'남양주시 다산1동'], none:[null,''] };
 const areaOf=place=>{ const [km,dong]=TRY[st.dist]||SPOT[place]||[null,'']; return km===null?dong:km<=NEAR_KM?'우리 동네':km<=FAR_KM?km.toFixed(1)+'km':dong; };
 /* ④ 모임 글: 넘기다가도 바로 알게. 가 = 사진 위 초록 표시, 나 = 사진과 같은 폭의 초록 띠. 사진이 없으면 모임 카드 맨 위에 */
-function meetMark(r){ r.querySelectorAll('.mcard').forEach(m=>{ const pg=m.closest('.pgroup.fxg'), at=[...m.querySelectorAll('.ml')].map(x=>x.textContent).find(x=>/\d+월 \d+일 \(.\)/.test(x))||'', [day,hm]=[at.match(/\d+월 \d+일 \(.\)/)?.[0]||'',at.match(/오[전후] \d+:\d+/)?.[0]||''];
+function meetMark(r){ r.querySelectorAll('.mcard').forEach(m=>{ const pg=m.closest('.pgroup.fxg:has(.fx)'), at=[...m.querySelectorAll('.ml')].map(x=>x.textContent).find(x=>/\d+월 \d+일 \(.\)/.test(x))||'', [day,hm]=[at.match(/\d+월 \d+일 \(.\)/)?.[0]||'',at.match(/오[전후] \d+:\d+/)?.[0]||''];
   const who=m.querySelector('.mwho'), past=/^종료/.test(who.textContent.trim()), full=!past&&!!m.querySelector('.mtags .full'), band=st.mb==='band';
   const place=m.querySelector('.ml').textContent, area=past?'':areaOf(place), ar=area&&(area==='우리 동네'?`<i class="our">${area}</i>`:`<i>${area}</i>`);
   const t=past?'<span>지난 모임</span>':[ar,'<span>모임</span>',full?'<span>마감</span>':band||!area?`<span>${day}</span>`:''].filter(Boolean).join('<s>·</s>').replace(/(?<=우리 동네<\/i>)<s>·<\/s>/,'<u></u>'), tag=(c,x)=>el('mbg '+c+(past?' old':''),x);   /* 가는 거리만(날짜는 카드에), 나는 거리와 날짜(시간은 카드에) */
@@ -91,10 +91,15 @@ function down4(pg,{fx,row,ims,txt,w,m,kl,acts,av,who}){ const hd=el('dhd'), rt=e
  if(said&&(cut||st.cap==='hide')) inn.append(txt); if(w){ w.classList.add('open'); inn.append(w); } if(kl) inn.append(kl);
  if(inn.children.length){ const b=document.createElement('button'), t=w?'작품 정보':kl?'뜨개 일기':cut?'글 더 보기':'글 보기', set=o=>{ const y=fx.offsetTop; pg.classList.toggle('dopen',o); if(fx.offsetTop!==y){ last=v.scrollTop+=fx.offsetTop-y; } /* 위 한 줄이 숨어도 사진은 제자리 */ b.innerHTML=(o?'접기':t)+'<i></i>'; b.setAttribute('aria-expanded',o); }; b.className='dchip'; fx.append(b); set(false);
   fx.onclick=()=>{ const o=!pg.classList.contains('dopen'); set(o); if(o) setTimeout(()=>{ const gap=fold.getBoundingClientRect().top+Math.min(160,fold.offsetHeight)-v.getBoundingClientRect().bottom; if(gap>0) v.scrollBy({top:gap,behavior:'smooth'}); },220); }; }
- acts.children[0].onclick=e=>{ const b=e.currentTarget, s=b.querySelector('span'); s.textContent=+s.textContent+(b.classList.toggle('on')?1:-1); };
- acts.children[1].onclick=()=>{ const t=pg.querySelector('.rthread'); if(t) return t.remove(); const n=part('mix','.rthread')[0]; n.querySelectorAll('.who time').forEach(t=>t.textContent=when(t.textContent.trim())); pg.append(n); }; }
+ talk(pg,acts); }
+/* 사진 없는 글도 같은 자리에서 시작: 얼굴 | 이름·글, 나머지(모임 카드·일기·좋아요 줄)는 사진 글과 같은 왼쪽 선 */
+function text4(pg){ const col=pg.querySelector('.col'), hd=el('dhd'), rt=el('dhr'), txt=col.querySelector(':scope>.txt'), acts=col.querySelector('.acts'), old=pg.querySelector('.rthread');
+ rt.append(col.querySelector('.who')); if(txt&&txt.textContent.trim()){ txt.classList.add('dsay'); rt.append(txt); } else txt?.remove(); hd.append(pg.querySelector('.avacol'),rt);
+ const rest=[...col.children].filter(x=>x!==acts); rest.forEach(x=>{ if(!x.matches('.mcard')) x.classList.add('drest'); }); pg.replaceChildren(hd,...rest,acts); if(old) pg.append(old); pg.classList.add('fxg','dtext'); talk(pg,acts); }
+const talk=(pg,acts)=>{ acts.children[0].onclick=e=>{ const b=e.currentTarget, s=b.querySelector('span'); s.textContent=+s.textContent+(b.classList.toggle('on')?1:-1); };
+ acts.children[1].onclick=()=>{ const t=pg.querySelector('.rthread'); if(t) return t.remove(); const n=part('mix','.rthread')[0]; n.querySelectorAll('.who time').forEach(t=>t.textContent=when(t.textContent.trim())); pg.append(n); }; };
 function full(){ if(st.pv==='d') plain(v); v.style.setProperty('--fh',(v.clientHeight-56)+'px');
- v.querySelectorAll('.pgroup').forEach(pg=>{ const g=pg.querySelector('.pgrid'); if(!g) return; const q=s=>pg.querySelector(s), ims=[...g.querySelectorAll('img')], r=+ims[0].dataset.r, big=st.pv==='b';
+ v.querySelectorAll('.pgroup').forEach(pg=>{ const g=pg.querySelector('.pgrid'); if(!g){ if(st.pv==='d') text4(pg); return; } const q=s=>pg.querySelector(s), ims=[...g.querySelectorAll('img')], r=+ims[0].dataset.r, big=st.pv==='b';
   const fx=el('fx'), row=el('fxrow'), top=el('fxtop'), bot=el('fxbot'), txt=q('.txt'), w=q('.wcard'), m=q('.mcard'), kl=q('.kltag'), acts=q('.acts'), old=q('.rthread');
   const fr=st.pv==='a'?(r>=1.2?1:Math.max(.75,Math.min(.8,r))):Math.max(.75,Math.min('cd'.includes(st.pv)?1.34:1,r)), vr=big?v.clientWidth/(v.clientHeight-56):fr; fx.style.setProperty('--r',fr);   /* ①: 정사각은 4:5, 가로는 정사각 틀 */
   ims.forEach(i=>{ const ir=+i.dataset.r, c=el('fxi'+(big&&ir<=.8?' cov':ir<vr-.02?' tall':''),'<div class="fxm"></div>'); c.style.setProperty('--im',`url("${i.src}")`); c.style.setProperty('--ir',ir); c.firstChild.append(i); row.append(c); });

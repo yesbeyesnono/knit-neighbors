@@ -173,3 +173,15 @@
 /* 사진이 여러 장이면 오른쪽 1/3 자리를 비우고, 모자라면 동네 이름 끝을 줄인다 */
 #app.nx.pd .mbg.chip{max-width:calc(100% - 24px)}
 #app.nx.pd .fx:has(.fxc) .mbg.chip{max-width:calc(100% - 78px)}
+/* 두 가지 모양: 회원 글은 모두 화면 끝까지 흰 바탕에 얼굴 옆 선에서 시작, 둥근 카드는 앱이 보여 주는 것에만 */
+#app.nx.pd .dhr .dsay{font-size:17px;line-height:26px;margin:0;padding-right:16px;word-break:keep-all;overflow-wrap:anywhere}
+#app.nx.pd .pgroup .dhr:has(.dsay) .who{min-height:24px}
+#app.nx.pd .pgroup .dhr:has(.dsay) .menu{top:-10px}
+#app.nx.pd .dtext .dhd{padding-bottom:0}
+#app.nx.pd .pgroup.dtext>.mcard{margin-top:12px}
+#app.nx.pd .pgroup.dtext>.drest{margin:12px 16px 0}
+#app.nx.pd.pin .pgroup.dtext>.drest{margin-left:72px}
+#app.nx.pd .feed #frRec,#app.nx.pd #fnStrip,#app.nx.pd #meetSoon,#app.nx.pd .hnotice:not(.multi){margin-top:16px;margin-bottom:16px}
+#app.nx.pd .pgroup:has(+#frRec){margin-bottom:0}
+#app.nx.pd .nearbar{margin-top:-8px}
+#app.nx.pd .dtext .dsay .mention{white-space:nowrap}
