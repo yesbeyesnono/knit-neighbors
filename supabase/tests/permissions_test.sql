@@ -304,6 +304,8 @@ begin
   out := pg_temp.must_fail(out, 'knit_log_add other(member)', 'select public.knit_log_add(gen_random_uuid(), gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_log_fold other(member)', 'select public.knit_log_fold(gen_random_uuid(), true)');
   out := pg_temp.must_fail(out, 'knit_log_source_set other(member)', 'select public.knit_log_source_set(gen_random_uuid(), null)');   -- schema 186
+  out := pg_temp.must_fail(out, 'knit_log_unlink other(member)', 'select public.knit_log_unlink(gen_random_uuid())');   -- schema 260
+  out := pg_temp.must_fail(out, 'knit_log_delete other(member)', 'select public.knit_log_delete(gen_random_uuid())');   -- schema 260
   out := pg_temp.must_fail(out, 'xmas_ev select direct(member)', 'select 1 from public.xmas_ev limit 1');   -- schema 223
   out := pg_temp.must_fail(out, 'xmas_ev update direct(member)', 'update public.xmas_ev set stamps = 5');
   out := pg_temp.must_fail(out, 'xmas_ev_log select direct(member)', 'select 1 from public.xmas_ev_log limit 1');
@@ -479,6 +481,8 @@ begin
   out := pg_temp.must_fail(out, '_knit_log_recalc(anon)', 'select public._knit_log_recalc(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'knit_log_source_set(anon)', 'select public.knit_log_source_set(gen_random_uuid(), null)');   -- schema 186
   out := pg_temp.must_fail(out, 'knit_log_srcs(anon)', 'select public.knit_log_srcs()');
+  out := pg_temp.must_fail(out, 'knit_log_unlink(anon)', 'select public.knit_log_unlink(gen_random_uuid())');   -- schema 260
+  out := pg_temp.must_fail(out, 'knit_log_delete(anon)', 'select public.knit_log_delete(gen_random_uuid())');   -- schema 260
   out := pg_temp.must_fail(out, 'admin_report_detail(anon)', 'select public.admin_report_detail(1)');   -- schema 192
   out := pg_temp.must_fail(out, 'test_wall(anon)', 'select public.test_wall(gen_random_uuid(), gen_random_uuid())');   -- schema 191
   out := pg_temp.must_fail(out, 'jigi_near_meets(anon)', 'select public.jigi_near_meets(gen_random_uuid())');   -- schema 208

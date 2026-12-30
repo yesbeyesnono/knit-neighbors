@@ -669,8 +669,16 @@ html.cutr .hnotice{margin-right:calc(var(--cutR) + 16px)}
 .klchips{display:flex;flex-wrap:wrap;gap:6px}.klchips button{border:1.5px solid var(--line);background:var(--color-surface);border-radius:999px;padding:6px 12px;font:inherit;font-size:.84rem;cursor:pointer;color:inherit}.klchips button.on{border-color:var(--color-primary);background:var(--color-primary-light);font-weight:700}
 .klhd{padding:4px 2px 14px}.klhd h2{font-size:1.25rem;margin:0 0 4px}.klhd p{margin:0;color:var(--color-text-muted);font-size:.86rem}.klhd .ow{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:.84rem;font-weight:700;cursor:pointer}
 .klit{display:flex;gap:10px;margin-bottom:12px}.klit .dt{flex:none;width:52px;text-align:center;padding-top:6px}.klit .dt b{display:block;font-size:.8rem;color:var(--color-primary)}.klit .dt span{font-size:.72rem;color:var(--color-text-muted)}
-.klit .cd{flex:1;min-width:0;background:var(--color-surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 11px;cursor:pointer}.klit .cd img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:11px;margin-bottom:8px}.klit .cd p{margin:0 4px;font-size:.9rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}.klit .cd small{display:block;margin:5px 4px 0;font-size:.74rem;color:var(--color-text-muted)}
-.klacts{display:flex;flex-direction:column;gap:8px;margin-top:6px}.klacts .lnk2{border:0;background:none;font:inherit;font-size:.84rem;color:var(--color-text-muted);padding:8px;cursor:pointer}
+.klit .cd{flex:1;min-width:0;background:var(--color-surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 11px;cursor:pointer}.klit .cd img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:11px;margin-bottom:8px}.klit .cd{position:relative}.klit .klm{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--color-primary-dark);font:inherit;font-weight:800;font-size:15px;line-height:1;letter-spacing:.5px;cursor:pointer;display:grid;place-items:center}.klit .cd.np .klm{top:5px;right:6px;background:none}.klit .cd.np p{margin-right:38px;min-height:26px}
+.klacts .lks button+button{border-left:1px solid var(--line)}
+.kllk{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:12px}.kllk button{position:relative;border:2px solid transparent;background:var(--color-surface);border-radius:16px;padding:7px 7px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}.kllk button.on{border-color:var(--color-primary);background:var(--color-primary-light)}.kllk button.on::after{content:'✓';position:absolute;top:13px;right:13px;width:26px;height:26px;border-radius:50%;background:var(--color-primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.kllk i{display:block;aspect-ratio:1;border-radius:11px;background:var(--color-bg) center/cover;margin-bottom:7px}.kllk b{display:block;font-size:.9rem;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kllk span{display:block;font-size:.78rem;color:var(--color-text-muted);padding:0 3px}
+.kllkft{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(14px + var(--sab))}.kllkft .btn{width:100%}
+#askdlg .klpv{width:74px;height:74px;border-radius:14px;margin:0 auto 12px;background:var(--color-bg) center/cover}#askdlg .klops{max-height:34vh;overflow:auto}#askdlg .klop{display:flex;gap:11px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--color-surface);border-radius:14px;padding:8px 10px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}#askdlg .klop.on{border-color:var(--color-primary);background:var(--color-primary-light)}
+#askdlg .klop i{flex:none;width:42px;height:42px;border-radius:10px;background:var(--color-bg) center/cover}#askdlg .klop div{min-width:0}#askdlg .klop b{display:block;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#askdlg .klop span{display:block;font-size:.78rem;color:var(--color-text-muted)}#askdlg .klops+.bs{margin-top:6px}
+#pmenuBg.up{z-index:1060}#pmenu.up{z-index:1061}
+.klit .cd p{margin:0 4px;font-size:.9rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}.klit .cd small{display:block;margin:5px 4px 0;font-size:.74rem;color:var(--color-text-muted)}
+.klacts{display:flex;flex-direction:column;gap:8px;margin-top:6px}.klacts .lks{display:flex;justify-content:center;align-items:center}.klacts .lnk2{border-radius:0;border:0;background:none;font:inherit;font-size:.84rem;color:var(--color-text-muted);padding:8px;cursor:pointer}
 .plusrow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .plusrow:last-of-type{border-bottom:0}.plusrow .pi{flex:none;width:42px;height:42px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
 .plusrow b{display:block;font-size:1rem}.plusrow span{display:block;font-size:.82rem;color:var(--ink2)}.plusrow .lock{color:var(--yarn);font-weight:600}
@@ -5462,7 +5470,7 @@ function postCard(p, opts={}){
 }
 // 글 ··· 메뉴 (2026-11-14 A안): 누른 자리 아래에 작은 메뉴. 내 글 = 수정 · 프로필에 고정 · 보관하기 · 삭제 / 남의 글 = 신고 · 차단
 const PM_ICO={ edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>', pin:'<svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>', box:'<svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM3 5h18v3H3zM10 12h4"/></svg>', del:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>', flag:'<svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg>', block:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>' };
-function pmFind(id){ return [...feedRows, ...feedRows.map(x=>x.firstReply), ...feedRows.flatMap(x=>x.replies||[]), curPost, ...(curPost?.replies||[])].find(x=>x&&x.id===id) || null; }
+function pmFind(id){ return [...feedRows, ...feedRows.map(x=>x.firstReply), ...feedRows.flatMap(x=>x.replies||[]), curPost, ...(curPost?.replies||[]), ...klRows].find(x=>x&&x.id===id) || null; }
 function pmClose(){ $('#pmenu')?.remove(); $('#pmenuBg')?.remove(); }
 function postMenu(id, authorId){
   const btn = window.event?.target?.closest?.('button') || null;
@@ -5479,9 +5487,13 @@ function postMenu(id, authorId){
   } else {
     items.push(['이 글 신고', PM_ICO.flag, `reportPost('${id}')`], ['작성자 신고', PM_ICO.flag, `reportUser('${authorId}')`], ['작성자 차단', PM_ICO.block, `blockUser('${authorId}')`, 'r']);
   }
+  pmShow(btn, items);
+}
+function pmShow(btn, items, up){
   const bg=document.createElement('div'); bg.id='pmenuBg'; bg.onclick=pmClose; bg.addEventListener('touchmove', pmClose, {passive:true}); bg.addEventListener('wheel', pmClose, {passive:true});
   const m=document.createElement('div'); m.id='pmenu';
   m.innerHTML = items.map(([t,ic,fn,c])=>`<button type="button" class="${c||''}" onclick="pmClose();${fn}">${t}${ic}</button>`).join('');
+  if(up){ bg.className='up'; m.className='up'; }
   document.body.append(bg, m);
   const r = btn ? btn.getBoundingClientRect() : { right:innerWidth-16, bottom:120, top:100 };
   const h=m.offsetHeight, w=m.offsetWidth;
@@ -5702,6 +5714,7 @@ const SVG_PIN = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentCo
 // ===== 뜨개 일기 (2026-12-05 대표 확정 시안 work_journey_v3, schema 183) =====
 // 뜨는 중인 작품(knit_logs)에 보통 글을 묶는다(posts.log_id). 완성작품 인증을 올릴 때 그 일기를 고르면 과정이 인증에 이어진다. 옛 앱에는 보통 글로 보인다
 let composeLog=null, composeLogNext=null, composeAsk=null, myKlogs=null, wLog=null, wLogNext=null, klPickSel=null, klPickFor='new', klAuthors=null;
+let klRows=[], klLinkSel=null;   // klRows: 지금 열린 일기의 기록(··· 메뉴가 찾는 자리)
 const KLOGS={}; let KLSRC={}, klNew={ name:'', src:null };   // KLSRC: 내 일기의 도안(schema 186) { 일기 id: { id, maker, title, author } }
 const klSrcTx=s=>s.title||((s.maker||'')+' 도안');
 const klMD=t=>{ const d=new Date(t); return (d.getMonth()+1)+'.'+d.getDate(); };
@@ -5787,19 +5800,56 @@ async function klGoNext(id){   // 지기 채팅 [이어서 기록하기]: 뜨는
   if(k.work_id) return klOpen(id);
   composeLogNext=id; openCompose('post'); }
 async function klOpen(id){
-  const [r1, r2]=await Promise.all([sb.from('knit_logs').select('*').eq('id', id).maybeSingle(), sb.from('posts').select('id,body,photos,created_at,like_count,reply_count').eq('log_id', id).is('parent_id', null).eq('hidden', false).is('archived_at', null).order('created_at').limit(100)]);
-  const k=r1.data; if(!k) return toast('일기를 찾을 수 없어요'); KLOGS[k.id]=k; const ps=r2.data||[], mine=k.profile_id===me.id;
+  const [r1, r2]=await Promise.all([sb.from('knit_logs').select('*').eq('id', id).maybeSingle(), sb.from('posts').select('id,body,photos,video,created_at,like_count,reply_count,author_id,hidden,archived_at,parent_id,meetup_id,work_id,log_id').eq('log_id', id).is('parent_id', null).eq('hidden', false).is('archived_at', null).order('created_at').limit(100)]);
+  const k=r1.data; if(!k) return toast('일기를 찾을 수 없어요'); KLOGS[k.id]=k; const ps=r2.data||[], mine=k.profile_id===me.id; klRows=ps;
   if(mine && k.source_id && !KLSRC[k.id]){ try{ const r=await sb.rpc('knit_log_srcs'); if(r.data) KLSRC=r.data; }catch(e){} }
   const ks=mine && KLSRC[k.id], srcH=!mine?'':!k.work_id?`<div><button type="button" class="klsrcb" id="klSrcB" data-k="${k.id}" onclick="klSrcEdit(this.dataset.k)">${ks?'도안 · '+esc(klSrcTx(ks)):'＋ 도안 적기'}</button></div>`:ks?`<div><span class="klsrcb" style="cursor:default">도안 · ${esc(klSrcTx(ks))}</span></div>`:'';
   const [r3, r4]=await Promise.all([sb.from('profiles').select('id,nickname,avatar_url').eq('id', k.profile_id).maybeSingle(), k.work_id ? sb.from('posts').select('id,photos,created_at').eq('work_id', k.work_id).is('parent_id', null).limit(1) : Promise.resolve({ data:[] })]);
   const ow=r3.data, wp=(r4.data||[])[0]||null;
-  const item=(dt, sub, ph, body, meta, pid)=>`<div class="klit"><div class="dt"><b>${dt}</b><span>${sub}</span></div><div class="cd" onclick="closeSub();openPost('${pid}')">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:''}${body?`<p>${esc(body)}</p>`:''}${meta?`<small>${meta}</small>`:''}</div></div>`;
+  const item=(dt, sub, ph, body, meta, pid, rec)=>`<div class="klit"><div class="dt"><b>${dt}</b><span>${sub}</span></div><div class="cd${ph?'':' np'}" onclick="closeSub();openPost('${pid}')">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:''}${body?`<p>${esc(body)}</p>`:''}${meta?`<small>${meta}</small>`:''}${rec&&mine?`<button type="button" class="klm" aria-label="이 기록 고치기·지우기" onclick="event.stopPropagation();klRecMenu(this,'${pid}','${k.id}')">···</button>`:''}</div></div>`;
   const html=`<div class="klhd"><h2>${esc(k.title)}</h2><p>${klMD(k.started_at)} 시작 · ${wp?'완성 · '+klDay(k, wp.created_at)+'일':(k.folded_at?'쉬는 중':klDayTx(klDay(k)))} · 기록 ${ps.length}개</p>${ow?`<span class="ow" onclick="closeSub();openProfile('${ow.id}')">${avatar(ow)}${esc(ow.nickname||'')}</span>`:''}${srcH}</div>
-    ${ps.length?ps.map((p,i)=>item(i===0?'시작':klDay(k, p.created_at)+'일째', klMD(p.created_at), (p.photos||[])[0], p.body, [p.like_count?'좋아요 '+p.like_count:'', p.reply_count?'댓글 '+p.reply_count:''].filter(Boolean).join(' · '), p.id)).join(''):'<div class="empty">아직 기록이 없어요</div>'}
+    ${ps.length?ps.map((p,i)=>item(i===0?'시작':klDay(k, p.created_at)+'일째', klMD(p.created_at), (p.photos||[])[0], p.body, [p.like_count?'좋아요 '+p.like_count:'', p.reply_count?'댓글 '+p.reply_count:''].filter(Boolean).join(' · '), p.id, 1)).join(''):'<div class="empty">아직 기록이 없어요</div>'}
     ${wp?item('완성', klMD(wp.created_at), (wp.photos||[])[0], '완성작품 인증', '', wp.id):''}
-    ${mine?`<div class="klacts">${k.work_id?'':`<button class="btn" type="button" onclick="closeSub();composeLogNext='${k.id}';openCompose('post')">＋ 이어서 기록하기</button><button class="btn o" type="button" onclick="closeSub();wLogNext='${k.id}';openCert()">완성했어요 · 인증하기</button><button class="lnk2" type="button" onclick="klFold('${k.id}',${k.folded_at?'false':'true'})">${k.folded_at?'다시 뜨는 중으로':'잠시 접어 두기'}</button>`}</div>`:''}`;
+    ${mine?`<div class="klacts">${k.work_id?'':`<button class="btn" type="button" onclick="closeSub();composeLogNext='${k.id}';openCompose('post')">＋ 이어서 기록하기</button><button class="btn o" type="button" onclick="klDone('${k.id}',this)">완성했어요</button>`}<div class="lks">${k.work_id?`<button class="lnk2" type="button" onclick="klUnlink('${k.id}')">잇기 풀기</button>`:`<button class="lnk2" type="button" onclick="klFold('${k.id}',${k.folded_at?'false':'true'})">${k.folded_at?'다시 뜨는 중으로':'잠시 접어 두기'}</button>`}<button class="lnk2" type="button" onclick="klDel('${k.id}')">일기 지우기</button></div></div>`:''}`;
   openSub('뜨개 일기', html);
 }
+// ---- 이미 올린 인증과 잇기 · 잇기 풀기 · 일기 지우기 · 기록마다 ··· (2026-12-30 대표 확정 시안 diary_link_v1, schema 260)
+const klErr=e=>toast(String(e.message||'').replace(/^.*?: /,'')||'잠시 뒤 다시 해 주세요');
+function klSync(id){ const k=KLOGS[id]||null; myKlogs=null; [...feedRows, curPost].forEach(r=>{ if(!r) return; if(r.log_id===id){ r.klog=k; if(!k) r.log_id=null; } else if(r.work_id){ if(k && k.work_id===r.work_id) r.klog=k; else if(r.klog && r.klog.id===id) r.klog=null; } });
+  try{ if(view==='comm') renderFeed(); else if(view==='my') loadMyFeed(); else if(view==='post' && curPost && (curPost.log_id===id || curPost.work_id)) openPost(curPost.id); }catch(e){} }
+async function klWorks(){   // 아직 어느 일기와도 이어지지 않은 내 완성작품, 최근 것부터
+  const [a, b]=await Promise.all([sb.from('posts').select('id,photos,created_at,work_id').eq('author_id', me.id).not('work_id','is',null).is('parent_id', null).is('archived_at', null).order('created_at',{ascending:false}).limit(100), sb.from('knit_logs').select('work_id').eq('profile_id', me.id).not('work_id','is',null)]);
+  if(a.error||b.error) throw (a.error||b.error); const used=new Set((b.data||[]).map(x=>x.work_id)), seen=new Set(), ps=(a.data||[]).filter(p=>!used.has(p.work_id) && !seen.has(p.work_id) && seen.add(p.work_id));
+  if(ps.length){ const { data }=await sb.from('works').select('id,title').in('id', ps.map(p=>p.work_id)); const t={}; (data||[]).forEach(w=>t[w.id]=w.title); ps.forEach(p=>p.title=t[p.work_id]||'완성작품'); }
+  return ps; }
+const KL_LINK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+function klCertNow(id){ closeSheet(); closeSub(); wLogNext=id; openCert(); }
+async function klDone(id, btn){ if(btn) btn.disabled=true; let ws=[]; try{ ws=await klWorks(); }catch(e){} if(btn) btn.disabled=false;
+  if(!ws.length) return klCertNow(id);
+  const row=(fn, ic, t, d)=>`<button type="button" class="plusrow" onclick="${fn}"><div class="pi">${ic}</div><div><b>${t}</b><span>${d}</span></div></button>`;
+  openSheet(`<b style="font-size:1.05rem">완성을 축하해요!</b><div>${row(`klCertNow('${id}')`, ico('camera'), '지금 인증하기', '완성 사진을 올리면 일기와 이어져요')}${row(`closeSheet();klLinkOpen('${id}')`, KL_LINK, '이미 올린 인증과 잇기', '따로 올린 완성작품을 골라요')}</div>`); }
+async function klLinkOpen(id){ const k=KLOGS[id]; if(!k) return; let ws; try{ ws=await klWorks(); }catch(e){ return klErr(e); } klLinkSel=null;
+  openSub('이미 올린 인증과 잇기', `<div class="klhd" style="font-size:1.05rem;line-height:1.5"><b>${esc(k.title)}</b><br>어느 완성작품인가요?</div><div class="kllk">${ws.map(p=>`<button type="button" data-p="${p.id}" onclick="klLinkPick(this)"><i${klBg((p.photos||[])[0])}></i><b>${esc(p.title)}</b><span>${new Date(p.created_at).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}</span></button>`).join('')}</div><div class="kllkft"><button class="btn" type="button" id="klLinkGo" data-k="${id}" onclick="klLinkGo(this)" disabled>이 작품과 잇기</button></div>`);
+  subOnBack=()=>klOpen(id); }
+function klLinkPick(b){ klLinkSel=b.dataset.p; document.querySelectorAll('.kllk button').forEach(x=>x.classList.toggle('on', x===b)); $('#klLinkGo').disabled=false; }
+async function klLinkGo(b){ const id=b.dataset.k; if(!klLinkSel) return; b.disabled=true; const { error }=await sb.rpc('knit_log_finish', { p_log:id, p_post:klLinkSel }); if(error){ b.disabled=false; return klErr(error); }
+  subOnBack=null; await klOpen(id); klSync(id); toast('일기와 완성작품을 이었어요'); }
+function klUnlink(id){ askConfirm('완성작품과 잇기를 풀까요?', '인증 글과 일기는 그대로 남고, 일기는 다시 뜨는 중이 돼요.', '풀기', async()=>{ const { error }=await sb.rpc('knit_log_unlink', { p_log:id }); if(error) return klErr(error); await klOpen(id); klSync(id); toast('잇기를 풀었어요'); }); const b=$('#askdlg .rr'); if(b) b.className='gg'; }   // 지우는 일이 아니라 초록
+function klDel(id){ const n=klRows.length; askConfirm('이 일기를 지울까요?', (n?`일기만 사라지고, 올린 글 ${n}개와 사진·댓글은 그대로 남아요. `:'')+'지운 일기는 되돌릴 수 없어요.', '지우기', async()=>{ const { error }=await sb.rpc('knit_log_delete', { p_log:id }); if(error) return klErr(error);
+  delete KLOGS[id]; if(composeLog===id) composeLog=null; if(wLog===id) wLog=null; klRows=[]; klSync(id); toast(n?'일기를 지웠어요. 글은 그대로 남아요':'일기를 지웠어요'); try{ loadMe(); }catch(e){} klMyList(); }); }
+function klRecMenu(btn, pid, id){ pmClose(); pmShow(btn, [['수정', PM_ICO.edit, `klRecEdit('${pid}')`], ['일기에서 빼기', PM_ICO.box, `klRecOut('${pid}','${id}')`], ['삭제', PM_ICO.del, `klRecDel('${pid}','${id}')`, 'r']], true); }
+function klRecEdit(pid){ closeSub(); editPostOpen(pid); }
+async function klRecOut(pid, id){ await klRemove(pid); await klOpen(id); klSync(id); }
+function klRecDel(pid, id){ askConfirm('이 기록을 삭제할까요?', '커뮤니티에 올린 글과 댓글도 함께 지워지고, 되돌릴 수 없어요.', '삭제', async()=>{ const { error }=await sb.from('posts').delete().eq('id', pid); if(error) return toast('실패: '+error.message);
+  feedRows=feedRows.filter(x=>x.id!==pid); if(view==='post' && curPost?.id===pid){ closeSub(); go('comm'); } await klOpen(id); klSync(id); toast('삭제했어요'); }); }
+// 일기를 고르지 않고 인증을 올렸을 때 한 번 묻는다: 뜨개 일기에 있던 작품인가요?
+async function klAfterCert(pid, photo){ try{ await klMine(true); }catch(e){ return false; } const act=klActive().filter(k=>k.post_count>0); if(!act.length) return false;
+  $('#askdlg')?.remove(); const d=document.createElement('div'); d.id='askdlg'; let sel=act[0].id;
+  d.innerHTML=`<div class="bx">${photo?`<div class="klpv"${klBg(photo)}></div>`:''}<b>뜨개 일기에 있던 작품인가요?</b><p>이으면 그동안의 기록이 이 작품에 함께 보여요.</p><div class="klops">${act.map(k=>`<button type="button" class="klop${k.id===sel?' on':''}" data-k="${k.id}"><i${klBg(k.last_photo)}></i><div><b>${esc(k.title)}</b><span>기록 ${k.post_count}개</span></div></button>`).join('')}</div><div class="bs"><button type="button">아니에요</button><button type="button" class="gg">잇기</button></div></div>`;
+  document.body.appendChild(d); d.querySelectorAll('.klop').forEach(b=>b.onclick=()=>{ sel=b.dataset.k; d.querySelectorAll('.klop').forEach(x=>x.classList.toggle('on', x===b)); });
+  const [no, ok]=d.querySelectorAll('.bs button'); no.onclick=()=>d.remove();
+  ok.onclick=async()=>{ ok.disabled=true; const { error }=await sb.rpc('knit_log_finish', { p_log:sel, p_post:pid }); if(error){ ok.disabled=false; return klErr(error); } d.remove(); myKlogs=null; toast('일기와 완성작품을 이었어요'); try{ if(view==='my') loadMyFeed(); }catch(e){} };
+  return true; }
 async function klFold(id, on){ const { error }=await sb.rpc('knit_log_fold', { p_log:id, p_on:on }); if(error) return toast(error.message.replace(/^.*?: /,'')); myKlogs=null; toast(on?'접어 두었어요. 기록은 그대로 남아요':'다시 뜨는 중이에요'); klOpen(id); }
 async function klMyList(){ await klMine(true); const ks=myKlogs||[];
   const st=k=>k.work_id?'완성':k.folded_at?'쉬는 중':'뜨는 중';
@@ -6043,14 +6093,15 @@ async function submitCert(){
     if(error) throw new Error(error.message);
     if(newPost && wShotTech.size){ const items=sPhotos.map((p,i)=>{ const x=wShotTech.get(p.url); return x?{ photo:photos[i], techniques:x.techs.filter(id=>wTechSel.has(id)), memo:x.memo||undefined }:null; }).filter(Boolean); if(items.length){ try{ await sb.rpc('work_set_tech_photos', { p_post:newPost, p_items:items }); }catch(e){} } wShotTech=new Map(); }
     if(newPost){ const r3=await sb.rpc('work_set_story', { p_post:newPost, p_story: storyPayload() }); if(r3.error) toast('뜨개 이야기를 저장하지 못했어요: '+r3.error.message.replace(/^.*?: /,'')); }
-    if(newPost && wLog){ try{ await sb.rpc('knit_log_finish', { p_log:wLog, p_post:newPost }); }catch(e){} wLog=null; myKlogs=null; }   // 뜨개 일기를 이 인증에 잇는다
+    let klLinked=false; if(newPost && wLog){ try{ const rk=await sb.rpc('knit_log_finish', { p_log:wLog, p_post:newPost }); klLinked=!rk.error; }catch(e){} wLog=null; myKlogs=null; }   // 뜨개 일기를 이 인증에 잇는다(못 이었으면 올린 뒤 다시 묻는다)
     let evDone=false; if(evId && newPost){ const r2 = await sb.rpc('link_work_event', { p_post:newPost, p_event:evId }); if(r2.error) toast('이벤트 연결 실패: '+r2.error.message); else evDone=true; }
     const leftYs=wYarns.filter(y=>y && !y.stashId && (y.name||'').trim()).map(y=>Object.assign({}, y));
     await loadMe(); sPhotos=[]; cdClear(); composeBack=null; goMy('thread','posts');   // 올리는 즉시 게시(schema 236) — 테스트 계정만 마이에서 '확인 중'으로 보임
-    const skAsk = skEmpty() && skLs(skKey('kn_sk_cert'))!=='1';   // 기법이 빈 회원에게 한 번: 나머지 기법도 선택해 달라고 권한다([이정표 #5])
+    const klAsk = !klLinked && newPost ? await klAfterCert(newPost, photos[0]) : false;   // 일기를 고르지 않았으면 한 번 묻는다(시안 diary_link_v1). 이때 기법 권유 창은 다음 인증으로 미룬다
+    const skAsk = !klAsk && skEmpty() && skLs(skKey('kn_sk_cert'))!=='1';   // 기법이 빈 회원에게 한 번: 나머지 기법도 선택해 달라고 권한다([이정표 #5])
     if(skAsk){ skLs(skKey('kn_sk_cert'),'1'); const tn=[...wTechSel].map(techName).filter(Boolean).slice(0,3); askNote('게시했어요', (evDone?'이벤트 인증으로 접수했어요. ':'')+'이번 작품의 기법'+(tn.length?'('+tn.join(' · ')+')':'')+'은 내 기법에 저절로 선택돼요. 사용하고 있는 다른 뜨개 기법도 선택해 주세요.', '선택하기', skOpen); }
     else toast((myProfile&&myProfile.is_test)?'확인 요청을 보냈어요':(evDone?'게시했어요 · 이벤트 인증으로 접수했어요':'게시했어요'));   /* 테스트 계정 인증은 즉시 게시가 아니다 */
-    $('#askdlg')?.querySelector('button')?.addEventListener('click', ()=>setTimeout(async()=>{ await pushNudge('post'); if(leftYs.length) stashLeftAsk(leftYs); else showRecsAfterWork(); }, 400));
+    if(!klAsk) $('#askdlg')?.querySelector('button')?.addEventListener('click', ()=>setTimeout(async()=>{ await pushNudge('post'); if(leftYs.length) stashLeftAsk(leftYs); else showRecsAfterWork(); }, 400));
   }catch(e){ toast(e.message); }
   certCheck.busy=false; certCheck();
 }
