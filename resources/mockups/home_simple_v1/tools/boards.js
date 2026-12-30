@@ -40,4 +40,7 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  await board('15_photo_1vs4.png','①과 ④ 나란히',X,[['처음 열었을 때 · 작품 인증 글',[v1('① 두 줄'),v4('④ 아래로'),v1('① 두 줄','p3'),v4('④ 아래로','p3')]],['누른 뒤',[v1('① 인증 줄을 누른 뒤','p3','#pg-p3 .fxp'),v4('④ 사진을 누른 뒤','p3',tap('p3')),v1('① [더 보기]를 누른 뒤','long','#pg-long .fxmore'),v4('④ 사진을 누른 뒤','long',tap('long'))]]]);
  const o4=(n,d,q,best,id)=>[n,d,{photo:1,q:P4+q,y:'#pg-'+id},best], opt=id=>[o4('얼굴 옆부터 · 문구 한 줄','처음 보이는 쪽','',1,id),o4('얼굴 옆부터 · 문구 숨김','누르면 문구도 나옴','&cap=hide',0,id),o4('화면 폭 · 문구 한 줄','','&fw=full',0,id),o4('화면 폭 · 문구 숨김','','&fw=full&cap=hide',0,id)];
  await board('16_photo_4_options.png','④ 안의 두 가지 고르기','사진 폭과 짧은 문구 한 줄. '+X,[['작품 인증 글',opt('p3')],['긴 문구',opt('long')]]);
+ const mt=(k,h)=>[['모집 중','사진 세 장','mo'],['마감','','m2'],['지난 모임','회색','mz'],['사진 없는 모임','카드 맨 위에','meet']].map(([n,d,id])=>[n,d,{photo:1,q:P4+'&list=mpic&mb='+k,y:'#pg-'+ID[id]}]);
+ const ID={mo:'p17',m2:'p7',mz:'p18',meet:'p2'};
+ await board('17_photo_4_meet.png','④ 모임 글을 바로 알아보게','가와 나 두 가지. '+X,[['가: 사진 위 초록 표시',mt('chip')],['나: 사진과 같은 폭의 초록 띠 (추천)',mt('band')]]);
  await b.close(); })();

@@ -7,7 +7,7 @@ used=set(re.findall(r'/ph/(\w+)\.jpg',json.dumps(c)))
 img={k:'data:image/jpeg;base64,'+base64.b64encode((ph/f'{k}.jpg').read_bytes()).decode() for k in sorted(used)}
 def clean(h): # 앱 함수 호출은 빼고 '자세히' 펼치기만 남긴다
     return re.sub(r' (onclick|oninput|onerror|onfocus|onkeydown)="([^"]*)"',lambda m:m[0] if 'classList.toggle' in m[2] and 'wcard' in m[2] else '',h)
-tabs={k:clean(c[k]['comm']) for k in ['rank','all','meet','work','dong','friends','mix','pic']}
+tabs={k:clean(c[k]['comm']) for k in ['rank','all','meet','work','dong','friends','mix','pic','mpic']}
 import urllib.parse
 docs=d.parents[2]/'docs'
 c['css']=re.sub(r'url\("(icons/[\w-]+\.svg)"\)',lambda m:'url("data:image/svg+xml,'+urllib.parse.quote((docs/m[1]).read_text())+'")',c['css'])

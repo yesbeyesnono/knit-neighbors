@@ -120,3 +120,14 @@
 #app.nx.pd.pin .dinn,#app.nx.pd.pin .pgroup.fxg>.acts{padding-left:72px}
 #app.nx.pd.pin .pgroup.fxg>.mcard{margin-left:72px}
 @media (prefers-reduced-motion:reduce){#app.nx.pd .dfold{transition:none}}
+/* ④ 모임 표시: 지금 쓰는 초록 하나, 지난 모임만 회색 글씨색을 바탕으로 */
+#app.nx.pd .mbg{background:var(--color-primary);color:#fff;font-weight:600;white-space:nowrap}
+#app.nx.pd .mbg.old{background:var(--mut)}
+#app.nx.pd .mbg.chip{position:absolute;left:12px;top:12px;font-size:15px;line-height:20px;padding:6px 14px;border-radius:var(--r3)}
+#app.nx.pd .mbg.band{font-size:15px;line-height:20px;padding:10px 16px}
+#app.nx.pd.pin .mbg.band:not(.cardtop){margin:0 16px 0 72px;border-radius:var(--r2) var(--r2) 0 0}
+#app.nx.pd.pin .mbon .fx{border-radius:0 0 var(--r2) var(--r2)}
+#app.nx.pd .mbg.cardtop{margin:-16px -16px 12px;border-radius:var(--r2) var(--r2) 0 0}
+#app.nx.pd .mbg.in{font-size:13px;line-height:20px;padding:2px 10px;border-radius:var(--r3)}
+#app.nx.pd .mcard .mh{gap:8px;margin-bottom:8px}
+#app.nx.pd .mcard .mh .kind::before{content:none}
