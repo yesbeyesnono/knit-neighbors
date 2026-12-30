@@ -24,13 +24,25 @@ html,body{height:100dvh}body{background:#2B302C;display:flex;flex-direction:colu
 @media (min-width:520px){#stage{padding:14px 0}#app{width:var(--pw,390px);max-height:844px;border-radius:22px}.wonly{display:flex!important;flex:0 0 130px!important}}
 body:not(.photo) #ctl .ponly,body.photo #ctl .r:not(.ponly){display:none}
 body.photo:not(:has(#app.pd)) #ctl .donly{display:none}
-body.shot #ctl{display:none}body.shot #stage{padding:0}body.shot #app{border-radius:0;max-height:none;width:100%}
+/* photo.html: 설정은 얇은 한 줄로 접어 두고, 누르면 앱 화면 위로 펼친다(화면을 밀지 않음) */
+body:not(.photo) #fold{display:none}
+body.photo #ctl{padding:0;position:relative}
+body.photo #ctl #fold{flex:none;height:28px;min-height:0;border-radius:0;font-size:13px;color:#22362A;background:#fff}
+#fold i{display:inline-block;width:6px;height:6px;margin-left:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+body.photo #ctl.open #fold i{transform:translateY(1px) rotate(225deg)}
+body.photo #ctl:not(.open) .r{display:none}
+body.photo #ctl .pan{display:contents}
+body.photo #ctl.open .pan{display:flex;flex-direction:column;gap:6px;position:absolute;left:0;right:0;top:28px;background:#fff;padding:4px 10px 12px;box-shadow:0 8px 16px rgba(34,54,42,.25)}
+body.photo #ctl.open .pan button{min-height:44px}
+body:not(.photo) .pan{display:contents}
+body.shot:not(.ctl) #ctl{display:none}body.shot #stage{padding:0}body.shot #app{border-radius:0;max-height:none;width:100%}
 #app.nx.yt .top h1 svg{display:block}#app.nx .top h1 svg{display:none}#app.nx.yt .top h1 span{display:none}#app:not(.nx) .top h1 span{display:none}
 #app.nx.yt .top h1 svg [fill],#app.nx.yt .top h1 svg{color:var(--ink)}
 </style></head>
 <body class="icons lab" data-v="comm">
 <div id="ctl">
- <div class="r ponly"><div class="g" data-k="pv"><button data-v="w">4칸 시안</button><button data-v="a">① 두 줄</button><button data-v="b">② 한 장씩</button><button data-v="c">③ 사진만</button><button data-v="d">④ 아래로</button></div></div>
+ <button type="button" id="fold" aria-expanded="false" aria-controls="ctl">시안 설정<i></i></button>
+ <div class="pan">
  <div class="r ponly donly"><div class="g" data-k="cap"><button data-v="line">문구 한 줄</button><button data-v="hide">문구 숨김</button></div><div class="g" data-k="fw"><button data-v="in">얼굴 옆부터</button><button data-v="full">화면 폭</button></div></div>
  <div class="r ponly donly"><div class="g" data-k="list"><button data-v="pic">섞인 글</button><button data-v="mpic">모임 글만</button></div><div class="g" data-k="mb"><button data-v="chip">모임 가</button><button data-v="band">모임 나</button></div></div>
  <div class="r ponly donly"><div class="g" data-k="dist"><button data-v="">거리 섞음</button><button data-v="near">우리 동네</button><button data-v="mid">3.2km</button><button data-v="far">시·동</button><button data-v="none">위치 없음</button></div></div>
@@ -39,6 +51,7 @@ body.shot #ctl{display:none}body.shot #stage{padding:0}body.shot #app{border-rad
  <div class="r"><div class="g" data-k="n"><button data-v="4">탭 4칸</button><button data-v="6">탭 6칸</button></div></div>
  <div class="r"><div class="g" data-k="col"><button data-v="c2">연한 초록</button><button data-v="c1">크림</button><button data-v="c3">흰색</button></div></div>
  <div class="r"><div class="g" data-k="ttl"><button data-v="tx">제목 보통 글씨</button><button data-v="yt">제목 털실 글씨</button></div></div>
+ </div>
 </div>
 <div id="stage"><div id="app"><section class="view on" id="v-comm"></section><div id="myTop"><!--MYTOP--></div><nav id="nav"><!--NAV--></nav></div></div>
 <script>
@@ -129,6 +142,8 @@ function full(){ if(st.pv==='d') plain(v); v.style.setProperty('--fh',(v.clientH
   if(txt&&txt.isConnected&&(st.pv==='c'||txt.scrollHeight>txt.clientHeight+2)){ const b=document.createElement('button'), tg=e=>{ e.stopPropagation(); b.textContent=txt.classList.toggle('all')?'접기':'더 보기'; txt.scrollTop=0; }; b.className='fxmore'; b.textContent='더 보기'; b.onclick=txt.onclick=tg; if(st.pv==='c') txt.classList.add('all'); else txt.after(b); }
   if(st.pv==='c'){ const h=el('fxh',txt&&txt.isConnected?'글 보기':'좋아요·댓글'); fx.append(h); fx.onclick=e=>{ if(!e.target.closest('.fxtop')) fx.classList.toggle('show'); }; } }); }
 function draw(){ const f4=st.mode==='nx'&&st.n==='4'; if(f4) st.tab={meet:'dong',friends:'rank'}[st.tab]||st.tab; v.innerHTML=TABS[st.tab==='rank'&&st.list!=='rank'?st.list:st.tab]; if(f4){ four(); if(st.pv==='d'&&st.tab==='rank'&&st.own==='on'&&st.list==='pic') own(); } sheet(); if(st.mode==='nx'&&st.pv!=='w') full(); if(st.mode==='nx'&&st.pv==='d') meetMark(v); const h=v.querySelector('.top h1'); if(h) h.insertAdjacentHTML('beforeend','<span>우리 동네 뜨개 이야기</span>'); hup(false); v.classList.remove('hfix'); last=0; v.scrollTop=0; }
+const ctl=$('#ctl'), fold=o=>{ ctl.classList.toggle('open',o); $('#fold').setAttribute('aria-expanded',ctl.classList.contains('open')); };
+$('#fold').onclick=()=>fold(); $('#stage').addEventListener('click',e=>{ if(ctl.classList.contains('open')){ e.stopPropagation(); e.preventDefault(); fold(false); } },true);
 document.querySelectorAll('#ctl .g').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=g.dataset.k; st[k]=b.dataset.v; skin(); if(k==='n'||k==='mode'||k==='pv'||k==='cap'||k==='fw'||k==='mb'||k==='dist'||k==='own'||k==='list'||k==='w'&&st.pv==='d') draw(); });
 v.addEventListener('click',e=>{ const b=e.target.closest('#commTabs button'); if(b){ st.tab=b.dataset.f; draw(); } });
 /* 탭 좌우 쓸기(앱의 bindTabSwipe 와 같은 셈). 단, 사진이 여러 장인 글 위에서는 끝까지 넘겨도 탭이 바뀌지 않는다 */

@@ -3,8 +3,9 @@ const { chromium }=require('playwright'),fs=require('fs'),path=require('path'); 
 const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variable/g,'Noto Sans KR').replace(/url\(\.\/files/g,'url(http://app.local/files');
 (async()=>{ const b=await chromium.launch(), ctx=await b.newContext({deviceScaleFactor:2});
  await ctx.route('**/*',r=>{const u=new URL(r.request().url()); if(u.pathname.startsWith('/files/')) return r.fulfill({body:fs.readFileSync(FONT+u.pathname),contentType:'font/woff2',headers:{'access-control-allow-origin':'*'}}); if(u.pathname==='/home') return r.fulfill({path:O+'/index.html',contentType:'text/html; charset=utf-8'}); if(u.pathname==='/photo') return r.fulfill({path:O+'/photo.html',contentType:'text/html; charset=utf-8'}); if(u.pathname==='/chat') return r.fulfill({path:CHAT,contentType:'text/html; charset=utf-8'}); if(u.pathname==='/b') return r.fulfill({body:'<!DOCTYPE html><meta charset=utf-8><body>',contentType:'text/html; charset=utf-8'}); return r.abort();});
- const shot=async({q,w=390,h=844,y=0,full,chat,crop,photo,act})=>{ const pg=await ctx.newPage(); await pg.setViewportSize({width:w,height:h}); await pg.goto('http://app.local/'+(chat?'chat':(photo?'photo?':'home?')+q)); await pg.addStyleTag({content:css});
+ const shot=async({q,w=390,h=844,y=0,full,chat,crop,photo,act,ctl})=>{ const pg=await ctx.newPage(); await pg.setViewportSize({width:w,height:h}); await pg.goto('http://app.local/'+(chat?'chat':(photo?'photo?':'home?')+q)); await pg.addStyleTag({content:css});
   await pg.evaluate(c=>{ document.body.classList.add('shot'); if(c){ MOCK.st.room=c; MOCK.st.mode='v2'; MOCK.draw(); } return document.fonts.ready; },chat);
+  if(ctl) await pg.evaluate(()=>document.body.classList.add('ctl'));
   if(photo) await pg.evaluate(()=>MOCK.draw());
   if(full){ const H=await pg.evaluate(()=>document.querySelector('#v-comm').scrollHeight+document.querySelector('#nav').offsetHeight); await pg.setViewportSize({width:w,height:Math.min(H,full)}); }
   if(y){ const Y=typeof y==='number'?y:await pg.evaluate(s=>{const v=document.querySelector('#v-comm');return document.querySelector(s).getBoundingClientRect().top-v.getBoundingClientRect().top-(document.querySelector('#app').matches('.px')?56:72)},y); await pg.evaluate(y=>{document.querySelector('#v-comm').scrollTop=y-30},Y); await pg.waitForTimeout(60); await pg.evaluate(y=>{document.querySelector('#v-comm').scrollTop=y},Y); }
@@ -51,4 +52,5 @@ const css=fs.readFileSync(FONT+'/index.css','utf8').replace(/Noto Sans KR Variab
  await board('20_photo_4_two_shapes.png','④ 회원 글과 앱 카드를 두 모양으로','회원 글은 모두 얼굴 옆 같은 선에서 시작하고, 둥근 카드는 앱이 보여 주는 것에만 씁니다. '+X,[['폭 390',tabs4(390)],['좁은 휴대폰 (폭 360)',tabs4(360)]]);
  const ow=w=>[['knitup 추천 도안','가격과 구매 버튼','pg-p11'],['작가 인터뷰','짧은 영상, 뜨는 방법과 키트로 이어짐','pg-p4'],['knitup 키트','가격과 구매 버튼','pg-p2']].map(([n,d,id])=>[n,d,{photo:1,q:P4+'&list=pic',y:'#'+id,w,h:900}]);
  await board('21_photo_4_knitup_cards.png','④ 글 사이의 knitup 카드','추천 칸에서 회원 글 네 개마다 하나씩 넣었습니다. 상품·이름·가격·사진은 모두 예시입니다.',[['폭 390',ow(390)],['좁은 휴대폰 (폭 360)',ow(360)]]);
+ await board('22_photo_page_settings.png','시안 페이지: 설정 접기','휴대폰 폭 390. '+X,[['',[['접은 모습','처음 열었을 때',{photo:1,q:'',ctl:1}],['펼친 모습','시안 설정을 누르면 화면 위로',{photo:1,q:'',ctl:1,act:'#fold'}]]]]);
  await b.close(); })();
