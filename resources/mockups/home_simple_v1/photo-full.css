@@ -86,12 +86,20 @@
 #app.nx.pd .dhd{display:flex;gap:12px;padding:12px 0 12px 16px}
 #app.nx.pd .dhd .ava{width:44px;height:44px;font-size:17px;font-weight:600}
 #app.nx.pd .dhr{flex:1;min-width:0}
-#app.nx.pd .dhr .who{position:relative;min-height:44px;padding-right:48px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:0 8px;line-height:1.35;margin:0}
+#app.nx.pd .dhr .who{position:relative;min-height:44px;padding-right:48px;display:flex;align-items:center;gap:0 8px;line-height:24px;margin:0}
 #app.nx.pd .dhr .who b{font-size:17px;font-weight:600}
-#app.nx.pd .dhr .who time,#app.nx.pd .dhr .who .sub{font-size:13px;color:var(--mut);margin:0}
-#app.nx.pd .dhr .who .sub{flex-basis:100%}
+#app.nx.pd .who b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.nx.pd .pgroup .who{flex-wrap:nowrap}
+#app.nx.pd .who time{flex:none;white-space:nowrap}
+#app.nx.pd .who .supbadge{flex:0 99 auto;min-width:26px;white-space:nowrap;overflow:hidden}   /* 자리가 모자라면 배지 글부터 줄어 이름이 남는다 */
+#app.nx.pd .who .supbadge svg{flex:none}
+#app.nx.pd .dhr .who time{font-size:13px;color:var(--mut);margin:0}
 #app.nx.pd .dhr .who .menu{position:absolute;right:4px;top:0;width:44px;height:44px;padding:0;margin:0;border:0;background:none;font-size:17px;color:var(--mut)}
-#app.nx.pd .dcap{font-size:17px;line-height:26px;margin-top:4px;padding-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.nx.pd .dcap{font-size:17px;line-height:26px;padding-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 이름 아래 한 줄이 보일 때는 두 줄이 얼굴 높이에 맞게 */
+#app.nx.pd .pgroup:not(.dcut.dopen) .dhr:has(.dcap) .who{min-height:24px}
+#app.nx.pd .pgroup:not(.dcut.dopen) .dhr:has(.dcap) .menu{top:-10px}
+#app.nx.pd .dcut.dopen .dcap{display:none}
 #app.nx.pd .fx{cursor:pointer}
 #app.nx.pd .fxc{top:12px}
 #app.nx.pd .dchip{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r3);background:var(--veil);color:#fff;font-size:13px;font-weight:600}
@@ -107,7 +115,7 @@
 #app.nx.pd .pgroup.fxg>.mcard{margin:12px 16px 0}
 #app.nx.pd .pgroup.fxg>.acts{padding:4px 16px;max-width:none}
 #app.nx.pd .pgroup.fxg>.rthread{padding:0 16px 12px}
-/* 견줘 볼 폭: 얼굴 오른쪽부터 */
+/* 처음 폭: 얼굴 오른쪽부터 */
 #app.nx.pd.pin .fx{margin:0 16px 0 72px;border-radius:var(--r2)}
 #app.nx.pd.pin .dinn,#app.nx.pd.pin .pgroup.fxg>.acts{padding-left:72px}
 #app.nx.pd.pin .pgroup.fxg>.mcard{margin-left:72px}

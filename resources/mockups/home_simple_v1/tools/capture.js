@@ -24,8 +24,8 @@ const FIX=()=>{
    d1: P('c',30,'오늘 예시동 카페에 뜨개 하시는 분이 두 분이나 계셨어요. 인사할 걸 그랬어요', { like_count:13, reply_count:4 }),
    lace: P('a',18,'레이스 조끼 완성했어요', { id:'lace', photos:[ph('lace'),ph('cable')], like_count:38, reply_count:7 }),
    night: P('e',150,'', { id:'night', photos:[ph('night')], like_count:15, reply_count:1 }),
-   shawl: P('f',210,'가로로 긴 숄이에요. 끝단에 술을 달지 그대로 둘지 고민 중이에요', { id:'shawl', photos:[ph('shawl')], like_count:21, reply_count:6 }),
-   long: P('d',330,'두 달 걸린 톱다운 스웨터예요. 목둘레를 세 번 다시 떴고, 소매는 왼쪽이 조금 길어서 한 단 풀었어요. 실은 집에 있던 것이고 바늘은 4mm로 시작해 고무단만 3.5mm로 바꿨어요. 다음에는 품을 조금 줄여 보려고요. 뜨다가 막힐 때 댓글로 알려 주신 분들 고맙습니다 #질문', { id:'long', photos:[ph('sweater'),ph('cable'),ph('yarn')], like_count:52, reply_count:14 }),
+   shawl: P('f',21600,'가로로 긴 숄이에요. 끝단에 술을 달지 그대로 둘지 고민 중이에요', { id:'shawl', photos:[ph('shawl')], like_count:21, reply_count:6 }),
+   long: P('d',8700,'두 달 걸린 톱다운 스웨터예요. 목둘레를 세 번 다시 떴고, 소매는 왼쪽이 조금 길어서 한 단 풀었어요. 실은 집에 있던 것이고 바늘은 4mm로 시작해 고무단만 3.5mm로 바꿨어요. 다음에는 품을 조금 줄여 보려고요. 뜨다가 막힐 때 댓글로 알려 주신 분들 고맙습니다 #질문', { id:'long', photos:[ph('sweater'),ph('cable'),ph('yarn')], like_count:52, reply_count:14 }),
    f1: P('b',70,'목도리 무늬 바꿨어요. 두 코 고무뜨기로 가려고요', { photos:[ph('scarf')], like_count:8, reply_count:2 })
   };
   const reps=[ ['c',30,'저도 뒤늦게 한 치수 올렸더니 훨씬 나아졌어요',3], ['d',25,'기둥코를 세지 않고 떴을 때 그랬어요. 한 번 세어 보세요',2] ].map(([au,m,b,l],i)=>({ id:'c'+i, parent_id:p.q.id, author_id:au, author:U[au], created_at:ago(m), body:b, like_count:l, mentions:[] }));
