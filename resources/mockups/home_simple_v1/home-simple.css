@@ -150,3 +150,18 @@
 #app.nx .fnx{padding:8px 0 0}
 #app.nx .fnx small{font-size:13px;color:var(--mut)}
 #app.nx .fnx b{font-size:15px;font-weight:600;min-height:0}
+
+/* 4칸 안(추천·최신·작품·동네): 동네 맨 위의 예정 모임 — 흰 카드 하나 안에서 옆으로 넘김 */
+#app.nx #meetSoon{background:var(--card);border-radius:var(--r1);margin:0 var(--gut) 8px;padding:12px 0 16px}
+#app.nx .mshd{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;margin-bottom:4px}
+#app.nx .mshd b{font-size:20px;font-weight:700}
+#app.nx .mshd small{font-size:13px;color:var(--mut)}
+#app.nx .msrow{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scroll-padding:0 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+#app.nx .msrow::-webkit-scrollbar{display:none}
+#app.nx .msrow .mcard{flex:0 0 calc(100% - 40px);box-sizing:border-box;margin:0;scroll-snap-align:start;display:flex;flex-direction:column}
+#app.nx .msrow .mcard:only-child{flex-basis:100%}
+#app.nx .msrow .mcard .mrow{margin-top:auto;padding-top:12px}
+#app.nx .mszero{margin:0;padding:0 16px;font-size:15px;line-height:1.5;color:var(--mut)}
+#app.nx .feed #frRec{margin:0 var(--gut) 8px}
+#app.nx .msrow .mcard .mrow,#app.nx .msrow .mcard .mrow .btn{white-space:nowrap}
+#app.nx .msrow .mcard .mrow .btn{padding:0 16px;flex:none}
