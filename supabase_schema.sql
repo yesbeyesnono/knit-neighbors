@@ -7094,3 +7094,10 @@ begin
     from (select e, i, (e ? 'on_at' and (e->>'on_at')::timestamptz <= now()) due from jsonb_array_elements(v) with ordinality t(e, i)) q) where key = 'home_notices_v2';
   return c;
 end $f$;
+
+-- 259. 격주 모임 카드 문구 '격주로 열려요'(2026-12-30 대표) — supabase/mt_card_biweekly.sql 그대로 (258 은 main 의 '이름 모르는 실')
+do $$ declare d text := pg_get_functiondef('public._mt_card'::regproc); a text := $q$('매' || case m.repeat when 'weekly' then '주' when 'biweekly' then '격주' when 'monthly' then '달' else '번' end || ' 열려요')$q$; b text := $q$(case m.repeat when 'weekly' then '매주' when 'biweekly' then '격주로' when 'monthly' then '매달' else '매번' end || ' 열려요')$q$;
+begin
+  if position(a in d) = 0 then raise exception '_mt_card 의 바꿀 줄을 찾지 못함'; end if;
+  execute replace(d, a, b);
+end $$;
