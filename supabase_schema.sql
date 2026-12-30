@@ -7046,3 +7046,5 @@ grant execute on function public.mcp_action_src(text) to service_role;
 
 -- 조회: 콘솔에서 관리자가 보는 신청서·주문·당첨 표도(조회 글은 admin_mcp_logs 에 남음)
 grant select on public.shop_claims, public.orders, public.event_shipping, public.meet_pay, public.xmas_draw_winners to mcp_reader;
+
+-- 255. 자동 모임 카드의 그림 주소를 images/meetup-<id>.jpg 로(2026-12-30) — meetup_cards_sync 의 주소와 home_notices_v2 에 있던 주소를 바꿈. 설명 supabase/meetup_cards_auto.sql
