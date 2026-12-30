@@ -1,0 +1,30 @@
+/* ── 새 지도: 앱에 넣을 때 옮길 부분(.nx) ── 글자 20·17·15·13 / 굵기 400·600·700. 값은 home_simple_v1/home-simple.css 와 같음 */
+.nx{--cbg:#DDE8D6;--soft:#EFF5EB;--mut:#55604F;--r1:20px;--r3:99px;background:var(--cbg)}
+/* 맨 윗줄: 새 홈과 같은 높이·색·글씨(20). 지도에는 검색이 없어 마이만 */
+.nx .top{background:var(--cbg);color:var(--ink);border:0;min-height:56px;padding:8px 64px 4px 20px}
+.nx .top h1{font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap;letter-spacing:-.02em;margin:0}
+.nx .yarn{display:none}
+.nx .myTop{right:12px;top:8px}.nx .myTop button{width:44px;height:44px;background:none;color:var(--ink)}.nx .myTop svg{width:24px;height:24px}
+/* 버튼 네 개: 홈 탭과 같은 띠·알약. 글자만 15, 칸 너비는 글자 길이에 맞춰 나눔 */
+.nx .filters{position:relative;flex:none;background:var(--cbg);padding:4px 12px 8px;gap:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.nx .filters button{flex:1 0 auto;font:inherit;font-size:15px;font-weight:600;line-height:24px;min-height:44px;padding:0 6px;color:var(--mut);background:none;border:0;box-shadow:none;border-radius:var(--r3);white-space:nowrap}
+.nx .filters button.on{background:var(--color-primary);color:#fff}
+.nx nav{background:var(--cbg);border:0;padding-top:4px}.nx nav button{color:var(--mut);border-radius:12px}.nx nav button.on{color:var(--color-primary)}.nx nav button[data-v=plus]{color:#fff}
+/* 지도 위에 뜨는 것: 테두리 없는 흰 상자 */
+.nx .locbtn{width:44px;height:44px;right:12px;bottom:16px;border:0;color:var(--color-primary);box-shadow:0 2px 8px rgba(34,54,42,.16)}
+.nx .locbtn svg{width:24px;height:24px;display:block;margin:auto}
+.nx .maphint{bottom:24px;background:#fff;color:var(--mut);opacity:1;font-size:13px;font-weight:600;line-height:20px;padding:6px 16px;box-shadow:0 2px 8px rgba(34,54,42,.16)}
+.nx .mcardb{position:absolute;left:12px;right:12px;bottom:12px;z-index:400;background:#fff;border-radius:var(--r1);padding:16px;box-shadow:0 4px 16px rgba(34,54,42,.16)}
+.nx .mcardb:not([hidden])~.locbtn{bottom:calc(var(--cardh,120px) + 24px)}
+.nx .mcardb b{display:block;font-size:17px;font-weight:600;line-height:1.4}.nx .mcardb p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--mut)}
+.nx .mcardb .go{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:var(--r3);background:var(--color-primary);color:#fff;min-height:44px;padding:0 20px;margin-top:12px;width:100%;cursor:pointer}
+.nx .pc{display:flex;gap:12px;align-items:flex-start;padding-right:32px}.nx .pc i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:17px;font-weight:600;color:var(--color-primary)}
+.nx .pc small{font-size:13px;font-weight:400;color:var(--mut)}
+.nx .pcx{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:15px;color:var(--mut);cursor:pointer}
+/* 핀: 색·모양은 지금 그대로, 글자만 13·15 */
+.nx.big .upin .lbl{font-size:13px;font-weight:600;line-height:18px;max-width:112px}
+.nx.big .upin .face{font-size:17px;font-weight:600}
+.nx.big .upin .crown,.nx.big .upin .rib{font-size:13px;font-weight:600;line-height:17px}
+.nx.big .upin.meet .mcard i{font-size:13px;font-weight:600;line-height:18px;padding:0 8px;margin-bottom:2px}
+.nx.big .upin.meet .mcard b{font-size:15px;font-weight:700;line-height:20px}
+.nx.big .upin.meet .mcard small{font-size:13px;font-weight:600;line-height:18px}

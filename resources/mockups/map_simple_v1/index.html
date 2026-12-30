@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>지도 버튼 새 디자인 시안</title>
+<meta name="claude:search" content="뜨개동네 앱 지도 화면의 위쪽 버튼을 여덟 개에서 네 개로 줄인 시안. 지금 화면과 새 화면을 나란히 놓고 버튼을 눌러 보고, 지도를 끌고, 폭 390과 360, 근처에 결과가 없을 때를 바꿔 볼 수 있다. 이름과 위치는 모두 예시.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap">
+<style>
+/* ── 1. 지금 앱(docs/index.html)의 지도 화면 모양값 사본 — 대조용, 고치지 않음 ── */
+.ph{--color-primary:#3E6B48;--color-primary-dark:#22362A;--color-primary-light:#DDE8D6;--color-bg:#F3F1EA;--ink:#22362A;--ink2:#55604F;--ink3:#8A9384;--line:#E2DFD5;--sel:#3E6B48;--surface:#fff;--acc:#3E6B48;--btn:#3E6B48;--rose:#B5605A;--rose-soft:#F3E2E0;
+ position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--color-bg);color:var(--ink);font-size:15px;line-height:1.4;letter-spacing:-.01em;word-break:keep-all}
+.ph *{box-sizing:border-box}.ph [hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:12px;padding:14px 64px 8px 16px;background:var(--color-primary-dark);color:var(--color-bg);position:relative;z-index:6}
+.now .top{min-height:66px}.top h1{margin:0}.top h1 svg{display:block}.tshead{display:flex;flex-direction:column;gap:4px}.yarn{display:block;line-height:0}.yarn svg{display:block}.yarn svg path{stroke:var(--color-primary-light)}.yarn svg circle{fill:var(--color-primary-light)}
+.myTop{position:absolute;right:12px;top:13px;z-index:7}.myTop button{position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.2);color:#fff}
+.myTop svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.myTop .nl{display:none}
+nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 6px 10px;position:relative;z-index:6}.nvhead,nav .nl{display:none}
+nav button{flex:1;background:none;border:0;color:var(--ink3);display:flex;align-items:center;justify-content:center;padding:10px 0;position:relative;border-radius:14px}
+nav svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}nav button.on{color:var(--color-primary)}nav button.on svg{stroke-width:2.5}
+nav button[data-v=plus]{color:#fff;background:var(--btn);border-radius:12px;margin:0 6px;flex:0 0 56px}
+.mapview{flex:1;position:relative;overflow:hidden;background:#F3F1EA;min-height:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.now .filters{position:absolute;left:0;right:0;top:0;z-index:400;padding:12px 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.filters::-webkit-scrollbar{display:none}
+.filters button{cursor:pointer;letter-spacing:inherit}
+.now .filters button{flex:none;font:inherit;font-size:12.8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.now .filters button.on{background:var(--sel);color:#fff;border-color:var(--sel)}
+.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}.ico svg{width:100%;height:100%;display:block}
+.now .mapempty{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:400;background:rgba(0,0,0,.75);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.maphint{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);z-index:399;background:var(--color-primary-dark);opacity:.92;color:#fff;font-size:12.5px;font-weight:700;padding:8px 15px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.locbtn{position:absolute;right:14px;bottom:110px;z-index:399;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17.6px;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);color:#000}
+.now .mcardb{position:absolute;left:14px;right:14px;bottom:14px;z-index:400;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.now .pc{display:flex;gap:10px;align-items:center;padding-right:24px}.now .pc i{flex:none;width:40px;height:40px;border-radius:50%;background:#DDE8D6;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14.4px;color:var(--color-primary)}.now .pc small,.now .pc p{font-size:13px;font-weight:400;color:var(--ink3);margin:0}.now .go{display:none}.now .pcx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--ink3);font-size:16px;padding:4px;cursor:pointer}
+.upin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.upin .lbl,.upin .face,.upin .mcard,.upin .crown{box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.upin .lbl{background:var(--sel);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.upin .face{width:42px;height:42px;border-radius:50%;background:#fff;border:2.5px solid var(--sel);display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--ink);overflow:hidden}
+.upin .tail{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--sel);margin-top:-2px}
+.upin.me .face{background:var(--sel);color:#fff}.upin.me .lbl{background:#fff;color:var(--ink);border:1.5px solid var(--sel)}.upin.me{cursor:default}
+.upin.meet .mcard{background:#FFD95C;color:#3B1D08;border:1.6px solid #3B1D08;border-radius:11px;padding:4px 10px 6px;text-align:center;white-space:nowrap;line-height:1.2}
+.upin.meet .mcard i{display:inline-block;font-style:normal;background:#3B1D08;color:#FFD95C;font-size:8px;font-weight:800;border-radius:999px;padding:1px 6px;margin-bottom:1px}.upin.meet .mcard b{display:block;font-size:13.6px;font-weight:900;letter-spacing:-.02em}.upin.meet .mcard small{display:block;font-size:8.4px;font-weight:700;color:#8A4B12}
+.upin.meet .tail{border-top-color:#3B1D08;border-left-width:5.6px;border-right-width:5.6px;border-top-width:8px}
+.upin .facewrap{position:relative}.upin .hand{position:absolute;right:-9px;top:-9px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--sel);display:grid;place-items:center;font-size:13px;line-height:1}
+.upin.shop .face{border-radius:10px;width:44px;height:38px}.upin.shop .face svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.upin.shop .lbl{background:#fff;color:var(--ink);border:1.5px solid var(--sel)}
+.upin.author .lbl,.upin.author .crown{box-shadow:0 2px 4px rgba(120,84,0,.42)}.upin.author .face{width:48px;height:48px;border:3px solid #E2A91C;box-shadow:0 0 0 2px #FFF3C4 inset,0 2px 4px rgba(120,84,0,.42)}.upin.author .tail{border-top-color:#E2A91C}.upin.author .lbl{background:#E2A91C;color:#3A2A00}
+.upin .crown{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(180deg,#FFD95A,#E2A91C);color:#3A2A00;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:2px 8px 2px 6px;border-radius:999px;border:1.5px solid #FFF3C4;margin-bottom:2px;white-space:nowrap}.upin .crown svg{width:12px;height:10px;display:block}
+.upin .rib{display:inline-flex;align-items:center;gap:3px;background:var(--rose);color:#fff;font-size:10.5px;font-weight:800;padding:2px 8px 2px 5px;border-radius:999px;border:1.5px solid var(--rose-soft);margin-bottom:2px;white-space:nowrap}.upin .rib svg{width:11px;height:12px;display:block}.upin.sup .face{border-color:var(--rose)}.upin.sup .tail{border-top-color:var(--rose)}
+</style>
+<style>
+/* ── 새 지도: 앱에 넣을 때 옮길 부분(.nx) ── 글자 20·17·15·13 / 굵기 400·600·700. 값은 home_simple_v1/home-simple.css 와 같음 */
+.nx{--cbg:#DDE8D6;--soft:#EFF5EB;--mut:#55604F;--r1:20px;--r3:99px;background:var(--cbg)}
+/* 맨 윗줄: 새 홈과 같은 높이·색·글씨(20). 지도에는 검색이 없어 마이만 */
+.nx .top{background:var(--cbg);color:var(--ink);border:0;min-height:56px;padding:8px 64px 4px 20px}
+.nx .top h1{font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap;letter-spacing:-.02em;margin:0}
+.nx .yarn{display:none}
+.nx .myTop{right:12px;top:8px}.nx .myTop button{width:44px;height:44px;background:none;color:var(--ink)}.nx .myTop svg{width:24px;height:24px}
+/* 버튼 네 개: 홈 탭과 같은 띠·알약. 글자만 15, 칸 너비는 글자 길이에 맞춰 나눔 */
+.nx .filters{position:relative;flex:none;background:var(--cbg);padding:4px 12px 8px;gap:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.nx .filters button{flex:1 0 auto;font:inherit;font-size:15px;font-weight:600;line-height:24px;min-height:44px;padding:0 6px;color:var(--mut);background:none;border:0;box-shadow:none;border-radius:var(--r3);white-space:nowrap}
+.nx .filters button.on{background:var(--color-primary);color:#fff}
+.nx nav{background:var(--cbg);border:0;padding-top:4px}.nx nav button{color:var(--mut);border-radius:12px}.nx nav button.on{color:var(--color-primary)}.nx nav button[data-v=plus]{color:#fff}
+/* 지도 위에 뜨는 것: 테두리 없는 흰 상자 */
+.nx .locbtn{width:44px;height:44px;right:12px;bottom:16px;border:0;color:var(--color-primary);box-shadow:0 2px 8px rgba(34,54,42,.16)}
+.nx .locbtn svg{width:24px;height:24px;display:block;margin:auto}
+.nx .maphint{bottom:24px;background:#fff;color:var(--mut);opacity:1;font-size:13px;font-weight:600;line-height:20px;padding:6px 16px;box-shadow:0 2px 8px rgba(34,54,42,.16)}
+.nx .mcardb{position:absolute;left:12px;right:12px;bottom:12px;z-index:400;background:#fff;border-radius:var(--r1);padding:16px;box-shadow:0 4px 16px rgba(34,54,42,.16)}
+.nx .mcardb:not([hidden])~.locbtn{bottom:calc(var(--cardh,120px) + 24px)}
+.nx .mcardb b{display:block;font-size:17px;font-weight:600;line-height:1.4}.nx .mcardb p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--mut)}
+.nx .mcardb .go{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:var(--r3);background:var(--color-primary);color:#fff;min-height:44px;padding:0 20px;margin-top:12px;width:100%;cursor:pointer}
+.nx .pc{display:flex;gap:12px;align-items:flex-start;padding-right:32px}.nx .pc i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:17px;font-weight:600;color:var(--color-primary)}
+.nx .pc small{font-size:13px;font-weight:400;color:var(--mut)}
+.nx .pcx{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:15px;color:var(--mut);cursor:pointer}
+/* 핀: 색·모양은 지금 그대로, 글자만 13·15 */
+.nx.big .upin .lbl{font-size:13px;font-weight:600;line-height:18px;max-width:112px}
+.nx.big .upin .face{font-size:17px;font-weight:600}
+.nx.big .upin .crown,.nx.big .upin .rib{font-size:13px;font-weight:600;line-height:17px}
+.nx.big .upin.meet .mcard i{font-size:13px;font-weight:600;line-height:18px;padding:0 8px;margin-bottom:2px}
+.nx.big .upin.meet .mcard b{font-size:15px;font-weight:700;line-height:20px}
+.nx.big .upin.meet .mcard small{font-size:13px;font-weight:600;line-height:18px}
+
+</style>
+<style>
+/* ── 3. 시안 틀 ── */
+body{margin:0;background:#fff;color:#22362A;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color-scheme:light}
+button{font-family:inherit}
+#ctl{position:sticky;top:0;z-index:20;background:#fff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;box-shadow:0 1px 0 #D9DED5}
+#ctl .g{display:flex;background:#EEF1EC;border-radius:12px;padding:3px;flex:0 1 auto}
+#ctl button{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:9px;background:none;color:#55604F;min-height:38px;padding:0 12px;cursor:pointer;white-space:nowrap}
+#ctl button[aria-pressed=true]{background:#22362A;color:#fff}button:focus-visible{outline:2px solid #3E6B48;outline-offset:2px}
+#stage{display:flex;justify-content:center;gap:40px;padding:20px 0 12px}
+.col h2{font-size:17px;margin:0 0 10px;text-align:center}
+.ph{height:844px;border-radius:22px;box-shadow:0 0 0 1px #C9CFC4}
+.w360 .ph{height:780px}
+#note{max-width:820px;margin:0 auto;padding:0 20px 32px;font-size:13px;line-height:1.6;color:#55604F;text-align:center}
+.monly{display:none!important}
+@media(max-width:859px){.monly{display:flex!important}#stage{padding:0}#stage .col{display:none}#stage .col.show{display:block}.col h2{display:none}.ph{width:min(100vw,var(--w))!important;height:max(560px,calc(100dvh - 150px))!important}#ctl{gap:6px;padding:8px}#ctl button{padding:0 9px}#note{padding-top:12px}}
+@media(max-width:859px) and (max-width:480px){.ph{border-radius:0;box-shadow:none}}
+body.shot #ctl,body.shot #note,body.shot h2{display:none!important}body.shot #stage{padding:0;gap:0}body.shot .ph{border-radius:0;box-shadow:none}
+</style></head>
+<body>
+<div id="ctl">
+ <div class="g monly" data-k="side"><button data-v="now">지금</button><button data-v="nx">새 화면</button></div>
+ <div class="g" data-k="w"><button data-v="390">폭 390</button><button data-v="360">폭 360</button></div>
+ <div class="g" data-k="at"><button data-v="home">결과 있음</button><button data-v="far">근처에 없음</button><button data-v="none">어디에도 없음</button></div>
+ <div class="g" data-k="pin"><button data-v="big">핀 글자 키움</button><button data-v="small">핀 글자 그대로</button></div>
+</div>
+<div id="stage"><div class="col" data-s="now"><h2>지금</h2><div class="ph now"></div></div><div class="col" data-s="nx"><h2>새 화면</h2><div class="ph nx"></div></div></div>
+<p id="note">버튼과 핀을 누르고 지도를 끌어 볼 수 있습니다. 이름·동네·위치는 모두 예시입니다.</p>
+<script>
+const CAP={"title": "<h1 data-ts=\"우리 동네 뜨개 지도\"><svg width=\"165.7\" height=\"19\" viewBox=\"0 0 8723 1000\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"우리 동네 뜨개 지도\"><path d=\"M310 280 a190 190 0 1 0 380 0 a190 190 0 1 0 -380 0 M90 560 H910 M500 560 V900\" transform=\"translate(0,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M70 120 H470 V500 H70 V880 H470 M680 90 V910\" transform=\"translate(990,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M810 80 H190 V380 H810 M90 600 H910 M500 420 V600 M370 790 a130 130 0 1 0 260 0 a130 130 0 1 0 -260 0\" transform=\"translate(2201,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M70 120 V880 H470 M743 90 V910 M590 500 H743 M930 90 V910\" transform=\"translate(3191,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M470 90 H140 V470 H470 M860 90 H530 V470 H860 M90 700 H910\" transform=\"translate(4541,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M70 120 H470 V880 M590 90 V910 M590 500 H930 M930 90 V910\" transform=\"translate(5531,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M70 120 H470 M270 287.2 Q198 642.88 70 880 M270 287.2 Q342 642.88 470 880 M680 90 V910\" transform=\"translate(6881,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><path d=\"M860 90 H140 V470 H860 M90 900 H910 M500 560 V900\" transform=\"translate(7733,0)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><\/path><\/svg><\/h1><i class=\"yarn\"><svg width=\"188\" height=\"18\" viewBox=\"0 0 188 18\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M2 9 c 20 -8 30 10 50 2 s 30 -10 50 -2 s 30 10 50 2 s 20 -6 30 -2\" fill=\"none\" stroke=\"var(--acc)\" stroke-width=\"3\" stroke-linecap=\"round\"><\/path><circle cx=\"179\" cy=\"9\" r=\"7\" fill=\"var(--btn)\" stroke=\"var(--acc)\" stroke-width=\"2\"><\/circle><path d=\"M174 6.5 c3 1 7 1 10 0 M174 11.5 c3 1 7 1 10 0\" fill=\"none\" stroke=\"var(--acc)\" stroke-width=\"1.3\" stroke-linecap=\"round\"><\/path><\/svg><\/i>", "nav": "\n    <div class=\"nvhead\"><b>knitup<\/b><button type=\"button\" class=\"nvtg\">‹<\/button><\/div>\n    <button data-v=\"comm\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z\"><\/path><path d=\"M9.6 21.4v-5.6h4.8v5.6\"><\/path><\/svg><span class=\"nl\">커뮤니티<\/span><\/button>\n    <button data-v=\"map\" class=\"on\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z\"><\/path><circle cx=\"12\" cy=\"10\" r=\"2.5\"><\/circle><\/svg><span class=\"nl\">지도<\/span><\/button>\n    <button data-v=\"plus\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"><\/path><\/svg><span class=\"nl\">글쓰기<\/span><\/button>\n    <button data-v=\"chats\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.5 2.5 11.3 12.7\"><\/path><path d=\"M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z\"><\/path><\/svg><span class=\"nl\">채팅<\/span><span class=\"navdot\" id=\"chatDot\" hidden=\"\"><\/span><\/button>\n    \n    <button data-v=\"town\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.8 20.6V12l4.6-4 4.6 4v8.6Z\"><\/path><path d=\"M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z\"><\/path><path d=\"M6.2 20.6v-3.4h2.4v3.4\"><\/path><path d=\"M15.4 14.2h2.4\"><\/path><path d=\"M1.8 20.6h20.4\"><\/path><\/svg><span class=\"nl\">뜨개 마을<\/span><\/button>\n  ", "myTop": "<button data-v=\"my\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"7.9\" r=\"3.9\"><\/circle><path d=\"M4.6 20.4c.6-4 3.6-6.2 7.4-6.2s6.8 2.2 7.4 6.2\"><\/path><\/svg><span class=\"nl\">마이<\/span><span class=\"badge\" id=\"badgeFriends\" hidden=\"\"><\/span><span class=\"navdot\" id=\"myDot\" hidden=\"\"><\/span><\/button>"}, WAVE="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 12.5V5.6a1.4 1.4 0 0 1 2.8 0V11\"><\/path><path d=\"M10.8 11V4.4a1.4 1.4 0 0 1 2.8 0V11\"><\/path><path d=\"M13.6 11V5.6a1.4 1.4 0 0 1 2.8 0v6.6\"><\/path><path d=\"M16.4 12.2v-.8a1.4 1.4 0 0 1 2.8 0v4.1a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-5-2.7l-2.4-4.1a1.45 1.45 0 0 1 2.45-1.55L8 15v-2.5\"><\/path><path stroke=\"#F0A868\" d=\"M4.4 8.4C3.5 6.9 3.5 5 4.4 3.5\"><\/path><\/svg>";
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ico='<i class="ico">'+WAVE+'</i>', SHOP='<svg viewBox="0 0 24 24"><path d="M3.5 9.5 5 4.500h14l1.5 5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0"/><path d="M5 12v7.5h14V12"/><path d="M10 19.5v-5h4v5"/></svg>';
+const RIB='<svg viewBox="0 0 22 24" fill="currentColor"><path d="M6 12 3 23l5-3 3 4 0-11zM16 12l3 11-5-3-3 4 0-11z" opacity=".8"/><circle cx="11" cy="9" r="8"/></svg>';
+const LOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3"/></svg>';
+/* 예시 자료: x·y 는 그림 지도 위의 자리(1600×2000). pri 는 앱과 같은 보이는 순위(1 모임 · 2 가게·작가 · 3 손 든 이웃 · 4 뜨친 · 7 나머지) */
+const HOME=[800,1000], FAR=[400,620];
+const PINS=[
+ {t:'meet',x:700,y:905,day:'1월 9일',time:'토 오후 2시'},{t:'meet',x:1130,y:1330,day:'1월 13일',time:'수 오후 7시'},{t:'meet',x:905,y:1165,day:'1월 16일',time:'토 오전 11시'},
+ {t:'shop',x:915,y:945,n:'예시 뜨개방'},{t:'shop',x:680,y:1175,n:'나무동 실가게'},{t:'shop',x:1190,y:900,n:'햇살 공방'},
+ {t:'author',x:790,y:850,n:'모과나무'},{t:'author',x:800,y:1235,n:'새벽손뜨개'},{t:'author',x:1120,y:1240,n:'구름도안'},
+ {t:'p',x:655,y:1035,n:'포근한코',wave:1,fr:1,sim:1,time:1,now:'첫 스웨터'},{t:'p',x:915,y:1060,n:'겨울목도리',wave:1,sim:1,now:'벙어리장갑'},{t:'p',x:745,y:1100,n:'보리차한잔',wave:1,time:1,now:'코바늘 가방'},{t:'p',x:1060,y:985,n:'솜사탕실',wave:1,now:'아기 모자'},
+ {t:'p',x:840,y:1090,n:'실타래',fr:1,time:1,now:'목도리'},{t:'p',x:715,y:1265,n:'단추상자',sup:1,sim:1,now:'그래니 스퀘어'},{t:'p',x:965,y:850,n:'오후세시',now:'양말'},{t:'p',x:635,y:790,n:'느린바늘',sim:1,now:'조끼'},{t:'p',x:890,y:785,n:'창가자리',time:1,now:'숄'},{t:'p',x:975,y:1215,n:'달밤한코',fr:1,now:'비니'},{t:'p',x:1130,y:1110,n:'감자수프',now:'티코스터'},{t:'p',x:650,y:1390,n:'빈티지단추',now:'파우치'},{t:'p',x:1010,y:720,n:'초록담요',now:'블랭킷'}
+];
+const NOW=[['all','전체'],['wave',ico+' 친구 찾는 이웃'],['meet','모임'],['shop','가게'],['author','작가'],['sim','비슷한 수준'],['time','시간 맞음'],['fr','친구']];
+const NEW=[['all','전체'],['wave','친구 찾는 이웃'],['meet','모임'],['shop','가게·작가']];
+/* 근처에 없을 때: [제목, 아래 한 줄] / 어디에도 없을 때 */
+const EMPTY={ all:['이 근처에는 아직 이웃이 없어요','지도를 넓혀 다른 동네를 볼까요?','아직 보여 드릴 이웃이 없어요'], wave:['이 근처에는 친구 찾는 이웃이 없어요','지도를 넓혀 다른 동네를 볼까요?','지금은 친구 찾는 이웃이 없어요'], meet:['이 근처에는 예정된 모임이 없어요','지도를 넓혀 다른 동네를 볼까요?','지금은 예정된 모임이 없어요'], shop:['이 근처에는 가게·작가가 없어요','지도를 넓혀 다른 동네를 볼까요?','아직 등록된 가게·작가가 없어요'] };
+const OLD={ meet:'근처에 예정된 모임이 없어요', sim:'비슷한 수준의 이웃이 이 범위엔 없어요', time:'시간이 맞는 이웃이 이 범위엔 없어요', fr:'이 범위엔 친구가 없어요', wave:'이 범위엔 친구를 찾는 이웃이 아직 없어요 🙋', shop:'이 범위엔 등록된 가게가 아직 없어요', author:'' };
+const st={w:'390',at:'home',pin:'big',side:'nx'}; new URLSearchParams(location.search).forEach((v,k)=>{ if(k in st) st[k]=v; });
+const pass=(p,m,nx)=>m==='all'||(m==='shop'?(p.t==='shop'||nx&&p.t==='author'):m==='author'?p.t==='author':m==='meet'?p.t==='meet':m==='wave'?!!p.wave:!!p[m]);
+const pri=p=>({meet:1,shop:2,author:2})[p.t]||(p.wave?3:p.fr?4:7);
+function pinHtml(p){
+ if(p.t==='meet') return `<div class="mcard"><i>모임</i><b>${p.day}</b><small>${p.time}</small></div><div class="tail"></div>`;
+ const face=`<div class="face">${p.t==='shop'?SHOP:p.n[0]}</div>`;
+ return `${p.t==='author'?'<div class="crown"><svg viewBox="0 0 24 20" fill="#3A2A00"><path d="M2 18h20l1.5-12-6 5L12 1 6.500 11l-6-5z"/></svg>작가</div>':''}${p.sup?`<div class="rib">${RIB}1기</div>`:''}<div class="lbl">${p.n}</div>${p.wave?`<div class="facewrap">${face}<div class="hand">${ico}</div></div>`:face}<div class="tail"></div>`; }
+const LABELS=[['예시동',835,1040],['나무동',610,1230],['햇살동',1120,1040],['바람동',420,700],['구름동',1040,760]];
+const world=()=>`<svg width="1600" height="2000" viewBox="0 0 1600 2000" style="position:absolute;left:0;top:0;transform-origin:0 0"><rect width="1600" height="2000" fill="#F3F1EA"/>
+ <path d="M560 1010q70-60 130-20t60 100-90 70-110-60z M1010 1010q90-30 130 40t-30 130-130-40z M300 420q90-60 150 10t-20 130-150-20z M860 640q60-40 110 0t-10 80-110-20z M1230 560h170v190h-170z M340 1420q120-50 170 40t-60 130-150-60z" fill="#DDE8D6"/>
+ <path d="M-20 1500C300 1420 420 1560 760 1480S1240 1420 1620 1540" fill="none" stroke="#E4E9E2" stroke-width="74"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">${[['#C5C2B4',30,'#EBE9E0',27,['M-20 860C300 820 520 900 800 900S1260 820 1620 880','M860-20C840 400 880 700 850 1000S900 1560 880 2020']],['#D3D0C4',18,'#fff',16,['M560-20L590 620 560 1100 600 2020','M-20 1180L560 1150 860 1130 1620 1200','M-20 520L600 560 860 540 1620 500','M1180-20L1160 500 1200 1160 1150 2020','M250-20L230 860 270 1500 240 2020']],['#D3D0C4',10,'#fff',8.500,['M590 700H855M585 780H860M575 980H850M570 1060H850M560 1240H870M570 1330H875M690 545V1140M770 545V1135M660 1145V1460M760 1140V1470M850 1010H1190M860 780H1175M865 690H1170M880 1250H1190M885 1350H1180M950 540V1140M1060 530V1150M970 1140V1450M1080 1150V1450M240 640H590M235 740H590M330 530V850M420 540V860M510 550V860M250 960H565M250 1070H562M350 860V1165M460 870V1155M1180 640H1600M1190 1000H1600M1320 510V1180M1450 505V1190M260 260H575M600 280H855M870 260H1170M400-20V530M700-20V555M1010-20V530M250 1300H580M260 1700H1150M420 1160V1430M1300 1190V1480']]].map(([a,b,c,d,ps])=>ps.map(q=>`<path d="${q}" stroke="${a}" stroke-width="${b}"/>`).join('')+ps.map(q=>`<path d="${q}" stroke="${c}" stroke-width="${d}"/>`).join('')).join('')}</g></svg>`;
+function phone(el,nx){
+ const F=nx?NEW:NOW, bar=`<div class="filters" role="group" aria-label="지도에서 볼 것"></div>`;
+ el.innerHTML=`<div class="top"><div class="tshead">${nx?'<h1>우리 동네 뜨개 지도</h1>':CAP.title}</div></div><div class="myTop">${CAP.myTop}</div>${nx?bar:''}<div class="mapview"><div class="wd"></div><div class="lb"></div><div class="pl"></div>${nx?'':bar+'<div class="mapempty" hidden></div>'}<div class="mcardb" hidden></div><button class="locbtn" aria-label="내 동네로">${nx?LOC:'◎'}</button><div class="maphint" hidden>${nx?'확대하면 더 보여요':'확대하면 이웃이 더 보여요'}</div></div><nav>${CAP.nav}</nav>`;
+ const mv=$('.mapview',el), S={m:'all',c:[...HOME],z:1,sel:null}; $('.wd',el).innerHTML=world(); const card=$('.mcardb',el);
+ $$('nav button,.myTop button',el).forEach(b=>b.tabIndex=-1);
+ function draw(){
+  el.classList.toggle('big',st.pin==='big');
+  $('.filters',el).innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${S.m===k?'on':''}" aria-pressed="${S.m===k}">${l}</button>`).join('');
+  const W=mv.clientWidth,H=mv.clientHeight,z=S.z,cx=Math.max(W/2/z,Math.min(1600-W/2/z,S.c[0])),cy=Math.max(H/2/z,Math.min(2000-H/2/z,S.c[1])); S.c=[cx,cy]; const X=x=>(x-cx)*z+W/2,Y=y=>(y-cy)*z+H/2;
+  $('.wd svg',el).style.transform=`translate(${X(0)}px,${Y(0)}px) scale(${z})`;
+  $('.lb',el).innerHTML=LABELS.map(([t,x,y])=>`<span style="position:absolute;left:${X(x)}px;top:${Y(y)}px;transform:translate(-50%,-50%);font-size:13px;color:#55604F;text-shadow:0 0 3px #F3F1EA,0 0 3px #F3F1EA,0 0 3px #F3F1EA">${t}</span>`).join('');
+  /* 앱의 fetchPins 와 같은 셈: 순위대로, 46 안에 겹치면 뒤 순위를 감춤(모임은 54), '나' 둘레는 모임·가게·작가만 */
+  const all=st.at==='none'?[]:PINS.filter(p=>pass(p,S.m,nx)), inV=all.map((p,i)=>({p,i,x:X(p.x),y:Y(p.y)})).filter(q=>q.x>-W*.04&&q.x<W*1.04&&q.y>-H*.04&&q.y<H*1.04).sort((a,b)=>pri(a.p)-pri(b.p)||a.i-b.i);
+  const near=(a,b,g)=>Math.hypot(a.x-b.x,(a.y-b.y)*.75)<g, me={x:X(HOME[0]),y:Y(HOME[1])}, pk=[]; for(const q of inV){ if(pri(q.p)>=3&&near(me,q,46)) continue; if(pk.some(o=>near(o,q,o.p.t==='meet'||q.p.t==='meet'?54:46))) continue; pk.push(q); }
+  $('.pl',el).innerHTML=`<div class="upin me" style="left:${me.x}px;top:${me.y}px;z-index:5"><div class="lbl">나</div><div class="face">나</div><div class="tail"></div></div>`+pk.map(q=>`<div class="upin ${q.p.t==='p'?'':q.p.t}${q.p.sup?' sup':''}" data-i="${PINS.indexOf(q.p)}" style="left:${q.x}px;top:${q.y}px;z-index:${q.p.t==='meet'?7:q.p.t==='author'?6:5}">${pinHtml(q.p)}</div>`).join('');
+  /* 화면 안에 하나도 없으면 안내. 지금 앱은 받아 온 넓은 범위 전체가 비었을 때만 띄움 */
+  const p=S.sel; card.hidden=true;
+  if(p){ card.hidden=false; const sub=p.t==='meet'?p.time:p.t==='shop'?'가게 · 예시동':'예시동'+(p.t==='author'?' · 작가':''); card.innerHTML=`<button class="pcx" aria-label="닫기">✕</button><div class="pc"><i>${p.t==='meet'?'모':p.n[0]}</i><div><b>${p.t==='meet'?p.day+' 모임':p.n} ${nx?'':`<small>${sub}</small>`}</b>${nx?`<small>${sub}</small>`:''}<p>${p.t==='p'?'지금 뜨는 것: '+p.now:p.t==='author'?'작가 화면으로 이어져요':p.t==='shop'?'가게 화면으로 이어져요':'모임 화면으로 이어져요'}</p></div></div>${p.wave?'<button class="go" data-x="hi">인사하며 친구 신청</button>':''}`; }
+  else if(nx&&!inV.length){ const e=EMPTY[S.m]; card.hidden=false; card.innerHTML=st.at==='none'?`<b>${e[2]}</b>`:`<b>${e[0]}</b><p>${e[1]}</p><button class="go" data-x="wide">지도 넓히기</button>`; }
+  if(!card.hidden) mv.style.setProperty('--cardh',card.offsetHeight+'px');
+  if(!nx){ const m=$('.mapempty',el); m.hidden=!(S.m!=='all'&&!all.length&&OLD[S.m]); m.textContent=OLD[S.m]||''; }
+  $('.maphint',el).hidden=!(inV.length>pk.length)||!card.hidden;
+ }
+ const reset=()=>{ S.c=[...(st.at==='far'?FAR:HOME)]; S.z=1; S.sel=null; };
+ el.addEventListener('click',e=>{ const f=e.target.closest('.filters button'); if(f){ const k=f.dataset.k, sl=$('.filters',el).scrollLeft; S.m=S.m===k&&k!=='all'?'all':k; S.sel=null; draw(); $('.filters',el).scrollLeft=sl; return; }
+  if(e.target.closest('.pcx')){ S.sel=null; return draw(); } if(e.target.closest('[data-x=hi]')){ e.target.textContent='예시 화면이라 보내지 않아요'; return; }
+  if(e.target.closest('[data-x=wide]')){ /* 가장 가까운 결과가 화면 안쪽에 들어올 때까지 */ const c=[...S.c], W=mv.clientWidth, H=mv.clientHeight, inside=()=>PINS.some(p=>pass(p,S.m,nx)&&Math.abs(p.x-c[0])*S.z<W*.36&&Math.abs(p.y-c[1])*S.z<H*.36); while(!inside()&&S.z>.3) S.z*=.9; draw(); return; }
+  if(e.target.closest('.locbtn')){ S.c=[...HOME]; S.z=1; S.sel=null; return draw(); } });
+ let d=null; mv.addEventListener('pointerdown',e=>{ if(e.target.closest('button,.mcardb,.filters')) return; d={x:e.clientX,y:e.clientY,c:[...S.c],mv:0,t:e.target.closest('.upin[data-i]')}; mv.setPointerCapture(e.pointerId); });
+ mv.addEventListener('pointermove',e=>{ if(!d) return; const a=e.clientX-d.x,b=e.clientY-d.y; if(Math.hypot(a,b)>5) d.mv=1; if(d.mv){ S.sel=null; S.c=[d.c[0]-a/S.z,d.c[1]-b/S.z]; draw(); } });
+ mv.addEventListener('pointerup',()=>{ if(d&&!d.mv){ S.sel=d.t?PINS[+d.t.dataset.i]:null; draw(); } d=null; }); mv.addEventListener('pointercancel',()=>d=null);
+ mv.addEventListener('wheel',e=>{ e.preventDefault(); S.z=Math.max(.3,Math.min(1.8,S.z*(e.deltaY>0?.9:1.1))); draw(); },{passive:false});
+ return {S,draw,reset}; }
+const P={now:phone($('.ph.now'),false),nx:phone($('.ph.nx'),true)};
+function apply(r){ document.body.classList.toggle('w360',st.w==='360'); $$('.ph').forEach(e=>{ e.style.width=st.w+'px'; e.style.setProperty('--w',st.w+'px'); }); $$('.col').forEach(c=>c.classList.toggle('show',c.dataset.s===st.side)); $$('#ctl .g').forEach(g=>$$('button',g).forEach(b=>b.setAttribute('aria-pressed',st[g.dataset.k]===b.dataset.v))); for(const k in P){ if(r) P[k].reset(); P[k].draw(); } }
+$('#ctl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.parentNode.dataset.k; st[k]=b.dataset.v; apply(k==='at'); };
+addEventListener('resize',()=>apply()); window.MOCK={st,apply,P,PINS}; apply(true); document.fonts?.ready.then(()=>apply());
+}
+</script></body></html>
