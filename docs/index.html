@@ -4688,7 +4688,7 @@ let feedCache={}, feedBusy={}, feedGen=0, feedShown='', feedSideAt=0, feedSideKe
 const FEED_TOP=80;   // 이만큼까지는 '맨 위'
 function feedKey(){ return commTag ? 't:'+commTag : commFilter; }
 function feedAll(){ const s=new Set(feedRows); for(const k in feedCache){ const c=feedCache[k]; c.rows.forEach(r=>s.add(r)); if(c.pending) c.pending.rows.forEach(r=>s.add(r)); } return [...s]; }   // 같은 글이 여러 탭에 있으면 모두
-function feedReset(){ feedCache={}; feedBusy={}; feedShown=''; feedGen++; }
+function feedReset(){ feedCache={}; feedBusy={}; feedShown=''; feedDrawn=''; feedGen++; }
 function feedMut(top){ const t=Date.now(); for(const k in feedCache){ const c=feedCache[k]; c.dirtyAt=t; c.pending=null; if(top) c.y=0; } if(top && view==='comm'){ const v=$('#v-comm'); if(v) v.scrollTop=0; } }
 function feedDrop(id){ feedRows=feedRows.filter(x=>x.id!==id); for(const k in feedCache){ const c=feedCache[k]; c.rows=c.rows.filter(x=>x.id!==id); if(c.pending) c.pending.rows=c.pending.rows.filter(x=>x.id!==id); } }
 // 좋아요·리포스트를 누른 때: 그보다 먼저 떠난 요청의 답에는 방금 누른 것이 없을 수 있어, 그 글은 화면의 것(눌림·수)을 지킨다
@@ -4769,7 +4769,11 @@ function feedPut(key, f){
   f.rows.forEach(r=>{ const o=have[r.id]; if(o){ const rp=o.replies; Object.assign(o, r); if(rp) o.replies=rp; } });   // 수만 조용히 맞춰 둔다(화면은 그대로)
   if(on) feedNewUi();
 }
-function feedPaint(key){ const C=feedCache[key]; if(!C) return; feedRows=C.rows.slice(); feedNear=C.near; renderFeed(); $('#feedMore').hidden=!C.more; feedNewUi(); }
+let feedDrawn='';
+function feedPaint(key){ const C=feedCache[key]; if(!C) return; feedRows=C.rows.slice(); feedNear=C.near;
+  const part=feedDrawn!==key && C.rows.length>16 && !C.y; feedDrawn=key;   // 탭을 막 옮겨 맨 위부터 볼 때는 앞 글부터 그리고 나머지는 바로 이어서
+  renderFeed(part?8:0); $('#feedMore').hidden=part || !C.more; feedNewUi();
+  if(part) requestAnimationFrame(()=>setTimeout(()=>{ const D=feedCache[key]; if(D && feedShown===key && feedKey()===key){ renderFeed(); $('#feedMore').hidden=!D.more; } }, 0)); }
 function feedNewUi(){ const b=$('#feedNew'); if(b) b.hidden=!(feedCache[feedShown]?.pending && feedShown===feedKey()); }
 function feedNewGo(){ const key=feedKey(), C=feedCache[key]; if(!C || !C.pending) return feedNewUi(); feedSet(C, C.pending); C.y=0; expandedReplies.clear(); feedPaint(key); $('#v-comm').scrollTop=0; }
 // 글 목록 위의 줄들(공지·이벤트·인기 태그)은 1분에 한 번만 새로 받는다 — 탭을 옮길 때마다 글과 함께 받아 느려지지 않게
@@ -4815,7 +4819,7 @@ let phMap=null, phTimer=0;
 function phLoad(){ if(!phMap){ try{ phMap=new Map(JSON.parse(localStorage.getItem('kn_ph')||'[]')); }catch(e){ phMap=new Map(); } } return phMap; }
 function phKey(u){ return String(u).split('?')[0].slice(-40); }
 function phWH(u){ const m=/_(\d{2,4})x(\d{2,4})\.jpg$/.exec(u); if(m) return [+m[1], +m[2]]; return phLoad().get(phKey(u))||null; }
-function phCss(wh, one, part){ const r=wh[0]/wh[1], w=one ? `min(${part?82:100}%,${wh[0]}px,${(420*r).toFixed(1)}px)` : `min(82%,${(280*r).toFixed(1)}px)`; return { w, ar:`${wh[0]}/${wh[1]}` }; }
+function phCss(wh, one, part){ const r=wh[0]/wh[1], w=one ? `min(${part?82:100}%,${wh[0]}px,${(420*r).toFixed(1)}px)` : `min(82%,${(260*r).toFixed(1)}px)`; return { w, ar:`${wh[0]}/${wh[1]}` }; }
 function phImg(u, one, lb, full){
   const wh=phWH(u), c=(wh||one) ? phCss(wh||[960,1280], one, !!lb) : null, at=`data-k${wh?'':' data-un'}${one?' data-one':''}`;
   const st=!c ? '' : lb ? ` style="width:100%${one?`;height:auto;aspect-ratio:${c.ar}`:''}"` : ` style="width:${c.w}${one?`;height:auto;aspect-ratio:${c.ar}`:''}"`;
@@ -4923,9 +4927,9 @@ function prefillMention(key, id, nick){ const inp=mentionInputEl(key); if(!inp||
 function mentionsFor(key, text){ const map=mentionMap[key]||{}; return Object.keys(map).filter(n=>text.includes('@'+n)).map(n=>map[n]).filter((v,i,a)=>a.indexOf(v)===i); }
 function replyTo(rootId, id, nick){ prefillMention(rootId, id, nick); }
 let feedNear=null;   // '동네' 탭: 서버가 정한 범위 {km, dong}
-function renderFeed(){
+function renderFeed(max){   // max = 앞의 몇 개만 먼저
   const box=$('#feed'), key=feedKey(), C=feedCache[key]; if(!C || feedShown!==key) return;
-  const rows=C.rows, dong=key==='dong', near=C.near, empty=t=>`<div class="empty">${t}</div>`, want=[];
+  const rows=max?C.rows.slice(0,max):C.rows, dong=key==='dong', near=C.near, empty=t=>`<div class="empty">${t}</div>`, want=[];
   if(dong && !myProfile?.dong_code) want.push(['empty', empty('프로필에서 동네를 먼저 정해 주세요')]);
   else {
     if(dong) want.push(['bar', `<div class="nearbar">${ico('location')}<span><b>${esc(myProfile?.dong_name||'내 동네')}</b>${near?` 주변 ${near.km}km 안의 글`:'의 글'}</span><a onclick="dongChange()">내 동네 바꾸기 ›</a></div>`]);
