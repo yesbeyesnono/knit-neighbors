@@ -576,6 +576,7 @@ begin
   out := pg_temp.must_fail(out, 'mcp_sql_run(anon)', $q$select public.mcp_sql_run($s$select 1$s$)$q$);
   out := pg_temp.must_fail(out, 'mcp_do(anon)', $q$select public.mcp_do($s$a$s$,$s$b$s$)$q$);
   out := pg_temp.must_fail(out, '_mcp_run(anon)', $q$select public._mcp_run(null,null,null)$q$);
+  out := pg_temp.must_fail(out, 'hidden_author_ids(anon) — schema 261 적용 뒤', 'select app_private.hidden_author_ids()');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
