@@ -2183,6 +2183,7 @@ async function submitConsent(){
 
 let myShop = null;   // 내가 오너인 가게(파트너 계정)
 async function loadMe(){
+  meFreshAt=Date.now();
   const { data } = await sb.from('profiles').select('*').eq('id', me.id).single();
   myProfile = data;
   setTimeout(()=>{ frInit().catch(()=>{}); }, 6000);   // 오늘의 추천 뜨친(친구 탭의 빨간 점)
@@ -2191,6 +2192,29 @@ async function loadMe(){
   if(myProfile?.location){ const c = parseGeo(myProfile.location); if(c) myProfile._c = c; }
   if(!loadMe.checked && myProfile?.onboarded_at){ loadMe.checked=true; supCheckIn(); pushTapRun(); } else renderBeta();
 }
+// 앱을 켜 둔 채 작가로 승인·해제돼도 바로 반영(회원 문의 51): 마이·설정을 열 때와 앱으로 돌아왔을 때 작가 여부를 뒤에서 다시 읽는다. 화면은 기다리지 않고, 20초에 한 번까지
+let meFreshAt=0;
+async function meFresh(){
+  if(!me || !myProfile?.onboarded_at || document.hidden || Date.now()-meFreshAt<20000) return;
+  meFreshAt=Date.now(); const mine=myProfile;
+  const { data, error } = await sb.from('profiles').select('is_author,author_link,author_links,cover_url,ask_off').eq('id', me.id).maybeSingle();
+  if(error){ meFreshAt=0; return; }   // 못 읽었으면 다음에 열 때 바로 다시(실패는 요청 실패 기록에 남음)
+  if(!data || myProfile!==mine || !!data.is_author===!!mine.is_author) return;   // 그사이 로그아웃했거나 loadMe 가 새로 읽었으면 그쪽을 쓴다
+  Object.assign(mine, data); authorChanged();
+}
+// 작가 여부가 바뀐 곳만 고친다 — 마이를 통째로 다시 그리면 보던 자리와 쓰던 글이 사라진다
+function authorChanged(){
+  const nm=$('#myDash .mepro .nm'); if(nm) nm.innerHTML=myNameHtml(myProfile);
+  const card=$('#myAuthCard'); if(card) card.innerHTML=myAuthCardHtml(myProfile);
+  const tabs=$('#myTabs'); if(tabs){ const b=tabs.querySelector('[data-t="classes"]'), on=myShowClass(myProfile);
+    if(on && !b) tabs.insertAdjacentHTML('beforeend', '<button data-t="classes">클래스</button>');
+    if(!on && b){ b.remove(); if(myTab==='classes'){ myTab='posts'; tabs.querySelector('[data-t="posts"]').classList.add('on'); if(myPage==='thread') loadMyFeed(); } } }
+  if($('#sheetwrap').classList.contains('on') && $('#sheet .setprof')){   // 설정이 열려 있으면 보던 자리와 방금 누른 스위치를 그대로 두고 다시 그린다
+    const sh=$('#sheet'), y=sh.scrollTop, sw={}; sh.querySelectorAll('input[onchange]').forEach(i=>{ sw[i.getAttribute('onchange')]=i.checked; });
+    openSettings(); sh.querySelectorAll('input[onchange]').forEach(i=>{ const k=i.getAttribute('onchange'); if(k in sw) i.checked=sw[k]; }); sh.scrollTop=y; }
+  if(MapAdapter.ready) loadPins(true);   // 내 핀의 왕관 — 이웃 목록은 받아 둔 것을 쓴다
+}
+document.addEventListener('visibilitychange', meFresh);
 // PostGIS geography → EWKB hex 파싱 (SRID 4326 point)
 function parseGeo(hex){
   try{ if(typeof hex!=='string')return null; const b=new Uint8Array(hex.match(/../g).map(h=>parseInt(h,16))); const dv=new DataView(b.buffer); const le=b[0]===1; let o=5; const type=dv.getUint32(1,le); if(type&0x20000000)o+=4; const x=dv.getFloat64(o,le), y=dv.getFloat64(o+8,le); return {lat:y,lng:x}; }catch(e){ return null; }
@@ -7368,16 +7392,21 @@ function bindTabSwipe(viewSel, tabsSel){
 let myPage='dash', myFeedLoaded=false, myClassAppN=0;
 function setMyPage(pg){ myPage=pg; const d=$('#myDash'), t=$('#myThread'); if(!d||!t) return; d.hidden = pg!=='dash'; t.hidden = pg!=='thread'; [...$('#myPageTabs').children].forEach(b=>b.classList.toggle('on', b.dataset.p===pg)); $('#v-my').scrollTop=0; if(pg==='thread' && !myFeedLoaded){ myFeedLoaded=true; loadMyFeed(); } if(pg==='thread'){ try{ localStorage.setItem('kn_my_hint','1'); }catch(e){} } }
 function goMy(pg, tab){ myPage=pg||'dash'; if(tab) myTab=tab; go('my'); }
+// 작가 여부에 따라 달라지는 조각 — renderMy 와 authorChanged 가 같이 쓴다
+function myNameHtml(p){ return `${esc(p.nickname||'')}${lvBadge(p)}${p.is_author?'<span class="authbadge">작가</span>':''}${idxChip(p)}`; }
+function myAuthCardHtml(p){ return !myShop&&p.is_author?`<div class="shopcard" onclick="goMy('thread','classes')"><div class="sq">${ico('cert')}</div><div style="flex:1;min-width:0"><b>작가 클래스</b><div class="muted" id="myShopSub">클래스 열기 · 신청자 확정</div></div><span style="color:var(--ink3)">›</span></div>`:''; }
+function myShowClass(p){ return !!(myShop || p.is_author || myClassAppN>0); }
 async function renderMy(){
+  meFresh();
   const p=myProfile||{};
   try{ const { data:apps } = await sb.rpc('my_class_applications'); myClassAppN=(apps||[]).length; }catch(e){ myClassAppN=0; }
   if(myTab==='replies') myTab='posts';   // 마이의 답글 탭은 없앰(2026-09-20)
   const handle=[p.dong_name||'동네 미설정', lvShort(p)||(p.craft?CRAFT[p.craft]:'')].filter(Boolean).join(' · ');
   const bio = p.bio || [p.now_making?`지금 뜨는 것: ${p.now_making}`:'', p.stuck_on?`요즘 막히는 부분: ${p.stuck_on}`:''].filter(Boolean).join('\n');
-  const showClass = !!(myShop || p.is_author || myClassAppN>0);
+  const showClass = myShowClass(p);
   $('#myBody').innerHTML=`
     <div id="myDash" ${myPage==='thread'?'hidden':''}>
-    <div class="mepro" onclick="openOnboard(true)"><div class="av">${avatar(p,true)}</div><div style="flex:1;min-width:0"><div class="nm">${esc(p.nickname||'')}${lvBadge(p)}${p.is_author?'<span class="authbadge">작가</span>':''}${idxChip(p)}</div><div class="sub">${esc(handle)}${p.mbti?' · '+esc(p.mbti):''}</div></div><span class="car">›</span></div>
+    <div class="mepro" onclick="openOnboard(true)"><div class="av">${avatar(p,true)}</div><div style="flex:1;min-width:0"><div class="nm">${myNameHtml(p)}</div><div class="sub">${esc(handle)}${p.mbti?' · '+esc(p.mbti):''}</div></div><span class="car">›</span></div>
     <div id="myWave"></div><div id="myGuide"></div><div id="myQuest"></div>
     <div id="myLv">${myLvCard()}</div>
     <div class="shopcard" id="myStashCard" onclick="openStash()"><div class="sq">${ico('yarn')}</div><div style="flex:1;min-width:0"><b>내 실함</b><div class="muted" id="myStashSub">볼밴드를 찍어 두면 인증 때 한 번에 들어가고, 쓴 만큼 줄어요</div></div><span style="color:var(--ink3)">›</span></div>
@@ -7386,7 +7415,7 @@ async function renderMy(){
     <div id="myWeek"></div>
     <div id="myRecs">${recCard(0)}</div>
     ${myShop?`<div class="shopcard" onclick="openShop('${myShop.id}')"><div class="sq">${SHOP_SVG}</div><div style="flex:1;min-width:0"><b>${esc(myShop.name)}</b><div class="muted" id="myShopSub">내 가게 · 소식·클래스 올리기 · 팔로워</div></div><span style="color:var(--ink3)">›</span></div>`:''}
-    ${!myShop&&p.is_author?`<div class="shopcard" onclick="goMy('thread','classes')"><div class="sq">${ico('cert')}</div><div style="flex:1;min-width:0"><b>작가 클래스</b><div class="muted" id="myShopSub">클래스 열기 · 신청자 확정</div></div><span style="color:var(--ink3)">›</span></div>`:''}
+    <div id="myAuthCard">${myAuthCardHtml(p)}</div>
     <p class="muted" style="text-align:center;font-size:.78rem;padding:14px 0 6px">왼쪽으로 밀면 내 기록(Thread) →</p>
     </div>
     <div id="myThread" ${myPage==='thread'?'':'hidden'}>
@@ -7554,7 +7583,7 @@ async function pushSettingsRow(){
   else pushAsk();
 }
 async function pushTest(){ closeSheet(); const { data, error } = await sb.functions.invoke('push-send', { body:{ route:'test' } }); if(error) return toast(error.message); toast(data?.sent ? '보냈어요 · 잠시 뒤 알림이 와요' : (/^(no|bad)_/.test(data?.error||'') ? '서버에 푸시 키가 아직 없어요' : data?.tried ? '보내지 못했어요 · 잠시 뒤 다시 해 주세요' : '등록된 기기가 없어요')); }
-function openSettings(){ openSettingsInner(); newsDot(); pushStatusText().then(t=>{ const e=$('#pushStat'); if(e) e.textContent=t; }); }
+function openSettings(){ openSettingsInner(); meFresh(); newsDot(); pushStatusText().then(t=>{ const e=$('#pushStat'); if(e) e.textContent=t; }); }
 // 공지·새 소식 (schema 91): 설정 › 도움 맨 위. 운영 공지 + 업데이트 소식을 날짜순으로. 안 읽은 글은 점·'새 글'(localStorage kn_news_seen = 마지막으로 본 글의 시각)
 const NEWS_IMG=/^https:\/\/app\.knitup\.co\.kr\/images\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/;
 let newsRows=[], newsOpen=null;
