@@ -3839,9 +3839,12 @@ function hnStripX(){ try{ const a=JSON.parse(localStorage.getItem('kn_strip_x')|
 function hnStrip(ls){ const box=$('#homeNotice'); if(!box) return; if(!ls.length){ box.hidden=true; return; }
   ls=ls.map(n=>(n.btn3 && n.link3 && typeof n.link3==='object') ? {...n, link:n.link3} : (n.btn2 && n.link2 && typeof n.link2==='object') ? {...n, link:n.link2} : n);
   box.className='hnotice multi'; box._ls=ls;
-  box.innerHTML=ls.map((n,i)=>`<div class="hnotice${n.link && typeof n.link==='object'?' go':''}" onclick="hnStripGo(${i})"><b>${esc(n.title)}</b>${n.body?`<p>${esc(String(n.body).replace(/\s*\n\s*/g,' ').trim())}</p>`:''}<button type="button" class="x" aria-label="공지 닫기" onclick="event.stopPropagation();hnStripClose(${i})">✕</button></div>`).join('');
+  box.innerHTML=ls.map((n,i)=>`<div class="hnotice${hnStripCard(n) || (n.link && typeof n.link==='object')?' go':''}" onclick="hnStripGo(${i})"><b>${esc(n.title)}</b>${n.body?`<p>${esc(String(n.body).replace(/\s*\n\s*/g,' ').trim())}</p>`:''}<button type="button" class="x" aria-label="공지 닫기" onclick="event.stopPropagation();hnStripClose(${i})">✕</button></div>`).join('');
   box.hidden=false; }
-function hnStripGo(i){ const n=($('#homeNotice')?._ls||[])[i]; if(n && n.link && typeof n.link==='object') openLink(n.link); }
+// 공지 줄에 이어진 시작 카드: 줄의 card 에 적은 id · 줄 id 에서 끝의 '-strip' 을 뺀 id · 줄이 곧 카드인 것. 꺼져 있거나 없으면 null(그때는 링크로)
+function hnStripCard(n){ const id=String(n?.card || String(n?.id||'').replace(/-strip$/,'')); return homeNotices.find(x=>String(x.id)===id) || null; }
+function hnStripGo(i){ const n=($('#homeNotice')?._ls||[])[i], c=n && hnStripCard(n); if(c) return hnDraw([c], 0);   // 오늘 이미 본 카드라도 다시 연다
+  if(n && n.link && typeof n.link==='object') openLink(n.link); }
 function hnStripClose(i){ const box=$('#homeNotice'), n=(box?._ls||[])[i]; if(!n) return; try{ const a=hnStripX(); a.push(String(n.id)); localStorage.setItem('kn_strip_x', JSON.stringify(a.slice(-30))); }catch(e){} hnStrip((box._ls||[]).filter((_,j)=>j!==i)); }
 function closeHomeNotice(id){ try{ localStorage.setItem('kn_notice_x', id); }catch(e){} const b=$('#homeNotice'); if(b) b.hidden=true; }
 // 시트는 공지 하나에 한 번만. 다른 시트가 떠 있거나 지도·커뮤니티 화면이 아니면 이번엔 건너뛰고 다음 기회에 띄운다
@@ -3856,7 +3859,7 @@ function homeNoticeSheet(){
 }
 function homeNoticeGo(){ const n=homeNoticeCur; if(n && n.link && typeof n.link==='object') openLink(n.link); }
 // ---- 앱 시작 공지: 좌우로 넘겨 보는 팝업 (2026-11-16 대표 확정 시안 notice_carousel_v2, schema 134 — app_config.home_notices)
-//      처음 보이는 카드는 무작위 · 3초마다 자동으로 넘어감 · [오늘 그만 보기] = 그날은 쉼 · [닫기](바깥 누르기 포함) = 이번만 · 버튼으로 본 공지는 그날만 빠지고 남은 공지는 계속 뜸 · 버튼은 서버가 정해 준 link 만(openLink)
+//      처음 보이는 카드는 무작위 · 3초마다 자동으로 넘어감 · [오늘 그만 보기] = 그날은 쉼 · [닫기] = 이번만(바깥을 눌러도 닫히지 않음) · 버튼으로 본 공지는 그날만 빠지고 남은 공지는 계속 뜸 · 버튼은 서버가 정해 준 link 만(openLink)
 //      1.0.10 부터 app_config.home_notices_v2 를 먼저 읽는다(바깥 그림 허용). 1.0.9 는 home_notices 만 읽음
 let homeNotices=[], startWorks=[];
 // ---- 시작 카드에 회원의 완성작품 (2026-11-19 대표 확정 시안 start_works_v4, schema 146 — start_works())
@@ -3915,7 +3918,7 @@ function hnDraw(ls, start){ ls=ls.map(n=>(n && n.btn3 && n.link3 && typeof n.lin
       <button type="button" class="btn" onclick="hnGo(${i})">${esc(go?n.btn:'확인했어요')}</button>
       <div class="hndots">${ls.length>1?ls.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join(''):''}</div></div></div>`; }).join('')}</div>
     <div class="hnbar"><button type="button" onclick="hnClose()">오늘 그만 보기</button><button type="button" onclick="hnShut()">닫기</button></div>`;
-  d._ls=ls; d.onclick=e=>{ if(e.target===d || e.target.classList.contains('hnslide') || e.target.classList.contains('hntrack')) hnShut(); };
+  d._ls=ls;   // 카드 바깥을 눌러도 닫지 않는다 — [닫기]로만(2027-01-01 대표: 살짝 건드려도 사라져 다시 볼 수 없었음)
   document.body.appendChild(d); const tr=d.querySelector('.hntrack'); tr.scrollLeft=start*tr.clientWidth;
   // 화면에 지나간 작품 카드는 본 것으로 적는다(다음에 열면 아직 안 본 작품부터)
   const mark=()=>{ const n=ls[Math.round(tr.scrollLeft/(tr.clientWidth||1))]; if(n && n.work) swMark(n.id); }; mark();
