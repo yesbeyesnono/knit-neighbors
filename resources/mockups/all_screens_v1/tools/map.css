@@ -1,0 +1,7 @@
+/* 지도: 초록은 버튼에만, 윗줄은 홈과 같은 흰색 */
+.nx{--cbg:#fff}
+#stage .col{display:none!important}#stage .col[data-s=nx]{display:block!important;width:100%}
+.col h2,#note{display:none!important}
+#stage .ph{width:100%!important;height:100dvh!important;border-radius:0;box-shadow:none}
+.nx .filters{box-shadow:0 1px 0 rgba(34,54,42,.10)}
+#ctl [data-k=side],#ctl [data-k=w]{display:none!important}

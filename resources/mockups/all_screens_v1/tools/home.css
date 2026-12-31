@@ -1,0 +1,8 @@
+/* 홈: 바탕만 흰색(원래 시안의 c3). 흰 카드가 흰 바탕에 묻히는 곳은 옅은 회색으로 */
+#fold{display:none!important}
+body.photo #ctl.open .pan{position:static;padding:0;box-shadow:none;top:0}
+#app.nx.c3 .tagchip,#app.nx.c3 .hnotice:not(.multi),#app.nx.c3 #homeNotice.multi .hnotice,#app.nx.c3 #frRec,#app.nx.c3 #fnStrip{background:var(--soft)}
+#app.nx.c3 #frRec .ava{background:#fff}
+/* 쓰기 화면에서 올린 글의 작품 정보 */
+.wcard.mine{background:var(--soft)!important;border-radius:12px;padding:12px 16px!important;font-size:15px}
+.wcard.mine>b{font-size:17px;font-weight:600}.wcard.mine p{display:flex;gap:12px;margin:4px 0 0}.wcard.mine p span{flex:0 0 64px;color:var(--mut)}

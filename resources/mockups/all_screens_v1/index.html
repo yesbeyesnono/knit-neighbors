@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>knitup 새 화면 모음</title>
+<meta name="claude:search" content="knitup 앱의 새 화면 시안을 휴대폰 하나에 모은 페이지. 아래 메뉴로 홈, 지도, 쓰기, 채팅, 뜨개 마을을 오가고 오른쪽 위에서 마이를 연다. 맨 위 시안 설정을 누르면 화면마다 다른 상황을 볼 수 있다. 이름과 사진은 모두 예시.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100dvh;color-scheme:light}
+body{background:#2B302C;color:#22362A;display:flex;flex-direction:column;align-items:center;overflow:hidden;font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.01em;word-break:keep-all}
+button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #3E6B48;outline-offset:-2px}
+#set{flex:none;width:100%;height:28px;background:#fff;font-size:13px;font-weight:600}
+#set i{display:inline-block;width:6px;height:6px;margin-left:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+#set[aria-expanded=true] i{transform:translateY(1px) rotate(225deg)}#set:disabled{color:#55604F;cursor:default}#set:disabled i{display:none}
+#ph{position:relative;flex:1;min-height:0;width:100%;background:#fff;overflow:hidden}
+#ph.g{background:#DDE8D6}
+@media(min-width:520px){#set{width:390px;border-radius:0 0 12px 12px}#ph{flex:0 1 844px;width:390px;margin:12px 0;border-radius:22px}}
+/* 보이지 않는 화면도 크기를 지켜 두어 돌아왔을 때 보던 자리 그대로 */
+.fr{position:absolute;left:0;right:0;top:0;bottom:60px;visibility:hidden}.fr.on{visibility:visible}.fr.full{bottom:0;z-index:3}
+.fr iframe{display:block;width:100%;height:100%;border:0;color-scheme:light}
+#f-write{z-index:5;bottom:0}#f-write.off{pointer-events:none}
+nav{position:absolute;left:0;right:0;bottom:0;height:60px;z-index:2;display:flex;align-items:center;background:#fff;padding:4px 6px;box-shadow:0 -1px 0 rgba(34,54,42,.10)}
+nav button{flex:1;height:48px;padding:0;display:grid;place-items:center;border-radius:12px;color:#55604F}
+nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:#3E6B48}nav [aria-current] svg{stroke-width:2.5}
+nav [data-go=plus]{flex:0 0 56px;margin:0 6px;background:#3E6B48;color:#fff}
+#f-town{display:flex;flex-direction:column;background:#DDE8D6}
+#f-town h1{margin:0;min-height:56px;display:flex;align-items:center;padding:0 20px;font-size:20px;font-weight:700;line-height:1.4;letter-spacing:-.02em}
+#f-town div{margin:4px 12px;padding:20px 16px 16px;background:#fff;border-radius:20px}
+#f-town b{font-weight:600}#f-town p{margin:4px 0 16px;font-size:15px;color:#55604F}
+#f-town a{display:grid;place-items:center;min-height:52px;border-radius:99px;background:#3E6B48;color:#fff;font-weight:600;text-decoration:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#55604F;font-size:15px}
+</style></head>
+<body>
+<button type="button" id="set" aria-expanded="false">시안 설정<i></i></button>
+<main id="ph"><div id="wait">화면을 불러오고 있어요</div>
+<section class="fr" id="f-town" aria-label="뜨개 마을"><h1>뜨개 마을</h1><div><b>통나무 카페</b><p>새 배치로 고치는 중이에요. 직접 걸어 다니는 시안은 따로 열려요.</p><a href="https://claude.ai/artifact/U9XJXUVJ39Rn942D3Uk4iX" target="_blank" rel="noopener">걸어 다니며 보기</a></div></section>
+<nav aria-label="아래 메뉴">
+<button type="button" data-go="home" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg></button>
+<button type="button" data-go="map" aria-label="지도"><svg viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
+<button type="button" data-go="plus" aria-label="쓰기"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button type="button" data-go="chat" aria-label="채팅"><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg></button>
+<button type="button" data-go="town" aria-label="뜨개 마을"><svg viewBox="0 0 24 24"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"/><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"/><path d="M6.2 20.6v-3.4h2.4v3.4M15.4 14.2h2.4M1.8 20.6h20.4"/></svg></button>
+</nav></main>
+<script>
+{
+const $=s=>document.querySelector(s), ph=$('#ph'), set=$('#set'), NAME={home:'홈',map:'지도',chat:'채팅',my:'마이',write:'쓰기'}, F={};
+let cur='', writing=false;
+/* 화면마다 자기 파일. 처음 누를 때 부르고, 그 뒤로는 그대로 둔다 */
+function frame(k){ if(F[k]) return F[k]; const box=document.createElement('section'), f=document.createElement('iframe'), o=F[k]={box,f,ready:false,q:[]}; box.className='fr'; box.id='f-'+k; f.title=NAME[k]; f.src=k+'.html'; box.append(f); ph.append(box);
+ /* 파일이 바로 안 열리는 앱에서는 내용을 받아 직접 넣는다 */
+ setTimeout(()=>{ if(!o.ready) fetch(k+'.html').then(r=>r.ok?r.text():Promise.reject()).then(t=>{ if(!o.ready) f.srcdoc=t; }).catch(()=>{ if(!o.ready&&cur===k) $('#wait').textContent='화면을 불러오지 못했어요. 페이지를 새로 고쳐 주세요'; }); },6000); return o; }
+const send=(k,m)=>{ const o=frame(k); o.ready?o.f.contentWindow.postMessage({one:m},'*'):o.q.push(m); };
+const top_=()=>writing?'write':cur;
+function bar(){ set.disabled=top_()==='town'; set.firstChild.textContent=set.disabled?'설정 없음':'시안 설정'; }
+function fold(o){ set.setAttribute('aria-expanded',o); }
+const isOpen=()=>set.getAttribute('aria-expanded')==='true';
+function show(k){ if(isOpen()) send(top_(),{set:1}); cur=k; if(k!=='town') frame(k); document.querySelectorAll('.fr').forEach(x=>{ if(x.id!=='f-write') x.classList.toggle('on',x.id==='f-'+k); });
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.go===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); ph.classList.toggle('g',k==='chat'||k==='my'); bar(); try{ history.replaceState(null,'','#'+k); }catch(e){} }
+let hide; function write(o){ writing=o; const b=frame('write').box; clearTimeout(hide); b.classList.toggle('off',!o); if(o) b.classList.add('on'); else hide=setTimeout(()=>b.classList.remove('on'),2300); bar(); }   /* 닫은 뒤에도 '게시했어요' 한 줄이 보이게 잠깐 둔다 */
+document.querySelector('nav').onclick=e=>{ const k=e.target.closest('button')?.dataset.go; if(!k) return; if(k==='plus'){ if(isOpen()) send(cur,{set:1}); send('write',{plus:1}); write(true); } else if(k===cur&&k==='home') send(k,{top:1}); /* 보던 메뉴를 한 번 더 누르면 맨 위로 */ else show(k); };
+set.onclick=()=>send(top_(),{set:1});
+addEventListener('message',e=>{ const m=e.data&&e.data.one, k=Object.keys(F).find(k=>F[k].f.contentWindow===e.source); if(!m||!k) return;
+ if(m.ready){ F[k].ready=true; $('#wait').hidden=true; F[k].q.splice(0).forEach(x=>send(k,x)); }
+ if(typeof m.set==='boolean'&&k===top_()) fold(m.set); if(NAME[m.go]) show(m.go);
+ if(typeof m.nav==='boolean') F[k].box.classList.toggle('full',!m.nav);
+ if(m.busy===false) write(false); if(m.post){ show('home'); send('home',{post:m.post}); } });
+const at=()=>{ const h=location.hash.slice(1); return ['home','map','chat','my','town'].includes(h)?h:'home'; };
+addEventListener('hashchange',()=>{ if(at()!==cur) show(at()); }); show(at()); setTimeout(()=>frame('write'),1500);
+}
+</script></body></html>

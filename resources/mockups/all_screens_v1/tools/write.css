@@ -1,0 +1,7 @@
+/* 쓰기: ＋를 누른 화면 위에 그대로 겹쳐 뜬다(메뉴 창 뒤로 보던 화면이 비침) */
+html,body{background:transparent!important}
+.pg,.try,.frame{padding:0!important;margin:0!important;max-width:none!important;width:100%!important;height:100dvh;gap:0!important;border-radius:0!important;box-shadow:none!important;display:block!important}
+.pghd,.side{display:none!important}
+.frame #app,.w360 .frame #app{width:100%!important;height:100dvh!important;min-height:0!important}
+#app:not(:has(.wtop)){background:none}
+.tst{border-radius:12px;padding:10px 16px}
