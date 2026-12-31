@@ -247,6 +247,7 @@ details .seg{margin-top:8px;justify-content:center}
 .rto{display:flex;justify-content:space-between;align-items:center;background:var(--chip);color:var(--chip-ink,var(--color-primary-dark));font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:10px;margin-top:6px}.rto[hidden]{display:none}.rto button{border:0;background:none;font:inherit;color:inherit;padding:0 4px;cursor:pointer;width:auto}
 .rrow input{flex:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:9px 14px;font-size:16px;min-width:0}
 .rrow .btn{width:auto;border-radius:999px;padding:8px 14px;flex:none}
+.rest{content-visibility:auto}
 .rfold{padding:8px 0 0;font-size:13px;color:var(--ink3);cursor:pointer}
 .acts button.on2{color:var(--ink);font-weight:700}
 .acts button.on2 svg{fill:var(--sel);stroke:var(--sel)}
@@ -548,6 +549,9 @@ body.icons .ico[data-ico="ruler"]{background-image:url(icons/ruler.svg)}
 #v-comm.hup>.top{transform:translateY(-102%)}
 #v-comm.hfix .subtabs{top:calc(var(--commH,0px) + 6px);transition:top .22s ease}
 #v-comm.hfix.hup .subtabs{top:var(--sat)}
+.feednew{position:sticky;top:calc(var(--sat) + 58px);z-index:5;height:0;text-align:center;pointer-events:none;transition:top .22s ease}.feednew[hidden]{display:none}
+.feednew button{pointer-events:auto;border:0;border-radius:999px;background:var(--color-primary);color:#fff;font:inherit;font-size:.85rem;font-weight:700;padding:9px 18px;box-shadow:0 3px 10px rgba(34,54,42,.3);cursor:pointer}
+#v-comm.hfix .feednew{top:calc(var(--commH,0px) + 64px)}#v-comm.hfix.hup .feednew{top:calc(var(--sat) + 58px)}
 #myTop{z-index:8;transition:transform .22s ease,opacity .22s ease}   /* 홈 윗줄(z 7)이 마이 버튼을 덮지 않게 */
 body.hup[data-v="comm"] #myTop{transform:translateY(-90px);opacity:0;pointer-events:none}
 /* 아이폰 듀오 접은 바깥 화면: 오른쪽 위 카메라 구멍·시스템 표시를 비우고 마이 버튼은 제목 왼쪽으로(2026-12-16 대표 확정 B안 · 시안 duo_cover_mytop_v1 [이정표 #16], html.cutr 일 때만 — 보통 휴대폰·펼친 화면은 그대로) */
@@ -1477,6 +1481,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}body.towncamfull #nav{dis
     <div class="tagbar" id="tagBar" hidden></div>
     <div id="frRec" hidden></div>
     <div id="fnStrip" hidden></div>
+    <div class="feednew" id="feedNew" hidden><button type="button" onclick="feedNewGo()">새 글 보기</button></div>
     <div class="feed" id="feed"></div>
     <div class="feedmore" style="padding:12px 16px"><button class="btn" id="feedMore" onclick="loadFeed(true)" hidden>더 보기</button></div>
   </section>
@@ -2157,7 +2162,7 @@ sb.auth.onAuthStateChange(async (ev, session) => {
   if(!me){
     initStarted=false; closeSheet(); $('#slides').classList.remove('on'); show('login'); myProfile=null;
     if(friendChan){ sb.removeChannel(friendChan); friendChan=null; } if(chatChan){ sb.removeChannel(chatChan); chatChan=null; } { const cd=$('#chatDot'); if(cd) cd.hidden=true; } if(roomChan){ sb.removeChannel(roomChan); roomChan=null; }
-    likedSet=new Set(); repostSet=new Set(); feedRows=[]; myRoomIds=new Set(); curPost=null; roomId=null; expandedReplies=new Set();
+    likedSet=new Set(); repostSet=new Set(); feedRows=[]; feedReset(); feedActs.clear(); feedSideAt=0; myRoomIds=new Set(); curPost=null; roomId=null; expandedReplies=new Set();
     return;
   }
   if(initStarted){ setTimeout(pushKeep, 800); return; }   // TOKEN_REFRESHED·탭 복귀·OAuth 중복 이벤트: 보던 화면 유지
@@ -2450,7 +2455,7 @@ async function saveProfile(){
   if(error){ toast('저장 실패: '+error.message); return false; }
   // 위치: 새로 잡은 GPS만 흐려서 저장 (원본은 서버에 남지 않음). 직접 입력만 했으면 기존 좌표 유지
   if(loc.lat && (loc.verified || loc.manual)){ const r = await sb.rpc('set_fuzzy_location', { p_lat:loc.lat, p_lng:loc.lng }); if(r.error) toast('위치 저장 실패: '+r.error.message); }
-  await loadMe(); toast('저장했어요'); watchFriends(); loadMyRooms(); if(commFilter==='dong') loadFeed();
+  await loadMe(); toast('저장했어요'); watchFriends(); loadMyRooms(); feedReset(); if(commFilter==='dong') loadFeed();
   if(!edit) applyReferrer();
   if(!edit){ try{ if(!localStorage.getItem('kn_meta_reg')){ localStorage.setItem('kn_meta_reg','1'); metaEvent('fb_mobile_complete_registration', { fb_registration_method:'app' }); } }catch(e){} }
   if(edit) go('my');
@@ -2600,7 +2605,7 @@ function relocateNow(){
     if(!await askOk(`내 동네를 "${d.dong_name}"(으)로 바꿀까요? 지도의 내 핀도 이 동네로 옮겨져요.`, '바꾸기')) return;
     const r = await sb.rpc('set_fuzzy_location', { p_lat:lat, p_lng:lng }); if(r.error) return toast('위치 저장 실패: '+r.error.message);
     const u = await sb.from('profiles').update({ dong_name:d.dong_name, dong_code:d.dong_code, dong_verified_at:new Date().toISOString() }).eq('id', me.id); if(u.error) return toast('저장 실패: '+u.error.message);
-    await loadMe(); toast(`동네를 ${d.dong_name}(으)로 바꿨어요`); if(commFilter==='dong') loadFeed();
+    await loadMe(); toast(`동네를 ${d.dong_name}(으)로 바꿨어요`); feedReset(); if(view==='comm' || commFilter==='dong') loadFeed();
     if(view==='my') renderMy(); if(MapAdapter.ready){ if(myProfile._c) MapAdapter.setCenter(myProfile._c); loadPins(); }
   }, err=>toast(err.code===1 ? '위치 권한이 꺼져 있어요. 기기 설정에서 허용해 주세요' : '위치를 가져오지 못했어요. 잠시 후 다시 시도해 주세요'), { enableHighAccuracy:false, timeout:10000, maximumAge:60000 });
 }
@@ -2789,7 +2794,8 @@ async function frSend(){ const r=frRec; if(!r || !r.p) return; const typed=($('#
 function frOff(){ askConfirm('추천을 그만 받을까요?', '오늘의 추천 뜨친이 보이지 않고, 다른 분에게도 내가 추천되지 않아요. 마이 › 설정에서 다시 켤 수 있어요.', '그만 받기', ()=>toggleRec(false)); }
 async function toggleRec(v){ const { error }=await sb.from('profiles').update({ rec_off:!v }).eq('id', me.id); if(error) return toast('실패: '+error.message);
   myProfile.rec_off=!v; frRec=null; frRecAt=''; if($('#frRec')) $('#frRec').hidden=true; frDot(); toast(v?'뜨친 추천을 받아요':'뜨친 추천을 껐어요'); if(v && view==='comm' && commFilter==='friends') loadFriendRec(true); }
-async function loadFollowNews(){ const box=$('#fnStrip'); if(!box) return; box.hidden=true; fnRows=[];
+let fnAt=0;
+async function loadFollowNews(){ const box=$('#fnStrip'); if(!box) return; box.hidden=true; fnRows=[]; fnAt=Date.now();
   try{ const [a,b]=await Promise.all([sb.from('shop_follows').select('shop_id').eq('profile_id', me.id), sb.from('author_follows').select('author_id').eq('profile_id', me.id)]);
     const sids=(a.data||[]).map(r=>r.shop_id), aids=(b.data||[]).map(r=>r.author_id); const cond=[]; if(sids.length) cond.push(`shop_id.in.(${sids.join(',')})`); if(aids.length) cond.push(`author_id.in.(${aids.join(',')})`); if(!cond.length) return;
     const { data }=await sb.from('shop_posts').select('*, shop:shops(id,name), author:profiles!shop_posts_author_id_fkey(id,nickname)').or(cond.join(',')).eq('hidden', false).gte('created_at', new Date(Date.now()-14*864e5).toISOString()).order('created_at',{ascending:false}).limit(20);
@@ -3657,7 +3663,7 @@ async function blockUser(id){
   if(rel?.length) r = await sb.from('friendships').update({status:'blocked'}).eq('requester_id',rel[0].requester_id).eq('addressee_id',rel[0].addressee_id);
   else r = await sb.from('friendships').insert({requester_id:me.id,addressee_id:id,status:'pending'}).then(()=>sb.from('friendships').update({status:'blocked'}).eq('requester_id',me.id).eq('addressee_id',id));
   if(r.error) return toast('실패: '+r.error.message);
-  toast('차단했어요'); closeSheet(); if(view==='profile') closeProfile(); loadPins();
+  toast('차단했어요'); feedReset(); closeSheet(); if(view==='profile') closeProfile(); else if(view==='comm') loadFeed(); loadPins();
 }
 function reportUser(id){
   openSheet(`<b>신고</b><label class="f">사유<select id="repReason"><option value="spam">스팸·광고</option><option value="harassment">괴롭힘·불쾌한 언행</option><option value="inappropriate">부적절한 내용</option><option value="fake">사칭·허위 프로필</option><option value="other">기타</option></select></label><textarea id="repDetail" maxlength="500" placeholder="자세한 내용 (선택)"></textarea><button class="btn r" onclick="sendReport('${id}')">신고하기</button>`);
@@ -4659,12 +4665,12 @@ function openRoomMembers(){
 }
 
 // ============ 커뮤니티 (Threads 스타일) ============
-let commFilter='rank', feedRows=[], feedCursor=null, feedOffset=0, likedSet=new Set(), repostSet=new Set(), curPost=null, cPhotos=[], expandedReplies=new Set();
+let commFilter='rank', feedRows=[], likedSet=new Set(), repostSet=new Set(), curPost=null, cPhotos=[], expandedReplies=new Set();
 const FEED_PAGE = 30;
 const AUTHOR_SEL = 'author:profiles!posts_author_id_fkey(id,nickname,avatar_url,dong_name,craft,level_crochet,level_knit,act_level,supporter_badge)';
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.min(160, t.scrollHeight)+'px'; }
 function updateCnt(){ const n=$('#cText').value.length; $('#cCnt').textContent = n>400 ? n+'/500' : ''; }
-$('#commTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; commFilter=b.dataset.f; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x===b)); if($('#fnStrip')) $('#fnStrip').hidden=true; if($('#frRec')) $('#frRec').hidden=true; loadFeed(); };
+$('#commTabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; const again=commFilter===b.dataset.f; commFilter=b.dataset.f; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x===b)); if($('#fnStrip')) $('#fnStrip').hidden=true; if($('#frRec')) $('#frRec').hidden=true; loadFeed(false, again); };   // 보고 있는 탭을 다시 누르면 맨 위로 + 새 글
 (function commHead(){ const v=$('#v-comm'), t=v&&v.querySelector(':scope>.top'); if(!t) return; let last=0, up=0;
   const set=h=>{ if(v.classList.contains('hup')===h) return; v.classList.toggle('hup', h); document.body.classList.toggle('hup', h); };
   v.addEventListener('scroll', ()=>{ const y=v.scrollTop, H=t.offsetHeight, d=y-last; last=y;
@@ -4675,66 +4681,165 @@ $('#commTabs').onclick = e => { const b=e.target.closest('button'); if(!b) retur
 bindTabSwipe('#v-comm', '#commTabs');   // 커뮤니티 탭도 좌우 스와이프(2026-09-28 대표 지시)
 async function openComm(){ $('#cboxAva').innerHTML = avatar(myProfile||{}); $('#cboxName').textContent = myProfile?.nickname||''; loadTech(); loadFeed(); }
 async function friendIds(){ const rows=await fetchFriendships(); return rows.filter(r=>r.status==='accepted').map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id); }
-async function loadFeed(more){
-  if(!more){ feedRows=[]; feedCursor=null; feedOffset=0; $('#feed').innerHTML='<div class="empty">불러오는 중…</div>'; loadHomeNotice(); loadEvents(); loadRecs().then(r=>{ if(r.length && feedRows.length && !['meetup','work'].includes(commFilter) && !$('#feed .reccard')) renderFeed(); }); }
-  if(!more) tagUi();
-  if(commTag){   // #태그 모아 보기: 탭과 상관없이 그 태그가 달린 글만, 최신순
-    let tq = sb.from('posts').select('*, '+AUTHOR_SEL).is('parent_id', null).eq('hidden', false).contains('tags', [commTag]).order('created_at',{ascending:false}).limit(FEED_PAGE);
-    if(feedCursor) tq = tq.lt('created_at', feedCursor);
-    const { data, error } = await tq;
-    if(error){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
-    feedRows = feedRows.concat(data||[]); feedCursor = data?.length ? data[data.length-1].created_at : feedCursor;
-    $('#feedMore').hidden = !(data && data.length===FEED_PAGE);
-    await Promise.all([loadLikes(data||[]), attachMeetups(data||[]), attachWorks(data||[])]);
-    if(!feedRows.length){ $('#feed').innerHTML=`<div class="empty">#${esc(commTag)} 글이 아직 없어요.<br>글에 #${esc(commTag)} 를 넣어 첫 글을 올려 보세요</div>`; return; }
-    renderFeed(); return;
+// ===== 홈 탭의 글 목록 (2026-12-31 대표 — 탭을 누를 때마다 비우고 다시 받아 0.7~1.4초 비어 보이던 것) =====
+// 탭마다 받은 글을 feedCache 에 남겨 두고, 다시 누르면 그 글을 바로 보여 준 뒤 새 글은 뒤에서 받는다.
+//   맨 위를 보고 있으면 바로 바꾸고, 내려 읽는 중(또는 댓글을 펼쳐 둔 중)이면 바꾸지 않고 '새 글 보기' 버튼만 띄운다.
+//   내가 글을 올리거나 고친 뒤에는 feedMut(), 차단처럼 보이는 글이 통째로 달라지면 feedReset() 을 부를 것.
+let feedCache={}, feedBusy={}, feedGen=0, feedShown='', feedSideAt=0, feedSideKey='', feedPre=0;
+const FEED_TOP=80;   // 이만큼까지는 '맨 위'
+function feedKey(){ return commTag ? 't:'+commTag : commFilter; }
+function feedAll(){ const s=new Set(feedRows); for(const k in feedCache){ const c=feedCache[k]; c.rows.forEach(r=>s.add(r)); if(c.pending) c.pending.rows.forEach(r=>s.add(r)); } return [...s]; }   // 같은 글이 여러 탭에 있으면 모두
+function feedReset(){ feedCache={}; feedBusy={}; feedShown=''; feedDrawn=''; feedGen++; }
+function feedMut(top){ const t=Date.now(); for(const k in feedCache){ const c=feedCache[k]; c.dirtyAt=t; c.pending=null; if(top) c.y=0; } if(top && view==='comm'){ const v=$('#v-comm'); if(v) v.scrollTop=0; } }
+function feedDrop(id){ feedRows=feedRows.filter(x=>x.id!==id); for(const k in feedCache){ const c=feedCache[k]; c.rows=c.rows.filter(x=>x.id!==id); if(c.pending) c.pending.rows=c.pending.rows.filter(x=>x.id!==id); } }
+// 좋아요·리포스트를 누른 때: 그보다 먼저 떠난 요청의 답에는 방금 누른 것이 없을 수 있어, 그 글은 화면의 것(눌림·수)을 지킨다
+const feedActs=new Map();
+function actKeep(kind, id, t0){ const a=feedActs.get(kind+id); return a!==undefined && a>=t0; }
+function actStart(kind, id){ feedActs.set(kind+id, Infinity); }
+function actEnd(kind, id, ok){ if(ok) feedActs.set(kind+id, Date.now()); else feedActs.delete(kind+id); document.querySelectorAll('[id="pg-'+id+'"]').forEach(n=>{ n._h=null; }); }
+function actFix(f){ let by=null; f.rows.forEach(r=>{ const l=actKeep('l', r.id, f.t0), p=actKeep('r', r.id, f.t0); if(!l && !p) return; if(!by){ by={}; feedAll().forEach(x=>{ if(!f.rows.includes(x)) by[x.id]=x; }); } const o=by[r.id]; if(!o) return; if(l) r.like_count=o.like_count; if(p) r.repost_count=o.repost_count; }); }
+
+// 한 탭의 글 한 쪽을 받는다(화면은 건드리지 않는다). C = 지금까지 받은 것('더 보기'일 때만)
+async function feedFetch(key, C){
+  const t0=Date.now(), SEL='*, '+AUTHOR_SEL, base=()=>sb.from('posts').select(SEL).is('parent_id', null).order('created_at',{ascending:false});
+  const ok=r=>{ if(r.error) throw new Error(r.error.message); return r.data||[]; };
+  if(key==='rank'){   // 추천: 서버 점수순 (반응 × 거리 × 관계 × 질문 ÷ 시간)
+    const off=C?C.offset:0, rows=ok(await sb.rpc('feed_ranked', { p_limit:FEED_PAGE, p_offset:off }));
+    const extra = rows.length ? sb.from('posts').select('id,work_id,log_id,review_of,mentions,solved_reply_id,repost_count,edited_at,pinned_at').in('id', rows.map(r=>r.id)).then(({ data })=>{ const wm={}; (data||[]).forEach(x=>wm[x.id]=x);
+      rows.forEach(r=>{ const x=wm[r.id]||{}; r.edited_at=x.edited_at||null; r.pinned_at=x.pinned_at||null; r.repost_count=x.repost_count||0; r.work_id=x.work_id||null; r.log_id=x.log_id||null; r.review_of=x.review_of||null; r.mentions=x.mentions||[]; r.solved_reply_id=x.solved_reply_id||null; }); return Promise.all([attachWorks(rows), loadMentionNames(rows)]); }) : null;
+    await Promise.all([loadMyMarks(rows, t0), attachMeetups(rows), extra]);
+    return { rows, t0, offset:off+rows.length, more:rows.length===FEED_PAGE };
   }
-  if(commFilter==='rank'){
-    // 추천: 서버 점수순 (반응 × 거리 × 관계 × 질문 ÷ 시간)
-    const { data, error } = await sb.rpc('feed_ranked', { p_limit: FEED_PAGE, p_offset: feedOffset });
-    if(error){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
-    if(data?.length){ const { data:wk } = await sb.from('posts').select('id,work_id,log_id,review_of,mentions,solved_reply_id,repost_count,edited_at,pinned_at').in('id', data.map(r=>r.id)); const wm={}; (wk||[]).forEach(x=>wm[x.id]=x); data.forEach(r=>{ r.edited_at = wm[r.id]?.edited_at||null; r.pinned_at = wm[r.id]?.pinned_at||null; r.repost_count = wm[r.id]?.repost_count||0; r.work_id = wm[r.id]?.work_id||null; r.log_id = wm[r.id]?.log_id||null; r.review_of = wm[r.id]?.review_of||null; r.mentions = wm[r.id]?.mentions||[]; r.solved_reply_id = wm[r.id]?.solved_reply_id||null; }); }
-    feedRows = feedRows.concat(data||[]); feedOffset += (data||[]).length;
-    $('#feedMore').hidden = !(data && data.length===FEED_PAGE);
-    await Promise.all([loadLikes(data||[]), attachMeetups(data||[]), attachWorks(data||[])]); renderFeed(); return;
-  }
-  let q = sb.from('posts').select('*, '+AUTHOR_SEL).is('parent_id', null).eq('hidden', false).order('created_at',{ascending:false}).limit(FEED_PAGE);
-  if(feedCursor) q = q.lt('created_at', feedCursor);
-  if(commFilter==='meet'){
-    let mq = sb.from('posts').select('*, '+AUTHOR_SEL).is('parent_id', null).is('archived_at', null).not('meetup_id','is',null).order('created_at',{ascending:false}).limit(100);
-    const { data, error } = await mq;
-    if(error){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
-    await Promise.all([loadLikes(data||[]), attachMeetups(data||[]), loadTech()]);
+  if(key==='meet'){
+    const all=ok(await base().is('archived_at', null).not('meetup_id','is',null).limit(100));
+    await Promise.all([loadLikes(all, t0), attachMeetups(all), loadTech()]);
     const now=Date.now();
-    feedRows = (data||[]).filter(p=>p.meetup).sort((a,b)=>{ const ap=new Date(a.meetup.starts_at)<now, bp=new Date(b.meetup.starts_at)<now; if(ap!==bp) return ap?1:-1; return ap ? new Date(b.meetup.starts_at)-new Date(a.meetup.starts_at) : new Date(a.meetup.starts_at)-new Date(b.meetup.starts_at); });
-    $('#feedMore').hidden = true;
-    $('#feed').innerHTML = feedRows.length ? feedRows.map(p=>postGroup(p)).join('') : '<div class="empty">예정된 모임이 없어요.<br>＋ 버튼 › 모임 탭에서 첫 모임을 만들어 보세요</div>';
-    return;
+    const rows=all.filter(p=>p.meetup).sort((a,b)=>{ const ap=new Date(a.meetup.starts_at)<now, bp=new Date(b.meetup.starts_at)<now; if(ap!==bp) return ap?1:-1; return ap ? new Date(b.meetup.starts_at)-new Date(a.meetup.starts_at) : new Date(a.meetup.starts_at)-new Date(b.meetup.starts_at); });
+    return { rows, t0, more:false };
   }
-  if(commFilter==='work'){
-    const { data, error } = await sb.from('posts').select('*, '+AUTHOR_SEL).is('parent_id', null).is('archived_at', null).not('work_id','is',null).order('created_at',{ascending:false}).limit(100);
-    if(error){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
-    await Promise.all([loadLikes(data||[]), attachWorks(data||[])]);
-    feedRows = data||[]; $('#feedMore').hidden = true;
-    $('#feed').innerHTML = feedRows.length ? feedRows.map(p=>postGroup(p)).join('') : '<div class="empty">아직 인증된 작품이 없어요.<br>＋ 버튼 › 완성작품 인증에서 첫 작품을 올려 보세요</div>';
-    return;
+  if(key==='work'){
+    const rows=ok(await base().is('archived_at', null).not('work_id','is',null).limit(100));
+    await Promise.all([loadLikes(rows, t0), attachWorks(rows)]);
+    return { rows, t0, more:false };
   }
-  if(commFilter==='dong'){ if(!myProfile?.dong_code){ $('#feed').innerHTML='<div class="empty">프로필에서 동네를 먼저 정해 주세요</div>'; return; }
+  let q=base().eq('hidden', false).limit(FEED_PAGE), near=C?C.near:null;
+  if(C && C.cursor) q=q.lt('created_at', C.cursor);
+  if(key.startsWith('t:')) q=q.contains('tags', [key.slice(2)]);   // #태그 모아 보기: 탭과 상관없이 그 태그가 달린 글만, 최신순
+  if(key==='dong'){
+    if(!myProfile?.dong_code) return { rows:[], t0, more:false };
     // 내 핀에서 가까운 글(3 → 5 → 10 → 30km, 서버가 범위를 정한다). 핀이 없거나 함수를 못 부르면 예전처럼 동네 이름으로
-    let nr=null; try{ const r=await sb.rpc('feed_near_ids', { p_before:feedCursor||null, p_limit:FEED_PAGE }); if(!r.error && r.data && !r.data.noloc) nr=r.data; }catch(e){}
-    if(nr){ if(!more) feedNear=nr; if(!(nr.ids||[]).length){ $('#feedMore').hidden=true; if(!feedRows.length) renderFeed(); return; } q = q.in('id', nr.ids); }
-    else { feedNear=null; q = q.eq('dong_code', myProfile.dong_code); } }
-  if(commFilter==='all') q = q.is('work_id', null);   // 최신 = 일반 글 + 모임 글. 완성작품 인증은 '작품' 칸에서만(2026-12-05 대표 — 모임 글은 아직 적어 최신에 그대로 둔다)
-  if(commFilter==='friends'){ const ids=await friendIds(); ids.push(me.id); q = q.in('author_id', ids); if(!feedRows.length){ loadFriendRec(); loadFollowNews(); } }
-  const { data, error } = await q;
-  if(error){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
-  feedRows = feedRows.concat(data||[]);
-  feedCursor = data?.length ? data[data.length-1].created_at : feedCursor;
-  $('#feedMore').hidden = !(data && data.length===FEED_PAGE);
-  await Promise.all([loadLikes(data||[]), attachMeetups(data||[]), attachWorks(data||[])]);
-  renderFeed();
+    let nr=null; try{ const r=await sb.rpc('feed_near_ids', { p_before:C?.cursor||null, p_limit:FEED_PAGE }); if(!r.error && r.data && !r.data.noloc) nr=r.data; }catch(e){}
+    if(nr){ if(!C) near=nr; if(!(nr.ids||[]).length) return { rows:[], t0, near, more:false }; q=q.in('id', nr.ids); }
+    else { near=null; q=q.eq('dong_code', myProfile.dong_code); }
+  }
+  if(key==='all') q=q.is('work_id', null);   // 최신 = 일반 글 + 모임 글. 완성작품 인증은 '작품' 칸에서만(2026-12-05 대표 — 모임 글은 아직 적어 최신에 그대로 둔다)
+  if(key==='friends'){ const { data }=await sb.from('friendships').select('requester_id,addressee_id').or(`requester_id.eq.${me.id},addressee_id.eq.${me.id}`).eq('status','accepted');
+    q=q.in('author_id', [...(data||[]).map(r=>r.requester_id===me.id?r.addressee_id:r.requester_id), me.id]); }
+  const rows=ok(await q);
+  await Promise.all([loadLikes(rows, t0), attachMeetups(rows), attachWorks(rows)]);
+  return { rows, t0, near, cursor:rows.length?rows[rows.length-1].created_at:(C?C.cursor:null), more:rows.length===FEED_PAGE };
 }
-async function loadLikes(rows){ if(!rows.length) return; const { data } = await sb.from('post_likes').select('post_id').eq('profile_id', me.id).in('post_id', rows.map(r=>r.id)); (data||[]).forEach(l=>likedSet.add(l.post_id)); const rp = await sb.from('post_reposts').select('post_id').eq('profile_id', me.id).in('post_id', rows.map(r=>r.id)); (rp.data||[]).forEach(l=>repostSet.add(l.post_id)); await loadMentionNames(rows); }
+// 첫 쪽을 받아 보관함에 넣는다. 같은 탭을 이미 받는 중이면 그것을 함께 기다린다(내가 글을 고치기 전에 떠난 요청이면 새로)
+function feedLoad(key){
+  const b=feedBusy[key], d=feedCache[key]?.dirtyAt||0; if(b && b.t0>=d) return b.p;
+  const gen=feedGen, me0=me?.id, n={ t0:Date.now() };
+  n.p=feedFetch(key).then(f=>{ if(gen===feedGen && me?.id===me0) feedPut(key, f); }).finally(()=>{ if(feedBusy[key]===n) delete feedBusy[key]; });
+  feedBusy[key]=n; return n.p;
+}
+function feedOn(key){ return view==='comm' && feedShown===key && feedKey()===key; }   // 지금 화면에 이 탭이 보이는가
+function feedHold(){ const f=$('#feed'); if(!f) return false; const a=document.activeElement; return !!f.querySelector('.rthread, .pvid video') || (a && a!==f && f.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName)); }   // 댓글을 펼쳤거나 영상을 보는 중
+function feedNewest(C){ return C.rows.reduce((m,r)=>r.created_at>m?r.created_at:m, ''); }
+function feedSet(C, f){ actFix(f); const old={}; C.rows.forEach(r=>old[r.id]=r); f.rows.forEach(r=>{ const o=old[r.id]; if(o && !r.replies && Array.isArray(o.replies) && expandedReplies.has(r.id)) r.replies=o.replies; }); C.rows=f.rows; C.offset=f.offset||0; C.cursor=f.cursor||null; C.near=f.near||null; C.more=f.more; C.pending=null; }
+function feedPut(key, f){
+  let C=feedCache[key]; const on=feedOn(key);
+  if(!C){ actFix(f); feedCache[key]=C={ rows:f.rows, offset:f.offset||0, cursor:f.cursor||null, near:f.near||null, more:f.more, y:0, at:Date.now(), dirtyAt:0, pending:null };
+    const tg=Object.keys(feedCache).filter(k=>k.startsWith('t:') && k!==key); if(tg.length>6) delete feedCache[tg[0]];
+    if(on) feedPaint(key); return; }
+  if(f.t0<C.dirtyAt) return;
+  C.at=Date.now();
+  const y=on ? $('#v-comm').scrollTop : C.y, mine=!!C.dirtyAt; C.dirtyAt=0;
+  if(y<=FEED_TOP && !(on && feedHold())){ feedSet(C, f); if(on) feedPaint(key); return; }
+  actFix(f); const have={}; C.rows.forEach(r=>have[r.id]=r);
+  if(mine){   // 내가 방금 올리거나 고친 것: 보던 자리를 지키며 앞쪽만 새것으로
+    const ids=new Set(f.rows.map(r=>r.id)), last=f.rows.length?f.rows[f.rows.length-1].created_at:''; f.rows.forEach(r=>{ const o=have[r.id]; if(o && Array.isArray(o.replies)) r.replies=o.replies; });
+    if(f.more) C.rows=f.rows.concat(C.rows.filter(r=>!ids.has(r.id) && (key==='rank' || r.created_at<last))); else C.rows=f.rows;
+    if(C.rows.length===f.rows.length){ C.offset=f.offset||0; C.cursor=f.cursor||null; C.more=f.more; }
+    C.pending=null; if(on) feedPaint(key); return; }
+  const nw=feedNewest(C), fresh=f.rows.some(r=>!have[r.id] && r.created_at>nw);
+  C.pending = fresh ? f : null;
+  f.rows.forEach(r=>{ const o=have[r.id]; if(o){ const rp=o.replies; Object.assign(o, r); if(rp) o.replies=rp; } });   // 수만 조용히 맞춰 둔다(화면은 그대로)
+  if(on) feedNewUi();
+}
+let feedDrawn='';
+function feedPaint(key){ const C=feedCache[key]; if(!C) return; feedRows=C.rows.slice(); feedNear=C.near;
+  const part=feedDrawn!==key && C.rows.length>16 && !C.y; feedDrawn=key;   // 탭을 막 옮겨 맨 위부터 볼 때는 앞 글부터 그리고 나머지는 바로 이어서
+  renderFeed(part?8:0); $('#feedMore').hidden=part || !C.more; feedNewUi();
+  if(part) requestAnimationFrame(()=>setTimeout(()=>{ const D=feedCache[key]; if(D && feedShown===key && feedKey()===key){ renderFeed(); $('#feedMore').hidden=!D.more; } }, 0)); }
+function feedNewUi(){ const b=$('#feedNew'); if(b) b.hidden=!(feedCache[feedShown]?.pending && feedShown===feedKey()); }
+function feedNewGo(){ const key=feedKey(), C=feedCache[key]; if(!C || !C.pending) return feedNewUi(); feedSet(C, C.pending); C.y=0; expandedReplies.clear(); feedPaint(key); $('#v-comm').scrollTop=0; }
+// 글 목록 위의 줄들(공지·이벤트·인기 태그)은 1분에 한 번만 새로 받는다 — 탭을 옮길 때마다 글과 함께 받아 느려지지 않게
+function feedSide(key){
+  const tg=key.startsWith('t:'), was=feedSideKey.startsWith('t:'), old=Date.now()-feedSideAt>60000; if(tg || was || old) tagUi(); feedSideKey=key;
+  if(!old) return; feedSideAt=Date.now(); loadHomeNotice(); loadEvents();
+  loadRecs().then(r=>{ if(r.length && feedCache[feedShown]?.rows.length && !['meet','work'].includes(feedKey()) && !$('#feed .reccard')) renderFeed(); });
+}
+async function loadFeed(more, top){
+  const key=feedKey(), v=$('#v-comm'); let C=feedCache[key];
+  if(more) return feedMoreLoad(key);
+  const moved=feedShown!==key; feedShown=key; feedSide(key);
+  if(top && C) C.y=0;
+  if(C){ if(C.pending && C.y<=FEED_TOP) feedSet(C, C.pending);
+    feedPaint(key); if(Math.abs(v.scrollTop-(C.y||0))>2) v.scrollTop=C.y||0; if(moved) phFixAll($('#feed')); }
+  else { feedRows=[]; $('#feed').innerHTML='<div class="empty">불러오는 중…</div>'; $('#feedMore').hidden=true; feedNewUi(); if(moved || top) v.scrollTop=0; }
+  if(key==='friends'){ loadFriendRec(); if(fnRows.length && Date.now()-fnAt<60000 && $('#fnStrip')) $('#fnStrip').hidden=false; else loadFollowNews(); }
+  if(!C || C.dirtyAt || top || Date.now()-C.at>15000){
+    try{ await feedLoad(key); }catch(e){ if(!feedCache[key] && feedShown===key){ $('#feed').innerHTML='<div class="empty">불러오기 실패: '+esc(e.message)+'</div>'; } return; }
+  }
+  // 최신 탭은 먼저 받아 둔다(누르면 바로 보이게)
+  if(key!=='all' && !feedCache.all && !feedBusy.all && !navigator.connection?.saveData){ clearTimeout(feedPre); feedPre=setTimeout(()=>{ if(me && !feedCache.all) feedLoad('all').catch(()=>{}); }, 300); }
+}
+async function feedMoreLoad(key){
+  const C=feedCache[key], b=$('#feedMore'), gen=feedGen; if(!C || C.busy) return; C.busy=true; b.disabled=true;
+  try{
+    for(let i=0;i<3;i++){   // 순서가 바뀌어 이미 본 글만 왔으면 다음 쪽까지
+      const rows0=C.rows, f=await feedFetch(key, C); if(gen!==feedGen || feedCache[key]!==C) return;
+      if(C.rows!==rows0 && C.rows[0]!==rows0[0]) return;   // 그사이 목록이 새로 바뀜 — 다시 누르면 이어진다
+      actFix(f); const have=new Set(C.rows.map(r=>r.id)), add=f.rows.filter(r=>!have.has(r.id));
+      C.rows=C.rows.concat(add); if(f.offset) C.offset=f.offset; if(f.cursor) C.cursor=f.cursor; C.more=f.more;
+      if(add.length || !C.more) break; }
+    if(feedOn(key)) feedPaint(key);
+  }catch(e){ toast('불러오기 실패: '+e.message); }
+  finally{ C.busy=false; b.disabled=false; }
+}
+$('#v-comm').addEventListener('scroll', ()=>{ const C=feedCache[feedShown]; if(C && feedOn(feedShown)) C.y=$('#v-comm').scrollTop; }, { passive:true });
+document.addEventListener('visibilitychange', ()=>{ const C=feedCache[feedShown]; if(!document.hidden && me && C && feedOn(feedShown) && Date.now()-C.at>60000) feedLoad(feedShown).catch(()=>{}); });   // 앱을 다시 열었을 때
+// ===== 사진 자리: 사진이 늦게 떠도 아래 글이 밀리지 않게 크기를 미리 잡는다 =====
+//   크기는 ① 파일 이름 끝(_960x1280.jpg — 이 판부터 올리는 사진) ② 이 기기에서 한 번 본 사진(kn_ph) ③ 모르면 휴대폰 사진 비율(3:4)로 잡고,
+//   실제 비율이 다르면 화면 밖에서는 바로 고치고 화면 안에서는 그 자리를 지킨다(밀리지 않게 — 다음에 그릴 때 제 크기로)
+let phMap=null, phTimer=0;
+function phLoad(){ if(!phMap){ try{ phMap=new Map(JSON.parse(localStorage.getItem('kn_ph')||'[]')); }catch(e){ phMap=new Map(); } } return phMap; }
+function phKey(u){ return String(u).split('?')[0].slice(-40); }
+function phWH(u){ const m=/_(\d{2,4})x(\d{2,4})\.jpg$/.exec(u); if(m) return [+m[1], +m[2]]; return phLoad().get(phKey(u))||null; }
+function phCss(wh, one, part){ const r=wh[0]/wh[1], w=one ? `min(${part?82:100}%,${wh[0]}px,${(420*r).toFixed(1)}px)` : `min(82%,${(260*r).toFixed(1)}px)`; return { w, ar:`${wh[0]}/${wh[1]}` }; }
+function phImg(u, one, lb, full){
+  const wh=phWH(u), c=(wh||one) ? phCss(wh||[960,1280], one, !!lb) : null, at=`data-k${wh?'':' data-un'}${one?' data-one':''}`;
+  const st=!c ? '' : lb ? ` style="width:100%${one?`;height:auto;aspect-ratio:${c.ar}`:''}"` : ` style="width:${c.w}${one?`;height:auto;aspect-ratio:${c.ar}`:''}"`;
+  const im=`<img src="${esc(u)}" alt="" loading="lazy" ${at}${st} onclick="event.stopPropagation();openPhoto(this.src)">`;
+  return lb ? `<span class="tph"${c?` style="width:${c.w}"`:''}>${im}<em data-f="${esc(full)}">${esc(lb)}</em></span>` : im;
+}
+function phFix(i){ if(!i.naturalWidth) return; i.removeAttribute('data-un'); if(!i.hasAttribute('data-one')) return; const sp=i.closest('.tph'), c=phCss([i.naturalWidth, i.naturalHeight], true, !!sp); if(sp) sp.style.width=c.w; else i.style.width=c.w; i.style.aspectRatio=c.ar; }
+function phFixAll(box){ box?.querySelectorAll('img[data-un]').forEach(i=>{ if(i.complete) phFix(i); }); }
+document.addEventListener('load', e=>{ const i=e.target; if(!i || i.tagName!=='IMG' || !i.hasAttribute('data-k') || !i.naturalWidth) return;
+  const u=i.getAttribute('src'); if(!phWH(u)){ const m=phLoad(); m.set(phKey(u), [i.naturalWidth, i.naturalHeight]); while(m.size>500) m.delete(m.keys().next().value); clearTimeout(phTimer); phTimer=setTimeout(()=>{ try{ localStorage.setItem('kn_ph', JSON.stringify([...m])); }catch(x){} }, 1500); }
+  if(!i.hasAttribute('data-un')) return;
+  if(i.hasAttribute('data-one') && i.closest('#feed') && Math.abs(i.naturalWidth/i.naturalHeight-.75)>.01){ const r=i.getBoundingClientRect(); if(r.height && r.top<innerHeight) return; }   // 화면 안(또는 위): 자리를 지킨다
+  phFix(i); }, true);
+const PH_AT=/ data-un| style="[^"]*"/g;   // 사진 크기를 새로 알게 된 것만으로 글을 다시 그리지 않게, 견줄 때는 뺀다
+
+async function loadMyMarks(rows, t0){ if(!rows.length) return; t0=t0||Date.now(); const ids=rows.map(r=>r.id);
+  const one=async(tbl, kind, set)=>{ const { data }=await sb.from(tbl).select('post_id').eq('profile_id', me.id).in('post_id', ids); if(!data) return; const on=new Set(data.map(l=>l.post_id)); ids.forEach(id=>{ if(actKeep(kind, id, t0)) return; if(on.has(id)) set.add(id); else set.delete(id); }); };
+  await Promise.all([one('post_likes', 'l', likedSet), one('post_reposts', 'r', repostSet)]); }
+async function loadLikes(rows, t0){ if(!rows.length) return; await Promise.all([loadMyMarks(rows, t0), loadMentionNames(rows)]); }
 // ===== @멘션 =====
 const MENTION_NAMES = {};                    // id → {nickname}
 async function loadMentionNames(rows){
@@ -4789,7 +4894,7 @@ function pickAt(id, nick){ const inp=atInp, pop=$('#tagPop'); if(!inp) return; c
 document.addEventListener('input', e=>{ const t=e.target; if(!t) return; if((t.id==='cText'||t.id==='sText') && atInput(t)) return; if(t.id==='cText'||t.id==='sText'||t.id==='wNote') tagInput(t); });
 document.addEventListener('focusout', e=>{ const t=e.target; if(t && (t.id==='cText'||t.id==='sText'||t.id==='wNote')) setTimeout(()=>{ const pop=$('#tagPop'); if(pop) pop.hidden=true; }, 200); });
 const mentionMap = {};                        // key(글 id | 'detail') → {닉네임: id}
-let mentionFriends = null, mentionTimer = null;
+let mentionFriends = null, mentionTimer = null, mentionMiss = null;
 function mentionInputEl(key){ return key==='detail' ? $('#replyIn') : vEl('rin-'+key); }
 function mentionToken(inp){ const v=inp.value.slice(0, inp.selectionStart??inp.value.length); const m=v.match(/(^|\s)@([^@]*)$/); return m ? {q:m[2], start:v.length-m[2].length-1} : null; }
 async function mentionCandidates(key, q){
@@ -4800,15 +4905,17 @@ async function mentionCandidates(key, q){
   mentionFriends.forEach(add);
   const ql=q.trim().toLowerCase();
   let list=[...set.values()].filter(p=>!ql || (p.nickname||'').toLowerCase().includes(ql));
-  if(ql && list.length<5){ const { data } = await sb.from('profiles').select('id,nickname,avatar_url,dong_name,level_crochet,level_knit').ilike('nickname', ql+'%').neq('id', me.id).limit(8); (data||[]).forEach(add); list=[...set.values()].filter(p=>(p.nickname||'').toLowerCase().includes(ql)); }
-  return list.slice(0,8);
+  if(ql && list.length<5){ const { data, error } = await sb.from('profiles').select('id,nickname,avatar_url,dong_name,level_crochet,level_knit').ilike('nickname', ql+'%').neq('id', me.id).limit(8); (data||[]).forEach(add); list=[...set.values()].filter(p=>(p.nickname||'').toLowerCase().includes(ql)); if(error && !list.length) list.failed=true; }
+  const out=list.slice(0,8); out.failed=list.failed; return out;
 }
 function mentionInput(inp, key){
   const pop=vEl('mpop-'+key); if(!pop) return;
-  const t=mentionToken(inp); if(!t || t.q.length>20){ pop.hidden=true; return; }
-  clearTimeout(mentionTimer);
+  clearTimeout(mentionTimer); const t=mentionToken(inp), q=t?t.q.toLowerCase():'', m=mentionMiss;
+  // 이미 고른 이름 뒤의 글이거나, 앞에서 맞는 이름이 없던 글자에 이어 쓰는 중이면 더 찾지 않는다
+  if(!t || t.q.length>20 || Object.keys(mentionMap[key]||{}).some(n=>t.q===n || t.q.startsWith(n+' ')) || (m && m.key===key && m.start===t.start && q.startsWith(m.q))){ pop.hidden=true; return; }
   mentionTimer=setTimeout(async()=>{
-    const list=await mentionCandidates(key, t.q); if(!list.length){ pop.hidden=true; return; }
+    const list=await mentionCandidates(key, t.q), t2=mentionToken(inp); if(!t2 || t2.q!==t.q) return;   // 기다리는 사이 더 쳤으면 그 글자의 것만
+    if(!list.length){ if(t.q.trim() && !list.failed) mentionMiss={ key, start:t.start, q }; pop.hidden=true; return; }
     pop.innerHTML=list.map(p=>`<div class="mi" onmousedown="event.preventDefault()" onclick="pickMention('${key}','${p.id}',this.dataset.n)" data-n="${esc(p.nickname)}">${avatar(p)}<div><b>@${esc(p.nickname)}</b><span>${esc((p.id===SUPPORT_ID?['운영진']:[p.dong_name,lvShort(p)]).filter(Boolean).join(' · '))}</span></div></div>`).join('');
     pop.hidden=false;
   }, 120);
@@ -4823,10 +4930,26 @@ function prefillMention(key, id, nick){ const inp=mentionInputEl(key); if(!inp||
 function mentionsFor(key, text){ const map=mentionMap[key]||{}; return Object.keys(map).filter(n=>text.includes('@'+n)).map(n=>map[n]).filter((v,i,a)=>a.indexOf(v)===i); }
 function replyTo(rootId, id, nick){ prefillMention(rootId, id, nick); }
 let feedNear=null;   // '동네' 탭: 서버가 정한 범위 {km, dong}
-function renderFeed(){
-  const dong = commFilter==='dong' && !commTag;
-  const bar = dong ? `<div class="nearbar">${ico('location')}<span><b>${esc(myProfile?.dong_name||'내 동네')}</b>${feedNear?` 주변 ${feedNear.km}km 안의 글`:'의 글'}</span><a onclick="dongChange()">내 동네 바꾸기 ›</a></div>` : '';
-  $('#feed').innerHTML = bar + (feedRows.length ? feedRows.map((p,i)=>postGroup(p)+((i%8===5)?recCard((i-5)/8*3):'')).join('') : (dong ? `<div class="empty">${feedNear?`주변 ${feedNear.km}km 안에 아직 글이 없어요.`:'아직 글이 없어요.'}<br>첫 글을 올려 이웃에게 인사해 보세요</div>` : `<div class="empty">아직 글이 없어요.<br>지금 뜨는 것, 막힌 부분, 완성작을 올려 보세요</div>`));
+function renderFeed(max){   // max = 앞의 몇 개만 먼저
+  const box=$('#feed'), key=feedKey(), C=feedCache[key]; if(!C || feedShown!==key) return;
+  const rows=max?C.rows.slice(0,max):C.rows, dong=key==='dong', near=C.near, empty=t=>`<div class="empty">${t}</div>`, want=[];
+  if(dong && !myProfile?.dong_code) want.push(['empty', empty('프로필에서 동네를 먼저 정해 주세요')]);
+  else {
+    if(dong) want.push(['bar', `<div class="nearbar">${ico('location')}<span><b>${esc(myProfile?.dong_name||'내 동네')}</b>${near?` 주변 ${near.km}km 안의 글`:'의 글'}</span><a onclick="dongChange()">내 동네 바꾸기 ›</a></div>`]);
+    rows.forEach((p,i)=>{ want.push(['pg-'+p.id, postGroup(p)]); if(i%8===5 && key!=='meet' && key!=='work' && !commTag){ const h=recCard((i-5)/8*3); if(h) want.push(['rec-'+i, h]); } });
+    if(!rows.length) want.push(['empty', empty(commTag ? `#${esc(commTag)} 글이 아직 없어요.<br>글에 #${esc(commTag)} 를 넣어 첫 글을 올려 보세요`
+      : key==='meet' ? '예정된 모임이 없어요.<br>＋ 버튼 › 모임 탭에서 첫 모임을 만들어 보세요'
+      : key==='work' ? '아직 인증된 작품이 없어요.<br>＋ 버튼 › 완성작품 인증에서 첫 작품을 올려 보세요'
+      : dong ? `${near?`주변 ${near.km}km 안에 아직 글이 없어요.`:'아직 글이 없어요.'}<br>첫 글을 올려 이웃에게 인사해 보세요`
+      : '아직 글이 없어요.<br>지금 뜨는 것, 막힌 부분, 완성작을 올려 보세요')]);
+  }
+  // 바뀐 글만 새로 그린다 — 그대로인 글은 사진이 깜빡이지 않고, 적던 댓글·펼친 것도 남는다
+  const old={}; [...box.children].forEach(n=>{ const k=n._k||n.id; if(k) old[k]=n; });
+  const typing=n=>[...n.querySelectorAll('textarea')].some(t=>t.value) || n.querySelector('video');
+  let ref=box.firstChild; const keep=new Set(), tpl=document.createElement('template');
+  const nodes=want.map(([k,h])=>{ const cmp=h.replace(PH_AT,''), o=old[k]; let n=o; if(!o || (o._h!==cmp && !typing(o))){ tpl.innerHTML=h; n=tpl.content.firstElementChild; n._h=cmp; n._k=k; } keep.add(n); return n; });
+  nodes.forEach(n=>{ while(ref && ref!==n && !keep.has(ref)){ const x=ref; ref=ref.nextSibling; x.remove(); } if(ref===n) ref=ref.nextSibling; else box.insertBefore(n, ref); });
+  while(ref){ const x=ref; ref=ref.nextSibling; x.remove(); }
 }
 // 내 동네 바꾸기: 현재 위치로(relocateNow) / 직접 찾기(프로필 수정의 동네 카드). 어느 쪽이든 동네 이름과 지도 핀이 함께 바뀐다
 function dongChange(){ openSheet(`<b>내 동네 바꾸기</b><p class="muted" style="font-size:.84rem;margin:2px 0 12px">지금 <b style="color:var(--ink)">${esc(myProfile?.dong_name||'미설정')}</b> · 지도의 내 핀도 여기에 있어요</p>
@@ -4893,7 +5016,19 @@ async function toggleReplies(id){
   setTimeout(()=>{ const g=vEl('pg-'+id); const i=g?.querySelector('textarea'); if(g && (p.replies||[]).length===0) i?.focus(); }, 50);
 }
 // 답글 칸: 내용에 맞춰 4줄까지 늘어나고, 비어 있으면 게시 버튼이 흐려짐
-function rpIn(el){ if(!el) return; el.style.height='42px'; el.style.height=Math.min(112, Math.max(42, el.scrollHeight+2))+'px'; const b=el.parentElement?.querySelector('button.btn'); if(b) b.disabled=!el.value.trim() && !(el.id==='replyIn' && rpPhoto); }
+// 높이는 줄 수가 바뀔 만한 때만 다시 잰다(글자마다 줄였다 늘리지 않게) — 글이 줄었거나, 붙여 넣었거나, 칸이 넘칠 때
+function rpIn(el){ if(!el) return; const n=el.value.length, n0=el._n; el._n=n; const h=el.offsetHeight;
+  if(n0===undefined || !h || (h>42 && (n<n0 || n-n0>2)) || (h<112 && el.scrollHeight>el.clientHeight)){ el.style.height='42px'; const w=Math.min(112, Math.max(42, el.scrollHeight+2)); if(w!==42) el.style.height=w+'px'; }
+  const b=el.parentElement?.querySelector('button.btn'); if(b) b.disabled=!el.value.trim() && !(el.id==='replyIn' && rpPhoto); }
+// 홈에서 댓글을 쓰는 동안 화면 밖의 글은 쉬게 한다(2026-12-31 [이정표 #40]): 글자마다 쌓인 글 전체를 다시 훑어, 글이 많을수록 입력이 버벅거리던 것.
+//   지금 높이를 재어 그대로 자리를 잡아 두므로 스크롤이 움직이지 않고, 가까이 내려가면 브라우저가 저절로 다시 그린다. 칸에서 나오면 푼다
+let feedRestT=null;
+function feedRest(on){ const f=$('#feed'); if(!f) return;
+  if(!on){ f.querySelectorAll('.rest').forEach(n=>{ n.classList.remove('rest'); n.style.containIntrinsicSize=''; }); return; }
+  const H=innerHeight, L=[...f.querySelectorAll('.pgroup>*:not(.rest)')].map(n=>[n, n.getBoundingClientRect()]).filter(([n,r])=>r.height && (r.bottom<-H || r.top>2*H) && !n.contains(document.activeElement) && !n.querySelector('video')).map(([n,r])=>{ const c=getComputedStyle(n), v=k=>parseFloat(c[k])||0; return [n, r.height-v('paddingTop')-v('paddingBottom')-v('borderTopWidth')-v('borderBottomWidth')]; });
+  L.forEach(([n,h])=>{ n.style.containIntrinsicSize=`1px ${h}px`; n.classList.add('rest'); }); }
+$('#feed').addEventListener('focusin', e=>{ if(e.target.tagName!=='TEXTAREA') return; clearTimeout(feedRestT); feedRestT=setTimeout(()=>feedRest(true), 60); });
+$('#feed').addEventListener('focusout', ()=>{ clearTimeout(feedRestT); feedRestT=setTimeout(()=>{ if(!$('#feed').contains(document.activeElement)) feedRest(false); }, 400); });
 function rpText(v){ return (v||'').trim().replace(/\n{3,}/g,'\n\n'); }
 async function submitInlineReply(pid){
   const inp=vEl('rin-'+pid); const t=rpText(inp?.value); if(!t) return;
@@ -4915,14 +5050,12 @@ const ICON = {
 let myRoomIds = new Set();
 let myRoomState={};   // room_id → {archived_at, left_at} (schema 106)
 async function loadMyRooms(){ if(!me) return; let { data, error } = await sb.from('room_members').select('room_id,archived_at,left_at').eq('profile_id', me.id); if(error){ ({ data } = await sb.from('room_members').select('room_id').eq('profile_id', me.id)); } myRoomIds = new Set((data||[]).map(r=>r.room_id)); myRoomState={}; (data||[]).forEach(r=>{ myRoomState[r.room_id]={archived_at:r.archived_at||null, left_at:r.left_at||null}; }); }
-async function attachWorks(rows){
-  await klAttach(rows);
-  const rids=[...new Set((rows||[]).map(r=>r.review_of).filter(Boolean))];
-  if(rids.length){ const { data:ms } = await sb.from('meetups').select('id,title,place_name,starts_at').in('id', rids); const mm={}; (ms||[]).forEach(m=>mm[m.id]=m); rows.forEach(r=>{ if(r.review_of) r.review_meetup = mm[r.review_of]||null; }); }
-  const ids=[...new Set((rows||[]).map(r=>r.work_id).filter(Boolean))]; if(!ids.length) return;
-  await loadTech();
-  const { data } = await sb.from('works').select('id,title,yarn_info,techniques,custom_techniques,note,yarns,needles,gauge,finished_size,sponsored,tech_photos,took,knowhow,regret,review_status,review_note').in('id', ids);
-  const byId={}; (data||[]).forEach(w=>byId[w.id]=w); rows.forEach(r=>{ if(r.work_id) r.work = byId[r.work_id]||null; });
+async function attachWorks(rows){   // 일기 · 후기 모임 · 작품을 함께 받는다
+  rows=rows||[]; const rids=[...new Set(rows.map(r=>r.review_of).filter(Boolean))], ids=[...new Set(rows.map(r=>r.work_id).filter(Boolean))];
+  await Promise.all([ klAttach(rows),
+    rids.length ? sb.from('meetups').select('id,title,place_name,starts_at').in('id', rids).then(({ data:ms })=>{ const mm={}; (ms||[]).forEach(m=>mm[m.id]=m); rows.forEach(r=>{ if(r.review_of) r.review_meetup = mm[r.review_of]||null; }); }) : null,
+    ids.length ? loadTech() : null,
+    ids.length ? sb.from('works').select('id,title,yarn_info,techniques,custom_techniques,note,yarns,needles,gauge,finished_size,sponsored,tech_photos,took,knowhow,regret,review_status,review_note').in('id', ids).then(({ data })=>{ const byId={}; (data||[]).forEach(w=>byId[w.id]=w); rows.forEach(r=>{ if(r.work_id) r.work = byId[r.work_id]||null; }); }) : null ]);
 }
 // ===== 완성작품 인증: 실(여러 개)·바늘(여러 개) =====
 // 굵기는 이름을 고르게 하지 않고, 볼밴드에 적힌 1볼 중량(g)·길이(m)에서 100g당 길이로 추정한다. 길이를 모르면 바늘 굵기로 추정.
@@ -5264,10 +5397,8 @@ function workYarnDetail(w){
 }
 async function attachMeetups(rows){
   const ids=[...new Set((rows||[]).map(r=>r.meetup_id).filter(Boolean))]; if(!ids.length) return;
-  await loadTech();
-  const { data } = await sb.from('meetups').select('id,room_id,title,place_name,starts_at,is_public,participant_count,descr,created_by,kind,craft,technique_ids,level_min,level_max,technique_id,capacity,fee,bring,duration_min,repeat,review_count').in('id', ids);
+  const [,{ data }] = await Promise.all([loadTech(), sb.from('meetups').select('id,room_id,title,place_name,starts_at,is_public,participant_count,descr,created_by,kind,craft,technique_ids,level_min,level_max,technique_id,capacity,fee,bring,duration_min,repeat,review_count').in('id', ids), meetPeopleLoad(ids)]);
   const byId={}; (data||[]).forEach(m=>byId[m.id]=m); rows.forEach(r=>{ if(r.meetup_id) r.meetup = byId[r.meetup_id]||null; });
-  await meetPeopleLoad(ids);
 }
 // 모임 참여자(얼굴 몇 명 + 수): 서버가 볼 수 있는 모임만 돌려준다. 못 받으면 지금처럼 숫자만
 const MEET_PEOPLE={};
@@ -5341,7 +5472,7 @@ async function confirmLeaveMeetup(id){
   $('#lmGo').disabled=true;
   const { error } = await sb.rpc('leave_meetup', { p_meetup_id:id, p_note:$('#lmNote').value.trim()||null });
   if(error){ const b=$('#lmGo'); if(b) b.disabled=false; return toast(error.message.replace(/^.*?: /,'')); }
-  await loadMyRooms(); toast('참여를 취소했어요 · 주최자에게 알렸어요'); closeSheet(); if(view==='comm') loadFeed(); if(view==='map') loadPins(); if(view==='my') renderMy();
+  await loadMyRooms(); toast('참여를 취소했어요 · 주최자에게 알렸어요'); closeSheet(); feedMut(); if(view==='comm') loadFeed(); if(view==='map') loadPins(); if(view==='my') renderMy();
 }
 function askCancelMeetup(id, n){
   openSheet(`<b style="font-size:1.1rem">모임을 취소할까요?</b>
@@ -5458,7 +5589,7 @@ function postCard(p, opts={}){
       <div class="who"><b onclick="event.stopPropagation();openProfile('${a.id}')">${esc(a.nickname||'알 수 없음')}</b>${lvBadge(a)}<time>${agoShort(p.created_at)}${p.edited_at?' · 수정됨':''}</time>${sub?`<span class="sub">${esc(sub)}</span>`:''}<button class="menu" onclick="event.stopPropagation();postMenu('${p.id}','${a.id}')">···</button></div>
       ${diary?'':txtH}
       ${vd?postVideoHtml(vd):''}
-      ${n?`<div class="pgrid n${n}">${phs.map(u=>{ const im=`<img src="${esc(u)}" alt="" loading="lazy" onclick="event.stopPropagation();openPhoto(this.src)">`; const lb=tphLabel(p.work, u); return lb?`<span class="tph">${im}<em data-f="${esc(tphLabel(p.work, u, true))}">${esc(lb)}</em></span>`:im; }).join('')}</div>`:''}
+      ${n?`<div class="pgrid n${n}">${phs.map(u=>phImg(u, n===1, tphLabel(p.work, u), tphLabel(p.work, u, true))).join('')}</div>`:''}
       ${diary?txtH:''}${p.parent_id?'':klAskLine(p)}${kl?klTagHtml(p, kl):''}
       ${p.meetup?meetupCard(p.meetup):''}${p.work?workCard(p.work, p):''}${mine && p.work && !p.parent_id && !p.work.sponsored && !(Array.isArray(p.work.yarns)&&p.work.yarns.length) && !p.work.yarn_info ? `<div class="addy" onclick="event.stopPropagation();editPostOpen('${p.id}','yarn')"><span>＋ 어떤 실로 떴는지 적기</span><small>나에게만 보여요</small></div>` : ''}
       <div class="acts">
@@ -5506,13 +5637,13 @@ function askOk(title, ok, no){ return new Promise(res=>{ $('#askdlg')?.remove();
 // askNote: 읽을거리(지기 안내·공지)를 가운데 카드로. ok 가 있으면 [닫기][ok], 없으면 [확인]
 function askNote(title, text, ok, fn){ $('#askdlg')?.remove(); const d=document.createElement('div'); d.id='askdlg'; d.className='note'; d.innerHTML=`<div class="bx"><b>${esc(title)}</b><p>${esc(text||'')}</p><div class="bs">${ok?`<button type="button">닫기</button><button type="button" class="gg">${esc(ok)}</button>`:'<button type="button" class="gg">확인</button>'}</div></div>`; document.body.appendChild(d); const bs=d.querySelectorAll('button'); bs[0].onclick=()=>d.remove(); d.onclick=e=>{ if(e.target===d) d.remove(); }; if(ok) bs[1].onclick=()=>{ d.remove(); if(fn) fn(); }; }
 function askConfirm(title, text, ok, fn){ $('#askdlg')?.remove(); const d=document.createElement('div'); d.id='askdlg'; d.innerHTML=`<div class="bx"><b>${esc(title)}</b><p>${esc(text)}</p><div class="bs"><button type="button">취소</button><button type="button" class="rr">${esc(ok)}</button></div></div>`; document.body.appendChild(d); const [c,o]=d.querySelectorAll('button'); c.onclick=()=>d.remove(); d.onclick=e=>{ if(e.target===d) d.remove(); }; o.onclick=()=>{ d.remove(); fn(); }; }
-function pmRefresh(){ if(view==='my') loadMyFeed(); else if(view==='profile') loadUserFeed(profId, profTab, $('#profFeed')); else if(view==='comm') loadFeed(); }
+function pmRefresh(){ feedMut(); if(view==='my') loadMyFeed(); else if(view==='profile') loadUserFeed(profId, profTab, $('#profFeed')); else if(view==='comm') loadFeed(); }
 // 프로필에 고정 (3개까지, schema 110)
 async function pinPost(id, on){ const { error } = await sb.rpc('post_pin', { p_post:id, p_on:on }); if(error) return toast(error.message.replace(/^.*?: /,'')); const p=pmFind(id); if(p) p.pinned_at = on ? new Date().toISOString() : null; toast(on?'내 프로필 맨 위에 고정했어요':'고정을 풀었어요'); if(view==='my'||view==='profile') pmRefresh(); }
 // 보관하기: 나만 보이게(삭제 아님). 설정 › 보관한 글에서 다시 공개
 async function archivePost(id, on){
   const { error } = await sb.rpc('post_archive', { p_post:id, p_on:on }); if(error) return toast(error.message.replace(/^.*?: /,''));
-  if(on){ feedRows = feedRows.filter(x=>x.id!==id); const g=vEl('pg-'+id); if(g) g.remove(); if(view==='post' && curPost?.id===id) go('comm'); undoBar('글을 보관했어요 · 마이 › Thread 맨 아래에 모여요', ()=>archivePost(id,false)); if(view==='my') loadMyFeed(); }
+  if(on){ feedDrop(id); feedMut(); const g=vEl('pg-'+id); if(g) g.remove(); if(view==='post' && curPost?.id===id) go('comm'); undoBar('글을 보관했어요 · 마이 › Thread 맨 아래에 모여요', ()=>archivePost(id,false)); if(view==='my') loadMyFeed(); }
   else { toast('다시 공개했어요'); if($('#arcList')) openArchivedPosts(); pmRefresh(); }
 }
 async function openArchivedPosts(){
@@ -5525,7 +5656,7 @@ async function openArchivedPosts(){
 }
 // 글 수정 (schema 110): 일반 글은 글쓰기 화면, 완성작품 인증은 완성작품 인증 화면에 지금 내용을 채워서 엶
 let editPostId=null, editWorkPost=null, wLocked=new Set(), editWorkYarn0='', editWorkStory0='', editWorkStatus=null;
-function editBackGo(){ const b=composeBack||'comm'; composeBack=null; go(['map','comm','chats','my','friends'].includes(b)?b:'comm'); }
+function editBackGo(){ feedMut(); const b=composeBack||'comm'; composeBack=null; go(['map','comm','chats','my','friends'].includes(b)?b:'comm'); }
 async function editPostOpen(id, focus){
   const p=pmFind(id); if(!p) return toast('글을 찾을 수 없어요');
   if(p.work_id) return editWorkOpen(p, focus);
@@ -5562,13 +5693,14 @@ async function sendPostReport(id){
   toast('신고를 접수했어요. 검토 후 조치할게요'); closeSheet();
 }
 async function toggleRepost(id, btn){
+  actStart('r', id);
   const on = repostSet.has(id);
   const r = on ? await sb.from('post_reposts').delete().eq('post_id',id).eq('profile_id',me.id)
                : await sb.from('post_reposts').insert({post_id:id, profile_id:me.id});
-  if(r.error) return toast(r.error.code==='42501'?'내 글은 리포스트할 수 없어요':'실패: '+r.error.message);
+  actEnd('r', id, !r.error); if(r.error) return toast(r.error.code==='42501'?'내 글은 리포스트할 수 없어요':'실패: '+r.error.message);
   if(on) repostSet.delete(id); else repostSet.add(id);
   const bump = on?-1:1;
-  [...feedRows, curPost].filter(Boolean).forEach(x=>{ if(x.id===id) x.repost_count=(x.repost_count||0)+bump; });
+  [...feedAll(), curPost].filter(Boolean).forEach(x=>{ if(x.id===id) x.repost_count=(x.repost_count||0)+bump; });
   if(btn){ btn.classList.toggle('on3',!on); const cnt=btn.querySelector('span'); const v=Math.max(0,(parseInt(cnt.textContent)||0)+bump); cnt.textContent = v||''; }
   toast(on?'리포스트를 취소했어요':'리포스트했어요. 내 프로필 › 리포스트에 모여요');
 }
@@ -5621,13 +5753,14 @@ function openPhoto(u){
 function closePhoto(){ const w=$('#phv'); if(!w) return; w.classList.remove('on'); w.innerHTML='';
   if(phvDirty && phvPost){ const p=findPost(phvPost), g=vEl('pg-'+phvPost); if(p && g) g.outerHTML=postGroup(p); } phvPost=null; phvDirty=false; }
 async function toggleLike(id, btn){
+  actStart('l', id);
   const on = likedSet.has(id);
   const r = on ? await sb.from('post_likes').delete().eq('post_id',id).eq('profile_id',me.id)
                : await sb.from('post_likes').insert({post_id:id, profile_id:me.id});
-  if(r.error) return toast('실패: '+r.error.message);
+  actEnd('l', id, !r.error); if(r.error) return toast('실패: '+r.error.message);
   if(on) likedSet.delete(id); else likedSet.add(id);
   const bump = on?-1:1;
-  [...feedRows, ...feedRows.map(x=>x.firstReply), ...feedRows.flatMap(x=>x.replies||[]), curPost, ...(curPost?.replies||[])].filter(Boolean).forEach(p=>{ if(p.id===id) p.like_count=(p.like_count||0)+bump; });
+  const fa=feedAll(); [...new Set([...fa, ...fa.map(x=>x.firstReply), ...fa.flatMap(x=>x.replies||[]), curPost, ...(curPost?.replies||[])])].filter(Boolean).forEach(p=>{ if(p.id===id) p.like_count=(p.like_count||0)+bump; });
   if(btn){ btn.classList.toggle('on',!on); const cnt=btn.querySelector('span'); const v=Math.max(0,(parseInt(cnt.textContent)||0)+bump); cnt.textContent = v||''; }
 }
 // 사진 선택 → 1280px 리사이즈 → 미리보기
@@ -5815,7 +5948,7 @@ async function klOpen(id){
 }
 // ---- 이미 올린 인증과 잇기 · 잇기 풀기 · 일기 지우기 · 기록마다 ··· (2026-12-30 대표 확정 시안 diary_link_v1, schema 260)
 const klErr=e=>toast(String(e.message||'').replace(/^.*?: /,'')||'잠시 뒤 다시 해 주세요');
-function klSync(id){ const k=KLOGS[id]||null; myKlogs=null; [...feedRows, curPost].forEach(r=>{ if(!r) return; if(r.log_id===id){ r.klog=k; if(!k) r.log_id=null; } else if(r.work_id){ if(k && k.work_id===r.work_id) r.klog=k; else if(r.klog && r.klog.id===id) r.klog=null; } });
+function klSync(id){ const k=KLOGS[id]||null; myKlogs=null; [...feedAll(), curPost].forEach(r=>{ if(!r) return; if(r.log_id===id){ r.klog=k; if(!k) r.log_id=null; } else if(r.work_id){ if(k && k.work_id===r.work_id) r.klog=k; else if(r.klog && r.klog.id===id) r.klog=null; } });
   try{ if(view==='comm') renderFeed(); else if(view==='my') loadMyFeed(); else if(view==='post' && curPost && (curPost.log_id===id || curPost.work_id)) openPost(curPost.id); }catch(e){} }
 async function klWorks(){   // 아직 어느 일기와도 이어지지 않은 내 완성작품, 최근 것부터
   const [a, b]=await Promise.all([sb.from('posts').select('id,photos,created_at,work_id').eq('author_id', me.id).not('work_id','is',null).is('parent_id', null).is('archived_at', null).order('created_at',{ascending:false}).limit(100), sb.from('knit_logs').select('work_id').eq('profile_id', me.id).not('work_id','is',null)]);
@@ -5841,7 +5974,7 @@ function klRecMenu(btn, pid, id){ pmClose(); pmShow(btn, [['수정', PM_ICO.edit
 function klRecEdit(pid){ closeSub(); editPostOpen(pid); }
 async function klRecOut(pid, id){ await klRemove(pid); await klOpen(id); klSync(id); }
 function klRecDel(pid, id){ askConfirm('이 기록을 삭제할까요?', '커뮤니티에 올린 글과 댓글도 함께 지워지고, 되돌릴 수 없어요.', '삭제', async()=>{ const { error }=await sb.from('posts').delete().eq('id', pid); if(error) return toast('실패: '+error.message);
-  feedRows=feedRows.filter(x=>x.id!==pid); if(view==='post' && curPost?.id===pid){ closeSub(); go('comm'); } await klOpen(id); klSync(id); toast('삭제했어요'); }); }
+  feedDrop(pid); feedMut(); if(view==='post' && curPost?.id===pid){ closeSub(); go('comm'); } await klOpen(id); klSync(id); toast('삭제했어요'); }); }
 // 일기를 고르지 않고 인증을 올렸을 때 한 번 묻는다: 뜨개 일기에 있던 작품인가요?
 async function klAfterCert(pid, photo){ try{ await klMine(true); }catch(e){ return false; } const act=klActive().filter(k=>k.post_count>0); if(!act.length) return false;
   $('#askdlg')?.remove(); const d=document.createElement('div'); d.id='askdlg'; let sel=act[0].id;
@@ -6096,7 +6229,7 @@ async function submitCert(){
     let klLinked=false; if(newPost && wLog){ try{ const rk=await sb.rpc('knit_log_finish', { p_log:wLog, p_post:newPost }); klLinked=!rk.error; }catch(e){} wLog=null; myKlogs=null; }   // 뜨개 일기를 이 인증에 잇는다(못 이었으면 올린 뒤 다시 묻는다)
     let evDone=false; if(evId && newPost){ const r2 = await sb.rpc('link_work_event', { p_post:newPost, p_event:evId }); if(r2.error) toast('이벤트 연결 실패: '+r2.error.message); else evDone=true; }
     const leftYs=wYarns.filter(y=>y && !y.stashId && (y.name||'').trim()).map(y=>Object.assign({}, y));
-    await loadMe(); sPhotos=[]; cdClear(); composeBack=null; goMy('thread','posts');   // 올리는 즉시 게시(schema 236) — 테스트 계정만 마이에서 '확인 중'으로 보임
+    await loadMe(); sPhotos=[]; cdClear(); composeBack=null; feedMut(true); goMy('thread','posts');   // 올리는 즉시 게시(schema 236) — 테스트 계정만 마이에서 '확인 중'으로 보임
     const klAsk = !klLinked && newPost ? await klAfterCert(newPost, photos[0]) : false;   // 일기를 고르지 않았으면 한 번 묻는다(시안 diary_link_v1). 이때 기법 권유 창은 다음 인증으로 미룬다
     const skAsk = !klAsk && skEmpty() && skLs(skKey('kn_sk_cert'))!=='1';   // 기법이 빈 회원에게 한 번: 나머지 기법도 선택해 달라고 권한다([이정표 #5])
     if(skAsk){ skLs(skKey('kn_sk_cert'),'1'); const tn=[...wTechSel].map(techName).filter(Boolean).slice(0,3); askNote('게시했어요', (evDone?'이벤트 인증으로 접수했어요. ':'')+'이번 작품의 기법'+(tn.length?'('+tn.join(' · ')+')':'')+'은 내 기법에 저절로 선택돼요. 사용하고 있는 다른 뜨개 기법도 선택해 주세요.', '선택하기', skOpen); }
@@ -6877,7 +7010,7 @@ async function submitMeet(){
         const r2 = mm?.[0] ? await sb.rpc('meetup_set_terms', { p_meetup:mm[0].id, p_fee_note:fn||null, p_mode:jm, p_refund:rf||null }) : { error:{ message:'모임을 찾지 못했어요' } };
         if(r2.error) toast('모임은 열렸지만 참가비 안내를 저장하지 못했어요: '+r2.error.message.replace(/^.*?: /,'')); } }
     sPhotos=[]; await loadMyRooms(); toast('모임을 만들었어요. 단체 채팅방이 열렸어요');
-    composeBack=null; commFilter='all'; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all')); go('comm');
+    composeBack=null; feedMut(true); commFilter='all'; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all')); go('comm');
   }catch(e){ toast(e.message); b.disabled=false; }
 }
 
@@ -7019,7 +7152,7 @@ async function submitCompose(){
       if(error) throw new Error(error.message.replace(/^.*?: /,''));
       sPhotos=[]; vidClear(); toast(composeLog?'뜨개 일기에 남겼어요':'게시했어요'); if(composeLog){ composeLog=null; myKlogs=null; setTimeout(skIntroMaybe, 900); }   /* 일기 기록 뒤: 기법이 빈 회원에게 설명 화면 한 번([이정표 #5]) */ maybeSupporterPrompt();
     }
-    composeBack=null; commFilter='all'; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all')); go('comm');
+    composeBack=null; feedMut(true); commFilter='all'; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all')); go('comm');
   }catch(e){ toast(e.message); $('#sPost').disabled=false; }
 }
 /* 웹뷰가 못 여는 사진(갤럭시 '고효율 사진' HEIC 등)을 Android 가 대신 열어 JPG 로 바꿔 준다(2026-12-19 — MainActivity KnNative.toJpeg, 이 코드가 든 Android 판부터. 없으면 null) */
@@ -7033,7 +7166,7 @@ async function nativeJpeg(file, max){
   }catch(e){ return null; }
 }
 async function shrinkImage(file, max){
-  const draw = (src, w, h) => { const k=Math.min(1, max/Math.max(w,h)); const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(src,0,0,c.width,c.height); return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',0.85)); };
+  const draw = (src, w, h) => { const k=Math.min(1, max/Math.max(w,h)); const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(src,0,0,c.width,c.height); return new Promise(r=>c.toBlob(b=>{ if(b) b.knWH=[c.width, c.height]; r(b); },'image/jpeg',0.85)); };
   if(window.createImageBitmap){ try{ const bm=await createImageBitmap(file, { imageOrientation:'from-image' }); const out=await draw(bm, bm.width, bm.height); bm.close?.(); if(out) return out; }catch(e){ /* HEIC 등 디코드 실패 → 아래 폴백 */ } }
   return new Promise((res, rej)=>{ const img=new Image(); img.onload=async()=>{ const out=await draw(img, img.width, img.height); URL.revokeObjectURL(img.src); if(!out) return rej(new Error('사진이 너무 커서 처리하지 못했어요')); res(out); }; img.onerror=async()=>{ URL.revokeObjectURL(img.src); const nb=await nativeJpeg(file, max); if(nb) return res(nb); rej(new Error('이 사진 형식은 열 수 없어요. JPG/PNG로 올려 주세요')); }; img.src=URL.createObjectURL(file); });
 }
@@ -7041,7 +7174,7 @@ async function uploadPhotos(list){
   const urls=[];
   for(const [i,p] of list.entries()){
     if(p.old){ urls.push(p.url); continue; }   // 글 수정: 원래 있던 사진은 다시 올리지 않음
-    const path = `${me.id}/${Date.now()}-${i}.jpg`;
+    const path = `${me.id}/${Date.now()}-${i}${p.blob.knWH?`_${p.blob.knWH[0]}x${p.blob.knWH[1]}`:''}.jpg`;   // 크기를 이름에 — 받는 쪽이 사진 자리를 미리 잡는다(phWH)
     const { error } = await sb.storage.from('posts').upload(path, p.blob, { contentType:'image/jpeg', upsert:false });
     if(error) throw new Error('사진 업로드 실패: '+error.message);
     urls.push(sb.storage.from('posts').getPublicUrl(path).data.publicUrl);
@@ -7057,7 +7190,7 @@ async function submitPost(){
     const { error } = await sb.from('posts').insert({ author_id: me.id, body: body||null, photos, mentions: mentionsFor('compose', body||'') });
     if(error) throw new Error(error.message);
     delete mentionMap.compose; $('#cText').value=''; autoGrow($('#cText')); updateCnt(); cPhotos=[]; renderPv();
-    toast('게시했어요'); loadFeed(); setTimeout(()=>pushNudge('post'), 900);
+    toast('게시했어요'); feedMut(true); loadFeed(); setTimeout(()=>pushNudge('post'), 900);
   }catch(e){ toast(e.message); }
   $('#cPost').disabled = false;
 }
@@ -7067,14 +7200,14 @@ async function deletePost(id, ok){
   if(!ok) return askConfirm(p?.parent_id?'이 댓글을 삭제할까요?':'이 글을 삭제할까요?', p?.parent_id?'되돌릴 수 없어요.':'댓글도 함께 지워지고, 되돌릴 수 없어요.', '삭제', ()=>deletePost(id, true));
   const { error } = await sb.from('posts').delete().eq('id', id);
   if(error) return toast('실패: '+error.message);
-  toast('삭제했어요'); feedRows = feedRows.filter(x=>x.id!==id); if($('#arcList')) openArchivedPosts();
+  toast('삭제했어요'); feedDrop(id); if(!p?.parent_id) feedMut(); if($('#arcList')) openArchivedPosts();
   if(p?.parent_id){ const par=findPost(p.parent_id); if(par){ par.replies=(par.replies||[]).filter(r=>r.id!==id); par.reply_count=Math.max(0,(par.reply_count||0)-1); const g=vEl('pg-'+par.id); if(g){ g.outerHTML=postGroup(par); return; } } }
   if(view==='post' && curPost?.id===id) go('comm'); else if(view==='post') openPost(curPost.id); else if(view==='my') loadMyFeed(); else if(view==='profile') loadUserFeed(profId, profTab, $('#profFeed')); else loadFeed();
 }
 async function cancelMeetup(mid, note){
   const { error } = await sb.rpc('cancel_meetup', { p_meetup_id: mid, p_note: note||null });
   if(error) return toast(error.message.replace(/^.*?: /,''));
-  await loadMyRooms(); toast('모임을 취소했어요 · 참여자에게 알렸어요'); closeSheet();
+  await loadMyRooms(); toast('모임을 취소했어요 · 참여자에게 알렸어요'); closeSheet(); feedReset();
   if(view==='map') loadPins(); else if(view==='my') renderMy(); else if(view==='post') go('comm'); else loadFeed();
 }
 let postBack=null, roomBack=null;
@@ -7151,7 +7284,7 @@ async function submitReply(){
     const { error } = await sb.from('posts').insert(row); if(error) throw new Error('실패: '+error.message);
     delete mentionMap.detail; if(replyTarget) subOpen.add(replyTarget.id); replyTarget=null; rpPhotoClear();
     $('#replyIn').value=''; rpIn($('#replyIn')); openPost(curPost.id);
-    const f=feedRows.find(x=>x.id===curPost.id); if(f) f.reply_count=(f.reply_count||0)+1;
+    feedAll().forEach(f=>{ if(f.id===curPost.id) f.reply_count=(f.reply_count||0)+1; });
   }catch(e){ toast(e.message); if(btn) btn.disabled=false; }
 }
 
@@ -7164,7 +7297,9 @@ async function loadBanned(){ if(BANNED.length) return; const { data } = await sb
 function hasBanned(t){ const l=(t||'').toLowerCase(); return BANNED.some(w=>l.includes(w)); }
 let TECH = [], skills = new Set(), skillCraft = 'crochet', skillTimer = null, openLv = null, skillsDirty = false, slideAfter = null;
 
-async function loadTech(){ if(TECH.length) return; const { data, error } = await sb.from('techniques').select('*').order('sort'); if(error) toast('기법 목록 로드 실패: '+error.message); TECH = (data||[]).filter(t=>!t.hidden); fillTechCounts(); }
+let techP=null;
+function loadTech(){ if(TECH.length) return Promise.resolve(); return techP ||= loadTech0().finally(()=>{ techP=null; }); }   // 동시에 불러도 한 번만 받는다
+async function loadTech0(){ const { data, error } = await sb.from('techniques').select('*').order('sort'); if(error) toast('기법 목록 로드 실패: '+error.message); TECH = (data||[]).filter(t=>!t.hidden); fillTechCounts(); }
 function fillTechCounts(){ const n={crochet:techOf('crochet').length, knitting:techOf('knitting').length}; n.all=n.crochet+n.knitting; if(!n.all) return; document.querySelectorAll('.tcnt').forEach(el=>{ el.textContent=n[el.dataset.k]||''; }); }
 function techOf(craft){ return TECH.filter(t=>t.craft===craft); }
 function lvStats(craft, set){ // 단계별 {done,total} — 나중에 추가한 기법(extra)은 체크하면 한 것으로 세지만 기준 수(total)에는 넣지 않는다(기법이 늘어도 단계가 내려가지 않게, schema 154)
