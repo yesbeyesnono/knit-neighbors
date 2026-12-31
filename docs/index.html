@@ -247,6 +247,7 @@ details .seg{margin-top:8px;justify-content:center}
 .rto{display:flex;justify-content:space-between;align-items:center;background:var(--chip);color:var(--chip-ink,var(--color-primary-dark));font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:10px;margin-top:6px}.rto[hidden]{display:none}.rto button{border:0;background:none;font:inherit;color:inherit;padding:0 4px;cursor:pointer;width:auto}
 .rrow input{flex:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:9px 14px;font-size:16px;min-width:0}
 .rrow .btn{width:auto;border-radius:999px;padding:8px 14px;flex:none}
+.rest{content-visibility:auto}
 .rfold{padding:8px 0 0;font-size:13px;color:var(--ink3);cursor:pointer}
 .acts button.on2{color:var(--ink);font-weight:700}
 .acts button.on2 svg{fill:var(--sel);stroke:var(--sel)}
@@ -4893,7 +4894,7 @@ function pickAt(id, nick){ const inp=atInp, pop=$('#tagPop'); if(!inp) return; c
 document.addEventListener('input', e=>{ const t=e.target; if(!t) return; if((t.id==='cText'||t.id==='sText') && atInput(t)) return; if(t.id==='cText'||t.id==='sText'||t.id==='wNote') tagInput(t); });
 document.addEventListener('focusout', e=>{ const t=e.target; if(t && (t.id==='cText'||t.id==='sText'||t.id==='wNote')) setTimeout(()=>{ const pop=$('#tagPop'); if(pop) pop.hidden=true; }, 200); });
 const mentionMap = {};                        // key(글 id | 'detail') → {닉네임: id}
-let mentionFriends = null, mentionTimer = null;
+let mentionFriends = null, mentionTimer = null, mentionMiss = null;
 function mentionInputEl(key){ return key==='detail' ? $('#replyIn') : vEl('rin-'+key); }
 function mentionToken(inp){ const v=inp.value.slice(0, inp.selectionStart??inp.value.length); const m=v.match(/(^|\s)@([^@]*)$/); return m ? {q:m[2], start:v.length-m[2].length-1} : null; }
 async function mentionCandidates(key, q){
@@ -4904,15 +4905,17 @@ async function mentionCandidates(key, q){
   mentionFriends.forEach(add);
   const ql=q.trim().toLowerCase();
   let list=[...set.values()].filter(p=>!ql || (p.nickname||'').toLowerCase().includes(ql));
-  if(ql && list.length<5){ const { data } = await sb.from('profiles').select('id,nickname,avatar_url,dong_name,level_crochet,level_knit').ilike('nickname', ql+'%').neq('id', me.id).limit(8); (data||[]).forEach(add); list=[...set.values()].filter(p=>(p.nickname||'').toLowerCase().includes(ql)); }
-  return list.slice(0,8);
+  if(ql && list.length<5){ const { data, error } = await sb.from('profiles').select('id,nickname,avatar_url,dong_name,level_crochet,level_knit').ilike('nickname', ql+'%').neq('id', me.id).limit(8); (data||[]).forEach(add); list=[...set.values()].filter(p=>(p.nickname||'').toLowerCase().includes(ql)); if(error && !list.length) list.failed=true; }
+  const out=list.slice(0,8); out.failed=list.failed; return out;
 }
 function mentionInput(inp, key){
   const pop=vEl('mpop-'+key); if(!pop) return;
-  const t=mentionToken(inp); if(!t || t.q.length>20){ pop.hidden=true; return; }
-  clearTimeout(mentionTimer);
+  clearTimeout(mentionTimer); const t=mentionToken(inp), q=t?t.q.toLowerCase():'', m=mentionMiss;
+  // 이미 고른 이름 뒤의 글이거나, 앞에서 맞는 이름이 없던 글자에 이어 쓰는 중이면 더 찾지 않는다
+  if(!t || t.q.length>20 || Object.keys(mentionMap[key]||{}).some(n=>t.q===n || t.q.startsWith(n+' ')) || (m && m.key===key && m.start===t.start && q.startsWith(m.q))){ pop.hidden=true; return; }
   mentionTimer=setTimeout(async()=>{
-    const list=await mentionCandidates(key, t.q); if(!list.length){ pop.hidden=true; return; }
+    const list=await mentionCandidates(key, t.q), t2=mentionToken(inp); if(!t2 || t2.q!==t.q) return;   // 기다리는 사이 더 쳤으면 그 글자의 것만
+    if(!list.length){ if(t.q.trim() && !list.failed) mentionMiss={ key, start:t.start, q }; pop.hidden=true; return; }
     pop.innerHTML=list.map(p=>`<div class="mi" onmousedown="event.preventDefault()" onclick="pickMention('${key}','${p.id}',this.dataset.n)" data-n="${esc(p.nickname)}">${avatar(p)}<div><b>@${esc(p.nickname)}</b><span>${esc((p.id===SUPPORT_ID?['운영진']:[p.dong_name,lvShort(p)]).filter(Boolean).join(' · '))}</span></div></div>`).join('');
     pop.hidden=false;
   }, 120);
@@ -5013,7 +5016,19 @@ async function toggleReplies(id){
   setTimeout(()=>{ const g=vEl('pg-'+id); const i=g?.querySelector('textarea'); if(g && (p.replies||[]).length===0) i?.focus(); }, 50);
 }
 // 답글 칸: 내용에 맞춰 4줄까지 늘어나고, 비어 있으면 게시 버튼이 흐려짐
-function rpIn(el){ if(!el) return; el.style.height='42px'; el.style.height=Math.min(112, Math.max(42, el.scrollHeight+2))+'px'; const b=el.parentElement?.querySelector('button.btn'); if(b) b.disabled=!el.value.trim() && !(el.id==='replyIn' && rpPhoto); }
+// 높이는 줄 수가 바뀔 만한 때만 다시 잰다(글자마다 줄였다 늘리지 않게) — 글이 줄었거나, 붙여 넣었거나, 칸이 넘칠 때
+function rpIn(el){ if(!el) return; const n=el.value.length, n0=el._n; el._n=n; const h=el.offsetHeight;
+  if(n0===undefined || !h || (h>42 && (n<n0 || n-n0>2)) || (h<112 && el.scrollHeight>el.clientHeight)){ el.style.height='42px'; const w=Math.min(112, Math.max(42, el.scrollHeight+2)); if(w!==42) el.style.height=w+'px'; }
+  const b=el.parentElement?.querySelector('button.btn'); if(b) b.disabled=!el.value.trim() && !(el.id==='replyIn' && rpPhoto); }
+// 홈에서 댓글을 쓰는 동안 화면 밖의 글은 쉬게 한다(2026-12-31 [이정표 #40]): 글자마다 쌓인 글 전체를 다시 훑어, 글이 많을수록 입력이 버벅거리던 것.
+//   지금 높이를 재어 그대로 자리를 잡아 두므로 스크롤이 움직이지 않고, 가까이 내려가면 브라우저가 저절로 다시 그린다. 칸에서 나오면 푼다
+let feedRestT=null;
+function feedRest(on){ const f=$('#feed'); if(!f) return;
+  if(!on){ f.querySelectorAll('.rest').forEach(n=>{ n.classList.remove('rest'); n.style.containIntrinsicSize=''; }); return; }
+  const H=innerHeight, L=[...f.querySelectorAll('.pgroup>*:not(.rest)')].map(n=>[n, n.getBoundingClientRect()]).filter(([n,r])=>r.height && (r.bottom<-H || r.top>2*H) && !n.contains(document.activeElement) && !n.querySelector('video')).map(([n,r])=>{ const c=getComputedStyle(n), v=k=>parseFloat(c[k])||0; return [n, r.height-v('paddingTop')-v('paddingBottom')-v('borderTopWidth')-v('borderBottomWidth')]; });
+  L.forEach(([n,h])=>{ n.style.containIntrinsicSize=`1px ${h}px`; n.classList.add('rest'); }); }
+$('#feed').addEventListener('focusin', e=>{ if(e.target.tagName!=='TEXTAREA') return; clearTimeout(feedRestT); feedRestT=setTimeout(()=>feedRest(true), 60); });
+$('#feed').addEventListener('focusout', ()=>{ clearTimeout(feedRestT); feedRestT=setTimeout(()=>{ if(!$('#feed').contains(document.activeElement)) feedRest(false); }, 400); });
 function rpText(v){ return (v||'').trim().replace(/\n{3,}/g,'\n\n'); }
 async function submitInlineReply(pid){
   const inp=vEl('rin-'+pid); const t=rpText(inp?.value); if(!t) return;
