@@ -1,0 +1,642 @@
+/* 새 화면 모양(2026-12-31, 시안 resources/mockups/all_screens_v1) — Lab(FULL)에서만 불린다. 공개 앱은 이 파일을 부르지 않는다(docs/index.html 맨 끝 한 줄).
+   글자 20·17·15·13 / 굵기 400·600·700 / 모서리 20(카드)·12(사진·속 칸)·99(누르는 것) / 초록은 누르는 곳과 고른 것에만 */
+#app.nx{--mut:#55604F;--soft:#EFF5EB;--card:#fff;--r1:20px;--r2:12px;--r3:99px;--gut:12px;--veil:rgba(16,24,19,.62);--cbg:#fff;--nxg:#DDE8D6}
+/* 기기 상태 줄 뒤의 띠: 그 화면의 윗줄과 같은 색 */
+#app.nx::before{background:var(--nxbar,#fff)}
+body[data-v="chats"] #app.nx,body[data-v="my"] #app.nx,body[data-v="compose"] #app.nx{--nxbar:var(--nxg)}
+body[data-v="room"] #app.nx:has(#v-room:not(.cth)){--nxbar:var(--nxg)}
+body[data-v="room"] #app.nx:has(#v-room.cth),body[data-v="town"] #app.nx,body[data-v="login"] #app.nx,body[data-v="onboard"] #app.nx{--nxbar:var(--hdr)}
+#app.nx:has(.view.cov.on:not(.solid))::before{background:var(--hdr)}
+/* 맨 윗줄: 모든 화면이 밝은 바탕에 짙은 글자(표지 사진을 얹은 화면 · 마을 · 로그인 · 성탄 배경 채팅방은 그대로) */
+#app.nx .view:not(.cov):not(#v-login):not(#v-onboard):not(#v-town):not(#v-room)>.top,#app.nx .view.cov.solid>.top,#app.nx .subpg .top{background:#fff;color:var(--ink);border-bottom-color:transparent}
+#app.nx .view:not(.cov):not(#v-login):not(#v-onboard):not(#v-room)>.top .back,#app.nx .view.cov.solid>.top .back,#app.nx .view.cov.solid>.top .ib,#app.nx .view:not(.cov):not(#v-room)>.top .ib,#app.nx .subpg .top .back{color:var(--ink)}
+#app.nx .view:not(.cov):not(#v-login):not(#v-onboard):not(#v-room)>.top>.back .ico,#app.nx .view:not(.cov):not(#v-room)>.top>.ib .ico{filter:none}
+#app.nx .view:not(#v-login):not(#v-onboard):not(#v-room)>.top>h1{font-size:20px;font-weight:700;color:var(--ink)}
+#app.nx .top h1{letter-spacing:-.02em}
+#app.nx :is(#v-comm,#v-map,#v-chats,#v-my)>.top{min-height:calc(56px + var(--sat));padding:calc(8px + var(--sat)) 64px 4px 20px;border:0;gap:8px}
+#app.nx :is(#v-comm,#v-map,#v-chats,#v-my)>.top h1{font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap;margin:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+#app.nx .tshead .yarn{display:none}
+#app.nx #v-comm>.top{padding-right:104px}
+#app.nx .tsrch{position:absolute;right:56px;top:calc(8px + var(--sat));width:44px;height:44px;background:none;color:var(--ink)}
+#app.nx .tsrch svg{width:24px;height:24px}
+#app.nx #myTop{right:12px;top:calc(8px + var(--sat))}
+#app.nx #myTop button{width:44px;height:44px;background:none;color:var(--ink)}
+#app.nx #myTop button.on{color:var(--color-primary)}
+#app.nx #myTop button svg{width:24px;height:24px}
+#app.nx #myTop .badge{top:2px;right:0}
+/* 아이폰 듀오 접은 바깥 화면(html.cutr, [이정표 #16]): 오른쪽 위 카메라 자리를 비우고 마이는 왼쪽, 돋보기는 카메라 자리 안쪽으로 */
+html.cutr #app.nx :is(#v-comm,#v-map,#v-chats,#v-my)>.top{padding-left:64px!important}
+html.cutr #app.nx #v-comm>.top{padding-right:calc(var(--cutR) + 56px)!important}
+html.cutr #app.nx .tsrch{right:calc(var(--cutR) + 4px)}
+html.cutr #app.nx #myTop{right:auto;left:12px}
+html.cutr #app.nx #v-comm .subtabs,html.cutr #app.nx #v-map .filters{margin-right:0}
+/* 아래 메뉴 */
+@media not all and (min-width:600px) and (min-height:500px){
+#app.nx nav{background:#fff;border:0;padding-top:4px;box-shadow:0 -1px 0 rgba(34,54,42,.10)}
+#app.nx nav button{color:var(--mut);border-radius:var(--r2)}
+#app.nx nav button.on{color:var(--color-primary)}
+#app.nx nav button[data-v="plus"]{color:#fff}
+}
+#app.nx .toast{font-size:15px;line-height:1.4;border-radius:var(--r2);padding:10px 16px;background:var(--ink)}
+
+/* ───────── 홈(시안 home_simple_v1 ④ 아래로 — 그 폴더의 css 에서 옮김) ───────── */
+#app.nx :is(#v-comm,#cpvBody) .top{background:var(--cbg);color:var(--ink);border:0;}
+#app.nx :is(#v-comm,#cpvBody) .top h1{font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .tshead .yarn{display:none}
+#app.nx :is(#v-comm,#cpvBody) .tsrch{position:absolute;right:56px;top:8px;width:44px;height:44px;background:none;color:var(--ink)}
+#app.nx :is(#v-comm,#cpvBody) .tsrch svg{width:24px;height:24px}
+#app.nx :is(#v-comm,#cpvBody) .subtabs{background:var(--cbg);box-shadow:none;border-radius:0;margin:0;padding:4px var(--gut) 8px;gap:0}
+#app.nx :is(#v-comm,#cpvBody) .subtabs button{font-size:17px;font-weight:600;line-height:24px;min-height:44px;padding:0;color:var(--mut);border-radius:var(--r3);box-shadow:none}
+#app.nx :is(#v-comm,#cpvBody) .subtabs button.on{background:var(--color-primary);color:#fff}
+#app.nx :is(#v-comm,#cpvBody) .subtabs button.dot::after{top:8px;right:calc(50% - 24px)}
+#app.nx :is(#v-comm,#cpvBody) .pgroup,#app.nx #v-comm #frRec,#app.nx #v-comm #fnStrip,#app.nx :is(#v-comm,#cpvBody) .hnotice:not(.multi){display:block;background:var(--card);border:0;border-radius:var(--r1);margin:0 var(--gut) 8px}
+#app.nx #v-comm #frRec[hidden],#app.nx #v-comm #fnStrip[hidden],#app.nx #v-comm #homeNotice[hidden]{display:none}
+#app.nx :is(#v-comm,#cpvBody) .feed{padding-bottom:8px;background:none}
+#app.nx #v-comm #homeNotice.multi{margin:0;background:none}
+#app.nx :is(#v-comm,#cpvBody) .hnotice:not(.multi){padding:16px;color:var(--ink)}
+#app.nx :is(#v-comm,#cpvBody) .hnotice b{font-size:17px;font-weight:600;line-height:1.4;margin:0 36px 4px 0}
+#app.nx :is(#v-comm,#cpvBody) .hnotice p{font-size:15px;line-height:1.5}
+#app.nx :is(#v-comm,#cpvBody) .hnotice .x{right:4px;top:4px;width:44px;height:44px;font-size:15px;opacity:1;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .tagrow{padding:0 var(--gut) 8px;gap:8px}
+#app.nx :is(#v-comm,#cpvBody) .tagchip{background:var(--card);color:var(--color-primary);font-size:15px;font-weight:600;line-height:20px;padding:8px 12px;border-radius:var(--r3)}
+#app.nx :is(#v-comm,#cpvBody) .tagchip{position:relative}
+#app.nx :is(#v-comm,#cpvBody) .tagchip::after{content:"";position:absolute;inset:-4px 0}
+#app.nx :is(#v-comm,#cpvBody) .tagchip i{opacity:1;color:var(--mut);font-size:13px;margin-left:4px}
+#app.nx :is(#v-comm,#cpvBody) .nearbar{background:none;border-radius:0;margin:0 var(--gut);padding:0 8px;min-height:44px;font-size:15px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .nearbar b{font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .nearbar .ico{flex:none}
+#app.nx :is(#v-comm,#cpvBody) .nearbar a{font-size:15px;font-weight:600;padding:12px 0}
+#app.nx :is(#v-comm,#cpvBody) .post{display:block;position:relative;background:none;border:0;padding:16px 16px 4px}
+#app.nx :is(#v-comm,#cpvBody) .post .avacol{position:absolute;left:16px;top:16px}
+#app.nx :is(#v-comm,#cpvBody) .post .ava{width:44px;height:44px;font-size:17px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .ava{background-color:var(--soft)}
+#app.nx :is(#v-comm,#cpvBody) .post .who{padding-left:56px;padding-right:36px;min-height:44px;align-content:center;align-items:center;gap:0 8px;line-height:1.35;margin:0}
+#app.nx :is(#v-comm,#cpvBody) .post .who b{font-size:17px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .post .who time,#app.nx :is(#v-comm,#cpvBody) .post .who .sub{font-size:13px;color:var(--mut);margin-top:0}
+#app.nx :is(#v-comm,#cpvBody) .post .who .menu{position:absolute;right:4px;top:12px;width:44px;height:44px;padding:0;margin:0;font-size:17px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .lvb{background:none;padding:0;margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .supbadge{font-size:13px;font-weight:600;line-height:18px;padding:0 8px;margin:0}
+#app.nx :is(#v-comm,#cpvBody) .post .txt{font-size:17px;line-height:1.55;margin:12px 0}
+#app.nx :is(#v-comm,#cpvBody) .mention{font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .pgrid{gap:8px;margin:12px -16px;padding:0 16px;scroll-padding:0 16px}
+#app.nx :is(#v-comm,#cpvBody) .pgrid img{border:0;border-radius:var(--r2)}
+#app.nx :is(#v-comm,#cpvBody) .pgrid.n1 img{width:100%;max-height:440px}
+#app.nx :is(#v-comm,#cpvBody) .tph em{font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .acts{gap:16px;margin:0 0 0 -4px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .acts button{font-size:15px;font-weight:400;color:var(--mut);min-width:44px;min-height:44px;padding:0 4px;gap:6px}
+#app.nx :is(#v-comm,#cpvBody) .acts button svg{width:22px;height:22px;stroke-width:1.7}
+#app.nx :is(#v-comm,#cpvBody) .acts button.on{color:#C8303C}
+#app.nx :is(#v-comm,#cpvBody) .acts button.on svg{fill:#C8303C;stroke:#C8303C}
+#app.nx :is(#v-comm,#cpvBody) .acts button.on2{color:var(--ink);font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .acts button.on2 svg{fill:none;stroke:var(--color-primary)}
+#app.nx :is(#v-comm,#cpvBody) .mcard,#app.nx :is(#v-comm,#cpvBody) .post .wcard,#app.nx :is(#v-comm,#cpvBody) .kltag{background:var(--soft);border:0;border-radius:var(--r2);padding:16px;margin:12px 0 4px}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mh,#app.nx :is(#v-comm,#cpvBody) .post .wcard .wh{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--mut);margin:0 0 4px}
+#app.nx :is(#v-comm,#cpvBody) .mcard .kind{background:none;padding:0;margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .mcard .kind::before{content:"· "}
+#app.nx :is(#v-comm,#cpvBody) .mcard>b,#app.nx :is(#v-comm,#cpvBody) .post .wcard .wl>b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+#app.nx :is(#v-comm,#cpvBody) .mcard .ml,#app.nx :is(#v-comm,#cpvBody) .post .wcard .ml{font-size:15px;line-height:1.5;margin-top:4px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mtags{gap:4px 12px;margin-top:8px}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mtags span{background:none;padding:0;font-size:13px;line-height:1.5;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mtags span.ok{background:none;color:var(--ink);font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mtags span.warn{background:none;color:#8A5000;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mtags span.full{background:none;color:#B02A36;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mrow{margin-top:12px;font-size:15px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mrow .btn{font-size:15px;font-weight:600;min-height:44px;padding:0 20px;border-radius:var(--r3)}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mrow .btn.o{background:#fff;border:0;color:var(--color-primary)}
+#app.nx :is(#v-comm,#cpvBody) .mcard .mrow .muted{font-size:15px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .mfaces .ava{width:28px;height:28px;font-size:13px;border-color:var(--soft);background-color:#fff}
+#app.nx :is(#v-comm,#cpvBody) .post .wcard .wtop{align-items:flex-start}
+#app.nx :is(#v-comm,#cpvBody) .post .wcard .wtg{background:none;color:var(--color-primary);font-size:15px;font-weight:600;line-height:44px;margin:-12px -8px -12px 0;padding:0 8px;border-radius:0}
+#app.nx :is(#v-comm,#cpvBody) .post .wcard .wtg i{font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .post .wcard .tchips{gap:4px 12px;margin-top:8px}
+#app.nx :is(#v-comm,#cpvBody) .post .wcard .tchips span{border:0;background:none;padding:0;font-size:13px;color:var(--ink)}
+#app.nx :is(#v-comm,#cpvBody) .post .wcard .muted{font-size:13px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .wstory{border:0;margin-top:12px;padding:0}
+#app.nx :is(#v-comm,#cpvBody) .wstory .wfact{background:none;padding:0;font-size:15px}
+#app.nx :is(#v-comm,#cpvBody) .post .wcard .wstory .wfact b{display:inline;font-size:15px}
+#app.nx :is(#v-comm,#cpvBody) .wstory .wk{font-size:13px;font-weight:600;margin:12px 0 4px}
+#app.nx :is(#v-comm,#cpvBody) .wstory .wv{font-size:15px;line-height:1.55}
+#app.nx :is(#v-comm,#cpvBody) .kltag{padding:12px;gap:12px}
+#app.nx :is(#v-comm,#cpvBody) .kltag i{width:44px;height:44px;border-radius:var(--r2)}
+#app.nx :is(#v-comm,#cpvBody) .kltag b{font-size:15px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .kltag span{font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .kltag u{font-size:17px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .rthread{margin:0;padding:0 16px 12px;border:0;background:none}
+#app.nx :is(#v-comm,#cpvBody) .rpost{padding:8px 0 0}
+#app.nx :is(#v-comm,#cpvBody) .rpost .ava.sm,#app.nx :is(#v-comm,#cpvBody) .rrow .ava.sm{width:32px;height:32px;font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .rpost .who b{font-size:15px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .rpost .who time{font-size:13px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .rpost .who{position:relative;overflow:visible;padding-right:36px}
+#app.nx :is(#v-comm,#cpvBody) .rpost .who .menu{position:absolute;right:-12px;top:-12px;width:44px;height:44px;padding:0;font-size:17px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .rpost .txt{font-size:15px;line-height:1.5}
+#app.nx :is(#v-comm,#cpvBody) .rpost .acts button{font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .rpost .acts button svg{width:18px;height:18px}
+#app.nx :is(#v-comm,#cpvBody) .rrow textarea{background:var(--soft);border:0;border-radius:var(--r1);font-size:17px;color:var(--ink)}
+#app.nx :is(#v-comm,#cpvBody) .rrow textarea::placeholder{color:#6B7565;font-size:15px}
+#app.nx :is(#v-comm,#cpvBody) .rrow .btn{font-size:15px;min-height:44px;padding:0 16px;border-radius:var(--r3)}
+#app.nx :is(#v-comm,#cpvBody) .rfold{font-size:15px;line-height:44px;padding:0;color:var(--mut)}
+#app.nx #v-comm #frRec{padding:16px}
+#app.nx :is(#v-comm,#cpvBody) .frhd,#app.nx :is(#v-comm,#cpvBody) .fnhd{margin-bottom:12px}
+#app.nx :is(#v-comm,#cpvBody) .frhd b,#app.nx :is(#v-comm,#cpvBody) .fnhd b{font-size:20px;font-weight:700}
+#app.nx :is(#v-comm,#cpvBody) .frhd small{font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .frone{border:0;padding:0;border-radius:0}
+#app.nx :is(#v-comm,#cpvBody) .froh{gap:12px}
+#app.nx :is(#v-comm,#cpvBody) .froh .ava{width:44px;height:44px;font-size:17px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .froh b{font-size:17px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .froh span{font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .frwk{gap:8px;margin-top:12px}
+#app.nx :is(#v-comm,#cpvBody) .frwk img{border-radius:var(--r2)}
+#app.nx :is(#v-comm,#cpvBody) .frwhy{background:var(--soft);border-radius:var(--r2);padding:16px 16px 8px;margin-top:12px}
+#app.nx :is(#v-comm,#cpvBody) .frwhy h4{font-size:13px;font-weight:600;margin-bottom:8px}
+#app.nx :is(#v-comm,#cpvBody) .frwhy div{font-size:15px;line-height:1.5;margin-bottom:8px}
+#app.nx :is(#v-comm,#cpvBody) .frwhy div i{width:auto;height:auto;background:none;color:var(--mut);font-size:15px;font-weight:600;line-height:1.5;margin:0;border-radius:0}
+#app.nx :is(#v-comm,#cpvBody) .frwhy em{background:none;color:var(--mut);font-size:13px;font-weight:400;padding:0}
+#app.nx :is(#v-comm,#cpvBody) .frwhy em::before{content:"· "}
+#app.nx :is(#v-comm,#cpvBody) .frbt{margin-top:12px}
+#app.nx :is(#v-comm,#cpvBody) .frbt button{border:0;border-radius:var(--r3);font-size:17px;font-weight:600;min-height:48px;padding:0;background:var(--soft);color:var(--color-primary)}
+#app.nx :is(#v-comm,#cpvBody) .frbt button.g{background:var(--color-primary);color:#fff}
+#app.nx :is(#v-comm,#cpvBody) .froff2{font-size:13px;padding:0;margin-bottom:-12px;align-items:center}
+#app.nx :is(#v-comm,#cpvBody) .froff2 button{min-height:44px}
+#app.nx #v-comm #fnStrip{padding:12px 0 16px 16px}
+#app.nx :is(#v-comm,#cpvBody) .fnhd{min-height:44px;margin-bottom:4px}
+#app.nx :is(#v-comm,#cpvBody) .fnhd button{font-size:15px;font-weight:600;min-height:44px}
+#app.nx :is(#v-comm,#cpvBody) .fncards{gap:12px}
+#app.nx :is(#v-comm,#cpvBody) .fncd{border:0;border-radius:0;background:none;flex-basis:160px}
+#app.nx :is(#v-comm,#cpvBody) .fnim{height:104px;border-radius:var(--r2)}
+#app.nx :is(#v-comm,#cpvBody) .fncd em{font-size:13px;font-weight:600;left:8px;top:8px;padding:0 8px;background:#B02A36}
+#app.nx :is(#v-comm,#cpvBody) .fnx{padding:8px 0 0}
+#app.nx :is(#v-comm,#cpvBody) .fnx small{font-size:13px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .fnx b{font-size:15px;font-weight:600;min-height:0}
+#app.nx #v-comm #meetSoon{background:var(--card);border-radius:var(--r1);margin:0 var(--gut) 8px;padding:12px 0 16px}
+#app.nx :is(#v-comm,#cpvBody) .mshd{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;margin-bottom:4px}
+#app.nx :is(#v-comm,#cpvBody) .mshd b{font-size:20px;font-weight:700}
+#app.nx :is(#v-comm,#cpvBody) .mshd small{font-size:13px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .msrow{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scroll-padding:0 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+#app.nx :is(#v-comm,#cpvBody) .msrow::-webkit-scrollbar{display:none}
+#app.nx :is(#v-comm,#cpvBody) .msrow .mcard{flex:0 0 calc(100% - 40px);box-sizing:border-box;margin:0;scroll-snap-align:start;display:flex;flex-direction:column}
+#app.nx :is(#v-comm,#cpvBody) .msrow .mcard:only-child{flex-basis:100%}
+#app.nx :is(#v-comm,#cpvBody) .msrow .mcard .mrow{margin-top:auto;padding-top:12px}
+#app.nx :is(#v-comm,#cpvBody) .mszero{margin:0;padding:0 16px;font-size:15px;line-height:1.5;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .feed #frRec{margin:0 var(--gut) 8px}
+#app.nx :is(#v-comm,#cpvBody) .msrow .mcard .mrow,#app.nx :is(#v-comm,#cpvBody) .msrow .mcard .mrow .btn{white-space:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .msrow .mcard .mrow .btn{padding:0 16px;flex:none}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg{margin:0 0 8px;border-radius:0;background:none}
+#app.nx :is(#v-comm,#cpvBody) .fx{position:relative;aspect-ratio:var(--r);background:#22362A;overflow:hidden;color:#fff}
+#app.nx :is(#v-comm,#cpvBody) .fxrow{isolation:isolate;position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#app.nx :is(#v-comm,#cpvBody) .fxrow::-webkit-scrollbar{display:none}
+#app.nx :is(#v-comm,#cpvBody) .fxi{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+#app.nx :is(#v-comm,#cpvBody) .fxm{position:absolute;left:0;width:100%;top:35%;transform:translateY(-35%);aspect-ratio:var(--ir)}
+#app.nx :is(#v-comm,#cpvBody) .fxm::before,#app.nx :is(#v-comm,#cpvBody) .fxm::after{content:"";position:absolute;left:-16px;right:-16px;height:100%;background:var(--im) center/100% 100%;transform:scaleY(-1);filter:blur(10px)}
+#app.nx :is(#v-comm,#cpvBody) .fxm::before{bottom:calc(100% - 24px)}
+#app.nx :is(#v-comm,#cpvBody) .fxm::after{top:calc(100% - 24px)}
+#app.nx :is(#v-comm,#cpvBody) .fxi img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+#app.nx :is(#v-comm,#cpvBody) .fxi.cov .fxm{inset:0;top:0;height:100%;transform:none;aspect-ratio:auto}
+#app.nx :is(#v-comm,#cpvBody) .fxi.tall::before{content:"";position:absolute;inset:-32px;background:var(--im) center/cover;filter:blur(20px)}
+#app.nx :is(#v-comm,#cpvBody) .fxi.tall .fxm{width:auto;height:100%;top:0;left:50%;transform:translateX(-50%)}
+#app.nx :is(#v-comm,#cpvBody) .fxi.tall .fxm::before,#app.nx :is(#v-comm,#cpvBody) .fxi.tall .fxm::after{display:none}
+#app.nx :is(#v-comm,#cpvBody) .fxc{position:absolute;right:12px;top:68px;background:var(--veil);border-radius:var(--r3);font-size:13px;font-weight:600;line-height:24px;padding:0 12px}
+#app.nx :is(#v-comm,#cpvBody) .wcard .wtg{display:none}
+#app.nx :is(#v-comm,#cpvBody) .wcard{background:var(--soft);border:0;border-radius:var(--r2);padding:16px}
+#app.nx :is(#v-comm,#cpvBody) .wcard .wh{font-size:13px;font-weight:600;color:var(--mut);display:flex;gap:4px;align-items:center;margin-bottom:4px}
+#app.nx :is(#v-comm,#cpvBody) .wcard .wl>b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+#app.nx :is(#v-comm,#cpvBody) .wcard .ml{font-size:15px;line-height:1.5;color:var(--mut);margin-top:4px}
+#app.nx :is(#v-comm,#cpvBody) .wcard .tchips{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+#app.nx :is(#v-comm,#cpvBody) .wcard .tchips span{border:0;background:none;padding:0;font-size:13px;color:var(--ink)}
+#app.nx :is(#v-comm,#cpvBody) .wcard .muted{font-size:13px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .wcard .wyd summary{font-size:15px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg{background:var(--card)}
+#app.nx :is(#v-comm,#cpvBody) .dhd{display:flex;gap:12px;padding:12px 0 12px 16px}
+#app.nx :is(#v-comm,#cpvBody) .dhd .ava{width:44px;height:44px;font-size:17px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .dhr{flex:1;min-width:0}
+#app.nx :is(#v-comm,#cpvBody) .dhr .who{position:relative;min-height:44px;padding-right:48px;display:flex;align-items:center;gap:0 8px;line-height:24px;margin:0}
+#app.nx :is(#v-comm,#cpvBody) .dhr .who b{font-size:17px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .who b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.nx :is(#v-comm,#cpvBody) .pgroup .who{flex-wrap:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .who time{flex:none;white-space:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .who .supbadge{flex:0 99 auto;min-width:26px;white-space:nowrap;overflow:hidden}
+#app.nx :is(#v-comm,#cpvBody) .who .supbadge svg{flex:none}
+#app.nx :is(#v-comm,#cpvBody) .dhr .who time{font-size:13px;color:var(--mut);margin:0}
+#app.nx :is(#v-comm,#cpvBody) .dhr .who .menu{position:absolute;right:4px;top:0;width:44px;height:44px;padding:0;margin:0;border:0;background:none;font-size:17px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .fx{cursor:pointer}
+#app.nx :is(#v-comm,#cpvBody) .fxc{top:12px}
+#app.nx :is(#v-comm,#cpvBody) .dchip{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r3);background:var(--veil);color:#fff;font-size:13px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .dchip::after{content:"";position:absolute;inset:-6px}
+#app.nx :is(#v-comm,#cpvBody) .dchip i{width:7px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#app.nx :is(#v-comm,#cpvBody) .dopen .dchip i{transform:translateY(2px) rotate(225deg)}
+#app.nx :is(#v-comm,#cpvBody) .dfold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s}
+#app.nx :is(#v-comm,#cpvBody) .dopen .dfold{grid-template-rows:1fr}
+#app.nx :is(#v-comm,#cpvBody) .dinn{min-height:0;overflow:hidden;visibility:hidden;padding:0 16px}
+#app.nx :is(#v-comm,#cpvBody) .dopen .dinn{visibility:visible}
+#app.nx :is(#v-comm,#cpvBody) .dinn>*{margin:12px 0 0}
+#app.nx :is(#v-comm,#cpvBody) .dinn .txt{font-size:17px;line-height:26px;word-break:keep-all;overflow-wrap:anywhere}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg>.mcard{margin:12px 16px 0}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg>.acts{padding:4px 16px;max-width:none}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg>.rthread{padding:0 16px 12px}
+#app.nx :is(#v-comm,#cpvBody) .fx{margin:0 16px 0 72px;border-radius:var(--r2)}
+#app.nx :is(#v-comm,#cpvBody) .dinn,#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg>.acts{padding-left:72px}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg>.mcard{margin-left:72px}
+@media (prefers-reduced-motion:reduce){#app.nx :is(#v-comm,#cpvBody) .dfold{transition:none}}
+#app.nx :is(#v-comm,#cpvBody) .mbg{background:var(--color-primary);color:#fff;font-weight:600;white-space:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .mbg.old{background:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .mbg.chip{position:absolute;left:12px;top:12px;font-size:15px;line-height:20px;padding:6px 14px;border-radius:var(--r3)}
+#app.nx :is(#v-comm,#cpvBody) .mbg.in{font-size:13px;line-height:20px;padding:2px 10px;border-radius:var(--r3)}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;align-content:start;padding:12px 16px;cursor:pointer}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .m1{display:flex;align-items:center;gap:8px;min-width:0;grid-column:1}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .m1 b{font-size:17px;font-weight:600;line-height:24px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .m1 .mbg{flex:none}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .m2{display:flex;grid-column:1;min-width:0;font-size:13px;line-height:20px;color:var(--mut);white-space:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .m2 span{flex:none}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .m2 .mpl{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .mact{grid-column:2;grid-row:1/3;margin:0;width:auto;min-height:44px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap;border-radius:var(--r3)}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two span.mact{padding:0;display:flex;align-items:center;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date .m1,#app.nx :is(#v-comm,#cpvBody) .mcard.two.date .mact{grid-row:1}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date .m2{grid-column:1/3;grid-row:2}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .btn.o{background:#fff;border:0;color:var(--color-primary)}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date{row-gap:4px}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date .m1{min-height:36px}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date .btn.mact{position:relative;min-height:36px;height:36px}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date .btn.mact::after{content:"";position:absolute;inset:-4px 0}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date span.mact{min-height:36px}
+#app.nx :is(#v-comm,#cpvBody) .mbg:not([hidden]){display:flex;align-items:center;overflow:hidden}
+#app.nx :is(#v-comm,#cpvBody) .mbg.in{display:inline-flex}
+#app.nx :is(#v-comm,#cpvBody) .mbg span,#app.nx :is(#v-comm,#cpvBody) .mbg s,#app.nx :is(#v-comm,#cpvBody) .mbg u{flex:none;text-decoration:none}
+#app.nx :is(#v-comm,#cpvBody) .mbg s{white-space:pre;margin:0 .28em}
+#app.nx :is(#v-comm,#cpvBody) .mbg u{width:8px}
+#app.nx :is(#v-comm,#cpvBody) .mbg i{font-style:normal;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app.nx :is(#v-comm,#cpvBody) .mbg i.our{flex:none;background:#fff;color:var(--color-primary);border-radius:var(--r3);padding:0 8px}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two .mbg.cardin{grid-column:1/3;grid-row:1;justify-self:start;margin-bottom:4px}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two:has(.cardin) .m1,#app.nx :is(#v-comm,#cpvBody) .mcard.two.date:has(.cardin) .mact{grid-row:2}
+#app.nx :is(#v-comm,#cpvBody) .mcard.two.date:has(.cardin) .m2{grid-row:3}
+#app.nx :is(#v-comm,#cpvBody) .mbg.chip:has(.our){padding-left:6px}
+#app.nx :is(#v-comm,#cpvBody) .mbg.in:has(.our){padding-left:2px}
+#app.nx :is(#v-comm,#cpvBody) .mbg.chip{max-width:calc(100% - 24px)}
+#app.nx :is(#v-comm,#cpvBody) .fx:has(.fxc) .mbg.chip{max-width:calc(100% - 78px)}
+#app.nx :is(#v-comm,#cpvBody) .dhr .dsay{font-size:17px;line-height:26px;margin:0;padding-right:16px;word-break:keep-all;overflow-wrap:anywhere}
+#app.nx :is(#v-comm,#cpvBody) .pgroup .dhr:has(.dsay) .who{min-height:24px}
+#app.nx :is(#v-comm,#cpvBody) .pgroup .dhr:has(.dsay) .menu{top:-10px}
+#app.nx :is(#v-comm,#cpvBody) .dtext .dhd{padding-bottom:0}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.dtext>.mcard{margin-top:12px}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.dtext>.drest{margin:12px 16px 0}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.dtext>.drest{margin-left:72px}
+#app.nx :is(#v-comm,#cpvBody) .feed #frRec,#app.nx #v-comm #fnStrip,#app.nx #v-comm #meetSoon,#app.nx :is(#v-comm,#cpvBody) .hnotice:not(.multi){margin-top:16px;margin-bottom:16px}
+#app.nx :is(#v-comm,#cpvBody) .pgroup:has(+#frRec){margin-bottom:0}
+#app.nx :is(#v-comm,#cpvBody) .nearbar{margin-top:-8px}
+#app.nx :is(#v-comm,#cpvBody) .dtext .dsay .mention{white-space:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .own{background:var(--card);border-radius:var(--r1);margin:16px var(--gut);padding:16px}
+#app.nx :is(#v-comm,#cpvBody) .pgroup:has(+.own){margin-bottom:0}
+#app.nx :is(#v-comm,#cpvBody) .oh{margin-bottom:12px}
+#app.nx :is(#v-comm,#cpvBody) .oh b{font-size:20px;font-weight:700;line-height:28px}
+#app.nx :is(#v-comm,#cpvBody) .oim,#app.nx :is(#v-comm,#cpvBody) .ovd{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r2)}
+#app.nx :is(#v-comm,#cpvBody) .ovd{position:relative;padding:0;border:0;overflow:hidden;background:none;cursor:pointer}
+#app.nx :is(#v-comm,#cpvBody) .ovd img{width:100%;height:100%;object-fit:cover;display:block}
+#app.nx :is(#v-comm,#cpvBody) .ovd i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:var(--r3);background:var(--veil)}
+#app.nx :is(#v-comm,#cpvBody) .ovd i::after{content:"";position:absolute;left:25px;top:20px;border:solid transparent;border-width:12px 0 12px 18px;border-left-color:#fff}
+#app.nx :is(#v-comm,#cpvBody) .ovd.play i::after{left:22px;width:6px;height:24px;border:solid #fff;border-width:0 6px;box-sizing:content-box}
+#app.nx :is(#v-comm,#cpvBody) .ovd span{position:absolute;right:12px;bottom:12px;background:var(--veil);color:#fff;border-radius:var(--r3);font-size:13px;font-weight:600;line-height:28px;padding:0 12px}
+#app.nx :is(#v-comm,#cpvBody) .onm{font-size:17px;font-weight:600;line-height:26px;margin-top:12px;word-break:keep-all}
+#app.nx :is(#v-comm,#cpvBody) .os{font-size:15px;line-height:22px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .own .op{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+#app.nx :is(#v-comm,#cpvBody) .own .op b{font-size:20px;font-weight:700;white-space:nowrap}
+#app.nx :is(#v-comm,#cpvBody) .obuy{border:0;border-radius:var(--r3);background:var(--color-primary);color:#fff;font-size:17px;font-weight:600;min-height:48px;padding:0 24px;white-space:nowrap}
+
+/* ───────── 지도(시안 map_simple_v1) ───────── */
+#app.nx #v-map .top{background:var(--cbg);color:var(--ink);border:0;}
+#app.nx #v-map .top h1{font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap;letter-spacing:-.02em;margin:0}
+#app.nx #v-map .filters{position:relative;flex:none;background:var(--cbg);padding:4px 12px 8px;gap:0;display:flex;overflow-x:auto;scrollbar-width:none}
+#app.nx #v-map .filters button{flex:1 0 auto;font:inherit;font-size:15px;font-weight:600;line-height:24px;min-height:44px;padding:0 6px;color:var(--mut);background:none;border:0;box-shadow:none;border-radius:var(--r3);white-space:nowrap}
+#app.nx #v-map .filters button.on{background:var(--color-primary);color:#fff}
+#app.nx #v-map .locbtn{width:44px;height:44px;right:12px;bottom:16px;border:0;color:var(--color-primary);box-shadow:0 2px 8px rgba(34,54,42,.16)}
+#app.nx #v-map .locbtn svg{width:24px;height:24px;display:block;margin:auto}
+#app.nx #v-map .maphint{bottom:24px;background:#fff;color:var(--mut);opacity:1;font-size:13px;font-weight:600;line-height:20px;padding:6px 16px;box-shadow:0 2px 8px rgba(34,54,42,.16)}
+#app.nx .upin .lbl{font-size:13px;font-weight:600;line-height:18px;max-width:112px}
+#app.nx .upin .face{font-size:17px;font-weight:600}
+#app.nx .upin .crown,#app.nx .upin .rib{font-size:13px;font-weight:600;line-height:17px}
+#app.nx .upin.meet .mcard i{font-size:13px;font-weight:600;line-height:18px;padding:0 8px;margin-bottom:2px}
+#app.nx .upin.meet .mcard b{font-size:15px;font-weight:700;line-height:20px}
+#app.nx .upin.meet .mcard small{font-size:13px;font-weight:600;line-height:18px}
+
+/* ───────── 채팅방(시안 chat_simple_v1 고친 시안·글자 17). 성탄 배경(.cth)이 켜져 있는 동안은 배경·윗줄을 바꾸지 않는다 ───────── */
+#app.nx #v-room:not(.cth){--cbg:#DDE8D6;--cava:#fff;--cday:rgba(34,54,42,.08);background:var(--cbg)}
+#app.nx #v-room:not(.cth){--cbg:#DDE8D6;--cava:#fff}
+#app.nx #v-room:not(.cth) .top{background:var(--cbg);color:var(--color-primary-dark);border-bottom-color:transparent}
+#app.nx #v-room:not(.cth) .top .back,#app.nx #v-room:not(.cth) .top .btn{color:var(--color-primary-dark)}
+#app.nx #v-room:not(.cth).scr .top{box-shadow:0 1px 0 rgba(34,54,42,.10)}
+#app.nx #v-room:not(.cth) .bub{border-color:transparent}
+#app.nx #v-room:not(.cth) #msgs .oav,#app.nx #v-room:not(.cth) #msgs .sav{background:var(--cava)}
+#app.nx #v-room:not(.cth) #msgs .snm{color:var(--color-primary-dark)}
+#app.nx #v-room:not(.cth) #msgs .stm{opacity:1;font-size:11px}
+#app.nx #v-room:not(.cth) #msgs .sday{background:var(--cday);font-size:11px}
+#app.nx #v-room:not(.cth) .notice{background:rgba(255,255,255,.55)}
+#app.nx #v-room:not(.cth) .compose.kk{position:sticky;bottom:0;z-index:5;background:var(--cbg);border-top-color:transparent}
+#app.nx #v-room:not(.cth) .kkbox,#app.nx #v-room:not(.cth) .kkplus{background:#fff}
+#app.nx #v-room:not(.cth) textarea::placeholder{color:#6B7565}
+#app.nx #msgs .pend .stm,#app.nx #msgs .fail .stm{position:relative;color:transparent!important}
+#app.nx #msgs .pend .stm::after{content:'';position:absolute;right:3px;bottom:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--color-text-muted);border-top-color:transparent;animation:nxspin .8s linear infinite}
+#app.nx #msgs .fail .stm::after{content:'!';position:absolute;right:2px;bottom:2px;width:20px;height:20px;border-radius:50%;background:#A93B34;color:#fff;font-size:13px;font-weight:800;line-height:20px;text-align:center}
+#app.nx #msgs .failr{align-self:flex-end;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A93B34;font-weight:600;margin-top:-1px}
+#app.nx #msgs .failr button{font:inherit;font-weight:700;border:0;border-radius:99px;background:#fff;color:var(--color-primary-dark);min-height:36px;padding:0 14px;cursor:pointer}
+#app.nx #msgs .failr button.re{background:#A93B34;color:#fff}
+#app.nx #msgs .bub.typ{display:flex;gap:5px;align-items:center;height:41px;padding:0 16px}
+#app.nx #msgs .bub.typ i{width:7px;height:7px;border-radius:50%;background:var(--color-text-muted);animation:nxdot 1.2s ease-in-out infinite}
+#app.nx #msgs .bub.typ i:nth-child(2){animation-delay:.16s}
+#app.nx #msgs .bub.typ i:nth-child(3){animation-delay:.32s}
+#app.nx #msgs .rise{animation:nxrise .22s cubic-bezier(.2,.7,.3,1) both}
+@keyframes nxrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes nxdot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes nxspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#app.nx #msgs .rise,#app.nx #msgs .bub.typ i,#app.nx #msgs .pend .stm::after{animation:none}}
+#app.nx #v-room:not(.cth){--r-l:20px;--r-m:12px;--r-f:999px}
+#app.nx #v-room:not(.cth) #roomTitle{font-size:17px;font-weight:700}
+#app.nx #v-room:not(.cth) .top .btn{font-size:13px;font-weight:600}
+#app.nx #v-room:not(.cth) #msgs .bub:not(.ph){font-size:15px;line-height:1.5;padding:9px 14px;border-radius:var(--r-l)}
+#app.nx #v-room:not(.cth) #msgs .stm,#app.nx #v-room:not(.cth) #msgs .sday,#app.nx #v-room:not(.cth) #msgs .snew{font-size:13px}
+#app.nx #v-room:not(.cth) #msgs .stm{line-height:1.2;padding-bottom:3px;letter-spacing:-.02em}
+#app.nx #v-room:not(.cth) #msgs .sday{padding:4px 12px;border-radius:var(--r-f)}
+#app.nx #v-room:not(.cth) #msgs .snm{font-size:13px;font-weight:600;line-height:1.35}
+#app.nx #v-room:not(.cth) #msgs .snm em{font-size:13px;font-weight:600;border-radius:var(--r-m);padding:1px 8px;margin-left:6px}
+#app.nx #v-room:not(.cth) #msgs .oav,#app.nx #v-room:not(.cth) #msgs .sav{border-radius:var(--r-m)}
+#app.nx #v-room:not(.cth) #msgs .oav.staff{box-shadow:0 0 0 2px var(--cbg),0 0 0 4px var(--color-primary);margin:4px 4px 0}
+#app.nx #v-room:not(.cth) #msgs .spath{border-radius:var(--r-m);padding:1px 8px}
+#app.nx #v-room:not(.cth) .notice{font-size:13px;line-height:1.5;border-radius:var(--r-l);padding:12px 16px}
+#app.nx #v-room:not(.cth) .notice b.tt{font-size:15px;font-weight:700}
+#app.nx #v-room:not(.cth) .bub .card-btns button{font-size:15px;font-weight:600;border-radius:var(--r-m);min-height:44px}
+#app.nx #v-room:not(.cth) .kkbox{border-radius:var(--r-l)}
+#app.nx #v-room:not(.cth) .kkbox textarea{font-size:17px;line-height:24px;padding:7px 0}
+#app.nx #v-room:not(.cth) #msgs .failr{font-size:13px}
+#app.nx #v-room:not(.cth) #msgs .fail .stm::after{font-weight:700}
+#app.nx #v-room:not(.cth) #msgs .orow .scol,#app.nx #v-room:not(.cth) #msgs .jrow:not(.me) .scol{max-width:min(calc(100% - 43px),480px)}
+#app.nx #v-room:not(.cth) #msgs .trow,#app.nx #v-room:not(.cth) #msgs .jrow.me .scol{max-width:min(94%,480px)}
+#app.nx #v-room:not(.cth) #msgs{gap:4px}
+#app.nx #v-room:not(.cth) #msgs .orow,#app.nx #v-room:not(.cth) #msgs .trow,#app.nx #v-room:not(.cth) #msgs .jrow{margin-top:12px}
+#app.nx #v-room:not(.cth) #msgs .ss{margin-top:6px}
+#app.nx #v-room:not(.cth) #msgs .ss.cont{margin-top:0}
+#app.nx #v-room:not(.cth) #msgs .sday+div,#app.nx #v-room:not(.cth) #msgs .snew+div{margin-top:4px}
+#app.nx #v-room:not(.cth) #msgs .jrow .sav.sp{visibility:hidden;height:0}
+#app.nx #v-room:not(.cth) #msgs .oav.sp{height:0}
+#app.nx #v-room:not(.cth) #msgs .pend .stm::after{animation:nxspin .8s linear infinite,nxshow .15s .4s both}
+@keyframes nxshow{from{opacity:0}to{opacity:1}}
+#app.nx #v-room:not(.cth) #msgs .bub.typ{height:41px;padding:0 16px}
+#app.nx #v-room:not(.cth) #msgs .bub:not(.ph){font-size:17px;line-height:1.4}
+#app.nx #v-room:not(.cth) #msgs .bub .card-btns button{line-height:1.5}
+#app.nx #v-room:not(.cth) #msgs .bub.typ{height:43px}
+#app.nx #newp{position:sticky;bottom:72px;z-index:4;height:0;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+#app.nx #newp button{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:86%;min-height:44px;border:0;border-radius:var(--r-f);background:var(--color-primary-dark);color:#fff;font:inherit;font-size:15px;font-weight:400;padding:0 16px;cursor:pointer;animation:nxrise .22s both}
+#app.nx #newp b{font-weight:700;flex:none}
+#app.nx #newp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app.nx #newp svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){#app.nx #v-room:not(.cth) #msgs .pend .stm::after,#app.nx #newp button{animation:none}}
+
+/* ───────── 홈: 앱에 옮기며 맞춘 것 ───────── */
+#app.nx #v-comm{background:#fff}
+#app.nx :is(#v-comm,#cpvBody) .subtabs{background:#fff;padding:4px var(--gut) 8px;margin:0}
+#app.nx #v-comm.hfix .subtabs{box-shadow:0 1px 0 rgba(34,54,42,.10)}
+#app.nx :is(#v-comm,#cpvBody) .feed{background:#fff}
+#app.nx :is(#v-comm,#cpvBody) .pgroup{display:block}
+#app.nx :is(#v-comm,#cpvBody) .pgroup.fxg{margin:0 0 8px;padding:0;border-radius:0}
+#app.nx :is(#v-comm,#cpvBody) .fxg .ava{overflow:hidden}
+#app.nx :is(#v-comm,#cpvBody) .tagchip,#app.nx :is(#v-comm,#cpvBody) .hnotice:not(.multi),#app.nx #v-comm #frRec,#app.nx #v-comm #fnStrip,#app.nx :is(#v-comm,#cpvBody) .own,#app.nx #v-comm #meetSoon,#app.nx :is(#v-comm,#cpvBody) .reccard,#app.nx :is(#v-comm,#cpvBody) .evcard{background:var(--soft)}
+#app.nx :is(#v-comm,#cpvBody) .hnotice:not(.multi),#app.nx #v-comm #frRec,#app.nx #v-comm #fnStrip,#app.nx :is(#v-comm,#cpvBody) .own,#app.nx #v-comm #meetSoon,#app.nx :is(#v-comm,#cpvBody) .reccard{border:0;border-radius:var(--r1);margin:16px var(--gut)}
+#app.nx #v-comm #frRec .ava,#app.nx :is(#v-comm,#cpvBody) .own .oln button,#app.nx :is(#v-comm,#cpvBody) .frwhy,#app.nx :is(#v-comm,#cpvBody) .frbt button:not(.g),#app.nx #v-comm #meetSoon .mcard{background:#fff}
+#app.nx #v-comm #meetSoon .mcard .btn.o{background:var(--soft)}
+#app.nx :is(#v-comm,#cpvBody) .hnotice{padding:16px}
+#app.nx #v-comm [hidden]{display:none!important}
+#app.nx :is(#v-comm,#cpvBody) .recslot{display:contents}
+#app.nx :is(#v-comm,#cpvBody) .evstrip{padding:4px var(--gut) 8px}
+#app.nx :is(#v-comm,#cpvBody) .evcard{border:0;border-radius:var(--r1);padding:16px}
+#app.nx :is(#v-comm,#cpvBody) .evcard b{font-size:17px;font-weight:600}#app.nx :is(#v-comm,#cpvBody) .evcard .ek,#app.nx :is(#v-comm,#cpvBody) .evcard .em,#app.nx :is(#v-comm,#cpvBody) .evcard .es{font-size:13px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .frask{border:0;background:#fff;border-radius:var(--r2)}#app.nx :is(#v-comm,#cpvBody) .frask b{font-size:17px;font-weight:600}#app.nx :is(#v-comm,#cpvBody) .frask span{font-size:15px;line-height:1.5}
+#app.nx :is(#v-comm,#cpvBody) .frask button,#app.nx #v-comm #frRec .froff{font-size:15px;min-height:44px}
+#app.nx :is(#v-comm,#cpvBody) .reccard{padding:16px 0 16px 16px}
+#app.nx :is(#v-comm,#cpvBody) .reccard .rh b{font-size:20px;font-weight:700}#app.nx :is(#v-comm,#cpvBody) .reccard .rh span{font-size:13px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .reccard .tt{font-size:15px;font-weight:600}#app.nx :is(#v-comm,#cpvBody) .reccard .mt,#app.nx :is(#v-comm,#cpvBody) .reccard .nw,#app.nx :is(#v-comm,#cpvBody) .reccard .pvb{font-size:13px}
+#app.nx :is(#v-comm,#cpvBody) .nearbar{margin:0 var(--gut)}
+#app.nx :is(#v-comm,#cpvBody) .tagbar{font-size:15px}
+#app.nx :is(#v-comm,#cpvBody) .empty{font-size:15px;line-height:1.6;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .feedmore .btn{background:var(--soft);color:var(--color-primary);border-radius:var(--r3);font-size:15px;font-weight:600;min-height:48px}
+#app.nx :is(#v-comm,#cpvBody) .feednew button{font-size:15px;font-weight:600;min-height:44px;padding:0 20px}
+/* 사진 자리: 이웃 글의 사진은 자르지 않는다. 비율이 다른 사진의 남는 자리는 같은 사진을 흐리게 */
+#app.nx :is(#v-comm,#cpvBody) .fx{border-radius:var(--r2);background:var(--soft)}
+#app.nx :is(#v-comm,#cpvBody) .fxi img{cursor:pointer}
+#app.nx :is(#v-comm,#cpvBody) .fxvid{margin:0 16px 0 72px}
+#app.nx :is(#v-comm,#cpvBody) .fxvid .pvid{margin:0;border-radius:var(--r2);max-width:none;width:100%}
+#app.nx :is(#v-comm,#cpvBody) .dsay{cursor:pointer;white-space:pre-wrap}
+#app.nx :is(#v-comm,#cpvBody) .dinn .txt{white-space:pre-wrap;margin:12px 0 0}
+#app.nx :is(#v-comm,#cpvBody) .dinn .wcard{margin:12px 0 0}
+#app.nx :is(#v-comm,#cpvBody) .dinn .tmemo{font-size:15px;line-height:1.5;color:var(--mut)}#app.nx :is(#v-comm,#cpvBody) .dinn .tmemo b{color:var(--ink);font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .dinn .wrev,#app.nx :is(#v-comm,#cpvBody) .dinn .wyd .ml{font-size:15px}
+#app.nx :is(#v-comm,#cpvBody) .drest{margin:12px 16px 0 72px}
+#app.nx :is(#v-comm,#cpvBody) .fxg>.addy{display:flex;min-height:44px;font-size:15px;font-weight:600}#app.nx :is(#v-comm,#cpvBody) .fxg>.addy small{font-size:13px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .fxg>.rvtag,#app.nx :is(#v-comm,#cpvBody) .fxg>.klq{display:flex;font-size:13px;font-weight:600;margin-bottom:8px}
+#app.nx :is(#v-comm,#cpvBody) .fxg>.kltag{margin:12px 16px 0 72px}
+#app.nx :is(#v-comm,#cpvBody) .fxg>.acts{padding-left:72px}
+#app.nx :is(#v-comm,#cpvBody) .acts button.on3{color:var(--color-primary);font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .acts button.on3 svg{stroke:var(--color-primary)}
+#app.nx :is(#v-comm,#cpvBody) .dhr .who .stf{flex:none;font-style:normal;font-size:13px;font-weight:600;color:var(--color-primary)}
+#app.nx :is(#v-comm,#cpvBody) .rthread .rto,#app.nx :is(#v-comm,#cpvBody) .rthread .rempty,#app.nx :is(#v-comm,#cpvBody) .rthread .rmore{font-size:15px}
+#app.nx :is(#v-comm,#cpvBody) .rthread .opbadge,#app.nx :is(#v-comm,#cpvBody) .rthread .solvedchip{font-size:13px;font-weight:600}
+#app.nx :is(#v-comm,#cpvBody) .rrow textarea{min-height:44px;height:44px}
+#app.nx :is(#v-comm,#cpvBody) .rrow{align-items:center}
+/* 예시 카드의 표시 */
+#app.nx :is(#v-comm,#cpvBody) .own .oh{display:flex;align-items:center;gap:8px}
+#app.nx :is(#v-comm,#cpvBody) .own .oh em{font-style:normal;font-size:13px;font-weight:600;line-height:24px;padding:0 10px;border-radius:var(--r3);background:#fff;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .own .oln{display:grid;gap:8px;margin-top:12px}
+#app.nx :is(#v-comm,#cpvBody) .own .oln button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:var(--r2);padding:8px 16px 8px 8px;text-align:left;color:var(--ink);font:inherit}
+#app.nx :is(#v-comm,#cpvBody) .own .oln img{flex:none;width:52px;height:52px;object-fit:cover;border-radius:var(--r2)}
+#app.nx :is(#v-comm,#cpvBody) .own .oln span{flex:1;min-width:0}#app.nx :is(#v-comm,#cpvBody) .own .oln small{display:block;font-size:13px;line-height:20px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .own .oln b{display:block;font-size:15px;font-weight:600;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 모임 카드의 표시(사진 없는 글·예정 모임) */
+#app.nx :is(#v-comm,#cpvBody) .msrow .mcard.two{display:grid;background:#fff}
+#app.nx :is(#v-comm,#cpvBody) .msrow .mcard.two .mact{align-self:center}
+
+/* ───────── 지도: 앱에 옮기며 맞춘 것 ───────── */
+#app.nx #v-map .filters::-webkit-scrollbar{display:none}
+#app.nx #v-map .filters{box-shadow:0 1px 0 rgba(34,54,42,.10);z-index:5;pointer-events:auto;top:auto}
+#app.nx #v-map .locbtn{display:grid;place-items:center;background:#fff;border-radius:50%;padding:0}
+#app.nx #mapview:has(#pincard:not([hidden])) .locbtn,#app.nx #mapview:has(.nxempty:not([hidden])) .locbtn{bottom:calc(var(--cardh,120px) + 24px)}
+#app.nx #v-map .pincard,#app.nx .nxempty{left:0;right:0;bottom:12px;padding:0 12px}
+#app.nx #v-map .pincard .card,#app.nx .nxempty>div{position:relative;background:#fff;border:0;border-radius:var(--r1);padding:16px;box-shadow:0 4px 16px rgba(34,54,42,.16)}
+#app.nx #v-map .pincard .row{gap:12px;align-items:flex-start;padding-right:28px}
+#app.nx #v-map .pincard .ava{width:44px;height:44px;background-color:var(--soft)}
+#app.nx #v-map .pincard .row b{font-size:17px;font-weight:600}
+#app.nx #v-map .pincard .muted{font-size:13px;line-height:1.5;color:var(--mut)}
+#app.nx #v-map .pincard .chip,#app.nx #v-map .pincard .authbadge,#app.nx #v-map .pincard .supbadge,#app.nx #v-map .pincard .wavebadge{font-size:13px;font-weight:600}
+#app.nx #v-map .pincard .btn{font-size:15px;font-weight:600;min-height:44px;border-radius:var(--r3)}
+#app.nx #v-map .pincard .pcx{right:4px;top:4px;width:44px;height:44px;padding:0;z-index:1}
+#app.nx .nxempty{position:absolute;z-index:400}
+#app.nx .nxempty[hidden]{display:none}
+#app.nx .nxempty b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+#app.nx .nxempty p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--mut)}
+#app.nx .nxempty button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:var(--r3);background:var(--color-primary);color:#fff;min-height:44px;width:100%;margin-top:12px;cursor:pointer}
+#app.nx .nxtip{position:absolute;left:12px;right:12px;top:12px;z-index:400;background:#fff;border-radius:var(--r2);padding:12px 16px;font-size:15px;line-height:1.5;box-shadow:0 2px 8px rgba(34,54,42,.16);pointer-events:none}
+
+/* ───────── 채팅방·목록: 앱에 옮기며 맞춘 것 ───────── */
+#app.nx #v-room:not(.cth) .top{min-height:calc(56px + var(--sat));padding-top:calc(6px + var(--sat));padding-bottom:6px}
+#app.nx #v-room #roomTitle{font-size:17px;font-weight:700}
+#app.nx #v-room:not(.cth) .compose.kk{border-top:0}
+#app.nx #v-room:not(.cth) .roomstrip{background:rgba(255,255,255,.55);color:var(--ink);font-size:13px;line-height:20px;border-radius:0}
+#app.nx #v-room .mbadge{font-size:13px;font-weight:600}
+#app.nx #v-room .bub .card-btns button:disabled{opacity:.5}
+#app.nx #v-room .bub.ph{padding:0;background:none}
+#app.nx #v-room .bub img.chatph{border-radius:var(--r1)}
+#app.nx #v-room .cau{font-size:13px;line-height:1.5}
+#app.nx #v-room .bub.tsb .tsh b{font-size:15px;font-weight:600}#app.nx #v-room .bub.tsb .tsh span,#app.nx #v-room .bub.tsb .tsp small{font-size:13px}#app.nx #v-room .bub.tsb .tsp{font-size:15px}
+#app.nx #v-room.cth #newp{bottom:72px}
+#app.nx #newp{position:sticky;bottom:72px;z-index:4;height:0;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;flex:none}
+#app.nx #newp button{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:86%;min-height:44px;border:0;border-radius:var(--r3);background:var(--ink);color:#fff;font:inherit;font-size:15px;padding:0 16px;cursor:pointer}
+#app.nx #newp b{font-weight:700;flex:none}#app.nx #newp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app.nx #newp svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#app.nx #v-chats{background:var(--nxg)}
+#app.nx #v-chats>.top{background:var(--nxg)!important}
+#app.nx #v-chats>.top .btn{background:none;border:0;color:var(--ink);font-size:15px;font-weight:600;min-height:44px;padding:0 8px;margin-left:auto}
+#app.nx #chatsBody{padding:4px var(--gut) 24px;gap:8px;background:none}
+#app.nx #chatsBody .list,#app.nx #chatsBody>.item.support,#app.nx #chatsBody .pfriends{background:#fff;border:0;border-radius:var(--r1);overflow:hidden;margin:0}
+#app.nx #chatsBody .item{min-height:76px;padding:12px 16px;gap:12px;border:0;background:#fff}
+#app.nx #chatsBody .swrow+.swrow{border-top:1px solid #E9ECE4}
+#app.nx #chatsBody .item .ava{width:44px;height:44px;border-radius:var(--r2);background-color:var(--nxg);overflow:hidden}
+#app.nx #chatsBody .item.support .ava{background-color:var(--color-primary)}
+#app.nx #chatsBody .item .tx b{font-size:17px;font-weight:600;line-height:1.4}
+#app.nx #chatsBody .item .tx>span{font-size:15px;line-height:1.5;color:var(--mut)}
+#app.nx #chatsBody .item .tx>.when{font-size:13px;font-weight:600;color:var(--color-primary)}
+#app.nx #chatsBody .item>.muted{font-size:13px;color:var(--mut);align-self:flex-start;padding-top:4px;flex:none}
+#app.nx #chatsBody .mbadge,#app.nx #chatsBody .tag{font-size:13px;font-weight:600}
+#app.nx #chatsBody .pfriends{padding:12px 16px;min-height:64px}#app.nx #chatsBody .pfriends .ft b{font-size:17px;font-weight:600}#app.nx #chatsBody .pfriends .ft span{font-size:13px;color:var(--mut)}
+#app.nx #chatsBody .archrow{font-size:15px;min-height:44px;border:0;background:none;color:var(--ink)}
+#app.nx #chatsBody .pnbar{margin:0;border-radius:var(--r1);font-size:15px}
+#app.nx #chatsBody .empty{font-size:15px;color:var(--mut)}
+#app.nx :is(#v-comm,#cpvBody) .dbig{display:block;font:inherit;font-size:15px;font-weight:600;color:var(--color-primary);background:none;border:0;min-height:44px;padding:0;margin:0;cursor:pointer}
+#app.nx :is(#v-comm,#cpvBody) .fxt{position:absolute;z-index:2;left:12px;bottom:12px;max-width:calc(100% - 140px);font-style:normal;font-size:13px;font-weight:600;line-height:24px;padding:4px 12px;border-radius:var(--r3);background:var(--veil);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.nx #chatsBody .swrow .item{border-radius:0}
+#app.nx #chatsBody .swacts{top:1px;right:1px;bottom:1px;border-radius:0 19px 19px 0;overflow:hidden}
+#app.nx #subpg:has(#cpvBody){background:#fff}#app.nx .cpvlab{font-size:13px;color:#6B5200}#app.nx #cpvBody{margin:0 -16px}
+#app.nx #subpg .top .btn{background:none!important;color:var(--color-primary)!important;font-size:15px;font-weight:600;border:0}
+html.cutr #app.nx #v-my>.top{padding-left:20px!important}
+
+/* ───────── 마이(시안 my_simple_v1) ───────── */
+#app.nx #v-my{background:var(--nxg)}
+#app.nx #v-my>.top{background:var(--nxg)!important;position:sticky;top:0;z-index:6}
+#app.nx #v-my.pg>.top{padding-left:4px!important}
+#app.nx #v-my>.top h1{flex:1}
+#app.nx #v-my>.top .back{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none;background:none}
+#app.nx #v-my>.top .back[hidden],#app.nx #v-my [hidden]{display:none!important}
+#app.nx .mxt{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:none;border:0;min-height:44px;padding:0 8px;white-space:nowrap;position:relative;cursor:pointer;flex:none}
+#app.nx .mxt .badge{top:0;right:-4px}
+#app.nx #myBody{padding:4px var(--gut) 28px;background:none}
+#app.nx #myBody h2{font-size:15px;font-weight:700;line-height:1.4;margin:20px 4px 8px;color:var(--ink)}
+#app.nx #myBody h2 em{font-style:normal;font-size:13px;font-weight:600;color:var(--mut)}
+#app.nx .mxc{background:#fff;border-radius:var(--r1);overflow:hidden}
+#app.nx .mxc.pro{padding:16px}
+#app.nx .mxc.pro .t{display:flex;gap:16px;align-items:center}#app.nx .mxc.pro .t>div:last-child{min-width:0;flex:1}
+#app.nx .mxc.pro .ava{width:64px;height:64px;flex:none;background-color:var(--soft)}
+#app.nx .mxc.pro .nm{font-size:20px;font-weight:700;line-height:1.3}
+#app.nx .mxc.pro .sub{font-size:13px;line-height:1.5;color:var(--mut)}
+#app.nx .mxc.pro .tags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 12px}#app.nx .mxc.pro .tags:empty{margin:12px 0 0}
+#app.nx .mxc.pro .tags span{font-size:13px;font-weight:600;line-height:20px;padding:2px 10px;margin:0;border-radius:var(--r3);background:var(--soft);color:var(--ink)}
+#app.nx .mxc.pro .tags .supbadge{background:#F3E2E0;color:#8E443F}
+#app.nx .mxb{font:inherit;font-size:15px;font-weight:600;min-height:44px;border:0;border-radius:var(--r2);background:var(--color-primary);color:#fff;padding:0 16px;cursor:pointer}
+#app.nx .mxb.s{background:var(--nxg);color:var(--ink)}#app.nx .mxb.w{width:100%}
+#app.nx .mxr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;position:relative;font:inherit;text-align:left;color:var(--ink);background:none;border:0;text-decoration:none;cursor:pointer}
+#app.nx .mxr+.mxr::before,#app.nx .mxr+.mxq::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:#E9ECE4}
+#app.nx .mxr:active{background:var(--soft)}
+#app.nx .mxr .x{flex:1;min-width:0}#app.nx .mxr .x b{display:block;font-size:17px;font-weight:400;line-height:1.35}
+#app.nx .mxr .x>span{display:block;font-size:13px;line-height:1.45;color:var(--mut)}
+#app.nx .mxr .n{font-size:15px;color:var(--mut);white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}#app.nx .mxr .n.r{font-size:13px;font-weight:600;color:#A93B34}
+#app.nx .mxr .del{color:#A93B34}
+#app.nx .mxc.mxtodo .mxr .x b{font-weight:600}
+#app.nx .car{width:18px;height:18px;flex:none;margin-right:-4px;color:#7C8676;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app.nx .mxq{padding:16px;position:relative}#app.nx .mxq b{display:block;font-size:17px;font-weight:600}#app.nx .mxq>span{font-size:13px;color:var(--mut)}
+#app.nx .mxq .gx{display:flex;gap:8px;margin-top:12px}#app.nx .mxq .gx button{flex:1}
+#app.nx .mxsw{width:52px;height:32px;border-radius:var(--r3);background:#A9B0A3;flex:none;position:relative;transition:background .15s}
+#app.nx .mxsw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+#app.nx [aria-checked=true] .mxsw{background:var(--color-primary)}#app.nx [aria-checked=true] .mxsw::after{transform:translateX(20px)}
+#app.nx .mxg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app.nx .mxg button{background:#fff;border:0;border-radius:var(--r1);padding:12px 16px;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+#app.nx .mxg svg{width:28px;height:28px;color:var(--color-primary);margin-bottom:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app.nx .mxg b{font-size:17px;font-weight:600;line-height:1.35;margin-top:8px}#app.nx .mxg span{font-size:13px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app.nx .mxf{text-align:center;font-size:13px;color:var(--mut);margin:20px 0 0}
+#app.nx #myBody .reccard{border:0;border-radius:var(--r1);background:#fff;margin-top:8px;padding:16px 0 16px 16px}
+#app.nx #myBody .reccard .rh b{font-size:17px;font-weight:600}#app.nx #myBody .reccard .rh span,#app.nx #myBody .reccard .mt,#app.nx #myBody .reccard .nw,#app.nx #myBody .reccard .pvb{font-size:13px}
+#app.nx #myFeed{border-radius:var(--r1);overflow:hidden;background:#fff}#app.nx #myFeed:empty{display:none}
+#app.nx #myFeed .msec{font-size:15px;font-weight:700}#app.nx #myFeed .empty{font-size:15px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){#app.nx .mxsw,#app.nx .mxsw::after{transition:none}}
+#app.nx .mxb{text-align:center}#app.nx .mxc.pro .ava{display:grid;place-items:center;font-size:24px;text-align:center}
+body[data-v=my] #app.nx #myTop{display:none!important}body[data-v=my] #app.nx #v-my>.top{padding-right:8px!important}
+
+/* ───────── 쓰기(시안 write_simple_v1) ───────── */
+#app.nx :is(#v-cert,#v-compose){background:var(--nxg)}
+#app.nx :is(#v-cert,#v-compose)>.top{display:flex;align-items:center;gap:4px;border:0;background:var(--nxg)!important;position:sticky;top:0;z-index:6}
+#app.nx :is(#v-cert,#v-compose)>.top h1{flex:1;text-align:left;font-size:20px;font-weight:700}
+#app.nx :is(#v-cert,#v-compose)>.top .back{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none;font-size:20px}
+#app.nx :is(#v-cert,#v-compose) [hidden]{display:none!important}
+#app.nx .wlk{font:inherit;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;color:var(--color-primary);background:none;border:0;white-space:nowrap}
+#app.nx :is(#v-cert,#v-compose)>.body{padding:0 var(--gut) 16px;display:flex;flex-direction:column;gap:8px;flex:1 0 auto;background:none}
+#app.nx :is(#qIng,#qFin){display:flex;flex-direction:column;gap:8px}
+#app.nx .wc{flex:none;background:#fff;border-radius:var(--r1);padding:16px;display:block;border:0;margin:0}
+#app.nx .wc.thin{padding-block:4px}
+#app.nx .wc h2{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 12px}#app.nx .wc h3{font-size:17px;font-weight:600;line-height:1.4;margin:0 0 12px}
+#app.nx .wc h3 small{font-size:13px;font-weight:400;color:var(--mut);margin-left:8px}#app.nx .wc>p{margin:0;font-size:15px;color:var(--mut)}
+#app.nx .wi{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app.nx .wc :is(input:not([type=file]):not([type=hidden]),textarea,select){display:block;width:100%;font:inherit;font-size:17px;line-height:1.5;color:var(--ink);background:var(--soft);border:0;border-radius:var(--r2);padding:12px;margin:0;resize:none;box-shadow:none;min-height:0}
+#app.nx .wc :is(input,textarea)::placeholder{color:var(--mut);opacity:1}
+#app.nx .wc #sText{background:none;padding:0;border-radius:0;min-height:80px}#app.nx .wc #sText:focus{outline:0}
+#app.nx .wc #qName.mt{margin-top:12px}
+#app.nx .wc button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+#app.nx .wc .ph{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0}#app.nx .wc .ph::-webkit-scrollbar,#app.nx .lg::-webkit-scrollbar{display:none}
+#app.nx .wc .ph>*{position:relative;flex:none;width:96px;height:96px;border-radius:var(--r2);background:var(--soft) center/cover}
+#app.nx .wc .ph .add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--color-primary)}
+#app.nx .wc .ph .x{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:start end;padding:4px}
+#app.nx .wc .ph .x i{width:24px;height:24px;border-radius:99px;background:rgba(34,54,42,.72);color:#fff;display:grid;place-items:center}#app.nx .wc .ph .x svg{width:14px;height:14px;stroke-width:2.6}
+#app.nx .wc .ph em{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:13px;font-weight:600;line-height:20px;padding:0 8px;border-radius:99px;background:rgba(34,54,42,.72);color:#fff}
+#app.nx .wc .ph0{width:100%;min-height:144px;border-radius:var(--r2);background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;color:var(--color-primary)}
+#app.nx .md{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app.nx .wc .md button{min-height:72px;border-radius:var(--r2);background:var(--soft);padding:12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#app.nx .md b{font-size:17px;font-weight:600;line-height:1.3}#app.nx .md span{font-size:13px;line-height:1.35;color:var(--mut)}
+#app.nx .wc :is(.md,.ch,.tk) .on{background:var(--color-primary);color:#fff}#app.nx .md .on span{color:#fff}
+#app.nx .lg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px;padding:4px}
+#app.nx .wc .lg button{flex:0 0 96px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#app.nx .lg i{display:grid;place-items:center;width:96px;height:96px;border-radius:var(--r2);background:var(--soft) center/cover;color:var(--color-primary);position:relative;margin-bottom:4px}
+#app.nx .lg b{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}#app.nx .lg span{font-size:13px;line-height:1.35;color:var(--mut)}
+#app.nx .lg .on i{box-shadow:0 0 0 3px var(--color-primary)}#app.nx .lg .on b{color:var(--color-primary)}
+#app.nx .lg .on i::after{content:"";position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:99px;background:var(--color-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.4 3.4L17 9'/%3E%3C/svg%3E") center/24px}
+#app.nx .wc .ch{display:flex;flex-wrap:wrap;gap:8px}
+#app.nx .wc .ch button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--soft);font-size:15px;font-weight:600}#app.nx .wc .ch .qmo{color:var(--color-primary)}
+#app.nx .wc .ch button.on{background:var(--color-primary)}
+#app.nx .wc .tk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#app.nx .wc .tk button{min-height:44px;border-radius:var(--r2);background:var(--soft);font-size:15px;font-weight:600;text-align:center;white-space:nowrap;letter-spacing:-.03em}#app.nx .wc .tk button.on{background:var(--color-primary)}
+#app.nx .wc .tp{display:flex;align-items:center;gap:12px;margin-top:16px}#app.nx .tp .t{flex:1;min-width:0}#app.nx .tp .t b{display:block;font-size:15px;font-weight:600}
+#app.nx .wc .s{font-size:13px;font-weight:400;color:var(--mut);line-height:1.4}
+#app.nx .tp .im{display:flex;gap:8px}#app.nx .wc .tp .im button{width:56px;height:56px;border-radius:var(--r2);background:var(--soft) center/cover;display:grid;place-items:center;color:var(--color-primary)}#app.nx .tp .im .on{box-shadow:0 0 0 3px var(--color-primary)}
+#app.nx .wc .rw{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:52px;padding:4px 0;font-size:15px;font-weight:600;color:var(--ink);background:none;border:0;margin:0}
+#app.nx .rw .gx{flex:1;min-width:0}#app.nx .rw .s{display:block}#app.nx .rw .wi{color:var(--color-primary)}
+#app.nx .rw[aria-expanded=true]>.wi{transform:rotate(180deg)}
+#app.nx .wc .fl{font-size:15px;font-weight:600;margin:16px 0 8px;color:var(--ink)}#app.nx #qMoreB{padding-bottom:12px}
+#app.nx #qMoreB .g2{gap:8px}#app.nx #qMoreB .g2 .fl{margin-top:16px!important}
+#app.nx #wItemRow{font-size:13px;min-height:44px;margin:0;border:0}
+#app.nx #wItemRow :is(b,u,em,span){font-size:13px}
+#app.nx .wc .cfl{font-size:15px;font-weight:600;color:var(--ink)}#app.nx .wc .muted{font-size:13px!important;color:var(--mut)}
+#app.nx #wQuick button,#app.nx #wNeedlesBox button,#app.nx #wYarnCard .yadd button{min-height:44px;font-size:15px;font-weight:600;border-radius:99px;border:0;background:var(--soft);padding:0 16px;color:var(--ink)}
+#app.nx #wYarnCard .yadd button,#app.nx #wNeedlesBox button:not(.on){color:var(--color-primary)}#app.nx #wNeedlesBox button.on,#app.nx #wQuick button.on{background:var(--color-primary);color:#fff}
+#app.nx #wNeedlesBox{display:flex;flex-wrap:wrap;gap:8px;background:none;padding:0;border:0}#app.nx #wQuick .wqsub{font-size:13px}
+#app.nx #wEditNote{font-size:13px;background:#fff;border-radius:var(--r1);padding:12px 16px}#app.nx #v-cert.edit .qnew{display:none!important}
+#app.nx .hwseg button,#app.nx .hwslot,#app.nx .hwslot *{font-size:15px}#app.nx .hwslot small,#app.nx .hwtag{font-size:13px}
+/* 맨 아래 큰 버튼 하나 */
+#app.nx .wfoot{flex:none;position:sticky;bottom:0;z-index:5;margin-top:auto;padding:8px var(--gut) calc(12px + var(--sab,0px));display:flex;flex-direction:column;gap:8px;background:var(--nxg)}
+#app.nx .wfoot .left{margin:0;font-size:13px;line-height:1.4;color:var(--mut);text-align:center}
+#app.nx .wbig{font:inherit;display:block;width:100%;min-height:52px;border:0;border-radius:99px;padding:0 24px;background:var(--color-primary);color:#fff;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
+#app.nx .wbig.no{background:#C9D6C2;color:#46523F}#app.nx .wbig:disabled{opacity:.6}
+body.kb #app.nx .wfoot{flex-direction:row;align-items:center;padding:8px var(--gut)}body.kb #app.nx .wfoot .left{flex:1;text-align:left}body.kb #app.nx .wfoot .wbig{width:auto;min-height:44px;font-size:15px;margin-left:auto}
+body.nonav #app.nx :is(#v-cert,#v-compose)::after{display:none}
+/* 이야기 */
+#app.nx #v-compose .row2{display:block}#app.nx #v-compose #sAva,#app.nx #v-compose #sName{display:none}
+#app.nx #v-compose .tools{padding:4px 16px;border:0;display:block}#app.nx #v-compose #sHint{font-size:13px;color:var(--mut);display:block;padding-bottom:8px}#app.nx #v-compose #sHint:empty{display:none}
+#app.nx #v-compose .wc #sText{min-height:120px}
+/* ＋ 메뉴 */
+#app.nx .wh{font-size:24px;font-weight:700;line-height:1.35;margin:0;padding:0 8px 4px}
+#app.nx .wmb{font:inherit;color:var(--ink);text-align:left;border:0;display:flex;align-items:center;gap:16px;width:100%;min-height:96px;background:#fff;border-radius:var(--r1);padding:16px;cursor:pointer}
+#app.nx .wmb i{display:grid;place-items:center;width:56px;height:56px;border-radius:99px;background:var(--color-primary);color:#fff;flex:none}#app.nx .wmb svg{width:28px;height:28px}
+#app.nx .wmb b{display:block;font-size:20px;font-weight:700;line-height:1.4}#app.nx .wmb span span{display:block;font-size:15px;line-height:1.45;color:var(--mut)}
+#app.nx .wmsb{background:#fff;border-radius:var(--r1);padding:4px 16px}
+#app.nx .wms{font:inherit;color:var(--ink);text-align:left;background:none;border:0;padding:0;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;font-size:15px;cursor:pointer}
+#app.nx .wms b{font-weight:600;flex:none}#app.nx .wms svg{color:var(--color-primary)}#app.nx .wms span{margin-left:auto;text-align:right;font-size:13px;color:var(--mut)}
+#app.nx #sheet:has(.wh){background:var(--nxg)}
+#app.nx .wdel{font:inherit;font-size:15px;font-weight:600;min-height:44px;background:none;border:0;color:#A93B34;cursor:pointer}
+#app.nx :is(#v-cert,#v-compose)>.top{padding:calc(4px + var(--sat)) 8px 4px!important;min-height:calc(56px + var(--sat));margin:0}
