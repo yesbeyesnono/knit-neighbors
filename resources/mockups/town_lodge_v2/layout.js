@@ -2,8 +2,8 @@
 export const W = 11.6, Z0 = -9, Z1 = 7, H = 4.6, AP = 7.2, CH = 3.9; // CH = 실내 천장(낮고 평평하게)
 const P = Math.PI, A = (x, z, ry, c) => ({ x, z, ry, c, r: 0.46, soft: true });
 const C = { olive: '#6F7650', camel: '#B08150', rust: '#B5603A' };
-// 창가 둘씩: 마주 보는 코듀로이 1인 소파
-const pair = (x, z, a, b, nm) => ({ nm, n: 2, label: '2인', x, z, hx: 0.34, hz: 0.34, seats: [A(x, z - 0.98, 0, a), A(x, z + 0.98, P, b)] });
+// 창가: 등받이 있는 2인용 소파가 창을 바라본다(2026-12-31 대표). 창턱 밑에 낮은 선반 탁자, 그 사이로 드나든다
+const win = (z, c) => ({ nm: '창가', n: 2, label: '창가 2인', x: -5.2, z, hx: 0.2, hz: 0.8, win: true, c, seats: [0.41, -0.41].map(e => ({ x: -3.85, z: z + e, ry: -P / 2, c, r: 0.3, soft: true, win: true })) });
 // 넷이 둘러앉는 소파: 낮은 네모 탁자 양쪽에 둘씩
 const fourX = (x, z, a, b, nm) => ({ nm, n: 4, label: '4인', x, z, hx: 0.55, hz: 0.72, seats: [A(x - 1.22, z - 0.56, P / 2, a), A(x - 1.22, z + 0.56, P / 2, b), A(x + 1.22, z - 0.56, -P / 2, b), A(x + 1.22, z + 0.56, -P / 2, a)] });
 // 초록 벽: 벽을 따라 긴 소파, 맞은편은 1인 소파
@@ -11,9 +11,10 @@ const wall = (z, c) => ({ nm: '초록 벽', n: 2, label: '2인', x: 3.92, z, hx:
 export const bench = { x0: 4.5, x1: 5.42, z0: -3.95, z1: -0.05 };
 export const windows = [-3.7, -0.35, 3.0]; // 왼쪽 창 = 창가 자리
 export const groups = [
-  { nm: '긴 탁자', n: 10, label: '긴', x: -0.6, z: 0.3, hx: 0.66, hz: 2.8, long: true, seats: [-1, 1].flatMap(e => [0, 1, 2, 3, 4].map(i => ({ x: -0.6 + e * 1.14, z: -1.9 + i * 1.1, ry: -e * P / 2, r: 0.28 }))) },
+  { nm: '긴 탁자', n: 6, label: '긴', x: 0, z: 0.4, hx: 0.66, hz: 1.75, long: true, seats: [-1, 1].flatMap(e => [0, 1, 2].map(i => ({ x: e * 1.14, z: -0.75 + i * 1.15, ry: -e * P / 2, r: 0.28 }))) },
   fourX(-2.3, -6.9, C.olive, C.camel, '큰 창 앞'), fourX(2.6, -6.9, C.olive, C.rust, '큰 창 앞'), wall(-3.1, C.olive), wall(-0.9, C.olive),
-  pair(-4.7, windows[0], C.camel, C.olive, '창가'), pair(-4.7, windows[1], C.olive, C.olive, '창가'), pair(-4.7, windows[2], C.olive, C.camel, '창가')];
+  win(windows[0], C.camel), win(windows[1], C.olive), win(windows[2], C.camel)];
+export const loves = groups.filter(g => g.win).map(g => [-4.29, -3.38, g.z - 0.95, g.z + 0.95]); // 2인용 소파가 놓인 바닥
 export const boxes = [ // 이름 · x0 x1 z0 z1
   ['그림 벽', -1.55, 0.35, -4.45, -4.15], ['나눔 선반', -2.9, -1.55, -4.5, -4.1], ['나눔 선반', 0.35, 1.7, -4.5, -4.1], ['나눔 선반', 4.3, 5.5, -4.5, -4.1], ['실 선반', -5.5, -5.0, 4.9, 6.5], ['옷걸이', -3.9, -2.9, 6.25, 6.65], ['거울', -2.4, -1.35, 6.4, 6.7]];
 export const plants = [[-5.0, -8.2, 1.25], [5.1, 0.45, 0.9], [5.15, 6.35, 1.0]]; // x z 크기(반지름 0.3)

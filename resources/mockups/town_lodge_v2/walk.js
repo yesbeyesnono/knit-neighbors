@@ -1,5 +1,5 @@
 // 뜨개 카페를 직접 걸어 다니며 보기 — lodge.js 가 만든 장면을 받아 움직임 · 시선 · 앉기만 맡는다
-export function start({ THREE, spot, frameM, glowM, R, sc, cam, cv, W, Z0, Z1, H, IX, bench, tables, boxes, plants, board: BD, people, doors, man, D, fit, outT }) {
+export function start({ THREE, spot, frameM, glowM, R, sc, cam, cv, W, Z0, Z1, H, IX, bench, loves, tables, boxes, plants, board: BD, people, doors, man, D, fit, outT }) {
   const $ = id => document.getElementById(id), touch = matchMedia('(pointer:coarse)').matches;
   sc.background = new THREE.Color('#CBE6F0'); sc.fog = new THREE.Fog('#DDEBE4', 32, 66);
   for (const a of people) if (a.nm) a.setName(a.nm);
@@ -60,8 +60,8 @@ export function start({ THREE, spot, frameM, glowM, R, sc, cam, cv, W, Z0, Z1, H
   const pos = me.group.position, blob = new THREE.Mesh(new THREE.CircleGeometry(0.36, 24), new THREE.MeshBasicMaterial({ color: '#3A2A18', transparent: true, opacity: 0.22, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; me.group.add(blob);
 
   // 부딪히는 것
-  const circ = plants.map(p => [p[0], p[1], 0.3]), rect = [...boxes.map(b => b.slice(1)), [bench.x0, bench.x1, bench.z0, bench.z1]], tall = boxes.filter(b => b[0] === '나눔 선반' || b[0] === '그림 벽').map(b => b.slice(1)), seats = [];
-  for (const T of tables) { rect.push([T.x - T.hx, T.x + T.hx, T.z - T.hz, T.z + T.hz]); for (const [x, z, ry] of T.seats) { if (x < bench.x0) circ.push([x, z, T.long ? 0.28 : 0.46]); if (!taken.some(q => Math.hypot(q.x - x, q.z - z) < 0.2)) seats.push([x, z, ry, T]); } }
+  const circ = plants.map(p => [p[0], p[1], 0.3]), rect = [...boxes.map(b => b.slice(1)), [bench.x0, bench.x1, bench.z0, bench.z1], ...loves], tall = boxes.filter(b => b[0] === '나눔 선반' || b[0] === '그림 벽').map(b => b.slice(1)), seats = [];
+  for (const T of tables) { rect.push([T.x - T.hx, T.x + T.hx, T.z - T.hz, T.z + T.hz]); for (const [x, z, ry] of T.seats) { if (x < bench.x0 && !T.win) circ.push([x, z, T.long ? 0.28 : 0.46]); if (!taken.some(q => Math.hypot(q.x - x, q.z - z) < 0.2)) seats.push([x, z, ry, T]); } }
   for (const e of [-1, 1]) circ.push([e * 1.8, Z1 + 2.2, 0.15]);
   for (const [x, z] of [[-11, -4], [-13, 3], [10.5, -2], [12, 5], [-9.5, -12], [9, -13], [3, -16]]) circ.push([x, z, 0.5]);
   // 막는 범위는 보이는 크기보다 조금 작다. 가구에 막히면 멈추지 않고 갈 수 있는 쪽으로 비켜 돈다(벽에서는 그냥 선다)
@@ -99,16 +99,16 @@ export function start({ THREE, spot, frameM, glowM, R, sc, cam, cv, W, Z0, Z1, H
   cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(2.2, Math.min(9, dist + e.deltaY * 0.004)); }, { passive: false });
 
   // 방향별로 바로 보기
-  const V = { walk: ['걷기'], meet: ['모임 벽', [1.0, 2.1, 3.9], [5.5, 2.1, 3.45]], front: ['안쪽', [0.9, 2.6, 6.0], [0.1, 1.5, -9]], backw: ['입구 쪽', [2.9, 2.9, -7.6], [-0.4, 1.3, 7]], left: ['왼쪽', [4.9, 2.8, -0.6], [-5.8, 1.3, -1.6]], right: ['오른쪽', [-4.9, 2.9, -0.2], [5.8, 1.5, -0.4]], down: ['위에서', [0, 23.5, -0.8], [0, 0, -0.9]], out: ['바깥', [-13.5, 6.2, 21], [-0.6, 3.1, 0]] };
+  const V = { walk: ['걷기'], meet: ['모임 벽', [1.0, 2.1, 3.9], [5.5, 2.1, 3.45]], front: ['안쪽', [0.9, 2.6, 6.0], [0.1, 1.5, -9]], backw: ['입구 쪽', [2.9, 2.9, -7.6], [-0.4, 1.3, 7]], win: ['창가', [-1.5, 1.9, 1.9], [-5.4, 1.15, -0.9]], left: ['왼쪽', [4.9, 2.8, -0.6], [-5.8, 1.3, -1.6]], right: ['오른쪽', [-4.9, 2.9, -0.2], [5.8, 1.5, -0.4]], down: ['위에서', [0, 23.5, -0.8], [0, 0, -0.9]], out: ['바깥', [-13.5, 6.2, 21], [-0.6, 3.1, 0]] };
   $('views').innerHTML = Object.entries(V).map(([k, v]) => `<button data-v="${k}">${v[0]}</button>`).join('');
   const mark = () => { for (const b of $('views').children) { const on = b.dataset.v === (view || 'walk'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } top.visible = view !== 'down'; };
   $('views').onclick = e => { const k = e.target.dataset.v; if (!k) return; view = k === 'walk' ? null : k; goal = null; snap = true; mark(); cv.focus(); };
   $('help').textContent = touch ? '바닥을 눌러 걷고, 끌어서 둘러봐요' : '방향키로 걷고, 끌어서 둘러봐요';
-  $('sit').onclick = () => { if (seat) { stand(); return; } const q = near(); if (!q) { if (atBoard()) openP(nearP().q); return; } back = pos.clone(); seat = q; goal = null; pos.set(q[0], 0.08, q[1]); me.group.rotation.y = q[2]; me.mode = 'knit'; pos.x += Math.sin(q[2]) * (q[3].long ? 0 : 0.06); pos.z += Math.cos(q[2]) * (q[3].long ? 0 : 0.06); yaw = q[2] + Math.PI + (q[0] > bench.x0 ? 1.35 : 0.45); pitch = 0.55; walkMode(); tableTalk(true); cv.focus(); };
-  const near = () => { let b = null, m = 1.05; for (const q of seats) { const d = Math.hypot(q[0] - pos.x, q[1] - pos.z) - (q[0] > bench.x0 ? 0.2 : 0); if (d < m) { m = d; b = q; } } return b; };
+  $('sit').onclick = () => { if (seat) { stand(); return; } const q = near(); if (!q) { if (atBoard()) openP(nearP().q); return; } back = pos.clone(); seat = q; goal = null; pos.set(q[0], 0.08, q[1]); me.group.rotation.y = q[2]; me.mode = 'knit'; pos.x += Math.sin(q[2]) * (q[3].long ? 0 : 0.06); pos.z += Math.cos(q[2]) * (q[3].long ? 0 : 0.06); yaw = q[2] + Math.PI + (q[3].win ? Math.sign(q[1] - q[3].z) * -0.62 : q[0] > bench.x0 ? 1.35 : 0.45); pitch = q[3].win ? 0.3 : 0.55; walkMode(); tableTalk(true); cv.focus(); };
+  const near = () => { let b = null, m = 1.05; for (const q of seats) { const d = Math.hypot(q[0] - pos.x, q[1] - pos.z) - (q[0] > bench.x0 || q[3].win ? 0.25 : 0); if (d < m) { m = d; b = q; } } return b; };
 
   // 앉으면 같은 탁자 사람끼리만: 다른 탁자의 말은 '· · ·' 로만 보이고, 일어나면 탁자 대화는 비운다
-  const tableTalk = on => { $('log').replaceChildren(); $('talk').classList.toggle('tb', on); $('who').hidden = !on; mates = on ? people.filter(a => a !== me && a.nm && seat[3].seats.some(s => Math.hypot(s[0] - a.group.position.x, s[1] - a.group.position.z) < 0.2)) : []; $('who').textContent = on ? (mates.length ? `${seat[3].label} 탁자 · 함께 앉은 ${mates.length + 1}명만 보여요` : `${seat[3].label} 탁자 · 아직 혼자예요`) : ''; $('say').placeholder = on ? '탁자에서 이야기하기' : '하고 싶은 말을 적어 주세요'; amb = 1.6; };
+  const tableTalk = on => { $('log').replaceChildren(); $('talk').classList.toggle('tb', on); $('who').hidden = !on; mates = on ? people.filter(a => a !== me && a.nm && seat[3].seats.some(s => Math.hypot(s[0] - a.group.position.x, s[1] - a.group.position.z) < 0.2)) : []; $('who').textContent = on ? (mates.length ? `${seat[3].label} ${seat[3].win ? '소파' : '탁자'} · 함께 앉은 ${mates.length + 1}명만 보여요` : `${seat[3].label} ${seat[3].win ? '소파' : '탁자'} · 아직 혼자예요`) : ''; $('say').placeholder = on ? '탁자에서 이야기하기' : '하고 싶은 말을 적어 주세요'; amb = 1.6; };
   let amb = 3, bi = 0; const CH = ['소매가 드디어 끝났어요', '코 줍는 거 매번 헷갈려요', '저는 이 실이 참 부드럽더라고요', '오늘은 여기까지만 떠야겠어요', '무늬가 예쁘게 나오네요', '차 한 잔 더 하실래요?'];
   const ambient = dt => { if ((amb -= dt) > 0) return; amb = seat && mates.length ? 6.5 : 3.2; bi++; const far = people.filter(a => a.nm && a !== me && !mates.includes(a)); if (seat && mates.length && bi % 2) { const a = mates[(bi >> 1) % mates.length], t = CH[(bi >> 1) % CH.length]; a.say(t, 5); line(a.nm, t); } else far[bi * 5 % far.length].say('· · ·', 2.6); };
 
