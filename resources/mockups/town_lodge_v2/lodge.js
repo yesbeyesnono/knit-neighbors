@@ -2,7 +2,7 @@
 // 기준 = 대표가 준 매장 내부 사진(어둑한 실내 · 낮은 올리브 천장 · 그림과 탁자만 비추는 등 · 천장까지 닿는 나무 선반). 로고 · 사진 속 그림은 옮기지 않음
 // 벽난로 · 바 · 트리 · 리스 · 전구 · 양말 · 썰매는 없음(되살리지 말 것). 옛 모양은 town_lodge_v1. 배치 숫자는 layout.js 에만
 import * as THREE from 'three';
-import { W, Z0, Z1, H, AP, CH, groups, boxes, plants, board, bench, windows, loves } from './layout.js';
+import { W, Z0, Z1, H, AP, CH, groups, boxes, plants, board, bench, windows, loves, sale } from './layout.js';
 const J = window.LODGE_JS || '../../../docs/town/js/';
 const [{ Avatar }, K, D, FX, WR] = await Promise.all(['avatar', 'knit', 'data', 'xmas_fx', 'wear'].map(f => import(J + f + '.js')));
 const cv = document.querySelector('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -98,7 +98,7 @@ for (const [x, z, k] of plants) { add(cyl(0.27, 0.2, 0.46, 20), jar, x, 0.23, z)
   [[-1.72, 2.72, 0.9, 0.62, 'fairisle', '#5E7484', '#E3D5B8', '#B5603A'], [-1.72, 1.98, 0.9, 0.72, 'cable', '#D9CDB0'], [-0.62, 2.35, 1.1, 1.36, 'net', '#E9DFC6', '#C4AE82'], [0.42, 2.72, 0.78, 0.62, 'stripe', '#4E6A78', '#D9B45F'], [0.42, 1.98, 0.78, 0.72, 'check', '#D9B79F', '#7B3F2E'], [1.55, 2.35, 1.25, 0.95, 'garter', '#8C9A6E']].forEach(([x, y, w, h, p, c1, c2, c3]) => art(g, x, y, w, h, { pattern: p, c1, c2, c3 }));
   for (const z of [-3.55, -2.5, -1.45, -0.45]) spot(IX - 0.13, 2.65, z, -Math.PI / 2, 1.7, 2.3);
   const m = cordM('#B5603A'), l = bench.z1 - bench.z0, c = (bench.z0 + bench.z1) / 2, b = at(0, 0); add(uvBox(soft(0.8, 0.3, l, 0.06)), m, 4.95, 0.29, c, b); add(box(0.7, 0.14, l - 0.1), walnut, 4.98, 0.07, c, b); const n = 6; for (let i = 0; i < n; i++) add(uvBox(soft(0.24, 0.62, l / n - 0.015, 0.09)), m, 5.27, 0.72, bench.z0 + (i + 0.5) * l / n, b); for (const [z, k] of [[-3.65, '#E3D8BE'], [-2.05, '#6F7650'], [-0.35, '#E3D8BE']]) { const q = add(uvBox(soft(0.15, 0.36, 0.38, 0.07)), cordM(k), 5.05, 0.63, z, b); q.rotation.z = -0.3; } }
-{ const g = new THREE.Group(); g.position.set(-IX + 0.04, 0, 0); g.rotation.y = Math.PI / 2; sc.add(g); for (const [z, k] of [[(windows[0] + windows[1]) / 2, { pattern: 'cable', c1: '#D9CDB0' }], [(windows[1] + windows[2]) / 2, { pattern: 'fairisle', c1: '#8C9A6E', c2: '#EFE6CF', c3: '#B5603A' }], [5.35, null], [-6.4, null]]) { if (k) art(g, -z, 2.35, 0.62, 0.95, k); spot(-IX + 0.1, 2.75, z, Math.PI / 2, 1.3, 2.2); } }
+{ const g = new THREE.Group(); g.position.set(-IX + 0.04, 0, 0); g.rotation.y = Math.PI / 2; sc.add(g); for (const [z, k] of [[(windows[0] + windows[1]) / 2, { pattern: 'cable', c1: '#D9CDB0' }], [(windows[1] + windows[2]) / 2, { pattern: 'fairisle', c1: '#8C9A6E', c2: '#EFE6CF', c3: '#B5603A' }], [sale.z, null], [-6.4, null]]) { if (k) art(g, -z, 2.35, 0.62, 0.95, k); spot(-IX + (z === sale.z ? 0.036 : 0.1), 2.75, z, Math.PI / 2, z === sale.z ? 2.5 : 1.3, 2.2); } }
 // 사람
 const people = [], look = (skin, hair, hs, pants) => ({ skin, hair, hairStyle: hs, pants }), fit = (a, b, c) => { const o = {}; if (a) o.top = D.I[a]; if (b) o.hat = D.I[b]; if (c) o.scarf = D.I[c]; return o; };
 const man = (name, lk, o, x, z, ry, mode = 'knit') => { const a = new Avatar({ ...lk, outfit: o }); a.group.position.set(x, mode === 'knit' ? 0.08 : 0, z); a.group.rotation.y = ry; a.mode = mode; sc.add(a.group); a.nm = name; people.push(a); return a; };
@@ -108,4 +108,4 @@ const P = D.NPCS, EX = [look('#FBE3D0', '#8A6A4A', 'bun', '#59657A'), look('#F4D
 // 빛: 전체는 차분하게, 탁자 · 벽 · 선반만 밝게
 sc.add(new THREE.HemisphereLight('#FFF6E8', '#6A6258', 0.95)); const sun = new THREE.DirectionalLight('#FFEFD8', 0.85); sun.position.set(-3, 13, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 12, bottom: -12 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sc.add(sun);
 for (const [x, y, z, i] of [[0, 2.45, -0.5, 9], [0, 2.45, 1.3, 9], [0.4, 2.9, -6.9, 12], [3.7, 2.8, -2, 9], [3.7, 2.8, 3.5, 11], [-3.9, 2.8, -1.6, 9], [-2.6, 2.9, 4.2, 8]]) { const l = new THREE.PointLight('#FFE0B8', i * 0.6, 6, 1.6); l.position.set(x, y, z); sc.add(l); }
-const m = await import('./walk.js'); m.start({ THREE, spot, frameM: black, glowM, R, sc, cam, cv, W, Z0, Z1, H: CH, IX, bench, loves, tables, boxes, plants, board, people, doors, man, D, fit, outT });
+const m = await import('./walk.js'); m.start({ THREE, spot, frameM: black, glowM, R, sc, cam, cv, W, Z0, Z1, H: CH, IX, bench, loves, tables, boxes, plants, board, sale, people, doors, man, D, fit, outT });
