@@ -28,7 +28,7 @@ const win = 'stroke="#fff" stroke-width="4"'; for (const z of windows) rect(-X -
 rect(-0.98, 0.98, Z1, Z1 + 0.22, '#D5D0C6', 0); a(`<path d="M${px(6.7)} ${py(0)}h-70m18 -16l-18 16l18 16" fill="none" stroke="#B0603C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`); txt(px(5.15), py(0) + 13, '입구', 38);
 // 모임 공지 벽
 circ(X - 0.05, board.z, 2.1, '#F6D58A', `opacity=".55" clip-path="inset(${2.05 * K}px 0 0 0)"`); for (const i of [-1, 0, 1]) rect(X - 0.18, X + 0.22, board.z + i * (board.w + board.gap) - board.w / 2, board.z + i * (board.w + board.gap) + board.w / 2, '#22362A', 6); txt(px(board.z), py(X - 0.75), '모임 포스터', 36); txt(px(board.z), py(X - 1.25), '누르면 그 모임이 열려요', 28);
-rect(-X - 0.22, -X + 0.18, sale.z - sale.w / 2, sale.z + sale.w / 2, '#B5603A', 6); txt(px(sale.z), py(-X + 0.42), '레벨업쿠션 할인', 30);
+rect(-X - 0.22, -X + 0.18, sale.z - sale.w / 2, sale.z + sale.w / 2, '#B5603A', 6); txt(px(sale.z), py(-X + 0.42), '레벨업쿠션', 30);
 const names = { '나눔 선반': '선반', '실 선반': '실 선반' };
 for (const [nm, x0, x1, z0, z1] of boxes) { rect(x0, x1, z0, z1, nm === '그림 벽' ? '#BFAE86' : nm === '옷걸이' || nm === '거울' ? '#8FA38F' : '#6B4632'); const mx = px((z0 + z1) / 2), my = py((x0 + x1) / 2); if (nm === '나눔 선반' || nm === '그림 벽') a(`<text transform="translate(${mx + 9} ${my}) rotate(-90)" font-size="26" text-anchor="middle" font-weight="700" fill="${nm === '그림 벽' ? '#2E2A22' : '#fff'}">${nm === '그림 벽' ? nm : '선반'}</text>`); else if (nm === '거울') txt(mx - 48, my + 10, nm, 28); else nm === '옷걸이' ? txt(mx - 60, my + 10, nm, 28) : txt(mx, my + 10, nm, 30, '#fff'); }
 for (const p of plants) circ(p[0], p[1], 0.3, '#6F9464');
