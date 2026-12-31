@@ -54,7 +54,12 @@ button:focus-visible{outline:3px solid #22362A;outline-offset:2px}
 .phone #talk{left:12px;right:12px;width:auto;bottom:72px}.phone #sit{bottom:138px}.phone.cansit #log{margin-bottom:60px}.phone #log{max-height:112px}
 .phone #help{left:12px;right:auto;top:12px;max-width:calc(100% - 150px);font-size:14px;padding:8px 12px}
 #talk.tb form{outline:3px solid #F6D58A}#talk.tb #log p{background:#FFF6DC}
-#sit,#views,#talk,#meet,#sheet,#mode{opacity:.995}
+#pad{position:absolute;right:16px;bottom:86px;display:grid;grid-template:repeat(2,54px)/repeat(3,54px);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad button{background:rgba(255,255,255,.94);border-radius:16px;display:grid;place-items:center;padding:0;touch-action:none;box-shadow:0 4px 16px rgba(34,54,42,.22)}#pad .on{background:#F6D58A}#pad [data-k=u]{grid-area:1/2}#pad [data-k=l]{grid-area:2/1}#pad [data-k=d]{grid-area:2/2}#pad [data-k=r]{grid-area:2/3}
+#pad svg{width:26px;height:26px;fill:none;stroke:#22362A;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.phone #pad{right:12px;bottom:138px;grid-template:repeat(2,50px)/repeat(3,50px)}.phone #sit{left:12px;transform:none}.phone #log{max-width:calc(100% - 176px)}
+#wait>div{text-align:center;padding:24px}#wait strong{font-weight:400}#how{font:500 17px/1.75 "Noto Sans KR","Noto Sans CJK KR",sans-serif;margin:14px 0 22px;word-break:keep-all}#go{background:#3E6B48;color:#fff;border-radius:18px;padding:0 34px;min-height:58px;font:700 20px "Noto Sans KR","Noto Sans CJK KR",sans-serif}
+#sit,#views,#talk,#meet,#sheet,#mode,#pad{opacity:.995}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="stage"><div id="top">뜨개 마을</div><div id="v">
@@ -63,11 +68,12 @@ button:focus-visible{outline:3px solid #22362A;outline-offset:2px}
 <button id="sit" hidden>여기 앉기</button>
 <div id="talk"><div id="who" hidden></div><div id="log" aria-live="polite"></div><form><input id="say" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="하고 싶은 말을 적어 주세요" aria-label="하고 싶은 말"><button>말하기</button></form></div>
 <div id="views"></div>
+<div id="pad" role="group" aria-label="걷기"><button data-k="u" aria-label="앞으로"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button><button data-k="l" aria-label="왼쪽으로"><svg viewBox="0 0 24 24"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button><button data-k="d" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg></button><button data-k="r" aria-label="오른쪽으로"><svg viewBox="0 0 24 24"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></button></div>
 <button id="meet">모임 일정</button>
 <section id="sheet" aria-label="모임 일정" hidden></section>
 </div><div id="nav"><svg viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg><svg viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="p"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"/><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"/><path d="M6.2 20.6v-3.4h2.4v3.4M15.4 14.2h2.4M1.8 20.6h20.4"/></svg></div></div>
 <div id="mode"><button data-m="phone">세로</button><button data-m="wide">가로</button></div>
-<div id="wait">카페 문을 여는 중이에요</div>
-<script>window.LODGE_LIVE = true; addEventListener('error', e => { document.getElementById('wait').textContent = '화면을 열지 못했어요. 새로고침해 주세요.'; });</script>
+<div id="wait"><div><strong>카페 문을 여는 중이에요</strong><p id="how" hidden>화면의 화살표를 누르고 있으면 걸어요<br>가고 싶은 바닥을 눌러도 되고, 방향키도 돼요<br>화면을 끌면 둘러볼 수 있어요</p><button id="go" hidden>눌러서 들어가기</button></div></div>
+<script>window.LODGE_LIVE = true; addEventListener('error', e => { document.querySelector('#wait strong').textContent = '화면을 열지 못했어요. 새로고침해 주세요.'; });</script>
 <script type="module" src="lodge.js"></script>
 </body></html>
