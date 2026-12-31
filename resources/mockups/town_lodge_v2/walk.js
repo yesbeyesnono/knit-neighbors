@@ -1,4 +1,4 @@
-// 뜨개 카페를 직접 걸어 다니며 보기 — lodge.js 가 만든 장면을 받아 움직임 · 시선 · 앉기만 맡는다
+// knitup cafe를 직접 걸어 다니며 보기 — lodge.js 가 만든 장면을 받아 움직임 · 시선 · 앉기만 맡는다
 export function start({ THREE, spot, frameM, glowM, R, sc, cam, cv, W, Z0, Z1, H, IX, bench, loves, tables, boxes, plants, board: BD, sale, season, night, frames, screens, people, doors, man, D, K, FX, fit, outT }) {
   const $ = id => document.getElementById(id), touch = matchMedia('(pointer:coarse)').matches;
   sc.background = new THREE.Color(night ? '#1E2A47' : '#CBE6F0'); sc.fog = new THREE.Fog(night ? '#2A3759' : '#DDEBE4', night ? 24 : 32, 66);
@@ -191,7 +191,7 @@ export function start({ THREE, spot, frameM, glowM, R, sc, cam, cv, W, Z0, Z1, H
   $('bCloset').onclick = () => openCloset();
   // 사진: 단추 없는 카페 장면만 찍어 앱의 '찰칵!' 창으로. 시안이라 실제로 올리지 않는다
   $('bShot').onclick = () => { shut(); $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go'); R.render(sc, cam); const url = cv.toDataURL('image/jpeg', 0.92); setTimeout(() => shotSheet(url), 280); };
-  const shotSheet = url => { sheet.hidden = false; const i = mk('img', 'ph shot'); i.src = url; i.alt = '찍은 사진'; const up = mk('button', 'buy', '커뮤니티에 올리기'), sv = mk('a', 'buy line', '사진 저장'); sv.href = url; sv.download = 'knitup-cafe.jpg'; up.onclick = () => { const ta = mk('textarea'); ta.value = '뜨개 카페에서 한 컷 남겼어요.'; ta.rows = 3; ta.setAttribute('aria-label', '글'); const ok = mk('button', 'buy', '올리기'); ok.onclick = () => { shut(); tip('시안이라 실제로 올라가지는 않아요'); }; const s = mk('img', 'ph shot sm'); s.src = url; s.alt = ''; sheet.replaceChildren(head('글쓰기'), s, ta, ok, mk('p', 'nt c', '앱에서는 커뮤니티 글쓰기 화면이 사진을 담은 채로 열려요.')); }; sheet.replaceChildren(head('찰칵!'), i, up, sv); };
+  const shotSheet = url => { sheet.hidden = false; const i = mk('img', 'ph shot'); i.src = url; i.alt = '찍은 사진'; const up = mk('button', 'buy', '커뮤니티에 올리기'), sv = mk('a', 'buy line', '사진 저장'); sv.href = url; sv.download = 'knitup-cafe.jpg'; up.onclick = () => { const ta = mk('textarea'); ta.value = 'knitup cafe에서 한 컷 남겼어요.'; ta.rows = 3; ta.setAttribute('aria-label', '글'); const ok = mk('button', 'buy', '올리기'); ok.onclick = () => { shut(); tip('시안이라 실제로 올라가지는 않아요'); }; const s = mk('img', 'ph shot sm'); s.src = url; s.alt = ''; sheet.replaceChildren(head('글쓰기'), s, ta, ok, mk('p', 'nt c', '앱에서는 커뮤니티 글쓰기 화면이 사진을 담은 채로 열려요.')); }; sheet.replaceChildren(head('찰칵!'), i, up, sv); };
   // 음악: 앱 마을과 같은 Jazz24 라디오. 틀 안이라 막히면 그 자리에서 만들어 내는 잔잔한 소리로(음원 파일 없음)
   // 카페 음악: 12-31 대표가 고른 21곡(のる · OpenTracks). 음원은 저장소에 두지 않고 시안 페이지의 music.json({files:[…], key}) 에만 — 사이트 약관상 음원은 사람이 직접 받아야 하고(자동 수집 금지), 음원 파일로 바로 열리지 않게 바꿔서 둔다
   // 첫 곡은 목록의 맨 앞, 그 뒤는 섞어서 · 곡과 곡 사이는 4초 동안 겹쳐 부드럽게
@@ -224,6 +224,6 @@ export function start({ THREE, spot, frameM, glowM, R, sc, cam, cv, W, Z0, Z1, H
     if (!quiet) R.render(sc, cam); };
   // 느린 컴퓨터: 한 장이 오래 걸려도 걷는 빠르기는 그대로, 계속 느리면 그림을 조금씩 가볍게
   let slow = 0, seen = 0, pr = R.getPixelRatio(); const loop = () => { requestAnimationFrame(loop); let d = clock.getDelta(); if (d < 1 && !document.hidden) { slow += d; if (++seen >= 24) { if (slow / seen > 0.045 && pr > 0.55) { pr = Math.max(0.5, pr * 0.7); R.setPixelRatio(pr); fitCam(); } slow = seen = 0; } } d = Math.min(0.35, d); while (d > 0.05) { step(0.05, true); d -= 0.05; } step(d); };
-  for (let i = 0; i < 40; i++) people.forEach(a => a.update(0.05)); step(0.01); loop(); const go1 = $('go'); $('wait').querySelector('strong').textContent = '뜨개 카페'; $('how').hidden = go1.hidden = false; void touch; go1.onclick = () => { $('wait').hidden = true; window.focus(); cv.focus({ preventScroll: true }); }; go1.focus({ preventScroll: true });
+  for (let i = 0; i < 40; i++) people.forEach(a => a.update(0.05)); step(0.01); loop(); const go1 = $('go'); $('wait').querySelector('strong').textContent = 'knitup cafe'; $('how').hidden = go1.hidden = false; void touch; go1.onclick = () => { $('wait').hidden = true; window.focus(); cv.focus({ preventScroll: true }); }; go1.focus({ preventScroll: true });
   window.LG = { Tune, get pet() { return pet; }, arts, saleArt, screens, get worn() { return worn; },  board: BD, cam, posters, ads, set meets(v) { meets = v; return hang(); }, get meets() { return meets; }, go2: (x, z) => { goal = new THREE.Vector3(x, 0, z); route(x, z); stuck = 0; }, get goal() { return goal; }, tables, V3: THREE.Vector3, near, atBoard, set view(v) { view = v; snap = true; mark(); }, step, list, one: i => one(meets[i]), pos, info: () => R.info.render, keys, get yaw() { return yaw; }, set yaw(v) { yaw = v; } };
 }

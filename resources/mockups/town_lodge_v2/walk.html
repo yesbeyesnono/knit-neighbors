@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>뜨개 카페 둘러보기</title>
-<meta name="claude:search" content="코듀로이 소파와 긴 탁자가 있는 뜨개 카페를 캐릭터로 직접 걸어 다니며 둘러보는 3D 시안. 방향키로 걷고 화면을 끌어 시선을 돌리며, 빈 의자에 앉거나 모임 벽·안쪽·입구 쪽·위에서·바깥 모습을 버튼으로 바로 볼 수 있다. A cozy 3D knitting cafe walkthrough.">
+<html lang="ko"><head><meta charset="utf-8"><title>knitup cafe 둘러보기</title>
+<meta name="claude:search" content="코듀로이 소파와 긴 탁자가 있는 knitup cafe 를 캐릭터로 직접 걸어 다니며 둘러보는 3D 시안. 방향키로 걷고 화면을 끌어 시선을 돌리며, 빈 의자에 앉거나 모임 벽·안쪽·입구 쪽·위에서·바깥 모습을 버튼으로 바로 볼 수 있다. A cozy 3D knitting cafe walkthrough.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"../../../docs/town/vendor/three.module.min.js"}}</script>
@@ -30,7 +30,7 @@ canvas:active{cursor:grabbing}
 button{font:inherit;font-weight:700;color:inherit;border:0;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid #22362A;outline-offset:2px}
 #wait{position:fixed;inset:0;display:grid;place-items:center;background:#EAD9BC;font:28px Jua,"Noto Sans KR",sans-serif}
-#wait>div{text-align:center;padding:24px}#wait strong{font-weight:400}#how{font:500 17px/1.75 "Noto Sans KR","Noto Sans CJK KR",sans-serif;margin:14px 0 22px;word-break:keep-all}#go{background:#3E6B48;color:#fff;border-radius:18px;padding:0 34px;min-height:58px;font:700 20px "Noto Sans KR","Noto Sans CJK KR",sans-serif}
+#wait>div{text-align:center;padding:24px}#wait strong{font-weight:400;font-size:38px}#how{font:500 18px/1.75 "Noto Sans KR","Noto Sans CJK KR",sans-serif;margin:14px 0 22px;word-break:keep-all}#go{background:#3E6B48;color:#fff;border-radius:18px;padding:0 34px;min-height:58px;font:700 20px "Noto Sans KR","Noto Sans CJK KR",sans-serif}
 /* 단추 · 조이스틱 · 말하기: 앱 마을(docs/town/index.html)의 모양 · 자리 그대로 */
 #side{position:absolute;right:12px;top:16px;display:flex;flex-direction:column;gap:9px}
 .rb{width:52px;height:52px;min-height:0;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:var(--sh);display:grid;place-items:center;font-size:11px;font-weight:800;color:#22362A;line-height:1.05;padding:0}
@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid #22362A;outline-offset:2px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="stage"><div id="top">뜨개 마을</div><div id="v">
-<canvas id="c" tabindex="0" aria-label="뜨개 카페"></canvas><div id="ui"></div>
+<canvas id="c" tabindex="0" aria-label="knitup cafe"></canvas><div id="ui"></div>
 <div id="talk"><div id="who" hidden></div><div id="log" aria-live="polite"></div></div>
 <div id="side"><button class="rb" id="bMore" aria-expanded="true"><span><svg class="o" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><svg class="c" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span class="o">메뉴</span><span class="c">접기</span></span></button><button class="rb" id="bCloset"><span><svg viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 1 2-2M12 7v2l9 6v2H3v-2l9-6"/></svg>옷장</span></button><button class="rb" id="bShot"><span><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진</span></button><button class="rb" id="bMusic" aria-pressed="false"><span><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span id="musicT">음악</span></span></button></div>
 <div id="joy" role="group" aria-label="걷기 — 끌면 걸어요"><i></i></div>
@@ -74,7 +74,7 @@ button:focus-visible{outline:3px solid #22362A;outline-offset:2px}
 <div id="flash"></div><p id="tip" role="status" hidden></p>
 <section id="sheet" aria-label="자세히" hidden></section>
 </div><div id="nav"><svg viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg><svg viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="p"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"/><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"/><path d="M6.2 20.6v-3.4h2.4v3.4M15.4 14.2h2.4M1.8 20.6h20.4"/></svg></div></div>
-<div id="wait"><div><strong>카페 문을 여는 중이에요</strong><p id="how" hidden>왼쪽 아래 동그라미를 끌면 걸어요<br>가고 싶은 바닥을 눌러도 되고, 방향키도 돼요<br>화면을 끌면 둘러볼 수 있어요</p><button id="go" hidden>눌러서 들어가기</button></div></div>
+<div id="wait"><div><strong>카페 문을 여는 중이에요</strong><p id="how" hidden>뜨친이 필요할 땐, 지금 바로<br>knitup cafe 로 오세요.<br><br>편한 차림 그대로<br>글로만 도란도란</p><button id="go" hidden>눌러서 들어가기</button></div></div>
 <script>window.LODGE_LIVE = true; addEventListener('error', e => { document.querySelector('#wait strong').textContent = '화면을 열지 못했어요. 새로고침해 주세요.'; });</script>
 <script type="module" src="lodge.js"></script>
 </body></html>
