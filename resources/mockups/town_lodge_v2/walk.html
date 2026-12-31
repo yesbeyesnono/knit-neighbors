@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"../../../docs/town/vendor/three.module.min.js"}}</script>
 <style>
-:root{color-scheme:light}
+:root{color-scheme:light;--sh:0 6px 0 rgba(34,54,42,.16),0 14px 30px rgba(34,54,42,.18)}
 *{box-sizing:border-box}
 html,body{height:100%}
 #stage{position:absolute;inset:0;overflow:hidden;background:#EAD9BC;display:flex;flex-direction:column}
@@ -14,12 +14,7 @@ html,body{height:100%}
 .phone #top{display:grid;place-items:center;height:52px;font:20px Jua,"Noto Sans KR",sans-serif}
 .phone #nav{display:flex;justify-content:space-around;align-items:center;height:66px;background:#fff;padding:0 8px}
 #nav svg{width:25px;height:25px;margin:11px;stroke:#8B9285;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#nav .p{background:#3E6B48;border-radius:15px;height:46px;width:54px;display:grid;place-items:center}#nav .p svg{stroke:#fff;margin:0}#nav .on{stroke:#3E6B48}
-#mode{position:fixed;right:16px;top:16px;z-index:5;display:flex;background:#fff;border-radius:14px;padding:4px;box-shadow:0 4px 16px rgba(34,54,42,.22)}
-#mode button{background:none;border-radius:10px;padding:0 14px;min-height:40px}#mode .on{background:#22362A;color:#fff}
 @media(min-width:641px){body.ph{background:#C9D8C4}.phone#stage{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);height:min(calc(100vh - 24px),874px);aspect-ratio:402/874;border-radius:34px;box-shadow:0 0 0 9px #17231C,0 20px 60px rgba(34,54,42,.35)}}
-@media(max-width:640px){#mode{display:none}}
-#meet{position:absolute;right:16px;top:76px;background:#fff;border-radius:14px;padding:0 15px;box-shadow:0 4px 16px rgba(34,54,42,.22)}
-.phone #meet{top:12px;right:12px}
 #sheet{position:absolute;right:16px;top:76px;width:380px;max-width:calc(100% - 32px);max-height:calc(100% - 180px);overflow:auto;background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 40px rgba(34,54,42,.35);z-index:3}
 .phone #sheet{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:72%;border-radius:22px 22px 0 0;padding-bottom:22px}
 #sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#sheet h2{font:23px Jua,"Noto Sans KR",sans-serif;margin:0}
@@ -34,46 +29,45 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 canvas:active{cursor:grabbing}
 button{font:inherit;font-weight:700;color:inherit;border:0;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid #22362A;outline-offset:2px}
-#views{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;width:max-content;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;background:#fff;border-radius:16px;padding:5px;box-shadow:0 4px 16px rgba(34,54,42,.22)}
-#views button{flex:none;background:none;border-radius:12px;padding:0 16px}
-#views button:hover{background:#DDE8D6}
-#views .on{background:#3E6B48!important;color:#fff}
-#help{position:absolute;left:16px;top:16px;transition:opacity .5s;margin:0;background:#fff;border-radius:14px;padding:10px 15px;font-size:15px}
-#sit{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);background:#F6D58A;border-radius:14px;padding:0 24px;box-shadow:0 4px 16px rgba(34,54,42,.22)}
 #wait{position:fixed;inset:0;display:grid;place-items:center;background:#EAD9BC;font:28px Jua,"Noto Sans KR",sans-serif}
-#talk{position:absolute;left:16px;bottom:86px;width:min(340px,calc(100% - 32px))}
-#talk{pointer-events:none}#talk form{pointer-events:auto}
-#log{max-height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;margin-bottom:8px;pointer-events:none}
-#log p{margin:0;align-self:flex-start;max-width:100%;background:#fff;border-radius:12px;padding:5px 11px;font-size:15px;overflow-wrap:anywhere}
-#log b{color:#3E6B48;margin-right:7px}
-#talk form{display:flex;gap:6px;margin:0;background:#fff;border-radius:16px;padding:5px;box-shadow:0 4px 16px rgba(34,54,42,.22)}
-#talk input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px;padding:0 10px}
-#talk form:focus-within{outline:3px solid #3E6B48}
-#talk button{background:#3E6B48;color:#fff;border-radius:12px;padding:0 15px}
-.phone #views{bottom:10px;padding:4px}.phone #views button{padding:0 9px;font-size:14px}
-.phone #talk{left:12px;right:12px;width:auto;bottom:72px}.phone #sit{bottom:138px}.phone.cansit #log{margin-bottom:60px}.phone #log{max-height:112px}
-.phone #help{left:12px;right:auto;top:12px;max-width:calc(100% - 150px);font-size:14px;padding:8px 12px}
-#talk.tb form{outline:3px solid #F6D58A}#talk.tb #log p{background:#FFF6DC}
-#pad{position:absolute;right:16px;bottom:86px;display:grid;grid-template:repeat(2,54px)/repeat(3,54px);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pad button{background:rgba(255,255,255,.94);border-radius:16px;display:grid;place-items:center;padding:0;touch-action:none;box-shadow:0 4px 16px rgba(34,54,42,.22)}#pad .on{background:#F6D58A}#pad [data-k=u]{grid-area:1/2}#pad [data-k=l]{grid-area:2/1}#pad [data-k=d]{grid-area:2/2}#pad [data-k=r]{grid-area:2/3}
-#pad svg{width:26px;height:26px;fill:none;stroke:#22362A;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.phone #pad{right:12px;bottom:138px;grid-template:repeat(2,50px)/repeat(3,50px)}.phone #sit{left:12px;transform:none}.phone #log{max-width:calc(100% - 176px)}
 #wait>div{text-align:center;padding:24px}#wait strong{font-weight:400}#how{font:500 17px/1.75 "Noto Sans KR","Noto Sans CJK KR",sans-serif;margin:14px 0 22px;word-break:keep-all}#go{background:#3E6B48;color:#fff;border-radius:18px;padding:0 34px;min-height:58px;font:700 20px "Noto Sans KR","Noto Sans CJK KR",sans-serif}
-#sit,#views,#talk,#meet,#sheet,#mode,#pad{opacity:.995}
+/* 단추 · 조이스틱 · 말하기: 앱 마을(docs/town/index.html)의 모양 · 자리 그대로 */
+#side{position:absolute;right:12px;top:16px;display:flex;flex-direction:column;gap:9px}
+.rb{width:52px;height:52px;min-height:0;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:var(--sh);display:grid;place-items:center;font-size:11px;font-weight:800;color:#22362A;line-height:1.05;padding:0}
+.rb svg{width:22px;height:22px;display:block;margin:0 auto 1px;stroke:#3E6B48;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#side.fold .rb:not(#bMore){display:none}#side.fold #bMore .c,#side:not(.fold) #bMore .o{display:none}#bMusic[aria-pressed=true]{background:#F6D58A}
+#joy{position:absolute;left:16px;bottom:26px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);opacity:.7;transition:opacity .15s;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#joy.on{opacity:1;cursor:grabbing}
+#joy i{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;background:#fff;opacity:.85;box-shadow:var(--sh);pointer-events:none}
+#acts{position:absolute;right:14px;bottom:30px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#sit{background:#F6D58A;color:#22362A;font:17px Jua,"Noto Sans KR",sans-serif;height:56px;padding:0 20px;border-radius:28px;box-shadow:var(--sh)}
+#emotes{display:flex;gap:7px}#emotes button{width:40px;height:40px;min-height:0;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:var(--sh);font-size:11px;font-weight:800;padding:0;white-space:nowrap}
+#talk{position:absolute;left:12px;bottom:162px;width:min(58vw,300px);pointer-events:none}.phone #talk{width:58%}
+#log{max-height:112px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#log p{margin:0;align-self:flex-start;max-width:100%;background:rgba(34,54,42,.66);color:#fff;border-radius:12px;padding:4px 10px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}#log b{color:#F6D58A;margin-right:6px}
+#chat{position:absolute;left:10px;right:10px;bottom:calc(var(--kb,0px) + 8px);display:flex;gap:6px;z-index:4;margin:0}
+#chat input{flex:1;min-width:0;height:44px;border-radius:22px;border:0;padding:0 16px;font:500 16px "Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#22362A;background:#fff;box-shadow:var(--sh);outline:0}#chat button{height:44px;border-radius:22px;padding:0 16px;background:#3E6B48;color:#fff;box-shadow:var(--sh)}
+#tip{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 156px);background:#22362A;color:#fff;border-radius:16px;padding:9px 15px;font-size:15px;text-align:center;word-break:keep-all;z-index:5}
+#side,#joy,#acts,#talk,#chat,#sheet,#tip{will-change:opacity}#acts,#talk,#chat,#sheet,#tip,#side{opacity:.995}#who{white-space:nowrap}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.go{animation:fl .45s ease-out}@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+.phone #sheet.low{max-height:54%}#sheet h2 small{display:block;font:700 13px "Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#55604F;margin-top:3px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.slots div{min-width:0;background:#F3F1EA;border-radius:12px;padding:6px;text-align:center;font-size:12px;font-weight:700;color:#55604F}.slots b{display:block;color:#22362A;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;height:40px;min-height:0;border-radius:12px;background:#F3F1EA;color:#55604F;font-size:14px}.tabs .on{background:#22362A;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cell{background:#F3F1EA;border:3px solid transparent;border-radius:16px;padding:6px 6px 8px;position:relative}.cell img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;display:block}.cell b{display:block;font-size:13px;margin-top:5px;line-height:1.25}.cell.on{border-color:#3E6B48}.cell.on:after{content:"입는 중";position:absolute;left:8px;top:8px;background:#3E6B48;color:#fff;font-size:11px;border-radius:8px;padding:2px 6px}
+.lb{margin:12px 2px 6px;font-weight:700}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#F3F1EA;border-radius:14px;padding:0 14px}.chip.on{background:#3E6B48;color:#fff}.dot{width:44px;height:44px;border-radius:50%;border:4px solid #F3F1EA;padding:0}.dot.on{border-color:#3E6B48}
+#sheet .shot{max-height:270px;object-fit:contain;background:#F3F1EA}#sheet .shot.sm{max-height:180px}#sheet .buy.line{background:#DDE8D6;color:#22362A;margin-top:8px}#sheet textarea{width:100%;margin-top:12px;border:2px solid #DDE8D6;border-radius:14px;padding:12px;font:500 16px/1.5 "Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#22362A;resize:none}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="stage"><div id="top">뜨개 마을</div><div id="v">
 <canvas id="c" tabindex="0" aria-label="뜨개 카페"></canvas><div id="ui"></div>
-<p id="help"></p>
-<button id="sit" hidden>여기 앉기</button>
-<div id="talk"><div id="who" hidden></div><div id="log" aria-live="polite"></div><form><input id="say" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="하고 싶은 말을 적어 주세요" aria-label="하고 싶은 말"><button>말하기</button></form></div>
-<div id="views"></div>
-<div id="pad" role="group" aria-label="걷기"><button data-k="u" aria-label="앞으로"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button><button data-k="l" aria-label="왼쪽으로"><svg viewBox="0 0 24 24"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button><button data-k="d" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg></button><button data-k="r" aria-label="오른쪽으로"><svg viewBox="0 0 24 24"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></button></div>
-<button id="meet">모임 일정</button>
-<section id="sheet" aria-label="모임 일정" hidden></section>
+<div id="talk"><div id="who" hidden></div><div id="log" aria-live="polite"></div></div>
+<div id="side" class="fold"><button class="rb" id="bMore" aria-expanded="false"><span><svg class="o" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><svg class="c" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span class="o">메뉴</span><span class="c">접기</span></span></button><button class="rb" id="bCloset"><span><svg viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 1 2-2M12 7v2l9 6v2H3v-2l9-6"/></svg>옷장</span></button><button class="rb" id="bShot"><span><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진</span></button><button class="rb" id="bMusic" aria-pressed="false"><span><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span id="musicT">음악</span></span></button></div>
+<div id="joy" role="group" aria-label="걷기 — 끌면 걸어요"><i></i></div>
+<div id="acts"><button id="sit" hidden>여기 앉기</button><div id="emotes"><button data-e="say">말하기</button><button data-e="wave">인사</button><button data-e="heart">하트</button><button data-e="spin">빙글</button><button data-e="jump">점프</button></div></div>
+<form id="chat" hidden><input id="say" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="이웃에게 말하기" aria-label="하고 싶은 말"><button>보내기</button></form>
+<div id="flash"></div><p id="tip" role="status" hidden></p>
+<section id="sheet" aria-label="자세히" hidden></section>
 </div><div id="nav"><svg viewBox="0 0 24 24"><path d="M4.2 10.4 12 3.6l7.8 6.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></svg><svg viewBox="0 0 24 24"><path d="M12 21.4S5 15.7 5 10.2a7 7 0 0 1 14 0c0 5.5-7 11.2-7 11.2Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="p"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><svg viewBox="0 0 24 24"><path d="M21.5 2.5 11.3 12.7"/><path d="M21.5 2.5 14.9 21.3l-3.6-8.6-8.6-3.6Z"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M2.8 20.6V12l4.6-4 4.6 4v8.6Z"/><path d="M12 20.6v-9.4l4.4-3.6 4.8 3.6v9.4Z"/><path d="M6.2 20.6v-3.4h2.4v3.4M15.4 14.2h2.4M1.8 20.6h20.4"/></svg></div></div>
-<div id="mode"><button data-m="phone">세로</button><button data-m="wide">가로</button></div>
-<div id="wait"><div><strong>카페 문을 여는 중이에요</strong><p id="how" hidden>화면의 화살표를 누르고 있으면 걸어요<br>가고 싶은 바닥을 눌러도 되고, 방향키도 돼요<br>화면을 끌면 둘러볼 수 있어요</p><button id="go" hidden>눌러서 들어가기</button></div></div>
+<div id="wait"><div><strong>카페 문을 여는 중이에요</strong><p id="how" hidden>왼쪽 아래 동그라미를 끌면 걸어요<br>가고 싶은 바닥을 눌러도 되고, 방향키도 돼요<br>화면을 끌면 둘러볼 수 있어요</p><button id="go" hidden>눌러서 들어가기</button></div></div>
 <script>window.LODGE_LIVE = true; addEventListener('error', e => { document.querySelector('#wait strong').textContent = '화면을 열지 못했어요. 새로고침해 주세요.'; });</script>
 <script type="module" src="lodge.js"></script>
 </body></html>
