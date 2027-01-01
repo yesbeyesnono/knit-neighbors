@@ -106,3 +106,9 @@ body.oldtabs #ctl .nto,body:not(.oldtabs) #ctl .r:has([data-k=mode]),body:not(.o
 .utl>b{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all}
 #app.nt .pcard{margin:12px 16px 0 72px}
 #app.nt :is(.prow,.stk,.pt,.buy) span{flex:1;min-width:0}
+.ubuy img,.upk img{flex:none;width:64px;height:64px;margin-right:12px;border-radius:12px;object-fit:cover}
+.uat .hint:empty{display:none}.uat .fld{margin-top:0}.uat .inp{margin-bottom:8px}
+.upk{display:flex;align-items:center;min-height:72px;padding:8px 4px 8px 12px;border-radius:12px;background:var(--soft)}.upk span{flex:1;min-width:0}.upk b{display:block;font-size:17px;font-weight:600;line-height:24px}.upk small{font-size:13px;line-height:20px;color:var(--mut)}.upk button{flex:none;min-height:44px;padding:0 12px;border:0;background:none;color:var(--color-primary);font-size:15px;font-weight:600}
+#app.nt .pro.nof .dhr .who{padding-right:44px}
+#app.nt .pcard.un{align-items:center;flex-wrap:nowrap}#app.nt .pcard.un div{flex:1 1 auto}#app.nt .pcard.un>button{position:static;flex:none}
+#app.nt .shp .lnk{color:var(--color-primary)}
