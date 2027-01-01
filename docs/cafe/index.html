@@ -81,11 +81,13 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 #stage.sit #acts,#stage.sit #talk{bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--ksb,0px)))}#chat{bottom:calc(max(var(--kb,0px),max(env(safe-area-inset-bottom,0px),var(--ksb,0px))) + 8px)}.phone #sheet{padding-bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--ksb,0px)))}
 #msgr{padding-top:max(env(safe-area-inset-top,0px),var(--kst,0px));padding-bottom:max(var(--kb,0px),max(env(safe-area-inset-bottom,0px),var(--ksb,0px)))}
 #emotes button,.mt em,.slots,.slots b,.tabs button,.rb,.cell.on:after,#msgr time,.rm .cf{font-size:13px}.rb{width:56px;height:56px}#emotes button{width:44px;height:44px}
+/* 2027-01-01 대표 "우선은 조이스틱 … 말하기 인사, 하트, 빙글 점프 이것도 다 빼": 감추기만 한다 — #stage 의 class="plain" 을 지우면 되살아난다 */
+#stage.plain #joy,#stage.plain #emotes{display:none}#stage.plain:not(.sit) #talk{bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--ksb,0px)))}
 .ex{font:500 15px/1.6 "Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#55604F;margin:0 0 22px;word-break:keep-all}#santa{display:block;margin:12px auto 0;background:none;font:600 15px "Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#22362A;padding:0 16px}
 #wait>div{max-width:360px}
 [hidden]{display:none!important}
 </style></head><body>
-<div id="stage"><div id="top">뜨개 마을</div><div id="v">
+<div id="stage" class="plain"><div id="top">뜨개 마을</div><div id="v">
 <canvas id="c" tabindex="0" aria-label="knitup cafe"></canvas><div id="ui"></div>
 <div id="talk"><div id="who" hidden></div><p id="deal" hidden>이 자리에서 이야기를 나누면 뜨친이 되고, 대화는 채팅에 남아요</p><div id="log" aria-live="polite"></div></div>
 <div id="side"><button class="rb" id="bMore" aria-expanded="true"><span><svg class="o" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><svg class="c" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span class="o">메뉴</span><span class="c">접기</span></span></button><button class="rb" id="bCloset"><span><svg viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 1 2-2M12 7v2l9 6v2H3v-2l9-6"/></svg>옷장</span></button><button class="rb" id="bShot"><span><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진</span></button><button class="rb" id="bMusic" aria-pressed="false"><span><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span id="musicT">음악</span></span></button></div>
