@@ -1,4 +1,4 @@
-/* 새 탭 네 칸(이야기 · 실 구경 · 작가·공방 · 동네)과 실 자랑 흐름. 실·가게·가격·이름·글은 모두 지어낸 견본. window.YPH = tools/yarn/*.jpg */
+/* 새 탭 네 칸(이야기 · 언박싱 · 작가·공방 · 동네)과 언박싱 올리기. 실·가게·가격·이름·글은 모두 지어낸 견본. window.YPH = tools/yarn/*.jpg */
 { const h=(s,n)=>{ const d=document.createElement('div'); d.innerHTML=s; return n?[...d.children]:d.firstElementChild; }, all=(r,s)=>[...r.querySelectorAll(s)], won=n=>n.toLocaleString('ko-KR')+'원', esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
  Object.assign(st,{tabs:'new',yq:'many',dq:'many',tab:'story'}); const only={work:false,follow:false}; let km=0;
  const SW=(t,on)=>`<button type="button" class="only" aria-pressed="${on}">${t}</button>`, AR='<u class="ar"></u>', NOTE='<p class="smp">실, 가게, 가격, 이름은 모두 지어낸 견본이에요</p>';
@@ -14,7 +14,7 @@
   navy:{n:'예시 밤하늘 울',c:'남색',x:'#3A4C74',im:'navy',mix:'울 100%',g:50,m:125,w:'4단계 · 중간 굵기',nd:'대바늘 4.0mm',ga:'10cm에 22코 30단',cols:['#3A4C74','#E3BF55'],buy:[['예시 뜨개방',6500,6500,3,'12월 12일']],wk:['night'],pt:[['night','줄무늬 긴 목도리',4]]},
   butter:{n:'예시 버터 램스울',c:'버터 노랑',x:'#E3BF55',im:'butter',mix:'울 100%',g:50,m:120,w:'4단계 · 중간 굵기',nd:'대바늘 4.5mm',ga:'10cm에 20코 28단',cols:['#E3BF55'],buy:[],wk:['bag'],pt:[]}};
  const STASH=[['coral',3],['cream',2],['navy',4],['butter',1]];   /* 내 실함(나만 봄) */
- const SHOPS=['예시 뜨개방','예시 온라인 실몰','예시 공방 실바람','예시 나무실 가게'], ELSE=['해외 직구','선물 받았어요','기억나지 않아요'];
+
 
  /* ── 글 한 장: 떠낸 홈 글과 같은 틀에 담아, 사진 펼치기·이름 줄은 원래 코드가 만든다 ── */
  const ACT=part('all','.acts')[0].outerHTML, FACE={}; for(const t of ['pic','mix']) part(t,'.pgroup').forEach(g=>FACE[g.querySelector('.who b').textContent]=g.querySelector('.ava').innerHTML);
@@ -33,25 +33,51 @@
  function ownCard(html,at){ const c=el('own',html); at.after(c); all(c,'.obuy,.oln button').forEach(b=>b.onclick=soon); const vd=c.querySelector('.ovd'); if(vd) vd.onclick=()=>vd.setAttribute('aria-label',vd.classList.toggle('play')?'영상 멈춤':'영상 재생'); return c; }
  const soon=()=>sheet(el('osoon','다음 화면은 아직 그리지 않았어요'));
 
- /* ── 실 구경 ── */
- const paid=b=>b?[b.at,b.price&&'1볼 '+won(b.price),b.day&&b.day+'에 삼'].filter(Boolean).join(' · '):'';
- const yrow=(k,n,sub)=>`<button type="button" class="yrow" data-y="${k}"><i style="background:${Y[k].x}"></i><span><b>${Y[k].n}</b><small>${sub||Y[k].c+' · '+n+'볼'}</small></span>${AR}</button>`;
- const BRAG=[];
- const YP=()=>[...BRAG,
-  {who:'겨울목도리',t:'24분',ims:['coral'],y:[['coral',6]],b:{at:'예시 뜨개방',price:6500,day:'12월 28일'},have:5,sug:2,like:18,re:4,txt:'색이 화면보다 조금 더 차분해요. 스웨터를 떠 볼까 해요'},
-  {who:'단추상자',t:'2시간',seek:1,y:[['moss',1]],txt:'조끼를 뜨다가 한 볼이 모자라요. 파는 곳을 아시는 분 계실까요?',like:3,re:2,tell:2},
-  {who:'포근한코',t:'5시간',ims:['group'],y:[['coral',2],['butter',1],['cream',3],['moss',2],['navy',4]],b:{at:'예시 온라인 실몰',day:'12월 26일'},have:9,sug:4,like:31,re:7,txt:'연말에 하나씩 모은 실이에요'},
-  {who:'오후세시',t:'1일',ims:['water'],y:[['water',2]],have:3,sug:1,like:9,re:1}].slice(0,st.yq==='few'?1+BRAG.length:9);
- const popular=()=>{ const c=el('own ypop','<div class="oh"><b>요즘 많이 쓰는 실</b></div><p>최근 완성작품 인증에 자주 쓰인 실이에요</p>'+[['coral',12],['water',9],['cream',7]].map(([k,n])=>`<button type="button" class="prow" data-y="${k}"><img src="${YPH[Y[k].im][0]}" alt=""><span><b>${Y[k].n}</b><small>작품 ${n}개</small></span><em>${Y[k].wk.slice(0,2).map(w=>`<img src="${IMG[w]}" alt="">`).join('')}</em></button>`).join('')); return c; };
- function yarns(f){ const g=YP().map(post); f.append(...g); g[Math.min(1+BRAG.length,g.length-1)].after(popular()); f.append(h(NOTE)); }
- /* 글 아래에 실 줄과 반응을 붙인다 */
+ /* ── 언박싱: 산 것을 한 장에 찍어 자랑하는 바둑판. 질문·찾는 글도 여기에 ── */
+ const TAG=['어렵게 구했어요','새로 나왔어요','수입 실'], KIND=['실','키트','부자재'], BRAG=[];
+ /* g: [종류, 이름, 값, 만든 이] · at: 산 곳 · url: 링크를 적은 글만 · made: 이 실로 뜬 작품 */
+ const UN=[
+  {who:'겨울목도리',t:'24분',im:'haul',txt:'연말 세일에서 데려온 실이에요',at:'예시 뜨개방',g:[['실','예시 노을 메리노',6500],['실','예시 버터 램스울'],['실','예시 이끼 트위드']],like:42,re:[['포근한코','버터 색이 정말 고와요'],['단추상자','저도 이번 주말에 가 보려고요']],made:['mitten','scarf','shawl'],y:'coral'},
+  {who:'오후세시',t:'1시간',im:'kit',tag:'새로 나왔어요',txt:'비니 키트가 왔어요',at:'예시 온라인 실몰',url:'shop.example.com',g:[['키트','방울 달린 줄무늬 비니 키트',28000,'예시 작가 모아']],like:27,re:[['겨울목도리','바늘도 들어 있나요?'],['오후세시','네, 대바늘까지 들어 있어요']]},
+  {who:'실타래',t:'2시간',im:'hank',tag:'수입 실',txt:'석 달 기다린 타래실',at:'해외 직구',g:[['실','예시 북쪽바다 타래실',24000]],like:58,re:[['보리차한잔','관세도 내셨나요?']]},
+  {who:'보리차한잔',t:'3시간',q:'질문',txt:'예시 물결 코튼으로 여름 가방을 떠도 늘어나지 않을까요?',re:[['겨울목도리','두 겹으로 뜨면 괜찮았어요'],['실타래','손잡이만 단단하게 떠 보세요']],like:4},
+  {who:'포근한코',t:'5시간',im:'tools',txt:'바늘 세트를 드디어 바꿨어요',at:'예시 나무실 가게',g:[['부자재','대바늘 세트',39000],['부자재','단수 표시 고리']],like:19,re:[]},
+  {who:'단추상자',t:'7시간',im:'bowl',tag:'어렵게 구했어요',txt:'나무로 깎은 얀 홀더',at:'예시 공방 실바람',g:[['부자재','나무 얀 홀더',45000]],like:63,re:[['오후세시','공방에 아직 남아 있을까요?']]},
+  {who:'단추상자',t:'9시간',q:'찾아요',txt:'예시 이끼 트위드 한 볼을 찾고 있어요. 파는 곳을 아시는 분 계실까요?',re:[['포근한코','예시 나무실 가게에서 봤어요']],like:3},
+  {who:'포근한코',t:'1일',im:'group',txt:'연말에 하나씩 모은 다섯 가지 색',at:'예시 온라인 실몰',url:'shop.example.com',g:[['실','예시 솜사탕 알파카'],['실','예시 밤하늘 울',6500]],like:31,re:[],made:['night','lace'],y:'navy'},
+  {who:'오후세시',t:'1일',im:'water',txt:'물빛 두 볼',g:[['실','예시 물결 코튼']],like:9,re:[],made:['bag','socks'],y:'water'},
+  {who:'겨울목도리',t:'2일',im:'moss',txt:'트위드는 처음이에요',at:'선물 받았어요',like:12,re:[]}];
+ const LIST=()=>[...BRAG,...(st.yq==='few'?UN.slice(0,2):UN)], SELF=['해외 직구','선물 받았어요'];
+ const popular=()=>el('own ypop','<div class="oh"><b>요즘 많이 쓰는 실</b></div><p>최근 완성작품 인증에 자주 쓰인 실이에요</p>'+[['coral',12],['water',9],['cream',7]].map(([k,n])=>`<button type="button" class="prow" data-y="${k}"><img src="${YPH[Y[k].im][0]}" alt=""><span><b>${Y[k].n}</b><small>작품 ${n}개</small></span><em>${Y[k].wk.slice(0,2).map(w=>`<img src="${IMG[w]}" alt="">`).join('')}</em></button>`).join(''));
+ const src=k=>YPH[k]?.[0]||k;
+ function tile(o){ const b=document.createElement('button'); b.type='button'; b.className='utl'+(o.im?'':' q'); b.innerHTML=(o.im?`<span class="im"><img src="${src(o.im)}" alt="">${o.tag?`<em>${o.tag}</em>`:''}</span>`:`<span class="im"><em>${o.q}</em><strong>${esc(o.txt)}</strong></span>`)+`<b>${esc(o.im?o.txt||o.g?.[0]?.[1]||'새로 샀어요':o.who)}</b><small>${esc(o.im?o.at||o.who:o.re.length?'답 '+o.re.length+'개':'첫 답을 기다려요')}</small>`; b.onclick=()=>one(o); return b; }
+ function yarns(f){ const L=LIST(), g=el('ugrid'), me=document.createElement('button'); me.type='button'; me.className='utl me'; me.innerHTML='<span class="im"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500l1.500-2.300h6l1.500 2.300H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.600"/></svg><strong>나도 언박싱</strong><span>산 것을 한 장에 찍어요</span></span>'; me.onclick=unbox;
+  g.append(...L.slice(0,7).map(tile)); g.prepend(me); f.append(g,popular()); if(L.length>7){ const g2=el('ugrid'); g2.append(...L.slice(7).map(tile)); f.append(g2); } f.append(h(NOTE)); }
+ /* 글 하나 */
+ const go_=o=>{ const n=el('ext',''); n.innerHTML=o.url?`<h2>바깥 사이트로 이동해요</h2><p><b>${esc(o.url)}</b><br>회원이 적은 주소예요. 결제와 개인정보 입력은 그 사이트에서 이루어져요</p><button type="button" class="big">열기</button>`:`<h2>${esc(o.at)}</h2><p>앱에 등록된 가게면 가게 화면이 열리고, 아니면 이름만 보여요</p>`; const b=n.querySelector('.big'); if(b) b.onclick=()=>{ sheet(); toast_('시안이라 바깥 사이트를 열지 않아요'); }; sheet(n); };
+ function one(o){ const s=scr('언박싱',`${o.im?`<img class="uim" src="${src(o.im)}" alt="산 것을 찍은 사진">`:''}<div class="uwho"><i>${FACE[o.who]||esc(o.who[0])}</i><span><b>${esc(o.who)}</b><small>${o.t}${o.t==="방금"?"":" 전"}</small></span><button type="button" class="ulk" aria-pressed="false" aria-label="좋아요"><svg viewBox="0 0 24 24"><path d="M12 20s-7.500-4.700-7.500-10.200A4.200 4.200 0 0 1 12 7.300a4.200 4.200 0 0 1 7.500 2.500C19.500 15.300 12 20 12 20Z"/></svg><em>${o.like||''}</em></button></div>
+   ${o.tag||o.q?`<em class="utag">${o.tag||o.q}</em>`:''}${o.txt?`<p class="utx">${esc(o.txt)}</p>`:''}
+   ${o.g?.length||o.at?`<div class="ubox">${(o.g||[]).map(([k,n,w,m])=>`<div><em>${k}</em><span><b>${esc(n)}</b>${m?`<small>${esc(m)}</small>`:''}</span>${w?`<strong>${won(w)}</strong>`:''}</div>`).join('')}${o.at?SELF.includes(o.at)?`<p>${o.at}</p>`:`<button type="button" class="ubuy"><span>여기서 샀어요<small>${esc(o.at)}</small></span>${AR}</button>`:''}</div>`:''}
+   ${o.made?`<button type="button" class="umd">이 실로 떴어요 <b>작품 ${o.made.length}개</b>${AR}</button>`:''}<h2>댓글</h2><div class="ucm"></div>`,`<input class="inp" maxlength="200" placeholder="${o.q?'답을 적어 주세요':'댓글을 적어 주세요'}" aria-label="댓글"><button type="button" class="big" disabled>남기기</button>`);
+  const q=x=>s.querySelector(x), cm=()=>q('.ucm').innerHTML=o.re.length?o.re.map(([w,t])=>`<p><b>${esc(w)}</b>${esc(t)}</p>`).join(''):`<p class="none">${o.q?'아는 것을 알려 주세요':'아직 댓글이 없어요'}</p>`, i=q('footer .inp'), b=q('footer .big'); cm(); s.classList.add('uone');
+  q('.ulk').onclick=e=>{ const x=e.currentTarget, on=x.getAttribute('aria-pressed')!=='true'; x.setAttribute('aria-pressed',on); x.querySelector('em').textContent=(o.like||0)+(on?1:0)||''; };
+  i.oninput=()=>b.disabled=!i.value.trim(); b.onclick=()=>{ o.re.push(['예시회원',i.value.trim()]); i.value=''; b.disabled=true; cm(); q('.sb').scrollTop=9e9; };
+  if(q('.ubuy')) q('.ubuy').onclick=()=>go_(o); if(q('.umd')) q('.umd').onclick=()=>{ const m=scr('이 실로 뜬 작품',`<p class="hint">이야기에 올라온 작품이에요</p><div class="umg">${o.made.map(w=>`<button type="button"><img src="${IMG[w]}" alt="견본 작품"></button>`).join('')}</div><button type="button" class="umd">실 정보 보기${AR}</button>`); all(m,'.umg button').forEach(x=>x.onclick=()=>toast_('이야기의 그 작품 글이 열려요')); m.querySelector('.umd').onclick=()=>page(o.y); }; }
+ /* 올리기: 한 장 찍고 한마디. 나머지는 적고 싶은 사람만 */
+ function unbox(){ let im='', tag='', open=false; const R=[], s=scr('언박싱',`<div class="uph"></div><textarea maxlength="200" rows="3" placeholder="무엇을 샀는지, 궁금한 것도 좋아요" aria-label="한마디"></textarea><button type="button" class="fld umo" aria-expanded="false"><span>산 곳과 이름 적기</span><b>안 적어도 돼요</b>${AR}</button><div class="umb" hidden><h2>산 곳</h2><input class="inp" data-f="at" maxlength="120" placeholder="가게 이름이나 링크" aria-label="산 곳"><h2>산 것</h2><div class="urs"></div><button type="button" class="lnk uad">하나 더 적기</button><h2>표시</h2><div class="chs">${TAG.map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div></div>`,'<button type="button" class="big" disabled>올리기</button>'), q=x=>s.querySelector(x), ta=q('textarea'), up=q('footer .big'), ok=()=>up.disabled=!im&&!ta.value.trim(); s.classList.add('unb');
+  const shot=()=>{ im='haul'; ph(); ok(); }, ph=()=>{ const d=q('.uph'); d.innerHTML=im?`<img src="${src(im)}" alt="찍은 사진"><button type="button" class="re">다시 찍기</button>`:'<button type="button" class="cam"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500l1.500-2.300h6l1.500 2.300H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.600"/></svg><b>산 것을 한 장에 모두 찍어 주세요</b><span>실, 키트, 부자재 모두 좋아요</span></button><button type="button" class="lnk">사진첩에서 고르기</button>'; all(d,'button').forEach(b=>b.onclick=im?()=>{ im=''; ph(); ok(); }:shot); }; ph(); ta.oninput=ok;
+  const add=()=>{ const x={k:'실',n:'',w:0,m:''}, d=el('urw',`<div class="chs">${KIND.map(k=>`<button type="button" aria-pressed="${k==='실'}">${k}</button>`).join('')}</div><input class="inp" maxlength="40" placeholder="이름" aria-label="산 것 이름"><input class="inp" data-m hidden maxlength="30" placeholder="만든 작가나 공방" aria-label="만든 작가나 공방"><label class="fld"><span>가격</span><input inputmode="numeric" maxlength="9" placeholder="적기" aria-label="가격"><em>원</em></label>`); R.push(x); q('.urs').append(d);
+   const [n,m]=all(d,'.inp'), w=d.querySelector('[inputmode]'); all(d,'.chs button').forEach(b=>b.onclick=()=>{ x.k=b.textContent; all(d,'.chs button').forEach(z=>z.setAttribute('aria-pressed',z===b)); m.hidden=x.k!=='키트'; }); n.oninput=()=>x.n=n.value.trim(); m.oninput=()=>x.m=m.value.trim(); w.oninput=()=>{ x.w=+w.value.replace(/\D/g,''); w.value=x.w?x.w.toLocaleString('ko-KR'):''; }; }; add(); q('.uad').onclick=add;
+  q('.umo').onclick=()=>{ open=!open; q('.umb').hidden=!open; q('.umo').setAttribute('aria-expanded',open); if(open) q('.umo').scrollIntoView({block:'start'}); };
+  all(s,'.umb>.chs button').forEach(b=>b.onclick=()=>{ tag=tag===b.textContent?'':b.textContent; all(s,'.umb>.chs button').forEach(z=>z.setAttribute('aria-pressed',z.textContent===tag)); });
+  up.onclick=()=>{ let at=q('[data-f=at]').value.trim(), url=''; const link=/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/|$)/i.test(at); if(link) url=at=at.replace(/^https?:\/\//i,'').split('/')[0]; const g=R.filter(x=>x.n).map(x=>[x.k,x.n,x.w,x.k==='키트'?x.m:'']); add_({who:'예시회원',t:'방금',im,tag:im?tag:'',q:im?'':'질문',txt:ta.value.trim(),at,url,g,like:0,re:[]});
+   if(im&&(!g.length||g.some(x=>x[0]!=='부자재'))) ask_(); }; }
+ const add_=o=>{ BRAG.unshift(o); st.tabs='new'; st.tab='yarn'; shut(); draw(); toast_('언박싱에 올렸어요'); };
+ /* 올린 직후 한 번만: 실함은 다른 일이라 건너뛸 수 있게 */
+ function ask_(){ app.querySelector('.tst')?.remove(); const n=el('ext','<h2>이 중에 실함에 담을 실이 있나요?</h2><p>언박싱에 올렸어요. 실함에 담아 두면 작품을 올릴 때 바로 고를 수 있어요</p><button type="button" class="big">실함에 담기</button><button type="button" class="sub">괜찮아요</button>'), [a,b]=n.querySelectorAll('button'); a.onclick=()=>{ sheet(); ONE.out({stash:1}); }; b.onclick=()=>sheet(); sheet(n); }
+ ONE.on.unbox=()=>{ st.tabs='new'; st.tab='yarn'; shut(); draw(); unbox(); };
+ /* 작가·공방 글의 카드와 팔로우 */
  function deco(g){ const o=g._o, a=g.querySelector('.acts'); if(!o||!a) return; const put=(c,x)=>{ const d=el(c,x); a.before(d); return d; };
-  if(o.y){ const many=o.y.length>1, b=paid(o.b), c=put('ybox',(o.seek?'<em class="want">찾고 있어요</em>':'')+o.y.map(([k,n])=>yrow(k,n,o.seek?Y[k].c+' · '+n+'볼 필요해요':many?n+'볼':'')).join('')+(many&&o.y.length>3?`<button type="button" class="ymore">${o.y.length-3}가지 더 보기</button>`:'')+(b?`<p>${esc(b)}</p>`:''));
-   if(many){ c.classList.add('many'); const more=c.querySelector('.ymore'); if(more) more.onclick=()=>{ c.classList.add('all'); more.remove(); }; }
-   if(o.seek){ const d=put('yre',`<button type="button" class="tell">파는 곳 알려 주기${o.tell?' '+o.tell:''}</button>`); d.firstChild.onclick=()=>shops('파는 곳을 골라 주세요',x=>{ o.tell=(o.tell||0)+1; d.firstChild.textContent='파는 곳 알려 주기 '+o.tell; toast_('알려 주셔서 고마워요'); },true); }
-   else{ const d=put('yre',`<button type="button" aria-pressed="false">나도 있어요 <span>${o.have||''}</span></button><button type="button" aria-expanded="false">이걸로 뭐 뜰까요? <span>${o.sug||''}</span></button>`), [x,q]=d.children;
-    x.onclick=()=>{ const on=x.getAttribute('aria-pressed')!=='true'; x.setAttribute('aria-pressed',on); x.lastChild.textContent=(o.have||0)+(on?1:0)||''; };
-    q.onclick=()=>{ const p=g.querySelector('.ysug'); q.setAttribute('aria-expanded',!p); if(p) return p.remove(); const [k,n]=o.y[0], w=Y[k]; const s=el('ysug',(o.sug?`<b>이웃이 권한 것</b>`:'<b>아직 권한 이웃이 없어요</b>')+(o.sug?w.pt.concat([['mitten','배색 손모아장갑',2]]).slice(0,2).map(([im,t,c],i)=>`<div><img src="${IMG[im]}" alt=""><span>${t}<small>${['실타래','보리차한잔'][i]} · ${n>=c?`${c}볼이면 돼요`:`${c-n}볼만 더 있으면 돼요`}</small></span></div>`).join(''):'')+'<button type="button">나도 권하기</button>'); s.lastChild.onclick=soon; d.after(s); }; } }
   if(o.card){ const c=o.card, d=put('pcard',`<div><b>${c.n}</b><small>${c.s}</small>${c.p?`<strong>${c.p}</strong>`:''}</div><button type="button">${c.a}</button>`); d.lastChild.onclick=soon; }
   if(o.job){ const w=g.querySelector('.who'), b=document.createElement('button'), on=()=>FOL.has(o.who), set=()=>{ b.textContent=on()?'팔로우 중':'팔로우'; b.setAttribute('aria-pressed',on()); }; g.classList.add('pro'); b.type='button'; b.className='fol'; w.querySelector('.menu').before(b); set(); b.onclick=()=>{ on()?FOL.delete(o.who):FOL.add(o.who); all(v,'.pgroup.pro').forEach(x=>x._fol()); }; g._fol=set; } }
 
@@ -73,7 +99,7 @@
   const nx={10:30,30:50}[km]; f.append(h(nx?`<button type="button" class="widen">${nx}km까지 넓혀 보기</button>`:'<p class="none">50km 안의 새 글을 모두 봤어요</p>')); }
 
  /* ── 화면 그리기(이전 탭은 원래 draw 그대로) ── */
- const old=draw, TAB={story:['이야기',story],yarn:['실 구경',yarns],pro:['작가·공방',pros],dong:['동네',dongs]};
+ const old=draw, TAB={story:['이야기',story],yarn:['언박싱',yarns],pro:['작가·공방',pros],dong:['동네',dongs]};
  draw=function(keep){ if(st.tabs==='old'){ if(TAB[st.tab]&&st.tab!=='dong') st.tab='rank'; app.classList.remove('nt'); return old(); } app.classList.add('nt'); if(!TAB[st.tab]) st.tab='story'; if(!keep) km=0; const y=v.scrollTop;
   v.innerHTML=TABS.pic; const f=v.querySelector('#feed'); f.replaceChildren(); all(v,'#homeNotice,#feedmore,.feedmore').forEach(x=>x.remove());
   v.querySelector('#commTabs').innerHTML=Object.entries(TAB).map(([k,[t]])=>`<button data-f="${k}" class="${k===st.tab?'on':''}">${t}</button>`).join(''); if(st.tab!=='story') v.querySelector('#tagRow').remove();
@@ -81,11 +107,6 @@
   all(v,'.pgroup[data-d]').forEach(g=>g.querySelector('.who time').append(' · '+g.dataset.d)); hup(false); v.classList.remove('hfix'); last=0; v.scrollTop=keep?y:0; };
  v.addEventListener('click',e=>{ const t=e.target, on=t.closest('.only'); if(on){ const k=st.tab==='pro'?'follow':'work'; only[k]=!only[k]; draw(1); } else if(t.closest('.widen')){ km={10:30,30:50}[km]; draw(1); }
   else{ const y=t.closest('[data-y]'); if(y) page(y.dataset.y); } });
-
- /* 고른 실의 사진만 모아 한 장으로 */
- const PIC={}; for(const k in Y){ const i=PIC[k]=new Image(); i.src=YPH[Y[k].im][0]; }
- const collage=y=>{ if(y.length<2) return Y[y[0][0]].im; const c=document.createElement('canvas'), n=y.length, col=n>3?2:n; c.width=600; c.height=600; const x=c.getContext('2d'), rows=Math.ceil(n/col); x.fillStyle='#fff'; x.fillRect(0,0,600,600);
-  y.forEach(([k],i)=>{ const r=i/col|0, inRow=r===rows-1?n-r*col:col, w=600/inRow, hh=600/rows, im=PIC[k], s=Math.max(w/im.width,hh/im.height), sw=w/s, sh=hh/s; x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,(i%col)*w+(i%col?3:0),r*hh+(r?3:0),w-(i%col?3:0),hh-(r?3:0)); }); return c.toDataURL('image/jpeg',.82); };
 
  /* ── 화면 전체를 덮는 화면들 ── */
  const stack=[]; const show=()=>{ all(app,'.scr,.tst').forEach(x=>x.remove()); const s=stack.at(-1); if(s) app.append(s); ONE.out({nav:!s}); if(s) s.querySelector('.sb').scrollTop=s._y||0; };
@@ -100,38 +121,18 @@
    <section><h2>회원들이 산 곳</h2>${cnt>=3?`<p class="rng"><b>1볼 ${rng(lo,hi)}</b><small>최근 석 달, 회원 ${cnt}명이 적은 값이에요</small></p>`+y.buy.map(b=>`<div class="buy"><span><b>${b[0]}</b><small>${b[3]}명 · 최근 ${b[4]}</small></span><em>${rng(b[1],b[2])}</em></div>`).join(''):'<p class="none">아직 산 곳을 적은 회원이 없어요</p>'}</section>
    <section><h2>이 실로 뜬 작품</h2><div class="wks">${y.wk.map(w=>`<img src="${IMG[w]}" alt="견본 작품">`).join('')}</div></section>
    <section><h2>뜰 수 있는 도안</h2>${y.pt.length?y.pt.map(([im,t,n])=>`<button type="button" class="pt"><img src="${IMG[im]}" alt=""><span><b>${t}</b><small>실 ${n}볼${mine?mine>=n?' · 내 실로 뜰 수 있어요':` · ${n-mine}볼만 더 있으면 돼요`:''}</small></span>${AR}</button>`).join(''):'<p class="none">아직 이 실에 맞는 도안이 없어요</p>'}</section>${NOTE}`,
-   `<button type="button" class="sub">이 실 찾아요</button><button type="button" class="big">${mine?'자랑하기':'나도 있어요'}</button>`);
-  all(s,'.pt').forEach(b=>b.onclick=soon); const [a,b]=s.querySelectorAll('footer button'); a.onclick=()=>seek_(k); b.onclick=()=>{ if(mine) return form([[k,mine]]); const on=b.classList.toggle('done'); b.textContent=on?'나도 있어요 ✓':'나도 있어요'; }; }
+   `<button type="button" class="sub">이 실 찾아요</button><button type="button" class="big">나도 있어요</button>`);
+  all(s,'.pt').forEach(b=>b.onclick=soon); const [a,b]=s.querySelectorAll('footer button'); a.onclick=()=>seek_(k); b.onclick=()=>{ const on=b.classList.toggle('done'); b.textContent=on?'나도 있어요 ✓':'나도 있어요'; }; }
 
- /* 자랑하기 1: 새로 찍기 / 실함에서 고르기(여러 개면 한 장에) */
- function pick(){ const sel=new Set(), s=scr('어떤 실을 자랑할까요?',`<button type="button" class="shot"><i></i><span><b>새 실 찍기</b><small>찍으면 실함에도 담겨요</small></span>${AR}</button><h2>내 실함</h2><p class="hint">여러 개를 고르면 한 장에 담겨요. 고른 실만 공개돼요</p>${STASH.map(([k,n])=>`<button type="button" class="stk" data-k="${k}" aria-pressed="false"><img src="${YPH[Y[k].im][0]}" alt=""><span><b>${Y[k].n}</b><small>${Y[k].c} · ${n}볼</small></span><i></i></button>`).join('')}`,'<button type="button" class="big" disabled>실을 골라 주세요</button>'), b=s.querySelector('footer .big');
-  s.querySelector('.shot').onclick=done; all(s,'.stk').forEach(x=>x.onclick=()=>{ const k=x.dataset.k; sel.has(k)?sel.delete(k):sel.add(k); x.setAttribute('aria-pressed',sel.has(k)); b.disabled=!sel.size; b.textContent=sel.size?`${sel.size}가지 자랑하기`:'실을 골라 주세요'; }); b.onclick=()=>form(STASH.filter(x=>sel.has(x[0]))); }
- /* 실함에 담은 직후(앱의 실 촬영 끝 화면에 [자랑하기]를 더한 것) */
- function done(){ const k='coral', s=scr('',`<div class="dn"><i>✓</i><h2>실함에 담았어요</h2><p><b>${Y[k].n}</b><br>${Y[k].c} · 3볼</p></div>`,'<button type="button" class="big">자랑하기</button><button type="button" class="sub">실 하나 더 찍기</button><button type="button" class="lnk">내 실함 보기</button>'); s.classList.add('dnp'); const [a,b,c]=s.querySelectorAll('footer button'); a.onclick=()=>form([[k,3]]); b.onclick=c.onclick=soon; }
- ONE.on.brag=y=>{ st.tabs='new'; st.tab='yarn'; shut(); draw(); form(y.filter(x=>Y[x[0]])); };   /* 실함에 담은 뒤 [자랑하기] */
- /* 자랑하기 2: 카드는 채워져 있고, 산 곳·가격·산 날·한마디는 비워 둬도 된다 */
- function form(y){ const many=y.length>1, pic=collage(y), d={}, s=scr('실 자랑하기',`<div class="fcard"><img src="${YPH[pic]?.[0]||pic}" alt=""><div>${y.map(([k,n])=>`<p><i style="background:${Y[k].x}"></i><span><b>${Y[k].n}</b><small>${Y[k].c} · ${n}볼</small></span></p>`).join('')}</div></div>
-   <h2>어디서 샀나요?</h2><p class="hint">비워 둬도 올릴 수 있어요. 적어 주시면 같은 실을 찾는 이웃에게 도움이 돼요</p>
-   <button type="button" class="fld" data-f="at"><span>산 곳</span><b>고르기</b>${AR}</button>
-   ${many?'':'<label class="fld"><span>1볼 가격</span><input inputmode="numeric" maxlength="7" placeholder="적기" aria-label="1볼 가격"><em>원</em></label>'}
-   <label class="fld"><span>산 날</span><b>고르기</b>${AR}<input type="date" max="2026-12-31" aria-label="산 날"></label>
-   <h2>한마디</h2><textarea maxlength="200" rows="3" placeholder="색이나 촉감, 뜨고 싶은 것을 적어 주세요" aria-label="한마디"></textarea><p class="hint">지금 고른 실만 실 구경에 보여요. 실함의 다른 실은 나만 봐요</p>`,'<button type="button" class="big">올리기</button>');
-  s.querySelector('[data-f=at]').onclick=e=>{ const b=e.currentTarget.querySelector('b'); shops('어디서 샀나요?',x=>{ d.at=x; b.textContent=x; b.classList.add('on'); }); };
-  const pr=s.querySelector('input[inputmode]'); if(pr) pr.oninput=()=>{ const n=+pr.value.replace(/\D/g,''); d.price=n; pr.value=n?n.toLocaleString('ko-KR'):''; };
-  const da=s.querySelector('input[type=date]'); da.onchange=()=>{ const [,m,x]=da.value.split('-'), b=da.parentNode.querySelector('b'); d.day=x?`${+m}월 ${+x}일`:''; b.textContent=d.day||'고르기'; b.classList.toggle('on',!!d.day); };
-  s.querySelector('footer .big').onclick=()=>{ BRAG.unshift({who:'예시회원',t:'방금',ims:[pic],y,b:d,txt:s.querySelector('textarea').value.trim()}); st.tab='yarn'; shut(); draw(); toast_('실 구경에 올렸어요'); }; }
- /* 가게 고르기: 목록에서만(링크·광고 글을 적을 수 없게) */
- function shops(t,ok,sell){ const n=el('shp',`<h2>${t}</h2><input type="search" placeholder="가게 이름 찾기" aria-label="가게 이름 찾기"><div>${[...SHOPS,...(sell?ELSE.slice(0,1):ELSE)].map(x=>`<button type="button">${x}</button>`).join('')}</div><button type="button" class="lnk">찾는 가게가 없어요</button>`); all(n,'div button').forEach(b=>b.onclick=()=>{ sheet(); ok(b.textContent); });
-  n.querySelector('input').oninput=e=>all(n,'div button').forEach(b=>b.hidden=!b.textContent.includes(e.target.value.trim())); n.querySelector('.lnk').onclick=()=>{ sheet(); toast_('가게 이름을 받는 화면은 아직 없어요'); }; sheet(n); }
  /* 이 실 찾아요 */
  function seek_(k){ let c=k, n=1; const s=scr('이 실 찾아요',`<h2>찾는 실</h2>${k?'':'<input type="search" class="inp" placeholder="실 이름 찾기" aria-label="실 이름 찾기">'}<div class="sk">${(k?[k]:Object.keys(Y)).map(x=>`<button type="button" class="stk" data-k="${x}" aria-pressed="${x===c}"><img src="${YPH[Y[x].im][0]}" alt=""><span><b>${Y[x].n}</b><small>${Y[x].c}</small></span><i></i></button>`).join('')}</div><h2>몇 볼 필요한가요?</h2><div class="cnt"><button type="button" aria-label="한 볼 빼기">−</button><b>1볼</b><button type="button" aria-label="한 볼 더하기">＋</button></div><textarea maxlength="200" rows="2" placeholder="어떤 작품에 쓰는지 적으면 이웃이 돕기 쉬워요" aria-label="한마디"></textarea><p class="hint">파는 곳을 서로 알려 주는 글이에요. 회원끼리 사고팔 수는 없어요</p>`,'<button type="button" class="big">올리기</button>'), b=s.querySelector('footer .big'), up=()=>{ b.disabled=!c; b.textContent=c?'올리기':'실을 골라 주세요'; }; up();
   all(s,'.stk').forEach(x=>x.onclick=()=>{ c=x.dataset.k; all(s,'.stk').forEach(z=>z.setAttribute('aria-pressed',z===x)); up(); }); const q=s.querySelector('.inp'); if(q) q.oninput=()=>all(s,'.stk').forEach(x=>x.hidden=!x.textContent.includes(q.value.trim()));
   const [m,p]=s.querySelectorAll('.cnt button'); m.onclick=()=>{ n=Math.max(1,n-1); m.nextSibling.textContent=n+'볼'; }; p.onclick=()=>{ n++; m.nextSibling.textContent=n+'볼'; };
-  b.onclick=()=>{ BRAG.unshift({who:'예시회원',t:'방금',seek:1,y:[[c,n]],txt:s.querySelector('textarea').value.trim()||'파는 곳을 아시는 분 계실까요?'}); st.tab='yarn'; shut(); draw(); toast_('실 구경에 올렸어요'); }; }
+  b.onclick=()=>{ add_({who:'예시회원',t:'방금',q:'찾아요',txt:`${Y[c].n} ${n}볼을 찾고 있어요. `+(s.querySelector('textarea').value.trim()||'파는 곳을 아시는 분 계실까요?'),like:0,re:[]}); }; }
 
  /* ── 시안 설정 ── */
  const G=(k,o)=>`<div class="g" data-n="${k}">${o.map(([a,t])=>`<button type="button" data-v="${a}">${t}</button>`).join('')}</div>`;
- document.querySelector('#ctl .pan').prepend(...h(`<div class="r ponly">${G('tabs',[['new','새 탭'],['old','이전 탭']])}</div><div class="r ponly nto">${G('yq',[['many','실 글 많음'],['few','실 글 적음']])}</div><div class="r ponly nto">${G('dq',[['many','동네 글 많음'],['few','적음'],['rare','아주 적음']])}</div>`,1));
+ document.querySelector('#ctl .pan').prepend(...h(`<div class="r ponly">${G('tabs',[['new','새 탭'],['old','이전 탭']])}</div><div class="r ponly nto">${G('yq',[['many','언박싱 글 많음'],['few','언박싱 글 적음']])}</div><div class="r ponly nto">${G('dq',[['many','동네 글 많음'],['few','적음'],['rare','아주 적음']])}</div>`,1));
  const ui=()=>{ document.body.classList.toggle('oldtabs',st.tabs==='old'); all(document,'#ctl [data-n] button').forEach(b=>b.setAttribute('aria-pressed',st[b.parentNode.dataset.n]===b.dataset.v)); };
  all(document,'#ctl [data-n]').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'), k=g.dataset.n; if(!b) return; st[k]=b.dataset.v; if(k!=='tabs') st.tab=k==='yq'?'yarn':'dong'; else if(b.dataset.v==='new') st.tab='story'; shut(); draw(); ui(); });
- ui(); draw(); window.NT={page,pick,done,form,shut,back}; }
+ ui(); draw(); window.NT={page,unbox,shut,back}; }
