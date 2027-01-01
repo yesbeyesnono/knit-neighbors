@@ -37,13 +37,15 @@ class Scene:
         sh=mask.astype(np.float32); a=1
         for dx,dy,b,k in((10,16,14,.50),(26,44,46,.38)):
             q=G(np.roll(np.roll(sh,int(dy),0),int(dx),1),b); a=a*(1-k*q*(1-m))
-        s.col=s.col*a[...,None]; base=G(s.h,8)*mask; h=base+pil+amp*tex; s.h=np.where(mask,h,s.h); g=np.clip(tex,0,1)
+        s.sh=getattr(s,'sh',1)*a; s.m=np.maximum(getattr(s,'m',0),m); s.col=s.col*a[...,None]; base=G(s.h,8)*mask; h=base+pil+amp*tex; s.h=np.where(mask,h,s.h); g=np.clip(tex,0,1)
         c=col*(.34+.66*g[...,None]**.9)*(1+.10*fuzz*N1[...,None]*.6+.07*fuzz*N4[...,None]); s.col=s.col*(1-m[...,None])+np.clip(c,0,1)*m[...,None]
-    def shot(s,name,warm=(1.06,1.0,.92),gain=1.,light=(-.55,-.62,.62),vig=.34,q=86):
+    def shot(s,name,warm=(1.06,1.0,.92),gain=1.,light=(-.55,-.62,.62),vig=.34,q=86,flat=None,crop=(0,H)):
         h=G(s.h,.7); gy,gx=np.gradient(h); n=np.stack([-gx,-gy,np.full_like(h,1.15)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); l=np.array(light,np.float32); l/=np.linalg.norm(l)
         d=np.clip((n*l).sum(-1),0,1); hv=G(h,14); oc=np.clip(1+(h-hv)*.022,.62,1.12); lit=(.40+.95*d)*oc
         fall=1-vig*smooth(.25,1.25,np.hypot((X-W*.36)/W,(Y-H*.30)/H)); im=s.col*lit[...,None]*fall[...,None]*np.array(warm,np.float32)*1.22*gain
-        im=im/(1+.18*im); im=np.clip(im,0,1)**(1/2.2); im=im+.010*N1[...,None]; im=Image.fromarray((np.clip(im,0,1)*255).astype(np.uint8)); im.save(f'{OUT}/{name}.jpg',quality=q,optimize=True,progressive=True); print(name)
+        im=im/(1+.18*im); im=np.clip(im,0,1)**(1/2.2);
+        if flat: g=(hx(flat)*(s.sh**.8)[...,None])**(1/2.2); im=im*s.m[...,None]+g*(1-s.m[...,None]); im=im[crop[0]:crop[1]]; Image.fromarray((np.clip(im,0,1)*255+.5).astype(np.uint8)).save(f'{OUT}/{name}.jpg',quality=90,optimize=True); print(name); return
+        im=im+.010*N1[...,None]; im=Image.fromarray((np.clip(im,0,1)*255).astype(np.uint8)); im.save(f'{OUT}/{name}.jpg',quality=q,optimize=True,progressive=True); print(name)
 def linen(c): w=np.sin(X*1.55+N30*.6)*.5+np.sin(Y*1.55+N30*.5)*.5; fold=10*np.sin((X*.6+Y*1.1)/260+N200*.5); col=hx(c)*(1+.07*w+.05*N4+.03*N30)[...,None]; return Scene(col,hgt=(w*.35+fold).astype(np.float32))
 def wood(c,n=4,vert=False):
     A,B=(Y,X) if vert else (X,Y); pw=(W if vert else H)/n; i=np.floor(B/pw); f=B/pw-i; g=np.sin((B*.09+6*np.sin(A/330+i*2.1)+N30*.8)+i*9); gap=smooth(0,.012,f)*smooth(0,.012,1-f)
@@ -117,5 +119,26 @@ def haul():
 # ── 공방 수업: 배색 무늬 편물
 def chart():
     s=Scene(hx('#333333')); st=30.; h,c,r=knit(X+10*np.sin(Y/240),Y+8*np.sin(X/200),st); P=pal('#22508C','#F4EAD8','#D9503F'); rows=np.array([[".#+".index(z) for z in l] for l in YK]); q=rows[r%20,c%16]; s.h=(h*6+18*np.sin(X/300+Y/420)).astype(np.float32); s.col=P[q]*((.34+.66*np.clip(h,0,1)**.9)*(1+.07*N1+.05*N4))[...,None]; s.shot('class',gain=1.12,vig=.4)
-for f in(sweater,cable,beanie,wip,bag,haul,chart):
+# ── C 방향: 위에서 본 카페 탁자. 앉은 분은 자기 실과 찻잔으로, 빈 자리는 비어 있는 의자로(사람 얼굴은 그리지 않는다)
+def chair(s,cx,cy,deg,c,out=0):
+    a=np.deg2rad(deg); cx+=np.cos(a)*out; cy+=np.sin(a)*out; u,v=rot(cx,cy,deg); w='#B07E50'      # u 는 탁자 반대쪽
+    m=(np.abs((u-112)/17)**4+np.abs(v/118)**4)<1; s.put(m,hx(w)*(1+.06*np.sin(v/5+N30))[...,None],np.ones_like(X)*.95,26,16,0,.2)
+    m=(np.abs(u/108)**4.5+np.abs(v/108)**4.5)<1; h,cc,r=knit(v+500,u+500,19.); s.put(m,np.broadcast_to(hx(c),(H,W,3)),h+.05*N4,44,70,5.4)
+def mug(s,x,y,c):
+    R=np.hypot(X-x,Y-y); m=(np.hypot((X-x-46)/22,(Y-y)/17)<1)&~(np.hypot((X-x-46)/11,(Y-y)/8)<1); s.put(m,np.broadcast_to(hx(c),(H,W,3)),np.ones_like(X)*.95,16,9,0,.05)
+    s.put(R<44,np.broadcast_to(hx(c),(H,W,3)),np.ones_like(X)*.95,30,9,0,.05); s.put(R<35,np.broadcast_to(hx('#6B3A1F'),(H,W,3)),.8+.1*np.sin(R/5),-14,8,0,.05)
+def table(name,seats,cy,dist,R,crop):
+    """seats: (각도, 실 색 또는 None=빈 의자, 방석 색)"""
+    s=paint('#F6CDCB'); cx=540
+    for d,c,q in seats: a=np.deg2rad(d); chair(s,cx+np.cos(a)*dist,cy+np.sin(a)*dist,d,q,0 if c else 42)
+    w=wood('#C08E5C',9).col; s.put(np.hypot(X-cx,Y-cy)<R,w,np.ones_like(X)*.95,46,22,0,.3)
+    for d,c,q in seats:
+        if not c: continue
+        a=np.deg2rad(d); px,py=cx+np.cos(a)*R*.60,cy+np.sin(a)*R*.60; t=a+np.pi/2; ball(s,px+np.cos(t)*48,py+np.sin(t)*48,58,c); mug(s,px-np.cos(t)*66,py-np.sin(t)*66,'#FBF4E8')
+    s.shot(name,gain=1.06,vig=0,flat='#F6CDCB',crop=crop)
+def tables():
+    w='#4F74B8'; y='#F0B93A'; cr='#F3E6CE'
+    for n,c in(('two',None),('two_me',y)): table(n,[(180,w,cr),(0,c,'#E9A72C')],450,338,236,(120,800))
+    for n,c in(('three',None),('three_me',y)): table(n,[(210,'#2C6B4E',cr),(330,'#D9503F',cr),(90,c,'#E9A72C')],420,330,236,(50,1040))
+for f in(sweater,cable,beanie,wip,bag,haul,chart,tables):
     if len(sys.argv)<3 or f.__name__ in sys.argv[2:]: f()
