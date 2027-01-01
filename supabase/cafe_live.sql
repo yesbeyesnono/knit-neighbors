@@ -1,5 +1,5 @@
 -- schema 262 (2027-01-01) knitup cafe — 회원끼리 카페에서 실제로 만나 글로 이야기하고, 그 대화가 채팅에 남는다
--- ★ 아직 운영 서버에 적용하지 않음 — 대표 승인 뒤에만. 되돌리기: cafe_live_rollback.sql · 시험: tests/cafe_live_test.sql
+-- ★ 2027-01-01 15:50 운영 서버에 적용함(대표 승인, 마이그레이션 s262_cafe_live). 되돌리기: cafe_live_rollback.sql · 시험: tests/cafe_live_test.sql
 --  · 새 표 넷(cafe_here · cafe_says · cafe_pairs · cafe_rooms)과 cafe_photos, 새 함수 cafe_*, 실시간 채널 규칙 둘, 사진 읽기 규칙 하나, 크론 하나.
 --    있던 표의 칸 · 함수 · 트리거 · 규칙은 하나도 고치지 않는다(추가만). 뜨친 · 대화방 · 메시지는 있던 표에 보통 줄로 들어가 깔린 앱에서도 그대로 보인다.
 --  · 처음에는 내부 테스터(콘솔 관리자 · town_testers · 심사용 테스트 계정)에게만 열린다. app_config.cafe_open = {"at":"…"} 이 지나면 모두, {"off":true} 면 모두 닫힘.
