@@ -1,0 +1,167 @@
+/* ── 2. 새 홈: 앱에 넣을 때 옮길 부분(#app.nx) ──
+   글자 24·20·17·15·13 / 굵기 400·600·700 / 모서리 20(카드)·12(사진·속 카드)·99(누르는 것) / 간격 4·8·12·16·24 */
+#app.nx{--cbg:#DDE8D6;--soft:#EFF5EB;--card:#fff;--r1:20px;--r2:12px;--r3:99px;--mut:#55604F;--gut:12px;background:var(--cbg)}
+#app.nx.c1{--cbg:#F3F1EA;--soft:#F6F4EE}
+#app.nx.c3{--cbg:#fff;--soft:#F4F4F0}
+#app.nx::before{background:var(--cbg)}
+/* 맨 윗줄 · 탭 · 아래 메뉴: 모두 배경과 같은 색, 선 없음 */
+#app.nx .top{background:var(--cbg);color:var(--ink);border:0;min-height:56px;padding:8px 104px 4px 20px}
+#app.nx .top h1{font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap}
+#app.nx .tshead .yarn{display:none}
+#app.nx .tsrch{position:absolute;right:56px;top:8px;width:44px;height:44px;background:none;color:var(--ink)}
+#app.nx .tsrch svg{width:24px;height:24px}
+#app.nx #myTop{right:12px;top:8px}
+#app.nx #myTop button{width:44px;height:44px;background:none;color:var(--ink)}
+#app.nx #myTop button svg{width:24px;height:24px}
+#app.nx .subtabs{background:var(--cbg);box-shadow:none;border-radius:0;margin:0;padding:4px var(--gut) 8px;gap:0}
+#app.nx .subtabs button{font-size:17px;font-weight:600;line-height:24px;min-height:44px;padding:0;color:var(--mut);border-radius:var(--r3);box-shadow:none}
+#app.nx .subtabs button.on{background:var(--color-primary);color:#fff}
+#app.nx .subtabs button.dot::after{top:8px;right:calc(50% - 24px)}
+#app.nx #v-comm.hfix .subtabs{top:56px}
+#app.nx #v-comm.hfix.hup .subtabs{top:0}
+#app.nx #v-comm.hfix .subtabs{box-shadow:0 1px 0 rgba(34,54,42,.10)}
+#app.nx nav{background:var(--cbg);border:0;padding-top:4px}
+#app.nx nav button{color:var(--mut);border-radius:var(--r2)}
+#app.nx nav button.on{color:var(--color-primary)}
+#app.nx nav button[data-v="plus"]{color:#fff}
+#app.nx.c3 nav{box-shadow:0 -1px 0 rgba(34,54,42,.10)}
+/* 카드 */
+#app.nx .pgroup,#app.nx #frRec,#app.nx #fnStrip,#app.nx .hnotice:not(.multi){display:block;background:var(--card);border:0;border-radius:var(--r1);margin:0 var(--gut) 8px}
+#app.nx #frRec[hidden],#app.nx #fnStrip[hidden],#app.nx #homeNotice[hidden]{display:none}
+#app.nx .feed{padding-bottom:8px;background:none}
+#app.nx.c3 .pgroup{margin-bottom:24px}
+/* 공지 줄 · 태그 줄 · 동네 줄 */
+#app.nx #homeNotice.multi{margin:0;background:none}
+#app.nx .hnotice:not(.multi){padding:16px;color:var(--ink)}
+#app.nx .hnotice b{font-size:17px;font-weight:600;line-height:1.4;margin:0 36px 4px 0}
+#app.nx .hnotice p{font-size:15px;line-height:1.5}
+#app.nx .hnotice .x{right:4px;top:4px;width:44px;height:44px;font-size:15px;opacity:1;color:var(--mut)}
+#app.nx .tagrow{padding:0 var(--gut) 8px;gap:8px}
+#app.nx .tagchip{background:var(--card);color:var(--color-primary);font-size:15px;font-weight:600;line-height:20px;padding:8px 12px;border-radius:var(--r3)}
+/* 보이는 높이 36, 누르는 높이 44 */
+#app.nx .tagchip{position:relative}#app.nx .tagchip::after{content:"";position:absolute;inset:-4px 0}
+#app.nx .tagchip i{opacity:1;color:var(--mut);font-size:13px;margin-left:4px}
+#app.nx .nearbar{background:none;border-radius:0;margin:0 var(--gut);padding:0 8px;min-height:44px;font-size:15px;color:var(--mut)}
+#app.nx .nearbar b{font-weight:600}
+#app.nx .nearbar .ico{flex:none}
+#app.nx .nearbar a{font-size:15px;font-weight:600;padding:12px 0}
+/* 글 카드: 얼굴·이름 한 줄, 글과 사진은 카드 폭을 다 쓴다 */
+#app.nx .post{display:block;position:relative;background:none;border:0;padding:16px 16px 4px}
+#app.nx .post .avacol{position:absolute;left:16px;top:16px}
+#app.nx .post .ava{width:44px;height:44px;font-size:17px;font-weight:600}
+#app.nx .ava{background-color:var(--soft)}
+#app.nx .post .who{padding-left:56px;padding-right:36px;min-height:44px;align-content:center;align-items:center;gap:0 8px;line-height:1.35;margin:0}
+#app.nx .post .who b{font-size:17px;font-weight:600}
+#app.nx .post .who time,#app.nx .post .who .sub{font-size:13px;color:var(--mut);margin-top:0}
+#app.nx .post .who .menu{position:absolute;right:4px;top:12px;width:44px;height:44px;padding:0;margin:0;font-size:17px;color:var(--mut)}
+#app.nx .lvb{background:none;padding:0;margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+#app.nx .supbadge{font-size:13px;font-weight:600;line-height:18px;padding:0 8px;margin:0}
+#app.nx .post .txt{font-size:17px;line-height:1.55;margin:12px 0}
+#app.nx .mention{font-weight:600}
+#app.nx .pgrid{gap:8px;margin:12px -16px;padding:0 16px;scroll-padding:0 16px}
+#app.nx .pgrid img{border:0;border-radius:var(--r2)}
+#app.nx .pgrid.n1 img{width:100%;max-height:440px}
+#app.nx .tph em{font-size:13px}
+#app.nx .acts{gap:16px;margin:0 0 0 -4px;color:var(--mut)}
+#app.nx .acts button{font-size:15px;font-weight:400;color:var(--mut);min-width:44px;min-height:44px;padding:0 4px;gap:6px}
+#app.nx .acts button svg{width:22px;height:22px;stroke-width:1.7}
+#app.nx .acts button.on{color:#C8303C}
+#app.nx .acts button.on svg{fill:#C8303C;stroke:#C8303C}
+#app.nx .acts button.on2{color:var(--ink);font-weight:600}
+#app.nx .acts button.on2 svg{fill:none;stroke:var(--color-primary)}
+/* 글 속의 모임 카드 · 인증 카드 · 일기 줄: 흰 카드 안이라 흰색 대신 연한 바탕 */
+#app.nx .mcard,#app.nx .post .wcard,#app.nx .kltag{background:var(--soft);border:0;border-radius:var(--r2);padding:16px;margin:12px 0 4px}
+#app.nx .mcard .mh,#app.nx .post .wcard .wh{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--mut);margin:0 0 4px}
+#app.nx .mcard .kind{background:none;padding:0;margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+#app.nx .mcard .kind::before{content:"· "}
+#app.nx .mcard>b,#app.nx .post .wcard .wl>b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+#app.nx .mcard .ml,#app.nx .post .wcard .ml{font-size:15px;line-height:1.5;margin-top:4px;color:var(--mut)}
+#app.nx .mcard .mtags{gap:4px 12px;margin-top:8px}
+#app.nx .mcard .mtags span{background:none;padding:0;font-size:13px;line-height:1.5;color:var(--mut)}
+#app.nx .mcard .mtags span.ok{background:none;color:var(--ink);font-weight:600}
+#app.nx .mcard .mtags span.warn{background:none;color:#8A5000;font-weight:600}
+#app.nx .mcard .mtags span.full{background:none;color:#B02A36;font-weight:600}
+#app.nx .mcard .mrow{margin-top:12px;font-size:15px;color:var(--mut)}
+#app.nx .mcard .mrow .btn{font-size:15px;font-weight:600;min-height:44px;padding:0 20px;border-radius:var(--r3)}
+#app.nx .mcard .mrow .btn.o{background:#fff;border:0;color:var(--color-primary)}
+#app.nx .mcard .mrow .muted{font-size:15px;color:var(--mut)}
+#app.nx .mfaces .ava{width:28px;height:28px;font-size:13px;border-color:var(--soft);background-color:#fff}
+#app.nx .post .wcard .wtop{align-items:flex-start}
+#app.nx .post .wcard .wtg{background:none;color:var(--color-primary);font-size:15px;font-weight:600;line-height:44px;margin:-12px -8px -12px 0;padding:0 8px;border-radius:0}
+#app.nx .post .wcard .wtg i{font-size:13px}
+#app.nx .post .wcard .tchips{gap:4px 12px;margin-top:8px}
+#app.nx .post .wcard .tchips span{border:0;background:none;padding:0;font-size:13px;color:var(--ink)}
+#app.nx .post .wcard .muted{font-size:13px;color:var(--mut)}
+#app.nx .wstory{border:0;margin-top:12px;padding:0}
+#app.nx .wstory .wfact{background:none;padding:0;font-size:15px}
+#app.nx .post .wcard .wstory .wfact b{display:inline;font-size:15px}
+#app.nx .wstory .wk{font-size:13px;font-weight:600;margin:12px 0 4px}
+#app.nx .wstory .wv{font-size:15px;line-height:1.55}
+#app.nx .kltag{padding:12px;gap:12px}
+#app.nx .kltag i{width:44px;height:44px;border-radius:var(--r2)}
+#app.nx .kltag b{font-size:15px;font-weight:600}
+#app.nx .kltag span{font-size:13px}
+#app.nx .kltag u{font-size:17px;font-weight:600}
+/* 펼친 댓글 */
+#app.nx .rthread{margin:0;padding:0 16px 12px;border:0;background:none}
+#app.nx .rpost{padding:8px 0 0}
+#app.nx .rpost .ava.sm,#app.nx .rrow .ava.sm{width:32px;height:32px;font-size:13px}
+#app.nx .rpost .who b{font-size:15px;font-weight:600}
+#app.nx .rpost .who time{font-size:13px;color:var(--mut)}
+#app.nx .rpost .who{position:relative;overflow:visible;padding-right:36px}
+#app.nx .rpost .who .menu{position:absolute;right:-12px;top:-12px;width:44px;height:44px;padding:0;font-size:17px;color:var(--mut)}
+#app.nx .rpost .txt{font-size:15px;line-height:1.5}
+#app.nx .rpost .acts button{font-size:13px}
+#app.nx .rpost .acts button svg{width:18px;height:18px}
+#app.nx .rrow textarea{background:var(--soft);border:0;border-radius:var(--r1);font-size:17px;color:var(--ink)}
+#app.nx .rrow textarea::placeholder{color:#6B7565;font-size:15px}
+#app.nx .rrow .btn{font-size:15px;min-height:44px;padding:0 16px;border-radius:var(--r3)}
+#app.nx .rfold{font-size:15px;line-height:44px;padding:0;color:var(--mut)}
+/* 친구 탭: 오늘의 추천 뜨친 · 팔로우 소식 */
+#app.nx #frRec{padding:16px}
+#app.nx .frhd,#app.nx .fnhd{margin-bottom:12px}
+#app.nx .frhd b,#app.nx .fnhd b{font-size:20px;font-weight:700}
+#app.nx .frhd small{font-size:13px}
+#app.nx .frone{border:0;padding:0;border-radius:0}
+#app.nx .froh{gap:12px}
+#app.nx .froh .ava{width:44px;height:44px;font-size:17px;font-weight:600}
+#app.nx .froh b{font-size:17px;font-weight:600}
+#app.nx .froh span{font-size:13px}
+#app.nx .frwk{gap:8px;margin-top:12px}
+#app.nx .frwk img{border-radius:var(--r2)}
+#app.nx .frwhy{background:var(--soft);border-radius:var(--r2);padding:16px 16px 8px;margin-top:12px}
+#app.nx .frwhy h4{font-size:13px;font-weight:600;margin-bottom:8px}
+#app.nx .frwhy div{font-size:15px;line-height:1.5;margin-bottom:8px}
+#app.nx .frwhy div i{width:auto;height:auto;background:none;color:var(--mut);font-size:15px;font-weight:600;line-height:1.5;margin:0;border-radius:0}
+#app.nx .frwhy em{background:none;color:var(--mut);font-size:13px;font-weight:400;padding:0}
+#app.nx .frwhy em::before{content:"· "}
+#app.nx .frbt{margin-top:12px}
+#app.nx .frbt button{border:0;border-radius:var(--r3);font-size:17px;font-weight:600;min-height:48px;padding:0;background:var(--soft);color:var(--color-primary)}
+#app.nx .frbt button.g{background:var(--color-primary);color:#fff}
+#app.nx .froff2{font-size:13px;padding:0;margin-bottom:-12px;align-items:center}
+#app.nx .froff2 button{min-height:44px}
+#app.nx #fnStrip{padding:12px 0 16px 16px}
+#app.nx .fnhd{min-height:44px;margin-bottom:4px}
+#app.nx .fnhd button{font-size:15px;font-weight:600;min-height:44px}
+#app.nx .fncards{gap:12px}
+#app.nx .fncd{border:0;border-radius:0;background:none;flex-basis:160px}
+#app.nx .fnim{height:104px;border-radius:var(--r2)}
+#app.nx .fncd em{font-size:13px;font-weight:600;left:8px;top:8px;padding:0 8px;background:#B02A36}
+#app.nx .fnx{padding:8px 0 0}
+#app.nx .fnx small{font-size:13px;color:var(--mut)}
+#app.nx .fnx b{font-size:15px;font-weight:600;min-height:0}
+
+/* 4칸 안(추천·최신·작품·동네): 동네 맨 위의 예정 모임 — 흰 카드 하나 안에서 옆으로 넘김 */
+#app.nx #meetSoon{background:var(--card);border-radius:var(--r1);margin:0 var(--gut) 8px;padding:12px 0 16px}
+#app.nx .mshd{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;margin-bottom:4px}
+#app.nx .mshd b{font-size:20px;font-weight:700}
+#app.nx .mshd small{font-size:13px;color:var(--mut)}
+#app.nx .msrow{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scroll-padding:0 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+#app.nx .msrow::-webkit-scrollbar{display:none}
+#app.nx .msrow .mcard{flex:0 0 calc(100% - 40px);box-sizing:border-box;margin:0;scroll-snap-align:start;display:flex;flex-direction:column}
+#app.nx .msrow .mcard:only-child{flex-basis:100%}
+#app.nx .msrow .mcard .mrow{margin-top:auto;padding-top:12px}
+#app.nx .mszero{margin:0;padding:0 16px;font-size:15px;line-height:1.5;color:var(--mut)}
+#app.nx .feed #frRec{margin:0 var(--gut) 8px}
+#app.nx .msrow .mcard .mrow,#app.nx .msrow .mcard .mrow .btn{white-space:nowrap}
+#app.nx .msrow .mcard .mrow .btn{padding:0 16px;flex:none}

@@ -1,0 +1,6 @@
+/* 마이: 제목 24 → 20, 옆 여백 16 → 12, 옅은 초록 하나로, 마이 그림 자리를 홈·지도와 같게 */
+:root{--soft:#EFF5EB}
+#cBg{display:none!important}
+.hd{padding-right:12px}.hd h1{font-size:20px;line-height:1.4;letter-spacing:-.02em}
+.hd .me{width:44px;height:44px}
+.bd{padding-left:12px;padding-right:12px}#pg .pb{padding-left:12px;padding-right:12px}

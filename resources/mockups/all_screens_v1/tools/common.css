@@ -1,0 +1,14 @@
+/* 다섯 화면을 한 휴대폰에 담을 때 공통으로 맞추는 값. 원래 시안 파일은 고치지 않고 이 파일을 뒤에 얹는다 */
+html,body{height:100dvh!important;margin:0!important;overflow:hidden!important}
+#stage{padding:0!important;flex:1;min-height:0}
+#app{width:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important}
+/* 아래 메뉴는 바깥(index.html)에 하나만 */
+#app>nav,#app>#nav,.ph>nav{display:none!important}
+/* 원래 시안의 조작 줄은 숨기고, 바깥의 [시안 설정]을 누르면 화면 위로 */
+#ctl{display:none!important}
+body.set #ctl{display:flex!important;flex-direction:column;flex-wrap:nowrap;gap:6px;position:absolute!important;left:0;right:0;top:0;z-index:99;background:#fff!important;padding:4px 10px 12px!important;box-shadow:0 8px 16px rgba(34,54,42,.25)}
+#ctl .g,#ctl #cWho{display:flex;gap:0;flex:1;background:#EBE9E0;border-radius:10px;padding:3px;max-width:none}
+#ctl button{min-height:44px!important;font-size:13px!important;font-weight:600;border-radius:8px!important;padding:0 4px!important;flex:1}
+#ctl button:not([aria-pressed=true]){background:none!important;color:#55604F!important}
+#ctl button[aria-pressed=true]{background:#22362A!important;color:#fff!important}
+#toast{font-size:15px!important;border-radius:12px!important;padding:10px 16px!important}
