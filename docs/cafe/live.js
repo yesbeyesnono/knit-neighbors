@@ -24,13 +24,13 @@ export async function connect(C) {
 
   // ── 같은 자리 사람
   const mates = () => my() ? [...peers.values()].filter(P => P.seat && tab(P.seat) === tab(my())) : [];
-  const around = () => { const s = my(), M = mates(); C.mates = M.map(P => P.av); if (!s) { $('deal').hidden = true; return; } $('who').hidden = false; $('who').textContent = `${LB(s)} · ` + (M.length ? `함께 앉은 ${M.length + 1}명만 보여요` : '아직 혼자예요'); $('deal').hidden = deal || !M.some(P => !who.get(P.k)?.f); };
+  const around = () => { C.whoDraw(); const s = my(), M = mates(); C.mates = M.map(P => P.av); if (!s) { $('deal').hidden = true; return; } $('who').hidden = false; $('who').textContent = `${LB(s)} · ` + (M.length ? `함께 앉은 ${M.length + 1}명만 보여요` : '아직 혼자예요'); $('deal').hidden = deal || !M.some(P => !who.get(P.k)?.f); };
 
   // ── 들어가기 · 나가기
   const enter = () => { want = true; return entering ||= (async () => { try { const r = await L.rpc('cafe_enter'); if (!r || !r.open) { tip('카페가 잠시 쉬고 있어요'); return; } mine?.close(); hall?.close(); k = r.k; in_ = true; last = ''; sendT = 0; beatT = 20;
       list(r.who); mine = L.open(r.u, hear); hall = L.open(r.room, walkIn, st => { if (st === 'SUBSCRIBED') put(true); });
       if (r.fresh?.length && sheet.hidden) bye(r.fresh, []); } catch (e) { tip(e.message); } finally { entering = null; } })(); };
-  const gone = () => { in_ = false; if (C.seat) C.stand(); mine?.close(); hall?.close(); mine = hall = null; for (const P of [...peers.values()]) drop(P); who.clear(); };
+  const gone = () => { in_ = false; if (C.seat) C.stand(); mine?.close(); hall?.close(); mine = hall = null; for (const P of [...peers.values()]) drop(P); who.clear(); C.whoDraw(); };
   const leave = () => { if (!in_) return; hall?.send({ t: 'bye', k }); gone(); L.rpc('cafe_leave').catch(() => {}); };
   const beat = async () => { beatT = 20; if (!in_) return; try { const r = await L.rpc('cafe_beat'); if (r.open === false) { gone(); tip('카페가 잠시 쉬고 있어요'); return; } if (r.gone) { gone(); if (want) await enter(); return; } if (r.seat !== my() && !busy && C.seat && !r.seat) C.stand(); list(r.who); } catch {} };
   // 신호는 가끔 사라진다: 모습을 아직 못 받은 이웃이 있으면 다시 묻는다
@@ -55,13 +55,14 @@ export async function connect(C) {
 
   // ── 이웃을 누르면: 이름 · 신고 · 차단
   const WHY = [['harassment', '괴롭힘 · 불쾌한 말'], ['inappropriate', '부적절한 내용'], ['spam', '스팸 · 광고'], ['fake', '사칭'], ['other', '기타']];
-  const card = P => { const w = who.get(P.k); if (!w) return; const done = async (why, text) => { try { await L.rpc('cafe_report', { p_k: P.k, p_reason: why, p_detail: text || null, p_block: true }); if (C.seat) C.stand(); shut(); who.delete(P.k); drop(P); tip(why ? '신고가 접수되었어요. 이제 서로 보이지 않아요' : '차단했어요. 이제 서로 보이지 않아요'); } catch (e) { tip(e.message); } };
-    const rep = mk('button', 'buy line', '신고하기'), blk = mk('button', 'buy line', '차단하기'); sheet.hidden = false; sheet.replaceChildren(head(w.n + ' 님'), mk('p', 'nt', (w.f ? '내 뜨친이에요. ' : '') + (P.seat ? LB(P.seat) + '에서 뜨는 중이에요.' : '카페를 둘러보는 중이에요.')), rep, blk);
+  const card = (P, from) => { const w = who.get(P.k); if (!w) return; const done = async (why, text) => { try { await L.rpc('cafe_report', { p_k: P.k, p_reason: why, p_detail: text || null, p_block: true }); if (C.seat) C.stand(); shut(); who.delete(P.k); drop(P); around(); tip(why ? '신고가 접수되었어요. 이제 서로 보이지 않아요' : '차단했어요. 이제 서로 보이지 않아요'); } catch (e) { tip(e.message); } };
+    const rep = mk('button', 'buy line', '신고하기'), blk = mk('button', 'buy line', '차단하기'); sheet.hidden = false; const bk = from ? [mk('button', 'back', '목록으로')] : []; if (from) bk[0].onclick = from; sheet.replaceChildren(head(w.n + ' 님'), ...bk, mk('p', 'nt', (w.f ? '내 뜨친이에요. ' : '') + (P.seat ? LB(P.seat) + '에서 뜨는 중이에요.' : '카페를 둘러보는 중이에요.')), rep, blk);
     blk.onclick = () => { const ok = mk('button', 'buy', '차단하기'); ok.onclick = () => done(null); sheet.replaceChildren(head('차단할까요?'), mk('p', 'nt', `${w.n} 님과 서로 보이지 않고, 말도 전해지지 않아요. 상대에게는 알리지 않아요.`), ok); };
     rep.onclick = () => { let why = ''; const ta = mk('textarea'); ta.rows = 3; ta.maxLength = 500; ta.placeholder = '자세한 내용 (선택)'; ta.setAttribute('aria-label', '자세한 내용'); const ok = mk('button', 'buy', '신고하기'); ok.disabled = true; ok.onclick = () => { ok.disabled = true; done(why, ta.value).finally(() => { ok.disabled = false; }); };
       const ch = mk('div', 'chips', ...WHY.map(([v, t]) => { const b = mk('button', 'chip', t); b.onclick = () => { why = v; ok.disabled = false; for (const x of ch.children) x.classList.toggle('on', x === b); }; return b; })); sheet.replaceChildren(head('신고하기'), mk('p', 'nt', '같은 자리에서 그분이 한 말이 함께 전달돼요. 신고하면 차단도 함께 돼요.'), ch, ta, ok); }; };
 
-  const NET = { peers, who, get in() { return in_; },
+  const NET = { peers, who, get in() { return in_; }, fresh: () => beat(),
+    list: () => [...who].map(([key, w]) => { const P = peers.get(key); return { n: w.n, f: w.f, at: P?.seat ? LB(P.seat) : '', card: back => P && peers.has(key) ? card(P, back) : back() }; }),
     full: q => [...peers.values()].some(P => P.seat === q[4]),
     ask(q) { if (grant === q) { grant = null; return true; } if (busy) return false; if (!in_) { enter(); tip('카페에 들어가는 중이에요'); return false; } busy = true; L.rpc('cafe_sit', { p_seat: q[4] }).then(r => { grant = q; deal = false; $('sit').onclick(); grant = null; list(r.who); put(true); }).catch(e => { tip(e.message); beat(); }).finally(() => { busy = false; }); return false; },
     stood() { around(); put(true); if (!in_) return; L.rpc('cafe_sit', { p_seat: null }).then(r => { L.dot(); if (r.fresh.length) bye(r.fresh, r.rooms); else if (r.rooms.length) tip('나눈 이야기는 채팅에 남았어요'); }).catch(e => tip(e.message)); },
