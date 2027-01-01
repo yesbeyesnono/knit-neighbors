@@ -7,7 +7,7 @@ export async function connect(C) {
   const { THREE, D, FX, $, L = C.HOST.live, me, pos, people, seats, tables, tip, line, mk, head, sheet, shut, face } = C;
   if (!L.ok) return; let first; try { first = await L.rpc('cafe_beat'); } catch { return; } if (!first || first.open === false) return;   // 서버가 아직이거나 닫혀 있음 → 예시 그대로
 
-  const peers = new Map(), who = new Map(); let k = null, mine = null, hall = null, entering = null, in_ = false, want = false, shown = true, hideT = 0, grant = null, busy = false, sendT = 0, beatT = 0, last = '', askT = 0, deal = false;
+  const peers = new Map(), who = new Map(); let k = null, mine = null, hall = null, entering = null, in_ = false, want = false, shown = true, hideT = 0, grant = null, busy = false, sendT = 0, beatT = 0, last = '', askT = 0, ansT = 0, deal = false;
   const early = new Map(), seatOf = s => seats.find(q => q[4] === s), my = () => C.seat ? C.seat[4] : null, LB = s => { const t = tables[+s[1]]; return s[1] === '0' ? '긴 탁자' : t.win ? '창가 소파' : t.n + '인 자리'; };
 
   // ── 이웃 그리기
@@ -33,12 +33,14 @@ export async function connect(C) {
   const gone = () => { in_ = false; if (C.seat) C.stand(); mine?.close(); hall?.close(); mine = hall = null; for (const P of [...peers.values()]) drop(P); who.clear(); };
   const leave = () => { if (!in_) return; hall?.send({ t: 'bye', k }); gone(); L.rpc('cafe_leave').catch(() => {}); };
   const beat = async () => { beatT = 20; if (!in_) return; try { const r = await L.rpc('cafe_beat'); if (r.open === false) { gone(); tip('카페가 잠시 쉬고 있어요'); return; } if (r.gone) { gone(); if (want) await enter(); return; } if (r.seat !== my() && !busy && C.seat && !r.seat) C.stand(); list(r.who); } catch {} };
-  setInterval(() => { if ((beatT -= 5) <= 0) beat(); if (!shown && in_ && Date.now() - hideT > 180000) leave(); }, 5000);   // 다른 탭(채팅 등)을 보는 3분까지는 자리를 지킨다
+  // 신호는 가끔 사라진다: 모습을 아직 못 받은 이웃이 있으면 다시 묻는다
+  setInterval(() => { if (in_ && [...peers.values()].some(P => !P.at)) hall?.send({ t: 'ask', k }); if ((beatT -= 5) <= 0) beat(); if (!shown && in_ && Date.now() - hideT > 180000) leave(); }, 5000);   // 다른 탭(채팅 등)을 보는 3분까지는 자리를 지킨다
   addEventListener('pagehide', leave);
 
   // ── 주고받기
   const put = force => { if (!hall || !in_) return; const s = my(), lk = me.look, m = { t: 'p', k, x: +pos.x.toFixed(2), z: +pos.z.toFixed(2), r: +me.group.rotation.y.toFixed(2), m: me.mode, s, w: C.worn, g: [...C.gifts], p: C.petId || '', l: { h: lk.hairStyle, c: lk.hair, s: lk.skin, p: lk.pants } }, j = JSON.stringify(m); if (!force && j === last) return; last = j; hall.send(m); };
   const walkIn = m => { if (!m || typeof m.k !== 'string' || m.k === k) return; if (!who.has(m.k)) { if (m.t === 'p' && early.size < 60) early.set(m.k, m); if (m.t === 'p' && Date.now() > askT) { askT = Date.now() + 3000; beat(); } return; } const P = peers.get(m.k) || make(m.k, who.get(m.k));
+    if (m.t === 'ask') { if (Date.now() > ansT) { ansT = Date.now() + 2000; put(true); } return; }
     if (m.t === 'bye') { who.delete(m.k); drop(P); around(); return; }
     if (m.t === 'p') { const s = SEAT.test(m.s || '') ? m.s : null; place(P, s); if (!s) { P.x = num(m.x, 20); P.z = num(m.z, 22); P.r = num(m.r, 100); P.av.mode = MODE.includes(m.m) && m.m !== 'knit' ? m.m : 'idle'; if (!P.at) P.av.group.position.set(P.x, 0, P.z); } if (!P.at) put(true); P.at = Date.now(); wear(P, m); }
     else if (m.t === 'd') { if (!P.seat || tab(P.seat) !== tab(my())) P.av.say('· · ·', 2.6); }
