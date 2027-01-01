@@ -43,8 +43,7 @@
   {who:'포근한코',t:'5시간',ims:['group'],y:[['coral',2],['butter',1],['cream',3],['moss',2],['navy',4]],b:{at:'예시 온라인 실몰',day:'12월 26일'},have:9,sug:4,like:31,re:7,txt:'연말에 하나씩 모은 실이에요'},
   {who:'오후세시',t:'1일',ims:['water'],y:[['water',2]],have:3,sug:1,like:9,re:1}].slice(0,st.yq==='few'?1+BRAG.length:9);
  const popular=()=>{ const c=el('own ypop','<div class="oh"><b>요즘 많이 쓰는 실</b></div><p>최근 완성작품 인증에 자주 쓰인 실이에요</p>'+[['coral',12],['water',9],['cream',7]].map(([k,n])=>`<button type="button" class="prow" data-y="${k}"><img src="${YPH[Y[k].im][0]}" alt=""><span><b>${Y[k].n}</b><small>작품 ${n}개</small></span><em>${Y[k].wk.slice(0,2).map(w=>`<img src="${IMG[w]}" alt="">`).join('')}</em></button>`).join('')); return c; };
- function yarns(f){ f.append(h('<div class="yact"><button type="button" class="big" data-a="brag">내 실 자랑하기</button><button type="button" class="sub" data-a="seek">이 실 찾아요</button></div>'));
-  const g=YP().map(post); f.append(...g); st.yq==='few'?f.querySelector('.yact').after(popular()):g[Math.min(1+BRAG.length,g.length-1)].after(popular()); f.append(h(NOTE)); }
+ function yarns(f){ const g=YP().map(post); f.append(...g); g[Math.min(1+BRAG.length,g.length-1)].after(popular()); f.append(h(NOTE)); }
  /* 글 아래에 실 줄과 반응을 붙인다 */
  function deco(g){ const o=g._o, a=g.querySelector('.acts'); if(!o||!a) return; const put=(c,x)=>{ const d=el(c,x); a.before(d); return d; };
   if(o.y){ const many=o.y.length>1, b=paid(o.b), c=put('ybox',(o.seek?'<em class="want">찾고 있어요</em>':'')+o.y.map(([k,n])=>yrow(k,n,o.seek?Y[k].c+' · '+n+'볼 필요해요':many?n+'볼':'')).join('')+(many&&o.y.length>3?`<button type="button" class="ymore">${o.y.length-3}가지 더 보기</button>`:'')+(b?`<p>${esc(b)}</p>`:''));
@@ -81,7 +80,7 @@
   TAB[st.tab][1](f); v.querySelector('.top h1').insertAdjacentHTML('beforeend','<span>우리 동네 뜨개 이야기</span>'); sheet(); full(); meetMark(v); all(v,'.pgroup').forEach(deco);
   all(v,'.pgroup[data-d]').forEach(g=>g.querySelector('.who time').append(' · '+g.dataset.d)); hup(false); v.classList.remove('hfix'); last=0; v.scrollTop=keep?y:0; };
  v.addEventListener('click',e=>{ const t=e.target, on=t.closest('.only'); if(on){ const k=st.tab==='pro'?'follow':'work'; only[k]=!only[k]; draw(1); } else if(t.closest('.widen')){ km={10:30,30:50}[km]; draw(1); }
-  else{ const y=t.closest('[data-y]'), a=t.closest('[data-a]')?.dataset.a; if(y) page(y.dataset.y); if(a==='brag') pick(); if(a==='seek') seek_(); } });
+  else{ const y=t.closest('[data-y]'); if(y) page(y.dataset.y); } });
 
  /* 고른 실의 사진만 모아 한 장으로 */
  const PIC={}; for(const k in Y){ const i=PIC[k]=new Image(); i.src=YPH[Y[k].im][0]; }
