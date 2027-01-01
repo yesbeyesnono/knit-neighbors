@@ -36,6 +36,7 @@ h2{font-size:15px;font-weight:700;margin:20px 4px 6px}
 .av{width:64px;height:64px;border-radius:var(--r-f);flex:none;display:block}
 .nm{font-size:20px;font-weight:700;line-height:1.3}
 .sub{font-size:13px;color:var(--color-text-muted)}
+.nmr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-bottom:2px}.nmr .tag{white-space:nowrap}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .tag{font-size:13px;font-weight:600;line-height:1.4;padding:2px 10px;border-radius:var(--r-f);background:#F0F0EC;color:var(--color-primary-dark)}
 .tag.sup{background:#F3E2E0;color:#8E443F}
@@ -103,10 +104,10 @@ const avSvg=w=>{const [c,p]=AV[w].split('|');return `<svg class="av" viewBox="0 
 const IC={cert:'<path d="M12 3.5l2 1.6 2.6-.2.8 2.4 2.2 1.4-.7 2.5.7 2.5-2.2 1.4-.8 2.4-2.6-.2-2 1.6-2-1.6-2.6.2-.8-2.4-2.2-1.4.7-2.5-.7-2.5 2.2-1.4.8-2.4 2.6.2Z"/><path d="M9 11.4l2.1 2.1 3.9-4"/>',diary:'<path d="M6 3.8h11a1.5 1.5 0 0 1 1.5 1.5v13.4a1.5 1.5 0 0 1-1.5 1.5H6Z"/><path d="M6 3.8v16.4M4 8h3.5M4 12h3.5M4 16h3.5M10.5 9h5M10.5 12.5h5"/>',stash:'<circle cx="11" cy="11" r="7.4"/><path d="M4.2 8.6c4 1.9 9.6 1.9 13.6 0M4.2 13.2c4.1 2.1 9.5 2.1 13.6 0M8.3 4.4c2.4 3.9 2.4 9.4 0 13.3M15.9 16.5c1.8 1.5 3.7 1.9 5.6 1.3"/>',level:'<path d="M4 20v-4.5M9.3 20v-8M14.7 20V8.500M20 20V4.500" stroke-width="2.600"/>'};
 /* 예시 회원 */
 const P={
- new:{nm:'새싹코',lv:1,tags:[],dong:'초록동',step:'뜨개 단계는 아직 고르지 않았어요',cert:'아직 없어요',diary:'아직 없어요',stash:'아직 없어요',level:'골라 주세요',posts:0,meets:0,rp:0,wave:0,quest:1,news:1,guide:'처음이라면 여기부터',bell:0,todo:[]},
- active:{nm:'포근한코',lv:12,tags:['1기 서포터즈'],dong:'초록동',step:'코바늘 2단계 · 대바늘 3단계',cert:'12개',diary:'뜨는 중 2개',stash:'8종',level:'코바늘 2 · 대바늘 3',cr:2,kn:3,posts:26,meets:3,applied:1,rp:5,wave:9,news:1,guideNew:1,guide:'뜨개 일기에 새 설명이 있어요',bell:1,
+ new:{nm:'새싹코',lv:1,tags:[],dong:'푸른시 초록동',step:'뜨개 단계는 아직 고르지 않았어요',cert:'아직 없어요',diary:'아직 없어요',stash:'아직 없어요',level:'골라 주세요',posts:0,meets:0,rp:0,wave:0,quest:1,news:1,guide:'처음이라면 여기부터',bell:0,todo:[]},
+ active:{nm:'포근한코',lv:12,tags:['1기 서포터즈'],dong:'푸른시 초록동',step:'코바늘 2단계 · 대바늘 3단계',cert:'12개',diary:'뜨는 중 2개',stash:'8종',level:'코바늘 2 · 대바늘 3',cr:2,kn:3,posts:26,meets:3,applied:1,rp:5,wave:9,news:1,guideNew:1,guide:'뜨개 일기에 새 설명이 있어요',bell:1,
   todo:[['friend','받은 뜨친 신청 1건','수락하면 바로 이야기할 수 있어요'],['meet','토요 뜨개 모임','1월 2일 오후 2시 · 초록 카페']]},
- author:{nm:'물레방아',lv:20,tags:['작가'],dong:'초록동',step:'코바늘 5단계 · 대바늘 5단계',cert:'31개',diary:'뜨는 중 1개',stash:'24종',level:'코바늘 5 · 대바늘 5',cr:5,kn:5,posts:84,meets:6,rp:2,wave:0,news:1,guide:'다시 볼 수 있어요',bell:1,author:1,shop:'물레방아 공방',cls:2,
+ author:{nm:'물레방아',lv:20,tags:['작가'],dong:'푸른시 초록동',step:'코바늘 5단계 · 대바늘 5단계',cert:'31개',diary:'뜨는 중 1개',stash:'24종',level:'코바늘 5 · 대바늘 5',cr:5,kn:5,posts:84,meets:6,rp:2,wave:0,news:1,guide:'다시 볼 수 있어요',bell:1,author:1,shop:'물레방아 공방',cls:2,
   todo:[['cls','클래스 신청 대기 2건','확정하면 신청자가 채팅방에 들어와요']]}};
 const QUEST=[['프로필 완성하기'],['사용하는 뜨개 기법 고르기','비슷한 실력의 이웃을 찾기 쉬워요','고르기'],['첫 완성작품 올리기','사진 두 장이면 돼요','올리기'],['뜨개 친구 찾기 켜기','이웃이 먼저 인사할 수 있어요','켜기'],['동네 모임 구경하기','가까운 모임을 보여 드려요','구경하기'],['실함에 실 하나 담기','사진만 찍어도 담겨요','담기']];
 let who=P[Q.get('who')]?Q.get('who'):'active', S={}, qi=1;
@@ -116,14 +117,14 @@ const tog=(k,t,s)=>`<button class="row" role="switch" aria-checked="${S[k]}" dat
 const big=(k,t,s)=>`<button data-k="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><b>${t}</b><span>${s}</span></button>`;
 function draw(){const p=P[who], q=p.quest&&QUEST[qi], top=$('#my').scrollTop;
  const todo=p.todo.map(t=>row('todo-'+t[0],t[1],t[2])).join('')+(q?`<div class="nx" data-k="quest"><b>${q[0]}</b><span class="sub">${q[1]}</span><div class="g"><button class="b s" data-a="skip">다음에</button><button class="b" data-a="quest">${q[2]}</button></div></div>`:'');
- $('#my').innerHTML=`<div class="hd"><h1>마이</h1><button class="tx" data-k="bell">받은 알림${p.bell?'<i class="dot" title="새 알림"></i>':''}</button><button class="tx" data-a="toset">설정</button><span class="me" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.600 20.400c.6-4 3.600-6.200 7.400-6.200s6.800 2.200 7.400 6.200"/></svg></span></div><div class="bd">
- <div class="card pro"><div class="t">${avSvg(who)}<div><div class="nm">${p.nm}</div><div class="sub">${p.dong}<br>${p.step}</div></div></div><div class="tags"><span class="tag">활동 레벨 ${p.lv}</span>${p.tags.map(t=>`<span class="tag ${/서포터즈/.test(t)?'sup':''}">${t}</span>`).join('')}</div><button class="b s w" style="margin-top:12px" data-k="profile">프로필 고치기</button></div>
+ $('#my').innerHTML=`<div class="hd"><h1>내 정보</h1><button class="tx" data-k="bell">받은 알림${p.bell?'<i class="dot" title="새 알림"></i>':''}</button><span class="me" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.600 20.400c.6-4 3.600-6.200 7.400-6.200s6.800 2.200 7.400 6.200"/></svg></span></div><div class="bd">
+ <div class="card pro"><div class="t">${avSvg(who)}<div><div class="nmr"><span class="nm">${p.nm}</span>${p.tags.map(t=>`<span class="tag ${/서포터즈/.test(t)?'sup':''}">${t}</span>`).join('')}</div><div class="sub">${p.dong}<br>${p.step}</div></div></div><button class="b s w" style="margin-top:12px" data-k="profile">프로필 고치기</button></div>
  ${todo?`<h2>지금 할 일</h2><div class="card todo">${todo}</div>`:''}
  <h2>내 뜨개</h2><div class="big">${big('cert','완성작품',p.cert)}${big('diary','뜨개 일기',p.diary)}${big('stash','실함',p.stash)}${big('level','뜨개 단계',p.level)}</div>
  ${p.author||p.shop?`<h2>${[p.author&&'작가',p.shop&&'가게'].filter(Boolean).join('·')}</h2><div class="card">${row('cls','클래스','열기 · 신청한 분 확정',p.cls?`신청 ${p.cls}건`:'','r')}${p.shop?row('shop','내 가게 보기',p.shop+' · 소식 올리기 · 팔로워')+row('shopedit','내 가게 고치기'):''}${p.author?row('authorview','내 작가 화면 보기')+row('authoredit','작가 화면 꾸미기')+row('studio','도안 만들기','노트북이나 패드에서 쓰기 좋아요')+tog('ask','회원 질문 받기','글에서 나를 골라 물어볼 수 있어요'):''}</div>`:''}
  <h2>내 활동</h2><div class="card">${row('posts','내 글','',p.posts||'')}${row('meets','내 모임','',p.meets||'')}${row('rp','리포스트','',p.rp||'')}${p.applied?row('mycls','내 클래스','',p.applied):''}</div>
  <h2>뜨개 친구</h2><div class="card">${tog('wave','친구 찾기',S.wave?`지도에 손 든 표시 · ${p.wave||14}일 남았어요`:'켜면 지도의 내 자리에 손 든 표시가 떠요')}${tog('rec','친구 추천','하루 한 명, 가까운 이웃을 소개해요')}</div>
- <h2>도움</h2><div class="card">${row('news','새 소식','새해 인사를 드려요',p.news?'새 글':'','r')}${row('guide','사용법',p.guide,p.guideNew?'새 카드':'','r')}${row('jigi','지기에게 물어보기','운영진이 직접 읽고 채팅으로 답해요')}</div>
+ <h2>도움</h2><div class="card">${row('news','공지사항','새해 인사를 드려요',p.news?'새 글':'','r')}${row('guide','사용법',p.guide,p.guideNew?'새 카드':'','r')}${row('jigi','지기에게 물어보기','운영진이 직접 읽고 채팅으로 답해요')}</div>
  <h2 id="set">설정</h2><div class="card">${row('push','알림','','켜짐')}${tog('pin','지도에 보이기','내 위치는 200m쯤 흐리게 저장돼요')}${tog('intro','내 작품 소개하기','앱을 여는 이웃에게 작품이 보여요')}${row('dong','동네 바꾸기','','초록동')}${row('account','계정과 약관','')}${p.shop?'':row('shopapply','가게 등록하기','공방 · 실 가게 · 뜨개 카페 사장님')}${p.author?'':row('authorapply','작가 신청하기','전문(5단계) 기법 작품 3개부터')}</div>
  </div>`;$('#my').scrollTop=top;
  document.querySelectorAll('#cWho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===who));}

@@ -11,13 +11,19 @@ const EASE='cubic-bezier(.2,.7,.3,1)';
 document.querySelectorAll('h1[data-ts]').forEach(h=>{ h.textContent=h.dataset.ts; delete h.dataset.ts; });
 
 /* ───────────────────────── 홈 ───────────────────────── */
-const NEAR_KM=1.5, FAR_KM=10, OWN_EVERY=4;   // 모임 거리: 이 안은 '우리 동네', 이 안은 'N.Nkm', 그 밖은 시·동 · 앱 카드는 추천 칸의 회원 글 네 개마다
-const tabs=$('#commTabs'); tabs.querySelectorAll('[data-f="meet"],[data-f="friends"]').forEach(b=>b.remove());
-const TAB_TO={ meet:'dong', friends:'rank' };   // 없어진 두 칸을 부르는 곳(알림·해 볼 것)은 옮겨 간 칸으로
-const _feedKey=feedKey; feedKey=function(){ if(TAB_TO[commFilter]){ commFilter=TAB_TO[commFilter]; [...tabs.children].forEach(x=>x.classList.toggle('on', x.dataset.f===commFilter)); } return _feedKey(); };
+const NEAR_KM=1.5, FAR_KM=10;   // 모임 거리: 이 안은 '우리 동네', 이 안은 'N.Nkm', 그 밖은 시·동
+const tabs=$('#commTabs');
+// 네 칸(2027-01-01 대표): 이야기 · 언박싱 · 작가·공방 · 동네. 이야기의 이름표는 앱이 추천 칸으로 알고 있는 'rank' 를 그대로 쓴다(추천 뜨친 카드가 그 이름을 본다)
+tabs.innerHTML=[['rank','이야기'],['yarn','언박싱'],['pro','작가·공방'],['dong','동네']].map(([k,t])=>`<button data-f="${k}"${k==='rank'?' class="on"':''}>${t}</button>`).join('');
+const TAB_TO={ all:'rank', meet:'rank', work:'rank', friends:'rank' }, only={ work:false, fol:false };   // 없어진 칸을 부르는 곳(알림·해 볼 것·올린 뒤)은 이야기로
+const tabOn=()=>{ [...tabs.children].forEach(x=>x.classList.toggle('on', x.dataset.f===commFilter)); $('#v-comm').dataset.t=commTag?'tag':commFilter; };
+const _feedKey=feedKey; feedKey=function(){ if(TAB_TO[commFilter]){ only.work=commFilter==='work'; commFilter=TAB_TO[commFilter]; } if($('#v-comm').dataset.t!==(commTag?'tag':commFilter)) tabOn(); const k=_feedKey(); return k==='rank'&&only.work?'rankw':k==='pro'&&only.fol?'prof':k; };
+NXG.tab=k=>{ commFilter=k; tabOn(); if(view==='comm') loadFeed(false, true); else go('comm'); };
+NXG.only=k=>{ only[k]=!only[k]; loadFeed(false, true); };
+const sw=(k,t)=>`<button type="button" class="only" aria-pressed="${only[k]}" onclick="NX.only('${k}')">${t}</button>`;
 
 // 시간: 7일 안은 '6일 전', 그 뒤는 '12월 20일', 지난해는 해까지
-function when(t){ const s=(Date.now()-new Date(t))/1000; if(s<60) return '방금'; if(s<3600) return Math.floor(s/60)+'분 전'; if(s<86400) return Math.floor(s/3600)+'시간 전'; if(s<86400*7) return Math.floor(s/86400)+'일 전';
+NXG.when=when; function when(t){ const s=(Date.now()-new Date(t))/1000; if(s<60) return '방금'; if(s<3600) return Math.floor(s/60)+'분 전'; if(s<86400) return Math.floor(s/3600)+'시간 전'; if(s<86400*7) return Math.floor(s/86400)+'일 전';
   const d=new Date(t); return (d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'년 ')+`${d.getMonth()+1}월 ${d.getDate()}일`; }
 
 // 모임까지의 거리 · 10km 밖은 좌표에서 가장 가까운 동 이름(앱에 든 kr-dongs.json — 서버에 시·동 칸이 없어 앱이 찾는다)
@@ -62,7 +68,8 @@ function homePost(p){
   const a=p.author||{}, mine=p.author_id===me.id, vd=p.video && (p.video.url || p.video.cf) ? p.video : null, phs=(p.photos||[]).filter(u=>!(vd && vd.poster && u===vd.poster)), n=phs.length;
   const open=expandedReplies.has(p.id) && Array.isArray(p.replies), kl=p.klog||null, said=!!(p.body && p.body.trim()), txt=said?bodyHtml(p):'', pic=n>0;
   const mb=p.meetup?meetBits(p.meetup, !pic):null, wc=p.work?workCard(p.work, p).replace('class="wcard"','class="wcard open"'):'', tag=kl?klTagHtml(p, kl):'';
-  const who=`<div class="who"><b onclick="event.stopPropagation();openProfile('${a.id}')">${esc(a.nickname||'알 수 없음')}</b>${p.author_id===SUPPORT_ID?'<em class="stf">운영진</em>':''}${supBadge(a)}<time>${when(p.created_at)}${p.edited_at?' · 수정됨':''}</time><button class="menu" aria-label="더 보기" onclick="event.stopPropagation();postMenu('${p.id}','${a.id}')">···</button></div>`;
+  const near=feedKey()==='dong' && a.dong_name?' · '+esc(a.dong_name):'', job=PROJ.has(p.author_id)&&feedKey().startsWith('pro')?`<em class="job">${PROJ.get(p.author_id)} · 모임</em>`:'', fol=job&&!mine?folBtn(PSHOP.get(p.author_id)||{ k:'author', id:p.author_id }):'';
+  const who=`<div class="who"><b onclick="event.stopPropagation();openProfile('${a.id}')">${esc(a.nickname||'알 수 없음')}</b>${p.author_id===SUPPORT_ID?'<em class="stf">운영진</em>':''}${job?'':supBadge(a)}${job}<time>${when(p.created_at)}${p.edited_at?' · 수정됨':''}${near}</time>${fol}<button class="menu" aria-label="더 보기" onclick="event.stopPropagation();postMenu('${p.id}','${a.id}')">···</button></div>`;
   let h=`<div class="dhd"><div class="avacol" onclick="openProfile('${a.id}')">${avatar(a)}</div><div class="dhr">${who}${!pic && said?`<div class="txt dsay" onclick="postTap('${p.id}')">${txt}</div>`:''}</div></div>`;
   if(p.review_meetup) h+=`<div class="rvtag drest" onclick="openMeetup('${p.review_of}')">${ico('yarn')} 모임 후기 · ${esc(p.review_meetup.title)}</div>`;
   if(vd) h+=`<div class="fxvid">${postVideoHtml(vd)}</div>`;
@@ -74,17 +81,67 @@ function homePost(p){
   if(mb) h+=mb.card;
   if(mine && p.work && !p.work.sponsored && !(Array.isArray(p.work.yarns)&&p.work.yarns.length) && !p.work.yarn_info) h+=`<div class="addy drest" onclick="editPostOpen('${p.id}','yarn')"><span>＋ 어떤 실로 떴는지 적기</span><small>나에게만 보여요</small></div>`;
   h+=`<div class="acts"><button aria-label="좋아요" class="${likedSet.has(p.id)?'on':''}" onclick="event.stopPropagation();toggleLike('${p.id}',this)">${ICON.heart}<span>${p.like_count||''}</span></button><button aria-label="댓글" class="${expandedReplies.has(p.id)?'on2':''}" onclick="event.stopPropagation();toggleReplies('${p.id}')">${ICON.reply}<span>${p.reply_count||''}</span></button>${mine?`<button aria-label="리포스트" disabled style="opacity:.45;cursor:default">${ICON.repost}<span>${p.repost_count||''}</span></button>`:`<button aria-label="리포스트" class="${repostSet.has(p.id)?'on3':''}" onclick="event.stopPropagation();toggleRepost('${p.id}',this)">${ICON.repost}<span>${p.repost_count||''}</span></button>`}</div>`;
-  return `<div class="pgroup fxg${pic?'':' dtext'}${opened.has(p.id)?' dopen':''}" id="pg-${p.id}">${h}${open?thread(p):''}</div>`; }
+  return `<div class="pgroup fxg${job?' nb pro':''}${pic?'':' dtext'}${opened.has(p.id)?' dopen':''}" id="pg-${p.id}">${h}${open?thread(p):''}</div>`; }
 // 펼친 댓글은 앱의 것을 그대로(시간 적는 법만 같게)
 function thread(p){ const t=document.createElement('template'); t.innerHTML=_postGroup(p); const r=t.content.querySelector('.rthread'); if(!r) return '';
   (p.replies||[]).forEach(x=>{ const e=r.querySelector(`[id="rp-${x.id}"] .who time`); if(e) e.textContent=when(x.created_at); }); return r.outerHTML; }
 const _postGroup=postGroup; let inFeed=false;
-postGroup=function(p, opts){ return ((inFeed || view==='comm') && !p.parent_id && !(opts&&opts.replyTo)) ? homePost(p) : _postGroup(p, opts); };
+postGroup=function(p, opts){ if(p._pro) return proPost(p); if(p._html) return p._html; return ((inFeed || view==='comm') && !p.parent_id && !(opts&&opts.replyTo)) ? homePost(p) : _postGroup(p, opts); };
 
-// 추천 뜨친 카드는 추천 칸의 첫 글 다음, 예정 모임은 동네 칸 맨 위, 앱이 넣는 카드는 추천 칸에서만
-const frBox=$('#frRec'); let soon=null, soonAt=0, soonBusy=false;
+/* 작가·공방: 안내만(새 소식·클래스·모임·도안). 팔로우하지 않아도 보이고, 작가의 일반 글은 이야기에 */
+const PROJ=new Map(), PSHOP=new Map(), FOL=new Set();   // 쓴 사람 → '작가'·'공방'·'가게' / 가게 주인 → 가게 / 내가 팔로우한 곳
+const JOB={ studio:'공방', yarn:'가게', cafe:'카페', other:'가게' }, fkey=o=>o.k+':'+o.id;
+const folBtn=o=>`<button type="button" class="fol" aria-pressed="${FOL.has(fkey(o))}" onclick="event.stopPropagation();NX.fol('${o.k}','${o.id}')">${FOL.has(fkey(o))?'팔로우 중':'팔로우'}</button>`;
+NXG.fol=async function(k, id){ const key=k+':'+id, on=!FOL.has(key), t=k==='shop'?'shop_follows':'author_follows', c=k==='shop'?'shop_id':'author_id';
+  const r=on?await sb.from(t).insert({ profile_id:me.id, [c]:id }):await sb.from(t).delete().eq('profile_id', me.id).eq(c, id); if(r.error && r.error.code!=='23505') return toast('실패: '+r.error.message.replace(/^.*?: /,''));
+  on?FOL.add(key):FOL.delete(key); toast(on?'팔로우했어요. 새 소식이 오면 알려 드려요':'팔로우를 취소했어요'); if(feedCache.prof) feedCache.prof.dirtyAt=Date.now(); if(view==='comm') renderFeed(); };
+function proPost(p){ const s=p.shop, a=p.author||{}, to=s?{ k:'shop', id:s.id }:{ k:'author', id:a.id }, mine=p.author_id===me.id, nm=s?s.name:a.nickname||'작가', phs=p.photos||[], n=phs.length, w0=n&&phWH(phs[0]), fr=clampR(w0?w0[0]/w0[1]:.75), open=s?`openShop('${s.id}')`:`openProfile('${a.id}')`, dong=feedKey()==='dong';
+  const news=p._pro==='news', say=p._pro==='pattern'?p.descr:p._pro==='class'?p.body||p.extra?.descr:p.body, x=p.extra||{}, kind={ news:'새 소식', class:'클래스', pattern:'새 도안' }[p._pro];
+  const card=p._pro==='class'?`<div class="pcard"><div><b>${esc(p.title)}</b><small>${esc([x.starts_at?fmtWhen(x.starts_at):'', x.max?`정원 ${x.max}명`:''].filter(Boolean).join(' · '))}</small><strong>${x.fee?won(x.fee):'무료'}</strong></div><button type="button" onclick="openLink({type:'class',id:'${p.id}'})">클래스 보기</button></div>`
+    : p._pro==='pattern'?`<div class="pcard"><div><b>${esc(p.title)}</b><small>${esc(['도안', p.craft==='crochet'?'코바늘':p.craft==='knit'||p.craft==='knitting'?'대바늘':'', p.level?p.level+'단계':''].filter(Boolean).join(' · '))}</small><strong>${p.price?won(p.price):'무료'}</strong></div><button type="button" onclick="openPattern('${p.id}')">도안 보기</button></div>`:'';
+  const txt=news?`<b class="pttl">${esc(p.title)}</b>${say?`<div class="ptx">${esc(say)}</div>`:''}`:say?`<div class="ptx">${esc(say)}</div>`:'';
+  return `<div class="nb pgroup fxg pro dtext${dong?' nof':''}" id="pg-${p.id}"><div class="dhd"><div class="avacol" onclick="${open}">${s?`<div class="ava">${s.logo_url?`<img src="${esc(s.logo_url)}" alt="">`:esc(nm.trim().slice(0,1))}</div>`:avatar(a)}</div><div class="dhr"><div class="who"><b onclick="${open}">${esc(nm)}</b><em class="job">${s?JOB[s.kind]||'가게':'작가'} · ${kind}</em><time>${when(p.created_at)}</time>${mine||dong?'':folBtn(to)}</div></div></div>${n?`<div class="fx" style="--r:${fr.toFixed(4)}"><div class="fxrow">${phs.map(u=>fxItem({}, u, fr).replace('<img ','<img onclick="openPhoto(this.src)" ')).join('')}</div>${n>1?`<div class="fxc">1/${n}</div>`:''}</div>`:''}${txt?`<div class="ptxt">${txt}${news&&p.link&&NEWS_LINK_RE.test(p.link)?`<div class="nlink">${linkList([{u:p.link}],'가게 소식 링크')}</div>`:''}</div>`:''}${card}${news?spActs(p):''}</div>`; }
+async function proAll(){ const ok=r=>{ if(r.error) throw new Error(r.error.message); return r.data||[]; }, soft=r=>r.data||[], now=Date.now(), test=!!myProfile?.is_test;
+  const [au, sh, sf, af]=await Promise.all([ sb.from('profiles').select('id,nickname,avatar_url,location,is_test').eq('is_author', true).limit(500).then(ok), sb.from('shops').select('id,name,kind,logo_url,location,owner_id').eq('is_active', true).limit(500).then(ok), sb.from('shop_follows').select('shop_id').eq('profile_id', me.id).then(soft), sb.from('author_follows').select('author_id').eq('profile_id', me.id).then(soft) ]);
+  FOL.clear(); sf.forEach(x=>FOL.add('shop:'+x.shop_id)); af.forEach(x=>FOL.add('author:'+x.author_id));
+  const A=new Map(au.filter(x=>test || !x.is_test).map(x=>[x.id,x])), S=new Map(sh.map(x=>[x.id,x])); PROJ.clear(); PSHOP.clear(); A.forEach((v,k)=>PROJ.set(k,'작가')); sh.forEach(x=>{ if(x.owner_id && !A.has(x.owner_id)){ PROJ.set(x.owner_id, JOB[x.kind]||'가게'); PSHOP.set(x.owner_id, { k:'shop', id:x.id }); } });
+  const ids=[...PROJ.keys()], none=Promise.resolve([]);
+  const [sp, pt, mt]=await Promise.all([ sb.from('shop_posts').select('*').eq('hidden', false).order('created_at',{ascending:false}).limit(100).then(ok), A.size?sb.from('patterns').select('id,author_id,title,descr,craft,level,photos,price,created_at').eq('is_published', true).eq('hidden', false).in('author_id', [...A.keys()]).order('created_at',{ascending:false}).limit(50).then(soft):none,
+    ids.length?sb.from('posts').select('*, '+AUTHOR_SEL).is('parent_id', null).eq('hidden', false).is('archived_at', null).not('meetup_id','is',null).in('author_id', ids).order('created_at',{ascending:false}).limit(50).then(soft):none ]);
+  await Promise.all([loadLikes(mt), attachMeetups(mt), loadTech()]);
+  const rows=[ ...sp.filter(p=>p.shop_id?S.has(p.shop_id):A.has(p.author_id)).filter(p=>p.kind!=='class' || !clsPast(p)).map(p=>({ ...p, _pro:p.kind==='class'?'class':'news', shop:S.get(p.shop_id)||null, author:A.get(p.author_id)||null, _loc:(S.get(p.shop_id)||A.get(p.author_id)||{}).location })), ...pt.map(p=>({ ...p, _pro:'pattern', author:A.get(p.author_id), _loc:A.get(p.author_id).location })), ...mt.filter(p=>p.meetup && +new Date(p.meetup.starts_at)>now) ];
+  return rows.sort((a,b)=>a.created_at<b.created_at?1:-1); }
+const folOf=p=>p._pro?(p.shop?'shop:'+p.shop.id:'author:'+p.author_id):PSHOP.has(p.author_id)?fkey(PSHOP.get(p.author_id)):'author:'+p.author_id;
+
+/* 동네: 내 핀에서 10km → 30km → 50km. 서버 함수(feed_near_ids)는 3·5·10·30km 를 서버가 고르게 되어 있어, Lab 에서는 최근 글의 쓴 자리(200m 격자)를 받아 앱이 거리를 잰다 */
+const KMS=[10,30,50], kmOf=loc=>{ const g=loc&&parseGeo(loc), c=myProfile?._c; return g&&c?pinFar(c,g)/1000:1e9; };
+async function nearScan(N){ let q=sb.from('posts').select('id,created_at,author:profiles!posts_author_id_fkey(location)').is('parent_id', null).eq('hidden', false).is('archived_at', null).order('created_at',{ascending:false}).limit(300); if(N.last) q=q.lt('created_at', N.last);
+  const r=await q; if(r.error) throw new Error(r.error.message); const d=r.data||[]; d.forEach(x=>N.list.push({ id:x.id, t:x.created_at, km:kmOf(x.author?.location) })); N.end=d.length<300; if(d.length) N.last=d[d.length-1].created_at; }
+async function nearFetch(C){ const t0=Date.now(); let N=C&&C.near&&C.near.list?C.near:null;
+  if(!N){ N={ km:0, auto:0, list:[], seen:new Set(), cuts:{}, pros:[] }; const [,pr]=await Promise.all([nearScan(N), proAll().catch(()=>[])]); N.pros=pr.filter(p=>p._pro).map(p=>({ id:p.id, t:p.created_at, km:kmOf(p._loc), row:p }));
+    for(;;){ N.km=KMS.find(k=>N.list.filter(x=>x.km<=k).length>=5)||0; if(N.km===10 || N.end || N.list.length>=900) break; await nearScan(N); } if(!N.km) N.km=50; N.auto=N.km; }
+  const pool=()=>[...N.list, ...N.pros.filter(x=>N.end || x.t>=N.last)].filter(x=>x.km<=N.km && !N.seen.has(x.id)).sort((a,b)=>a.t<b.t?1:-1);
+  let L=pool(); while(L.length<FEED_PAGE && !N.end){ await nearScan(N); L=pool(); } const more=L.length>FEED_PAGE || !N.end; L=L.slice(0, FEED_PAGE); L.forEach(x=>N.seen.add(x.id));
+  const ids=L.filter(x=>!x.row).map(x=>x.id); let got=[]; if(ids.length){ const r=await sb.from('posts').select('*, '+AUTHOR_SEL).in('id', ids); if(r.error) throw new Error(r.error.message); got=r.data||[]; await Promise.all([loadLikes(got, t0), attachMeetups(got), attachWorks(got)]); }
+  const by={}; got.forEach(x=>{ by[x.id]=x; }); const rows=L.map(x=>x.row||by[x.id]).filter(Boolean); if(N.want){ if(rows[0]) N.cuts[rows[0].id]=N.km; N.want=0; }
+  return { rows, t0, near:N, more, cursor:null }; }
+NXG.widen=function(){ const C=feedCache.dong, N=C&&C.near; if(!N || !N.list || C.busy) return; const k=KMS.find(x=>x>N.km); if(!k) return; N.km=k; N.want=1; C.more=true; feedMoreLoad('dong'); };
+
+const _feedFetch=feedFetch;
+feedFetch=async function(key, C){ const t0=Date.now();
+  if(key==='yarn') return { rows:[], t0, more:false };
+  if(key==='pro' || key==='prof'){ const all=await proAll(); return { rows:key==='prof'?all.filter(p=>FOL.has(folOf(p))):all, t0, more:false }; }
+  if(key==='dong' && myProfile?._c && myProfile.dong_code) return nearFetch(C);
+  if(key!=='rank' && key!=='rankw') return _feedFetch(key, C);
+  // 이야기: 일반 글과 작품을 올린 시간순으로 한 줄에
+  let q=sb.from('posts').select('*, '+AUTHOR_SEL).is('parent_id', null).eq('hidden', false).is('archived_at', null).order('created_at',{ascending:false}).limit(FEED_PAGE); if(C && C.cursor) q=q.lt('created_at', C.cursor); if(key==='rankw') q=q.not('work_id','is',null);
+  const r=await q; if(r.error) throw new Error(r.error.message); const rows=r.data||[]; await Promise.all([loadLikes(rows, t0), attachMeetups(rows), attachWorks(rows)]);
+  return { rows, t0, cursor:rows.length?rows[rows.length-1].created_at:(C?C.cursor:null), more:rows.length===FEED_PAGE }; };
+
+// 추천 뜨친 카드는 이야기의 두 번째 글 다음, 예정 모임과 인기 태그는 이야기 맨 위, 앱이 넣는 카드는 이야기와 작가·공방에
+const frBox=$('#frRec'), tagBox=$('#tagRow'); let soon=null, soonAt=0, soonBusy=false;
 function soonLoad(){ if(soonBusy || (soon && Date.now()-soonAt<60000)) return; soonBusy=true;
-  feedFetch('meet').then(f=>{ const now=Date.now(); soon=f.rows.filter(p=>+new Date(p.meetup.starts_at)>now); soonAt=now; if(view==='comm' && feedKey()==='dong') renderFeed(); }).catch(()=>{ soon=soon||null; }).finally(()=>{ soonBusy=false; }); }
+  _feedFetch('meet').then(f=>{ const now=Date.now(); soon=f.rows.filter(p=>+new Date(p.meetup.starts_at)>now); soonAt=now; if(view==='comm' && feedKey().startsWith('rank')) renderFeed(); }).catch(()=>{ soon=soon||null; }).finally(()=>{ soonBusy=false; }); }
 function soonHtml(){ if(!soon) return '<div id="meetSoon"><div class="mshd"><b>예정 모임</b></div><p class="mszero">불러오는 중…</p></div>';
   return `<div id="meetSoon"><div class="mshd"><b>예정 모임</b>${soon.length>1?'<small>가까운 날짜부터</small>':''}</div>${soon.length?`<div class="msrow">${soon.map(p=>meetBits(p.meetup, true).card).join('')}</div>`:'<p class="mszero">예정된 모임이 없어요.<br>＋ 버튼 › 모임에서 첫 모임을 만들어 보세요</p>'}</div>`; }
 const ex='<em>예시</em>', goods=(lab,im,nm,sub,price,btn)=>`<div class="own"><div class="oh"><b>${lab}</b>${ex}</div><img class="oim" src="nx/img/${im}.jpg" alt="" loading="lazy"><div class="onm">${nm}</div><div class="os">${sub}</div><div class="op"><b>${price}</b><button type="button" class="obuy" onclick="NX.demo()">${btn}</button></div></div>`;
@@ -92,20 +149,27 @@ const OWN=[ goods('knitup 추천 도안','beanie','방울 달린 줄무늬 비�
   `<div class="own"><div class="oh"><b>작가 인터뷰</b>${ex}</div><button type="button" class="ovd" aria-label="영상 재생" onclick="NX.demo()"><img src="nx/img/shelf.jpg" alt="" loading="lazy"><i></i><span>0:45</span></button><div class="onm">색 고르기가 어려울 때, 이렇게 해 보세요</div><div class="os">예시 공방 사장님</div><div class="oln"><button type="button" onclick="NX.demo()"><img src="nx/img/yarn.jpg" alt="" loading="lazy"><span><small>뜨는 방법</small><b>세 가지 색으로 배색하기</b></span></button><button type="button" onclick="NX.demo()"><img src="nx/img/scarf.jpg" alt="" loading="lazy"><span><small>이 공방의 키트</small><b>처음 뜨는 목도리 · 32,000원</b></span></button></div></div>`,
   goods('knitup 키트','bag','그래니 스퀘어 가방 키트','실 5볼 · 코바늘 · 도안 포함','45,000원','구매하기') ];
 NXG.demo=()=>askNote('예시 카드예요', '홈에 들어갈 자리를 보려고 넣은 카드예요. 상품·이름·가격은 모두 예시이고, 실제로 살 수 없어요.');
-window.NX_WANT=function(want, key){
-  if(key==='dong' && !commTag){ soonLoad(); const up=new Set((soon||[]).map(p=>'pg-'+p.id)); for(let i=want.length-1;i>=0;i--) if(up.has(want[i][0])) want.splice(i,1);
-    if(!want.some(w=>w[0].startsWith('pg-')||w[0]==='empty')) want.push(['empty','<div class="empty">아직 다른 글이 없어요.<br>첫 글을 올려 이웃에게 인사해 보세요</div>']);
-    want.unshift(['soon', soonHtml()]); return; }
-  if(key!=='rank' || commTag) return;
-  const rec=[]; for(let i=want.length-1;i>=0;i--) if(want[i][0].startsWith('rec-')) rec.unshift(want.splice(i,1)[0]);   // 다음에 떠보면 좋아요(Lab): 앱 카드 셋이 지난 뒤부터
-  const posts=want.filter(w=>w[0].startsWith('pg-')), after=(i,x)=>{ if(posts[i] && x) want.splice(want.indexOf(posts[i])+1, 0, x); };
-  after(0, ['frslot','<div class="recslot"></div>']);
-  OWN.forEach((h,i)=>after(OWN_EVERY*(i+1), ['own-'+i, h])); rec.forEach((x,i)=>after(16+8*i, x)); };
+const cut=(want, pre)=>{ const x=[]; for(let i=want.length-1;i>=0;i--) if(want[i][0].startsWith(pre)) x.unshift(want.splice(i,1)[0]); return x; };
+window.NX_WANT=function(want, key){ if(commTag) return;
+  if(key==='yarn') return NX.boxWant(want);
+  const posts=()=>want.filter(w=>w[0].startsWith('pg-')), after=(i,x)=>{ const P=posts(); if(P[i] && x) want.splice(want.indexOf(P[i])+1, 0, x); };
+  if(key==='pro' || key==='prof'){ cut(want,'rec-'); if(!posts().length){ want.length=0; want.push(['empty', `<div class="empty">${key==='prof'?'팔로우한 작가나 공방의 새 소식이 아직 없어요':'아직 올라온 소식이 없어요'}</div>`]); }
+    if(key==='pro') want.splice(Math.min(3, want.length), 0, ['own-1', OWN[1]]); want.unshift(['bar2', `<div class="nb fbar"><b>작가와 공방 소식</b>${sw('fol','팔로우만')}</div>`]); return; }
+  if(key==='dong'){ cut(want,'rec-'); const C=feedCache.dong, N=C&&C.near; if(!N || !N.list) return;
+    NX.boxNear().reverse().forEach(o=>{ const P=posts(), i=P.findIndex(w=>{ const r=C.rows.find(x=>'pg-'+x.id===w[0]); return r && r.created_at<o.t; }), w=['pg-'+o.id, o.html]; if(i<0){ const b=want.findIndex(x=>x[0]==='empty'); b>=0?want.splice(b,1,w):want.push(w); } else want.splice(want.indexOf(P[i]),0,w); });
+    if(N.auto>10) want.splice(1,0,['wide', `<p class="nb nwide">${N.auto===30?10:30}km 안에 새 글이 적어 ${N.auto}km까지 넓혔어요</p>`]);
+    for(const id in N.cuts){ const i=want.findIndex(w=>w[0]==='pg-'+id); if(i>=0) want.splice(i,0,['cut-'+N.cuts[id], `<p class="nb nstep">여기부터 ${N.cuts[id]}km 안의 글이에요</p>`]); }
+    const nx=KMS.find(k=>k>N.km); want.push(['widen', `<div class="nb">${nx?`<button type="button" class="widen" onclick="NX.widen()">${nx}km까지 넓혀 보기</button>`:C.more?'':'<p class="nnone">50km 안의 글을 모두 봤어요</p>'}</div>`]); return; }
+  if(key!=='rank' && key!=='rankw') return;
+  soonLoad(); const up=new Set((soon||[]).map(p=>'pg-'+p.id)); for(let i=want.length-1;i>=0;i--) if(up.has(want[i][0])) want.splice(i,1);
+  const rec=cut(want,'rec-');
+  if(key==='rank'){ [[9,2],[5,0]].forEach(([i,k])=>after(i, ['own-'+k, OWN[k]])); rec.forEach((x,i)=>after(16+8*i, x)); after(1, ['frslot','<div class="recslot"></div>']); }
+  want.unshift(['soon', soonHtml()], ['tagslot','<div class="tagslot"></div>'], ['bar2', `<div class="nb fbar"><b>새 이야기</b>${sw('work','작품만 보기')}</div>`]); };
 const _renderFeed=renderFeed;
-renderFeed=function(max){ const feed=$('#feed'); if(frBox.parentNode!==feed.parentNode) feed.before(frBox);   // 목록을 새로 그릴 때 카드가 지워지지 않게 잠깐 밖으로
+renderFeed=function(max){ const feed=$('#feed'); if(frBox.parentNode!==feed.parentNode) feed.before(frBox); if(tagBox.parentNode!==feed.parentNode) feed.before(tagBox);   // 목록을 새로 그릴 때 카드가 지워지지 않게 잠깐 밖으로
   inFeed=true; try{ _renderFeed(max); }finally{ inFeed=false; }
-  const slot=feed.querySelector('.recslot'); if(slot) slot.append(frBox); };
-const _loadFeed=loadFeed; loadFeed=function(more, top){ if(!more){ feedKey(); if(frBox.closest('#feed')) $('#feed').before(frBox); frBox.hidden=true; if(top) soonAt=0; } return _loadFeed(more, top); };
+  const slot=feed.querySelector('.recslot'); if(slot) slot.append(frBox); const ts=feed.querySelector('.tagslot'); if(ts) ts.append(tagBox); };
+const _loadFeed=loadFeed; loadFeed=function(more, top){ if(!more){ feedKey(); [frBox,tagBox].forEach(x=>{ if(x.closest('#feed')) $('#feed').before(x); }); frBox.hidden=true; if(top) soonAt=0; feedBusy.all={ t0:Infinity, p:Promise.resolve() }; } return _loadFeed(more, top); };
 const _feedMut=feedMut; feedMut=function(top){ soonAt=0; return _feedMut(top); };
 
 /* ───────────────────────── 지도 ───────────────────────── */
@@ -198,7 +262,7 @@ const CAR='<svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5
 const MIC={ cert:'<path d="M12 3.5l2 1.6 2.6-.2.8 2.4 2.2 1.4-.7 2.5.7 2.5-2.2 1.4-.8 2.4-2.6-.2-2 1.6-2-1.6-2.6.2-.8-2.4-2.2-1.4.7-2.5-.7-2.5 2.2-1.4.8-2.4 2.6.2Z"/><path d="M9 11.4l2.1 2.1 3.9-4"/>', diary:'<path d="M6 3.800h11a1.500 1.500 0 0 1 1.500 1.500v13.400a1.500 1.500 0 0 1-1.500 1.500H6Z"/><path d="M6 3.800v16.400M4 8h3.500M4 12h3.500M4 16h3.500M10.500 9h5M10.500 12.500h5"/>', stash:'<circle cx="11" cy="11" r="7.400"/><path d="M4.200 8.600c4 1.900 9.600 1.900 13.600 0M4.200 13.200c4.100 2.100 9.500 2.100 13.600 0M8.300 4.400c2.400 3.900 2.400 9.400 0 13.300M15.900 16.500c1.800 1.500 3.700 1.900 5.600 1.300"/>', level:'<path d="M4 20v-4.500M9.300 20v-8M14.700 20V8.500M20 20V4.500" stroke-width="2.600"/>' };
 const PAGE={ posts:'내 글', works:'완성작품', reposts:'리포스트', meetups:'내 모임', classes:'클래스', account:'계정과 약관' };
 const myV=$('#v-my'), myTopEl=myV.querySelector('.top');
-{ const bell=$('#badgeAct'); myTopEl.innerHTML=`<button class="back" aria-label="뒤로" onclick="goMy('dash')" hidden>${BACK}</button><h1 id="nxMyT">마이</h1><button type="button" class="mxt" id="nxBell" onclick="openActivity()">받은 알림</button><button type="button" class="mxt" id="nxSet" onclick="openSettings()">설정</button>`; if(bell) $('#nxBell').append(bell); }
+{ const bell=$('#badgeAct'); myTopEl.innerHTML=`<button class="back" aria-label="뒤로" onclick="goMy('dash')" hidden>${BACK}</button><h1 id="nxMyT">내 정보</h1><button type="button" class="mxt" id="nxBell" onclick="openActivity()">받은 알림</button>`; if(bell) $('#nxBell').append(bell); }
 const mxRow=(fn, t, s, n, red)=>`<button type="button" class="mxr" onclick="${fn}"><span class="x"><b>${t}</b>${s?`<span>${s}</span>`:''}</span>${n!=='' && n!=null?`<span class="n${red?' r':''}">${n}</span>`:''}${CAR}</button>`;
 const mxSw=(k, on, t, s)=>`<button type="button" class="mxr" role="switch" aria-checked="${!!on}" data-sw="${k}" onclick="NX.sw('${k}')"><span class="x"><b>${t}</b><span>${s}</span></span><i class="mxsw"></i></button>`;
 const mxBig=(k, fn, t, s)=>`<button type="button" onclick="${fn}"><svg viewBox="0 0 24 24" aria-hidden="true">${MIC[k]}</svg><b>${t}</b><span>${s}</span></button>`;
@@ -209,17 +273,20 @@ NXG.qskip=()=>{ let n=0; try{ n=+localStorage.getItem(QSKIP)||0; localStorage.se
 function quest(){ if(M.stash==null) return null; const p=myProfile, ls=k=>{ try{ return localStorage.getItem(k)==='1'; }catch(e){ return false; } };
   const L=[ [!(p.level_crochet>0||p.level_knit>0||(p.skills||[]).length), '사용하는 뜨개 기법 고르기', '비슷한 실력의 이웃을 찾기 쉬워요', '고르기', 'openSkills()'], [!(p.cert_count>0), '첫 완성작품 올리기', '사진 두 장이면 돼요', '올리기', 'openCert()'], [!isWaving(p) && !ls('waveInfoSeen'), '뜨개 친구 찾기 켜기', '이웃이 먼저 인사할 수 있어요', '켜기', 'toggleWave()'], [!ls('kn_q_meet'), '동네 모임 구경하기', '가까운 모임을 보여 드려요', '구경하기', 'questMeet()'], [!M.stash, '실함에 실 하나 담기', '사진만 찍어도 담겨요', '담기', 'openStash()'] ].filter(x=>x[0]);
   let n=0; try{ n=+localStorage.getItem(QSKIP)||0; }catch(e){} return L.length?L[n%L.length]:null; }
+// 동네는 시와 동까지(서버에는 동 이름만 있어 핀 자리에서 시를 찾는다 — 동 이름은 회원이 정한 그대로)
+function myArea(){ const p=myProfile, n=p.dong_name; if(!n) return '동네 미설정'; if(!p._c) return n; if(!dongs){ if(!dongsAsk) dongsAsk=loadDongList().then(l=>{ dongs=l; if(view==='my' && myPage==='dash') myDraw(); if(view==='comm') renderFeed(); }).catch(()=>{ dongsAsk=null; }); return n; }
+  const d=nearestDong(dongs, p._c.lat, p._c.lng); if(!d) return n; const g=d.sgg.split(' '), m=/^(\S+?)(특별시|광역시|특별자치시)$/.exec(g[0]); return (m?m[1]+'시':areaName(d).replace(/ \S+$/,''))+' '+n; }
 function myDraw(){ const el=$('#nxDash'), p=myProfile; if(!el || !p) return; const top=myV.scrollTop, q=quest(), au=!!p.is_author, wave=isWaving(p), wd=wave?Math.max(1, Math.ceil((new Date(p.wave_until)-Date.now())/864e5)):0, num=n=>n?String(n):'';
   const todo=(M.todo||[]).slice(0,5).map(i=>mxRow(i.fn, i.t, i.s)).join('')+(q?`<div class="mxq"><b>${q[1]}</b><span>${q[2]}</span><div class="gx"><button type="button" class="mxb s" onclick="NX.qskip()">다음에</button><button type="button" class="mxb" onclick="${q[4]}">${q[3]}</button></div></div>`:'');
   const lv=lvShort(p), has=(v,t)=>v==null?'&nbsp;':v?t:'아직 없어요';
-  el.innerHTML=`<div class="mxc pro"><div class="t">${avatar(p,true)}<div><div class="nm">${esc(p.nickname||'')}</div><div class="sub">${esc(p.dong_name||'동네 미설정')}<br>${lv?esc(lv):'뜨개 단계는 아직 고르지 않았어요'}</div></div></div><div class="tags">${p.act_level>0?`<span>활동 레벨 ${p.act_level}</span>`:''}${supBadge(p)}${au?'<span>작가</span>':''}</div><button type="button" class="mxb s w" onclick="openOnboard(true)">프로필 고치기</button></div>
+  el.innerHTML=`<div class="mxc pro"><div class="t">${avatar(p,true)}<div><div class="nmr"><span class="nm">${esc(p.nickname||'')}</span>${supBadge(p)}${au?'<span class="tag">작가</span>':''}</div><div class="sub">${esc(myArea())}<br>${lv?esc(lv):'뜨개 단계는 아직 고르지 않았어요'}</div></div></div><button type="button" class="mxb s w" onclick="openOnboard(true)">프로필 고치기</button></div>
   ${todo?`<h2>지금 할 일</h2><div class="mxc mxtodo">${todo}</div>`:''}
   <h2>내 뜨개</h2><div class="mxg">${mxBig('cert',"goMy('thread','works')",'완성작품', has(p.cert_count||0, (p.cert_count||0)+'개'))}${mxBig('diary','klMyList()','뜨개 일기', has(M.logs, M.logs?(M.logsOn?`뜨는 중 ${M.logsOn}개`:M.logs+'개'):''))}${mxBig('stash','openStash()','실함', has(M.stash, M.stash+'종'))}${mxBig('level','openSkills()','뜨개 단계', lv?esc(lv.replace(/단계/g,'')):'골라 주세요')}</div>
   <h2>도안·상점 <em>Lab</em></h2><div class="mxc">${mxRow('openStore()','뜨개 상점','실 사기 · 도안 사기')}${mxRow('openSavedPatterns()','찜한 도안')}${mxRow('openMyPurchases()','구매한 도안')}${mxRow('openMyOrders()','내 주문')}</div>${recCard(0)}
   ${au||myShop?`<h2>${[au&&'작가',myShop&&'가게'].filter(Boolean).join('·')}</h2><div class="mxc">${mxRow("goMy('thread','classes')",'클래스','열기 · 신청한 분 확정',M.pend?`신청 ${M.pend}건`:'',1)}${myShop?mxRow(`openShop('${myShop.id}')`,'내 가게 보기',esc(myShop.name)+' · 소식 올리기 · 팔로워')+mxRow('openShopEdit()','내 가게 고치기',myShop.is_active?'':'아직 숨김이에요'):''}${au?mxRow('openProfile(me.id,false,true)','내 작가 화면 보기')+mxRow('openAuthorPageEdit()','작가 화면 꾸미기')+mxRow('openStudio()','knitup Studio','도안 만들기 · 노트북이나 패드에서 쓰기 좋아요')+mxRow('openMyPatterns()','내 도안','도안 등록 · 수정')+mxRow('openSettlement()','도안 판매·정산')+mxSw('ask',!p.ask_off,'회원 질문 받기','글에서 나를 골라 물어볼 수 있어요'):''}</div>`:''}
   <h2>내 활동</h2><div class="mxc">${mxRow("goMy('thread','posts')",'내 글','',num(M.posts))}${mxRow("goMy('thread','meetups')",'내 모임','',num(M.meets))}${mxRow("goMy('thread','reposts')",'리포스트','',num(M.rp))}${M.applied && !au && !myShop?mxRow("goMy('thread','classes')",'내 클래스','',num(M.applied)):''}</div>
   <h2>뜨개 친구</h2><div class="mxc">${mxSw('wave',wave,'친구 찾기',wave?`지도에 손 든 표시 · ${wd}일 남았어요`:'켜면 지도의 내 자리에 손 든 표시가 떠요')}${mxSw('rec',!p.rec_off,'친구 추천','하루 한 명, 가까운 이웃을 소개해요')}</div>
-  <h2>도움</h2><div class="mxc">${mxRow("openHub('news')",'새 소식',M.news?esc(M.news):'',M.newsNew?'새 글':'',1)}${mxRow("openHub('guide')",'사용법',M.guide||'앱을 쓰는 법을 그림으로 보여 드려요',M.guideNew?'새 카드':'',1)}${mxRow('openSupportRoom()','지기에게 물어보기','운영진이 직접 읽고 채팅으로 답해요')}${supStatus?.supporter?mxRow('openSupporters()','1기 서포터즈'):''}</div>
+  <h2>도움</h2><div class="mxc">${mxRow("openHub('news')",'공지사항',M.news?esc(M.news):'',M.newsNew?'새 글':'',1)}${mxRow("openHub('guide')",'사용법',M.guide||'앱을 쓰는 법을 그림으로 보여 드려요',M.guideNew?'새 카드':'',1)}${mxRow('openSupportRoom()','지기에게 물어보기','운영진이 직접 읽고 채팅으로 답해요')}${supStatus?.supporter?mxRow('openSupporters()','1기 서포터즈'):''}</div>
   <h2 id="nxSetH">설정</h2><div class="mxc">${PushN?mxRow('pushSettingsRow()','알림','',M.push||''):''}${mxSw('pin',p.is_visible,'지도에 보이기','내 위치는 200m쯤 흐리게 저장돼요')}${mxSw('intro',!p.feature_off,'내 작품 소개하기','앱을 여는 이웃에게 작품이 보여요')}${mxRow('dongChange()','동네 바꾸기','',esc(p.dong_name||''))}${mxRow("goMy('thread','account')",'계정과 약관')}${myShop?'':mxRow('openShopClaim()','가게 등록하기','공방 · 실 가게 · 뜨개 카페 사장님')}${au?'':mxRow('openAuthorApply()','작가 신청하기',`전문(5단계) 기법 작품 ${AUTHOR_MIN_CERTS}개부터`)}</div>`;
   myV.scrollTop=top; }
 async function myLoad(){ const seq=++mSeq, id=me?.id; if(!id) return; const now=new Date(), in7=new Date(Date.now()+7*864e5), cnt=q=>q.then(r=>r.error?null:(r.count||0), ()=>null), none=Promise.resolve({ data:[] }), safe=q=>Promise.resolve(q).then(r=>r, ()=>({ data:[] }));
@@ -237,7 +304,7 @@ async function myLoad(){ const seq=++mSeq, id=me?.id; if(!id) return; const now=
   M={ todo:items, stash, posts, rp, meets:ms.length, applied:A.filter(a=>a.status!=='rejected').length, pend:pn, logs:ks.length, logsOn:ks.filter(k=>!k.work_id && !k.folded_at).length, news:n&&n.title, newsNew:newN, guideNew:newG.length>0, guide:newG.length?esc(newG.slice(0,2).map(t=>t.title).join(' · '))+'에 새 설명이 있어요':'', push };
   mAt=Date.now(); myDotSet(newN||newG.length>0); if(view==='my' && myPage==='dash') myDraw(); }
 renderMy=async function(){ meFresh(); if(!myProfile) return; if(myTab==='replies') myTab='posts'; const pg=myPage==='thread';
-  $('#nxMyT').textContent=pg?(PAGE[myTab]||'내 글'):'마이'; myTopEl.querySelector('.back').hidden=!pg; $('#nxBell').hidden=$('#nxSet').hidden=pg; myV.classList.toggle('pg', pg);
+  $('#nxMyT').textContent=pg?(PAGE[myTab]||'내 글'):'내 정보'; myTopEl.querySelector('.back').hidden=!pg; $('#nxBell').hidden=pg; myV.classList.toggle('pg', pg);
   if(pg){ $('#myBody').innerHTML='<div class="feed" id="myFeed"></div><div id="nxMore"></div>'; myV.scrollTop=0; return loadMyFeed(); }
   if(!$('#nxDash')) $('#myBody').innerHTML='<div id="nxDash"></div>'; myDraw(); return myLoad(); };
 const _loadMyFeed=loadMyFeed; loadMyFeed=async function(){ const el=$('#myFeed'); if(!el) return;
@@ -253,10 +320,10 @@ openSettings=async function(){ closeSheet(); if(view!=='my' || myPage!=='dash') 
 
 /* ───────────────────────── 쓰기: ＋ 메뉴 · 뜨개 일기 한 화면 · 이야기 ─────────────────────────
    저장은 앱의 함수 그대로: 뜨는 중 = knit_log_start + submitCompose(posts) · 완성 = submitCert(create_work …) */
-const WI={ x:'<path d="M6 6l12 12M18 6L6 18"/>', go:'<path d="M9.5 6l6 6-6 6"/>', down:'<path d="M6 9.5l6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', yarn:MIC.stash, talk:'<path d="M5 5.5h14a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z"/><path d="M8 9.8h8M8 13h5"/>', pin:'<path d="M12 21s-6.500-5.700-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.300 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.400"/>', photo:'<rect x="3.400" y="5" width="17.200" height="14" rx="2"/><circle cx="8.600" cy="9.400" r="1.500"/><path d="m6.200 18.600 4.600-4.800 3.200 3.400 2-2.200 3.400 3.600"/>', at:'<circle cx="12" cy="12" r="3.600"/><path d="M15.600 8.400v4.800a2.500 2.500 0 0 0 5 0V12a8.600 8.600 0 1 0-3.400 6.900"/>', shop:'<path d="M4.500 10v9h15v-9M3 10l2-5.500h14L21 10a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>', cls:'<path d="M12 5L2.500 9.500 12 14l9.500-4.500z"/><path d="M6.500 11.500V16c1.500 1.400 3.400 2 5.500 2s4-.6 5.500-2v-4.500"/>', doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>' };
+const WI={ gift:'<path d="M4 10h16v9.500a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1ZM3 6.500h18V10H3ZM12 6.500v14M12 6.500C9 6.500 7 5.500 7.500 3.800 8 2.200 11 2.600 12 6.500c1-3.900 4-4.300 4.500-2.700C17 5.500 15 6.500 12 6.500Z"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', go:'<path d="M9.5 6l6 6-6 6"/>', down:'<path d="M6 9.5l6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', yarn:MIC.stash, talk:'<path d="M5 5.5h14a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z"/><path d="M8 9.8h8M8 13h5"/>', pin:'<path d="M12 21s-6.500-5.700-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.300 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.400"/>', photo:'<rect x="3.400" y="5" width="17.200" height="14" rx="2"/><circle cx="8.600" cy="9.400" r="1.500"/><path d="m6.200 18.600 4.600-4.800 3.200 3.400 2-2.200 3.400 3.600"/>', at:'<circle cx="12" cy="12" r="3.600"/><path d="M15.600 8.400v4.800a2.500 2.500 0 0 0 5 0V12a8.600 8.600 0 1 0-3.400 6.900"/>', shop:'<path d="M4.500 10v9h15v-9M3 10l2-5.500h14L21 10a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>', cls:'<path d="M12 5L2.500 9.500 12 14l9.500-4.500z"/><path d="M6.500 11.500V16c1.500 1.400 3.400 2 5.500 2s4-.6 5.500-2v-4.500"/>', doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>' };
 const wi=k=>`<svg class="wi" viewBox="0 0 24 24" aria-hidden="true">${WI[k]}</svg>`;
 openPlusSheet=function(){ const cert=(myProfile?.cert_count||0)>0, ms=(fn,ic,t,s)=>`<button type="button" class="wms" onclick="closeSheet();${fn}">${wi(ic)}<b>${t}</b>${s?`<span>${s}</span>`:''}</button>`, mb=(fn,ic,t,s)=>`<button type="button" class="wmb" onclick="closeSheet();${fn}"><i>${wi(ic)}</i><span><b>${t}</b><span>${s}</span></span></button>`;
-  openSheet(`<h2 class="wh">무엇을 남길까요?</h2>${mb("klOpenPick('new')",'yarn','뜨개 일기','뜨는 중인 것도, 다 뜬 작품도')}${mb("openCompose('post')",'talk','이야기','소식이나 궁금한 것')}<div class="wmsb">${ms('openMeetForm()','pin','모임 열기',cert?'':'완성작 하나를 올리면 열려요')}${myShop?ms("openCompose('shop')",'shop','가게 소식'):''}${myShop||myProfile?.is_author?ms('openClassForm()','cls','클래스 열기'):''}${myProfile?.is_author?ms('openMyPatterns()','doc','도안 올리기'):''}</div>`); };
+  openSheet(`<h2 class="wh">무엇을 남길까요?</h2>${mb("klOpenPick('new')",'yarn','뜨개 일기','뜨는 중인 것도, 다 뜬 작품도')}${mb("openCompose('post')",'talk','이야기','소식이나 궁금한 것')}${mb('NX.unbox()','gift','언박싱','이번에 산 실, 키트, 부자재')}<div class="wmsb">${ms('openMeetForm()','pin','모임 열기',cert?'':'완성작 하나를 올리면 열려요')}${myShop?ms("openCompose('shop')",'shop','가게 소식'):''}${myShop||myProfile?.is_author?ms('openClassForm()','cls','클래스 열기'):''}${myProfile?.is_author?ms('openMyPatterns()','doc','도안 올리기'):''}</div>`); };
 openMeetGate=function(){ openSheet(`<b>완성작 하나를 먼저 올려 주세요</b><div class="muted">직접 뜬 작품을 한 번 인증하면 모임을 열 수 있어요. 광고나 가짜 모임을 막기 위한 조건이에요.</div><button class="btn" type="button" onclick="closeSheet();openCert()">완성작 올리기</button>`, 'c'); };
 
 let Q={ mode:null, log:null, shot:null, more:false, today:false, busy:false }, qPend=null;
