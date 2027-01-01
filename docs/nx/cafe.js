@@ -20,6 +20,7 @@ window.KN_CAFE_HOST={
   // 벽의 작품: 시작 카드와 같은 목록(본인이 소개를 켜 둔 승인 작품만, 차단 · 숨김은 서버가 뺌). 한 회원 한 장
   async works(){ const ws=(await hnData())[1]||[], by=new Set(); return { latest:ws.filter(w=>w.photo && !by.has(w.nickname) && by.add(w.nickname)).map(w=>({ src:w.photo, by:w.nickname })) }; },
   openMeet(id){ openMeetup(id); },
+  ext(u, what){ openExt(u, what); },   // 바깥 주소는 앱의 확인 창을 거쳐서
   santa(){ go('town'); } };
 NX.cafe=()=>{ closeSheet(); if(!F.src){ F.addEventListener('load', inset); if(window.ResizeObserver) new ResizeObserver(inset).observe(F); F.src='cafe/index.html'; } want=true; show('town'); };
 // 메뉴 이름(2027-01-01 대표): '뜨개 마을' → 'knitup cafe', '마이' → '내 정보'. 공개 앱의 이름은 그대로
