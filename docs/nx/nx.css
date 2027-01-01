@@ -640,3 +640,7 @@ body.nonav #app.nx :is(#v-cert,#v-compose)::after{display:none}
 #app.nx #sheet:has(.wh){background:var(--nxg)}
 #app.nx .wdel{font:inherit;font-size:15px;font-weight:600;min-height:44px;background:none;border:0;color:#A93B34;cursor:pointer}
 #app.nx :is(#v-cert,#v-compose)>.top{padding:calc(4px + var(--sat)) 8px 4px!important;min-height:calc(56px + var(--sat));margin:0}
+
+/* ── knitup cafe (nx/cafe.js) ── */
+#v-town #cafeFrame{flex:1;width:100%;height:100%;border:0;display:block;background:#EAD9BC}
+#v-town #cafeFrame[hidden],.incafe #v-town #townFrame{display:none}
