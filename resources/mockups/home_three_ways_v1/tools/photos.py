@@ -97,13 +97,14 @@ def ball(s,cx,cy,R,c):
 def needle(s,x0,y0,x1,y1,w,c='#C99A62'):
     L=np.hypot(x1-x0,y1-y0); a,b=(x1-x0)/L,(y1-y0)/L; t=(X-x0)*a+(Y-y0)*b; d=-(X-x0)*b+(Y-y0)*a; ww=w*smooth(-2,90,t); m=(np.abs(d)<ww)&(t>0)&(t<L); s.put(m,hx(c)*(1+.08*np.sin(t/16+N30))[...,None],np.ones_like(X)*.95,w*1.0,w,0,.1)
 # ── 뜨는 중(질문): 바늘에 걸린 편물, 옆이 벌어짐
-def wip():
-    s=wood('#B98E63',4,True); ball(s,890,1180,185,'#4F74B8'); st=27.; wd=np.interp(Y,[420,1180],[330,232]); cx=455; m=(np.abs(X-cx-10*np.sin(Y/120))<wd+6*np.sin(Y/10.5))&(Y>408)&(Y<1190); u=(X-cx)/wd*270+st*30; h,c,r=knit(u,Y,st); P=pal('#4F74B8','#F2E7D2'); s.put(G(m.astype(np.float32),3)>.5,P[((r//6)%3==1).astype(int)],h+.05*N4,20,26,6.4)
+def wip(name='wip',bg=None,a='#4F74B8',b='#F2E7D2',bx=890,by=1180):
+    s=bg() if bg else wood('#B98E63',4,True); ball(s,bx,by,185,a); st=27.; wd=np.interp(Y,[420,1180],[330,232]); cx=455; m=(np.abs(X-cx-10*np.sin(Y/120))<wd+6*np.sin(Y/10.5))&(Y>408)&(Y<1190); u=(X-cx)/wd*270+st*30; h,c,r=knit(u,Y,st); P=pal(a,b); s.put(G(m.astype(np.float32),3)>.5,P[((r//6)%3==1).astype(int)],h+.05*N4,20,26,6.4)
     needle(s,1030,330,60,452,15); needle(s,40,250,700,300,15)
     for i in range(20):
         x=cx-318+i*33.5; yy=330+(1030-x)*.1258; m=(np.hypot((X-x)/13,(Y-yy)/34)<1)
         s.put(m,np.broadcast_to(P[0],(H,W,3)),.7+.3*np.sin(Y/3.2+X/5),14,12,3)
-    s.shot('wip',gain=1.12)
+    s.shot(name,gain=1.12)
+def mine(): wip('mine',lambda:linen('#D9E0DC'),'#C9452F','#F0B93A',880,1130)    # 글쓰기 화면의 내 사진
 
 # ── 그래니 스퀘어 가방
 def bag():
@@ -139,6 +140,7 @@ def table(name,seats,cy,dist,R,crop):
 def tables():
     w='#4F74B8'; y='#F0B93A'; cr='#F3E6CE'
     for n,c in(('two',None),('two_me',y)): table(n,[(180,w,cr),(0,c,'#E9A72C')],450,338,236,(120,800))
+    for n,c in(('two_mine',None),): table(n,[(180,'#C9452F',cr),(0,c,'#E9A72C')],450,338,236,(120,800))
     for n,c in(('three',None),('three_me',y)): table(n,[(210,'#2C6B4E',cr),(330,'#D9503F',cr),(90,c,'#E9A72C')],420,330,236,(50,1040))
-for f in(sweater,cable,beanie,wip,bag,haul,chart,tables):
+for f in(sweater,cable,beanie,wip,mine,bag,haul,chart,tables):
     if len(sys.argv)<3 or f.__name__ in sys.argv[2:]: f()
