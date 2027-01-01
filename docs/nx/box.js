@@ -103,8 +103,8 @@ NX.yarn=function(k){ const y=Y[k], cnt=y.buy.reduce((a,b)=>a+b[3],0), lo=Math.mi
   const s=scr('실 정보', `<img class="yim" src="${P+k}.jpg" alt=""><div class="yh"><b>${y.n}</b><p>${y.mix} · 예시 자료예요</p><div class="ycs">${y.cols.map(c=>`<i style="background:${c}"></i>`).join('')}<span>${y.cols.length}가지 색</span></div></div>
     <dl><div><dt>굵기</dt><dd>${y.w}</dd></div><div><dt>1볼</dt><dd>${y.g}g · ${y.m}m</dd></div><div><dt>바늘</dt><dd>${y.nd}</dd></div><div><dt>게이지</dt><dd>${y.ga}</dd></div></dl>
     <h2>회원들이 산 곳</h2>${cnt>=3?`<p class="rng"><b>1볼 ${rng(lo,hi)}</b><small>최근 석 달, 회원 ${cnt}명이 적은 값이에요</small></p>`+y.buy.map(b=>`<div class="buy"><span><b>${b[0]}</b><small>${b[3]}명 · 최근 ${b[4]}</small></span><em>${rng(b[1],b[2])}</em></div>`).join(''):'<p class="nnone">아직 산 곳을 적은 회원이 없어요</p>'}
-    <h2>이 실로 뜬 작품</h2><div class="wks">${y.wk.map(w=>`<img src="nx/img/${w}.jpg" alt="예시 작품">`).join('')}</div>
-    <h2>뜰 수 있는 도안</h2>${y.pt.length?y.pt.map(([im,t,n])=>`<button type="button" class="pt" onclick="NX.demo()"><img src="nx/img/${im}.jpg" alt=""><span><b>${t}</b><small>실 ${n}볼</small></span>${AR}</button>`).join(''):'<p class="nnone">아직 이 실에 맞는 도안이 없어요</p>'}`, '<button type="button" class="nsub">이 실 찾아요</button><button type="button" class="nbig">나도 있어요</button>');
+    <h2>이 실로 뜬 작품</h2><div class="wks">${y.wk.map(w=>`<img src="nx/img/${w}.jpg" alt="예시 작품">`).join('')}</div>${YARN_PAT?`
+    <h2>뜰 수 있는 도안</h2>${y.pt.length?y.pt.map(([im,t,n])=>`<button type="button" class="pt" onclick="NX.demo()"><img src="nx/img/${im}.jpg" alt=""><span><b>${t}</b><small>실 ${n}볼</small></span>${AR}</button>`).join(''):'<p class="nnone">아직 이 실에 맞는 도안이 없어요</p>'}`:''}`, '<button type="button" class="nsub">이 실 찾아요</button><button type="button" class="nbig">나도 있어요</button>');
   const [a,b]=s.querySelectorAll('footer button'); b.onclick=()=>{ const on=b.classList.toggle('done'); b.textContent=on?'나도 있어요 ✓':'나도 있어요'; };
   a.onclick=()=>{ NX.unbox(); const ta=$('#subBody textarea'); ta.value=`${y.n}을 찾고 있어요. 파는 곳을 아시는 분 계실까요?`; ta.oninput(); ta.focus(); }; };
 })();
