@@ -577,6 +577,14 @@ begin
   out := pg_temp.must_fail(out, 'mcp_do(anon)', $q$select public.mcp_do($s$a$s$,$s$b$s$)$q$);
   out := pg_temp.must_fail(out, '_mcp_run(anon)', $q$select public._mcp_run(null,null,null)$q$);
   out := pg_temp.must_fail(out, 'hidden_author_ids(anon) — schema 261 적용 뒤', 'select app_private.hidden_author_ids()');
+  out := pg_temp.must_fail(out, 'cafe_here(anon) — schema 262 적용 뒤', $q$select 1 from public.cafe_here$q$);
+  out := pg_temp.must_fail(out, 'cafe_says(anon) — schema 262 적용 뒤', $q$select 1 from public.cafe_says$q$);
+  out := pg_temp.must_fail(out, 'cafe_pairs(anon) — schema 262 적용 뒤', $q$select 1 from public.cafe_pairs$q$);
+  out := pg_temp.must_fail(out, 'cafe_photos(anon) — schema 262 적용 뒤', $q$select 1 from public.cafe_photos$q$);
+  out := pg_temp.must_fail(out, 'cafe_enter(anon) — schema 262 적용 뒤', $q$select public.cafe_enter()$q$);
+  out := pg_temp.must_fail(out, 'cafe_say(anon) — schema 262 적용 뒤', $q$select public.cafe_say(null)$q$);
+  out := pg_temp.must_fail(out, 'cafe_pair(anon) — schema 262 적용 뒤', $q$select public.cafe_pair(null,true)$q$);
+  out := pg_temp.must_fail(out, 'cafe_report(anon) — schema 262 적용 뒤', $q$select public.cafe_report(null,null,null)$q$);
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
