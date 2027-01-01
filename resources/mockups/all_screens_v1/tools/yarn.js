@@ -108,6 +108,7 @@
   s.querySelector('.shot').onclick=done; all(s,'.stk').forEach(x=>x.onclick=()=>{ const k=x.dataset.k; sel.has(k)?sel.delete(k):sel.add(k); x.setAttribute('aria-pressed',sel.has(k)); b.disabled=!sel.size; b.textContent=sel.size?`${sel.size}가지 자랑하기`:'실을 골라 주세요'; }); b.onclick=()=>form(STASH.filter(x=>sel.has(x[0]))); }
  /* 실함에 담은 직후(앱의 실 촬영 끝 화면에 [자랑하기]를 더한 것) */
  function done(){ const k='coral', s=scr('',`<div class="dn"><i>✓</i><h2>실함에 담았어요</h2><p><b>${Y[k].n}</b><br>${Y[k].c} · 3볼</p></div>`,'<button type="button" class="big">자랑하기</button><button type="button" class="sub">실 하나 더 찍기</button><button type="button" class="lnk">내 실함 보기</button>'); s.classList.add('dnp'); const [a,b,c]=s.querySelectorAll('footer button'); a.onclick=()=>form([[k,3]]); b.onclick=c.onclick=soon; }
+ ONE.on.brag=y=>{ st.tabs='new'; st.tab='yarn'; shut(); draw(); form(y.filter(x=>Y[x[0]])); };   /* 실함에 담은 뒤 [자랑하기] */
  /* 자랑하기 2: 카드는 채워져 있고, 산 곳·가격·산 날·한마디는 비워 둬도 된다 */
  function form(y){ const many=y.length>1, pic=collage(y), d={}, s=scr('실 자랑하기',`<div class="fcard"><img src="${YPH[pic]?.[0]||pic}" alt=""><div>${y.map(([k,n])=>`<p><i style="background:${Y[k].x}"></i><span><b>${Y[k].n}</b><small>${Y[k].c} · ${n}볼</small></span></p>`).join('')}</div></div>
    <h2>어디서 샀나요?</h2><p class="hint">비워 둬도 올릴 수 있어요. 적어 주시면 같은 실을 찾는 이웃에게 도움이 돼요</p>

@@ -17,5 +17,5 @@ for k,p in P.items():
         js=sub(rd(d/'proto.js'),'const home=()=>`','const home=()=>window.ALLSCREENS?"":`')
         h=sub(h,'<script src="proto.js"></script><script src="cmp.js"></script><script src="counts.js"></script>','<script>window.ALLSCREENS=1;window.IMG='+json.dumps(img)+';\n'+js+'</script>')
     h=re.sub(r'<meta name="claude:search"[^>]*>','',h)
-    i=h.rindex('</body>'); css=f'<style>\n{rd(t/"common.css")}{rd(t/(k+".css"))}{rd(t/"yarn.css") if k=="home" else ""}</style>\n'; h=h[:i]+css+'<script>\n'+rd(t/'bridge.js')+rd(t/(k+'.js'))+(YARN+rd(t/'yarn.js') if k=='home' else '')+"ONE.out({ready:1});\n</script>\n"+h[i:]
+    i=h.rindex('</body>'); css=f'<style>\n{rd(t/"common.css")}{rd(t/(k+".css"))}{rd(t/"yarn.css") if k=="home" else rd(t/"stash.css") if k=="my" else ""}</style>\n'; h=h[:i]+css+'<script>\n'+rd(t/'bridge.js')+rd(t/(k+'.js'))+(YARN+rd(t/'yarn.js') if k=='home' else rd(t/'stash.js') if k=='my' else '')+"ONE.out({ready:1});\n</script>\n"+h[i:]
     (out/f'{k}.html').write_text(h); print(k,len(h)//1024,'KB')
