@@ -1,4 +1,4 @@
--- schema 262(알림 나눠 보내기) 되돌리기 — 2027-01-02 운영 서버에서 읽은 정의 그대로. 남은 휴대폰 알림은 먼저 내보낸다
+-- schema 263(알림 나눠 보내기) 되돌리기 — 2027-01-02 운영 서버에서 읽은 정의 그대로. 남은 휴대폰 알림은 먼저 내보낸다
 begin;
 select public.push_queue_drain(100000);
 CREATE OR REPLACE FUNCTION public.friend_rec_weekly()

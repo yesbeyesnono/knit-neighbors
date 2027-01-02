@@ -81,3 +81,7 @@ resources/yarn_world/
 # 해외 실 콘솔 시안(남의 실 사진이 들어 있음)
 resources/mockups/console_yarn_world_v1/
 resources/mockups/console_yarn_world_v1*.png
+
+tools/uptime/.dev.vars
+tools/uptime/node_modules/
+tools/uptime/.wrangler/

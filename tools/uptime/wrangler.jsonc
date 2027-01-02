@@ -1,0 +1,14 @@
+{
+  "name": "knitup-uptime",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "knitup-uptime", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "vars": {
+    "CHECK_URL": "https://api.knitup.co.kr/rest/v1/app_config?select=key&limit=1",
+    "PUBLIC_KEY": "sb_publishable_lOC6sE1BIpj5JZPnpwPCpg_DxvVvT2y"
+  },
+  "observability": { "enabled": true }
+}

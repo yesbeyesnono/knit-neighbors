@@ -577,7 +577,7 @@ begin
   out := pg_temp.must_fail(out, 'mcp_do(anon)', $q$select public.mcp_do($s$a$s$,$s$b$s$)$q$);
   out := pg_temp.must_fail(out, '_mcp_run(anon)', $q$select public._mcp_run(null,null,null)$q$);
   out := pg_temp.must_fail(out, 'hidden_author_ids(anon)', 'select app_private.hidden_author_ids()');   -- schema 261
-  out := pg_temp.must_fail(out, 'push_queue_drain(anon)', 'select public.push_queue_drain()');   -- schema 262
+  out := pg_temp.must_fail(out, 'push_queue_drain(anon)', 'select public.push_queue_drain()');   -- schema 263
   out := pg_temp.must_fail(out, '_push_post(anon)', 'select public._push_post(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'push_queue select(anon)', 'select 1 from public.push_queue limit 1');
   out := pg_temp.must_fail(out, 'friend_rec_queue select(anon)', 'select 1 from public.friend_rec_queue limit 1');

@@ -1,4 +1,4 @@
--- schema 262 시험: 시험용 DB 에서만(표를 비우므로 운영 서버에서 절대 돌리지 말 것)
+-- schema 263 시험: 시험용 DB 에서만(표를 비우므로 운영 서버에서 절대 돌리지 말 것)
 \set QUIET 1
 -- 전체 공지 흉내: 한 번에 1,000건
 truncate net.log; truncate notifications cascade; 
