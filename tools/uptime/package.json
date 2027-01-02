@@ -1,0 +1,10 @@
+{
+  "name": "knitup-uptime",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.45.0" },
+  "cloudflare": { "bindings": {
+    "TG_BOT_TOKEN": { "description": "지기 텔레그램 봇의 토큰 (BotFather › /mybots › API Token)" },
+    "TG_CHAT_ID": { "description": "알림을 받을 분의 텔레그램 번호(숫자)" } } }
+}
