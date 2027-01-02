@@ -27,7 +27,7 @@
  const MINE=[]; ONE.on.post=p=>{ const g=post({who:'예시회원',t:'방금',txt:p.body,ims:p.photos.length?p.photos:null}); if(p.info){ const w=document.createElement('div'); w.className='wcard mine'; w.innerHTML=p.info; g.querySelector('.acts').before(w); } MINE.unshift(g); st.tabs='new'; st.tab='story'; only.work=false; shut(); draw(); };
  /* 예정 모임은 채팅 목록 맨 위로 옮김(chat.js) — 이야기에는 글만 */
  function story(f){
-  f.append(h(`<div class="fbar"><b>새 이야기</b>${SW('작품만 보기',only.work)}</div>`));
+  only.work=false; /* '새 이야기 · 작품만 보기' 줄은 뺌(대표 2027-01-02) */
   let g=[...MINE.map(x=>{ const c=x.cloneNode(true); c._o=x._o; return c; }),...byTime([...SAY.map(post),...take([['pic','pg-lace'],['mix','pg-p11'],['rank','pg-p1'],['mpic','pg-p17'],['pic','pg-night'],['work','pg-p3'],['rank','pg-p4'],['mpic','pg-p7'],['work','pg-p9'],['work','pg-p10'],['pic','pg-p6'],['pic','pg-long'],['pic','pg-shawl']])])];
   if(only.work) g=g.filter(x=>x.querySelector('.wcard')); f.append(...g); if(only.work) return;
   g[1].after(part('friends','#frRec')[0]); if(st.own==='on') [[5,0],[9,2]].forEach(([i,k])=>ownCard(OWN[k],g[i])); }
