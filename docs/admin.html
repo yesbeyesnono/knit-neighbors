@@ -795,7 +795,7 @@ function memDongPick(id, i){ const c=mbDongCands[i]; if(!c) return; const sp=c.s
 async function upAuthorClasses(id){ const el=$('#upAuthorCls'); if(!el) return; const {data}=await sb.from('shop_posts').select('id,title,created_at,hidden,extra').eq('author_id',id).eq('kind','class').order('created_at',{ascending:false}).limit(10); if(!$('#upAuthorCls')) return; el.innerHTML=(data||[]).length?'연 클래스 '+data.length+'개: '+data.map(c=>esc(c.title||'(제목 없음)')+(c.extra?.starts_at?' ('+fmtd(c.extra.starts_at)+')':'')+(c.hidden?' · 숨김':'')).join(' / '):'연 클래스 없음'; }
 async function openUserPanel(id){
   const [{data:p},{data:posts},{data:works},{data:reps},{data:ev},{data:adm},{data:mlog},{data:frs}] = await Promise.all([
-    sb.from('profiles').select('*').eq('id',id).single(),
+    sb.rpc('admin_profile',{p_id:id}).single(),
     sb.from('posts').select('id,body,photos,parent_id,hidden,created_at,like_count,reply_count').eq('author_id',id).order('created_at',{ascending:false}).limit(100),
     sb.from('works').select('id,title,photos,techniques,custom_techniques,yarn_info,created_at,review_status').eq('profile_id',id).order('created_at',{ascending:false}),
     sb.from('reports').select('reason,detail,created_at,reviewed_at,reporter:profiles!reports_reporter_id_fkey(nickname)').eq('reported_id',id).order('created_at',{ascending:false}),

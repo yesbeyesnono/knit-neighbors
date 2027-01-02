@@ -2189,7 +2189,8 @@ async function submitConsent(){
 let myShop = null;   // 내가 오너인 가게(파트너 계정)
 async function loadMe(){
   meFreshAt=Date.now();
-  const { data } = await sb.from('profiles').select('*').eq('id', me.id).single();
+  let { data, error:meErr } = await sb.rpc('my_profile').single();   // 내 정보 전부는 이 길로(schema 268) — 서버에 아직 없으면 옛 길
+  if(meErr) ({ data } = await sb.from('profiles').select('*').eq('id', me.id).single());
   myProfile = data;
   setTimeout(()=>{ frInit().catch(()=>{}); }, 6000);   // 오늘의 추천 뜨친(친구 탭의 빨간 점)
   const { data:shop } = await sb.from('shops').select('*').eq('owner_id', me.id).maybeSingle(); myShop = shop||null;
@@ -3435,10 +3436,12 @@ async function cancelShopClaim(id){
   if(c?.doc_path) await sb.storage.from('shop-docs').remove([c.doc_path]);
   closeSheet(); toast('신청을 취소했어요');
 }
+// 다른 회원의 프로필 화면이 쓰는 칸만 읽는다 — 화면에 칸을 더하면 여기에도 적을 것(내 정보 전부는 my_profile)
+const PROF_COLS='id,nickname,avatar_url,dong_name,dong_code,dong_verified_at,craft,experience,mbti,trait,available,now_making,stuck_on,bio,cert_count,act_level,level_crochet,level_knit,is_author,author_link,author_links,cover_url,ask_off,supporter_badge,wave_until,idx_connect,idx_host,idx_skill';
 async function openProfile(id, back, own){
   if(id===me.id && !(own && myProfile?.is_author)) return go('my');
   const [{data:p},{data:rel}] = await Promise.all([
-    sb.from('profiles').select('*').eq('id',id).single(),
+    sb.from('profiles').select(PROF_COLS).eq('id',id).single(),
     sb.from('friendships').select('*').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`)
   ]);
   if(!p) return toast('프로필을 불러올 수 없어요');
