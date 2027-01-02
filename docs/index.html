@@ -1658,8 +1658,8 @@ body.kdon #nav,body.kdon #myTop{display:none!important}body.towncamfull #nav{dis
   <section class="view" id="v-classform">
     <div class="top"><button class="tbtn" onclick="closeCompose()">취소</button><h1>클래스 열기</h1><button class="btn sm" id="classPost" onclick="submitClass()">게시</button></div>
     <div class="body">
-      <div class="mhero" id="cHero" onclick="$('#cFile').click()"><div class="cam"><svg viewBox="0 0 24 24"><rect x="3.4" y="5" width="17.2" height="14" rx="2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="m6.2 18.6 4.6-4.8 3.2 3.4 2-2.2 3.4 3.6"/></svg></div><span class="mhint">대표 사진 · 완성작이 잘 보이게</span></div>
-      <div class="cfphotos" id="cfPhotos" style="justify-content:center"></div><input id="cFile" type="file" accept="image/*" multiple hidden onchange="pickPhotos(this.files,'s')">
+      <div class="mhero" id="cHero" onclick="$('#clFile').click()"><div class="cam"><svg viewBox="0 0 24 24"><rect x="3.4" y="5" width="17.2" height="14" rx="2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="m6.2 18.6 4.6-4.8 3.2 3.4 2-2.2 3.4 3.6"/></svg></div><span class="mhint">대표 사진 · 완성작이 잘 보이게</span></div>
+      <div class="cfphotos" id="clPhotos" style="justify-content:center"></div><input id="clFile" type="file" accept="image/*" multiple hidden onchange="pickPhotos(this.files,'s')">
       <div class="ccard"><div class="cfl">기본 <span class="req">필수</span></div>
         <input id="cTitle" maxlength="60" placeholder="클래스명 (예: 코바늘 그래니 스퀘어 파우치 원데이)">
         <input id="cTag" maxlength="80" placeholder="한 줄 소개 (예: 2시간이면 완성! 초보도 OK)" style="margin-top:8px">
@@ -5835,7 +5835,7 @@ async function pickPhotos(files, which){
     catch(e){ toast(e.message||'사진을 불러오지 못했어요'); }
   }
   renderPv(which);
-  const inp = which==='s' ? $('#sFile') : $('#cFile'); if(inp) inp.value=''; if(which==='s'){ if($('#wFile')) $('#wFile').value=''; if($('#mFile')) $('#mFile').value=''; }
+  const inp = which==='s' ? $('#sFile') : $('#cFile'); if(inp) inp.value=''; if(which==='s'){ if($('#wFile')) $('#wFile').value=''; if($('#mFile')) $('#mFile').value=''; if($('#clFile')) $('#clFile').value=''; }
 }
 function renderPv(which){
   if(which==='s'){ renderCertPhotos(); renderClassPhotos(); renderShopNewsPhotos(); }
@@ -6318,8 +6318,8 @@ let cTechSel=new Set(), cTechCraft='crochet';
 function renderClassPhotos(){
   const hero=$('#cHero'); if(!hero || view!=='classform') return; const p0=sPhotos[0];
   hero.classList.toggle('has', !!p0); hero.style.backgroundImage = p0?`url(${p0.url})`:'';
-  const box=$('#cfPhotos'); if(!box) return;
-  box.innerHTML = sPhotos.length ? sPhotos.map((p,i)=>`<div style="background-image:url(${p.url});width:56px;height:56px">${i===0?'<span style="position:absolute;left:3px;bottom:3px;font-size:.6rem;font-weight:700;padding:0 5px;border-radius:999px;background:var(--sel);color:#fff">대표</span>':''}<b onclick="event.stopPropagation();sPhotos.splice(${i},1);renderPv('s')">${ico('close')}</b></div>`).join('') + (sPhotos.length<4?`<button type="button" style="width:56px;height:56px;font-size:.7rem" onclick="$('#cFile').click()">${ico('camera')}<br>추가</button>`:'') : '';
+  const box=$('#clPhotos'); if(!box) return;
+  box.innerHTML = sPhotos.length ? sPhotos.map((p,i)=>`<div style="background-image:url(${p.url});width:56px;height:56px">${i===0?'<span style="position:absolute;left:3px;bottom:3px;font-size:.6rem;font-weight:700;padding:0 5px;border-radius:999px;background:var(--sel);color:#fff">대표</span>':''}<b onclick="event.stopPropagation();sPhotos.splice(${i},1);renderPv('s')">${ico('close')}</b></div>`).join('') + (sPhotos.length<4?`<button type="button" style="width:56px;height:56px;font-size:.7rem" onclick="$('#clFile').click()">${ico('camera')}<br>추가</button>`:'') : '';
 }
 // 클래스·가게 소식 수정 (schema 111): 같은 양식에 지금 내용을 채워서 엶. 클래스의 일시·장소·수강료가 바뀌면 서버 트리거가 신청자에게 알림
 let editClassId=null, editClassOrig=null, editNewsId=null;
@@ -6369,8 +6369,8 @@ async function openClassForm(){
   segSet('#cCraft', craft); segSet('#cLevel','1'); segSet('#cType','oneday'); segSet('#cDur','120'); segSet('#cMat','incl'); segSet('#cPlace', myShop?'shop':'other'); segSet('#cRefund','d3'); segSet('#cPay','onsite'); segSet('#cPayDays','2'); $('#cDeposit').hidden=true; $('#cDeposit').value=''; $('#cPayDaysWrap').hidden=true;
   $('#cRepeatWrap').hidden=true; $('#cMatFee').hidden=true; $('#cPlaceTxt').hidden=!!myShop; [...$('#cPlace').children].forEach(b=>{ b.hidden = b.dataset.k==='shop' && !myShop; }); $('#cRefundTxt').value=C_REFUND_TXT.d3; delete $('#cEnds').dataset.touched;
   const d=new Date(); d.setDate(d.getDate()+7); const pad=n=>String(n).padStart(2,'0'); $('#cDate').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; $('#cDate').min=(t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`)(new Date()); $('#cClock').value='14:00'; d.setDate(d.getDate()-1); $('#cEnds').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  $('#cMin').value='1'; $('#classPost').disabled=false; renderCTech(); renderClassPhotos();
-  show('classform'); $('#v-classform .body').scrollTop=0;
+  $('#cMin').value='1'; $('#classPost').disabled=false; renderCTech();
+  show('classform'); renderClassPhotos();   /* 화면을 연 뒤에 그려야 지난번 사진이 지워진다([이정표 #51]) */ $('#v-classform .body').scrollTop=0;
 }
 function renderCTech(){ const el=$('#cTechChips'); if(!el) return; el.innerHTML=[...cTechSel].map(id=>`<span class="tech on">${esc(techName(id))}<b onclick="cTechSel.delete('${id}');renderCTech()" style="cursor:pointer;margin-left:2px">×</b></span>`).join(''); const p=$('#cTechPicked'); if(p) p.textContent=`${cTechSel.size}개 선택 ›`; }
 function openCTechSub(){
