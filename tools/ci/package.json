@@ -1,0 +1,13 @@
+{
+  "name": "knitup-ci",
+  "private": true,
+  "type": "module",
+  "description": "자동 검사에만 쓰는 도구. 앱에는 들어가지 않는다.",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "leaflet": "1.9.4",
+    "pg": "8.23.1",
+    "puppeteer-core": "26.3.0",
+    "supabase": "3.8.0"
+  }
+}
