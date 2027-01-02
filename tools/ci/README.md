@@ -7,6 +7,7 @@
 |---|---|
 | 정적 검사(몇 초) | `docs`·`supabase/functions`·`tools` 의 스크립트 문법 · `docs/*.html` 버튼 코드 문법 · 한 화면 안에서 겹치는 id |
 | 누름 시험 | `tools/audit/flows.mjs`(기존 — 글·댓글·뜨친·채팅·화면 열기) · `flows_signup.mjs`(가입) · `flows_photo.mjs`(사진 칸마다 첨부 · 완성작품 인증 · 클래스·가게 소식 게시 · 채팅 사진) |
+| 역할별 시나리오 | `flows_role_*.mjs` — `author`(작가 신청 → 클래스 → 수강생) · `shop`(가게 등록 → 관리 → 소식 → 삭제) · `meetup`(여는 분·참가자·단체방) · `member`(신고·차단·정지·탈퇴·서포터즈) · `admin`(콘솔 모든 화면과 처리) |
 
 ## 운영 서버에 닿지 않는다
 - 시험용 서버(Supabase)를 GitHub 의 컴퓨터 안에 새로 세우고 끝나면 통째로 사라진다. 계정·비밀번호는 돌 때마다 새로 만든다. 비밀 값(secrets)을 쓰지 않는다 — 넣지 말 것.
@@ -18,7 +19,7 @@
 cd tools/ci && npm ci && npx supabase start
 node static.mjs
 node run.mjs                     # 모두
-node run.mjs --only photo        # flows · screens · photo · signup 중 골라서
+node run.mjs --only photo        # flows · screens · photo · signup · author · shop · meetup · member · admin 중 골라서
 node run.mjs --app <docs 폴더>   # 다른 판의 코드로
 npx supabase stop --no-backup    # 끄기
 ```
@@ -27,7 +28,7 @@ npx supabase stop --no-backup    # 끄기
 
 ## 고칠 때
 - 사진 칸을 새로 만들면 `flows_photo.mjs` 에 한 줄 더할 것.
-- 앱 오류를 알지만 아직 안 고칠 때만 `flows_lib.mjs` 의 `KNOWN_APP` 에 적는다(결과에 '아는 앱 문제'로 남음). 고치면 지울 것.
+- 앱 오류를 알지만 아직 안 고칠 때만 `flows_lib.mjs` 의 `KNOWN_APP` 에 적는다(결과에 '아는 앱 문제'로 남음). 고치면 지울 것. 역할별 시나리오에서는 그 단계를 `step` 대신 `bug(…, '무엇이 안 되는지')` 로 적는다 — 고쳐지면 시험이 실패로 바뀌어 알려 주니 그때 `step` 으로 바꿀 것.
 
 ## main 을 막는 설정 켜기 (지금은 꺼져 있음 — 대표가 정할 것)
 1. 저장소 › Settings › Rules › Rulesets › New ruleset › New branch ruleset

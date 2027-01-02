@@ -27,24 +27,31 @@ export async function open(email, { asNew = false } = {}) {
   await p.waitForFunction(() => typeof sb !== 'undefined' && !document.querySelector('#v-login').hidden, { timeout: 15000 });
   if (!email) return p;
   await p.evaluate(async ([email, password]) => { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw new Error(error.message); }, [email, PW]).catch(e => { if (!/context|navigat|detached/i.test(e.message)) throw e; });   // 로그인하자마자 앱이 한 번 다시 열리는 계정이 있다
-  await ready(p, asNew ? () => view === 'onboard' : email === U.maker.email ? () => view === 'map' && !!myProfile && WEB_PRO : () => view === 'map' && !!myProfile);
+  await ready(p, asNew ? () => view === 'onboard' : [U.maker.email, U.boss?.email, U.owner?.email].includes(email) ? () => view === 'map' && !!myProfile && WEB_PRO : () => view === 'map' && !!myProfile);
   await p.evaluate(() => { window.TOASTS = []; const t = window.toast; window.toast = x => { TOASTS.push(String(x)); return t(x); }; });
   await wait(1200); await calm(p); return p;
 }
 // 앱이 스스로 띄우는 안내 창은 시험에 끼어들지 않게 닫는다
 export const calm = p => p.evaluate(() => { try { closeSheet(); } catch (e) { } document.querySelectorAll('#hnpop,#updpop,#fqpop,#fipop').forEach(e => e.remove()); });
 
+// 서버가 거절하는 것이 맞는 시험에서는 그 단계 안에서 p.fine = /^400/ 처럼 적어 오류로 세지 않게 한다
 // 한 가지를 해 보고 결과를 적는다. fn 은 참이면 통과, 글자를 돌려주면 그 까닭으로 실패
 export async function step(p, name, fn) {
-  const e0 = p.errs.length; let r, err = '';
+  const e0 = p.errs.length; let r, err = ''; await p.evaluate(() => { if (window.TOASTS) TOASTS.length = 0; }).catch(() => { });
   try { r = await fn(); } catch (e) { err = e.message.split('\n')[0]; }
   const last = await p.evaluate(() => (window.TOASTS || []).slice(-2).join(' / ')).catch(() => '');
   const d = await p.evaluate(() => { const c = {}; document.querySelectorAll('[id]').forEach(e => { if (/[0-9a-f]{8}-[0-9a-f]{4}-|\d{4,}$/.test(e.id) && !e.getClientRects().length) return; c[e.id] = (c[e.id] || 0) + 1; }); return Object.keys(c).filter(k => c[k] > 1); }).catch(() => []);
   d.forEach(x => { if (!dups.has(x)) dups.set(x, name); });
-  const bad = p.errs.slice(e0), pass = !err && !bad.length && r === true;
+  const bad = p.errs.slice(e0).filter(x => !(p.fine && p.fine.test(x))), pass = !err && !bad.length && r === true;
   ok(name, pass, pass ? '' : [err, typeof r === 'string' ? r : '', ...bad, last && '앱 알림: ' + last].filter(Boolean).join(' | '));
+  p.fine = null;
   if (!pass) await p.screenshot({ path: path.join(process.env.KN_TMP, `실패_${name.replace(/[^\w가-힣]+/g, '_')}.png`) }).catch(() => { });
   return pass;
+}
+// 찾았지만 아직 고치지 않은 오류: 실패로 치지 않고 '아는 문제'로 적는다. 고쳐지면 이 시험이 실패로 바뀌니, 그때 bug 를 step 으로 바꿀 것
+export async function bug(p, name, fn, what) {
+  await step(p, name, fn); const r = results.pop();
+  if (r.pass) ok(name, false, '아는 문제가 고쳐진 것 같아요 — 시험의 bug(…)를 step(…)으로 바꿔 주세요'); else known.add(what);
 }
 // 그때까지 기다린다(정해진 시간만큼 쉬지 않음)
 export const until = (p, fn, arg, ms = 8000) => p.waitForFunction(fn, { timeout: ms, polling: 100 }, arg).then(() => true, () => false);
@@ -58,6 +65,12 @@ export async function pick(p, sel, text, files) {
   const [c] = await Promise.all([p.waitForFileChooser({ timeout: 5000 }).catch(() => { throw new Error('사진첩 창이 뜨지 않음'); }), tap(p, sel, text)]);
   await c.accept([].concat(files)); await wait(150);
 }
+// 역할 시나리오가 함께 쓰는 것: 칸 채우기 · 확인 창 누르기 · 마지막 알림 줄 · 활동에서 알림 찾기/따라가기
+export const type = async (p, sel, v) => { await p.waitForSelector(sel, { visible: true, timeout: 5000 }).catch(() => { throw new Error('칸이 없음: ' + sel); }); await p.$eval(sel, e => { e.value = ''; }); if (v) await p.type(sel, v); };
+export const yes = async p => { await p.waitForSelector('#askdlg button.rr', { visible: true, timeout: 4000 }).catch(() => { throw new Error('확인 창이 뜨지 않음'); }); await p.click('#askdlg button.rr'); };
+export const said = (p, text, ms) => until(p, t => TOASTS.some(x => x.includes(t)), text, ms).then(async r => r || '알림 줄: ' + await p.evaluate(() => TOASTS.at(-1) || '(없음)'));
+export const act = async (p, text) => { await calm(p); await p.evaluate(() => openActivity()); if (!await until(p, t => [...document.querySelectorAll('#actBody .ntf')].some(e => e.textContent.includes(t)), text, 5000)) throw new Error('활동에 알림이 없음: ' + text + ' / 있는 것: ' + await p.evaluate(() => [...document.querySelectorAll('#actBody .ntf .tx')].map(e => e.textContent.slice(0, 40)).join(' · '))); return true; };
+export const follow = async (p, text) => { await act(p, text); await tap(p, '#actBody .ntf', text); await wait(300); if (await p.$('#askdlg button.gg')) await p.click('#askdlg button.gg'); await wait(1800); return p.evaluate(() => ({ view, prof: profId, tab: profTab, room: roomId, shop: curShop?.id, sheet: [...document.querySelectorAll('#sheet')].map(e => e.textContent.trim().slice(0, 60)).join(), toast: TOASTS.at(-1) })); };
 // 시험용 사진(색 네모) 만들기
 export async function photo(name, color) {
   const f = path.join(process.env.KN_TMP, name + '.png'), p = await b.newPage();
