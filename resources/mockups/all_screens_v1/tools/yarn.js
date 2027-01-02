@@ -1,4 +1,4 @@
-/* 새 탭 네 칸(이야기 · 언박싱 · 작가·공방 · 동네)과 언박싱 올리기. 실·가게·가격·이름·글은 모두 지어낸 견본. window.YPH = tools/yarn/*.jpg */
+/* 새 탭 네 칸(이야기 · 언박싱 · 작가·공방 · 모임)과 언박싱 올리기. 실·가게·가격·이름·글은 모두 지어낸 견본. window.YPH = tools/yarn/*.jpg */
 { const h=(s,n)=>{ const d=document.createElement('div'); d.innerHTML=s; return n?[...d.children]:d.firstElementChild; }, all=(r,s)=>[...r.querySelectorAll(s)], won=n=>n.toLocaleString('ko-KR')+'원', esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
  Object.assign(st,{tabs:'new',yq:'many',dq:'many',tab:'story'}); const only={work:false,follow:false,kind:'전체'}; let km=0;
  const SW=(t,on)=>`<button type="button" class="only" aria-pressed="${on}">${t}</button>`, AR='<u class="ar"></u>', NOTE='<p class="smp">실, 가게, 가격, 이름은 모두 지어낸 견본이에요</p>';
@@ -90,7 +90,7 @@
  /* 작가·공방 글의 카드와 팔로우 */
  function deco(g){ const o=g._o, a=g.querySelector('.acts'); if(!o||!a) return; const put=(c,x)=>{ const d=el(c,x); a.before(d); return d; };
   if(o.un){ const u=o.un, d=put('pcard un',`<div><b>Unboxing</b><small>${esc([u.at&&'산 곳 '+u.at,u.g&&u.g.map(x=>x[0]).filter((x,i,a)=>a.indexOf(x)===i).join(', ')].filter(Boolean).join(' · '))}</small></div><button type="button">보기</button>`); d.lastChild.onclick=()=>one(u); }
-  if(o.x){ const x=o.x, m=o.k==='모임', d=put('pcard',`<div><b>${esc(x.n)}</b><small>${esc(m?`${x.day} ${x.time} · ${x.at} · ${x.cap}명 중 ${x.join}명`:x.has.join(', '))}</small><strong>${m?fee(x):won(x.p)}</strong></div><button type="button">${m?'모임 보기':x.left?'보러 가기':'다 팔렸어요'}</button>`); d.lastChild.onclick=()=>m?meet_(o):goods_(o); }
+  if(o.x){ const x=o.x, m=o.k==='모임', d=put('pcard',`<div><b>${esc(x.n)}</b><small>${esc(m?`${x.day} ${x.time} · ${x.at} · ${x.cap}명 중 ${cnt_(x)}명`:x.has.join(', '))}</small><strong>${m?fee(x):won(x.p)}</strong></div><button type="button">${m?'모임 보기':x.left?'보러 가기':'다 팔렸어요'}</button>`); d.lastChild.onclick=()=>m?meet_(o):goods_(o); }
   if(o.job&&(g.dataset.d||o.who==='예시회원')) g.classList.add('pro','nof');
   else if(o.job){ const w=g.querySelector('.who'), b=document.createElement('button'), on=()=>FOL.has(o.who), set=()=>{ b.textContent=on()?'팔로우 중':'팔로우'; b.setAttribute('aria-pressed',on()); }; g.classList.add('pro'); b.type='button'; b.className='fol'; w.querySelector('.menu').before(b); set(); b.onclick=()=>{ on()?FOL.delete(o.who):FOL.add(o.who); all(v,'.pgroup.pro').forEach(x=>x._fol()); }; g._fol=set; } }
 
@@ -109,7 +109,7 @@
   {who:'예시 뜨개방',job:'가게',k:'모임',t:'4일',txt:'가게 안쪽 큰 탁자에서 떠요',like:9,re:2,x:M('토요일 아침 뜨개','1월 9일 (토)','오전 10:00','예시 뜨개방',6,4,0,'실은 가져오세요')},
   {who:'예시 작가 모아',job:'작가',k:'판매',t:'6일',ims:['tools'],txt:'천 주머니까지 직접 만들었어요',like:19,re:0,x:G_('대바늘 세트',39000,['대바늘 7쌍','천 주머니','단수 표시 고리 4개'],0,'moa.example.com/needle')}];
  const SAY=[{who:'예시 작가 모아',t:'50분',ims:['cable'],txt:'겨울 스웨터에 넣을 무늬를 고르고 있어요. 이번에는 꽈배기 폭을 조금 넓혔어요',like:42,re:11},{who:'예시 작가 바늘숲',t:'5시간',txt:'소매 코를 주울 때 두 단에 한 코씩 건너뛰면 구멍이 덜 생겨요',like:27,re:6}];
- const fee=x=>x.fee?won(x.fee):'무료', JOIN=new Set();
+ const fee=x=>x.fee?won(x.fee):'무료', JOIN=new Set(), cnt_=x=>x.join+(JOIN.has(x)&&(!x.fee||x.ok)?1:0);
  /* 종류 고르는 글자 줄과 판매 몰아 보기는 만들어 둔 채 숨김: 올라온 순서대로 한 줄로(대표 2027-01-02). '작가와 공방 · 팔로우만' 줄도 뺌. 다시 보려면 KBAR=true */
  const KBAR=false;
  function pros(f){ const k=only.kind; if(!KBAR) only.follow=false; else f.append(h(`<div class="kbar" role="tablist">${['전체','소식','모임','판매'].map(x=>`<button type="button" role="tab" aria-selected="${x===k}" data-kd="${x}">${x}</button>`).join('')}${SW('팔로우만',only.follow)}</div>`));
@@ -119,8 +119,8 @@
   f.append(h(NOTE)); }
  /* 모임 하나 · 판매 하나 */
  const byl=o=>`<div class="uwho"><i>${FACE[o.who]||esc(o.who.split(' ').at(-1)[0])}</i><span><b>${esc(o.who)}</b><small>${o.job}</small></span></div>`, row=(a,b,c)=>`<div><em>${a}</em><span><b>${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</span></div>`, ask1=o=>toast_(o.who+' 님과의 채팅이 열려요');
- function meet_(o){ const x=o.x, on=JOIN.has(x), full=x.join>=x.cap, s=scr('모임',`${o.ims?`<img class="uim" src="${src(YPH[o.ims[0]]?o.ims[0]:IMG[o.ims[0]])}" alt="">`:''}<h2 class="xt">${esc(x.n)}</h2>${byl(o)}<div class="ubox">${row('언제',x.day+' '+x.time)}${row('어디서',x.at)}${row('비용',fee(x),x.inc)}${row('인원',`${x.cap}명 중 ${x.join+(on&&!x.fee?1:0)}명`)}</div><p class="utx">${esc(o.txt)}</p><p class="hint">${x.fee?'신청하면 연 분이 확인하고 확정해요. 비용은 채팅방에서 안내받아요':'누르면 바로 참여하고 모임 채팅방이 열려요'}</p>`,`<button type="button" class="sub">문의하기</button><button type="button" class="big"></button>`), [a,b]=s.querySelectorAll('footer button');
-  a.onclick=()=>ask1(o); b.textContent=on?(x.fee?'신청했어요':'참여 중'):full?'자리가 찼어요':x.fee?'신청하기':'참여하기'; b.disabled=full&&!on; b.classList.toggle('done',on); b.onclick=()=>{ on?JOIN.delete(x):JOIN.add(x); stack.pop(); meet_(o); toast_(on?'취소했어요':x.fee?'신청했어요. 확정되면 알려 드려요':'참여했어요'); }; }
+ function meet_(o){ const x=o.x, on=JOIN.has(x), full=cnt_(x)>=x.cap, s=scr('모임',`${o.ims?`<img class="uim" src="${src(YPH[o.ims[0]]?o.ims[0]:IMG[o.ims[0]])}" alt="">`:''}<h2 class="xt">${esc(x.n)}</h2>${byl(o)}<div class="ubox">${row('언제',x.day+' '+x.time)}${row('어디서',x.at)}${row('비용',fee(x),x.inc)}${row('인원',`${x.cap}명 중 ${cnt_(x)}명`)}</div><p class="utx">${esc(o.txt)}</p><p class="hint">${x.fee?'신청하면 연 분이 확인하고 확정해요. 비용은 채팅방에서 안내받아요':'누르면 바로 참여하고 모임 채팅방이 열려요'}</p>`,`<button type="button" class="sub">문의하기</button><button type="button" class="big"></button>`), [a,b]=s.querySelectorAll('footer button');
+  a.onclick=()=>ask1(o); b.textContent=on?(x.fee&&!x.ok?'신청했어요':'참여 중'):full?'자리가 찼어요':x.fee?'신청하기':'참여하기'; b.disabled=full&&!on; b.classList.toggle('done',on); b.onclick=()=>{ on?JOIN.delete(x):JOIN.add(x); stack.pop(); if(st.tab==='meet') draw(1); meet_(o); toast_(on?'취소했어요':x.fee?'신청했어요. 확정되면 알려 드려요':'참여했어요'); }; }
  function goods_(o){ const x=o.x, U=UN.filter(u=>u.im&&u.g?.some(z=>z[1]===x.n)), s=scr('판매',`<img class="uim" src="${src(o.ims[0])}" alt="${esc(x.n)}"><h2 class="xt">${esc(x.n)}</h2><p class="xp">${won(x.p)}</p>${byl(o)}<p class="utx">${esc(o.txt)}</p><div class="ubox">${x.has.length?row('구성',x.has.join(', ')):''}${row('수량',x.left?x.left+'개 남았어요':'다 팔렸어요')}</div>${U.length?`<h2>산 분들의 Unboxing</h2><div class="wks">${U.map(u=>`<button type="button"><img src="${src(u.im)}" alt="${esc(u.who)} 님의 Unboxing"></button>`).join('')}</div>`:''}<p class="hint xh">결제와 배송은 판매하는 분의 가게에서 이루어져요</p>`,`<button type="button" class="sub">문의하기</button><button type="button" class="big" ${x.left?'':'disabled'}>${x.left?'사러 가기':'다 팔렸어요'}</button>`), [a,b]=s.querySelectorAll('footer button');
   a.onclick=()=>ask1(o); b.onclick=()=>go_({url:x.url,who_:1}); all(s,'.wks button').forEach((z,i)=>z.onclick=()=>one(U[i])); }
  /* 올리기 세 가지: ＋ → 가게·작가 메뉴에서 */
@@ -135,13 +135,20 @@
   const d=q('.uph'), ph=()=>{ d.innerHTML=im?`<img src="${src(im)}" alt="고른 사진"><button type="button" class="re">사진 바꾸기</button>`:`<button type="button" class="cam">${PIC}<b>사진첩에서 고르기</b>${k==='소식'?'<span>사진은 없어도 돼요</span>':''}</button>`; d.querySelector('button').onclick=()=>album(x=>{ im=x; ph(); ok(); }); }; if(d) ph();
   if(k==='모임'){ const B=all(s,'.fee button'), fh=()=>q('.fh').textContent=paid?'신청한 분을 확인하고 확정해요. 입금 안내는 채팅방에서 해 주세요':'누르면 바로 참여해요'; B.forEach((b,i)=>b.onclick=()=>{ paid=!!i; B.forEach((z,j)=>z.setAttribute('aria-pressed',i===j)); q('.fe').hidden=!paid; fh(); ok(); }); fh(); }
   up.onclick=()=>{ const o={who:'예시회원',job:'작가',k,t:'방금',txt:D.txt||'',like:0,re:0}; if(im) o.ims=[im]; if(k==='모임') o.x=M(D.n,dstr(D.day),tstr(D.time),D.at,D.cap,0,paid?D.fee:0,paid?D.inc||'':''); if(k==='판매') o.x=G_(D.n,D.p,D.has?[D.has]:[],D.left,D.url.replace(/^https?:\/\//i,'')); PRO.unshift(o); only.kind=KBAR?k:'전체'; only.follow=false; st.tabs='new'; st.tab='pro'; shut(); draw(); toast_(k+(k==='모임'?'을':k==='소식'?'을':'를')+' 올렸어요'); }; }
- ONE.on.dong=()=>{ st.tabs='new'; st.tab='dong'; shut(); draw(); v.scrollTop=0; /* 첫 모임 글로 */ const g=all(v,'.pgroup').find(x=>x._o?.k==='모임'); if(g) requestAnimationFrame(()=>{ v.scrollTop+=g.getBoundingClientRect().top-v.querySelector('#commTabs').getBoundingClientRect().bottom-8; }); };
+ ONE.on.meet=()=>{ st.tabs='new'; st.tab='meet'; shut(); draw(); };
  ONE.on.pro=k=>{ st.tabs='new'; st.tab='pro'; shut(); draw(); write_(k); };
 
  /* ── 동네: 10km → 30km → 50km ── */
  /* 이야기·언박싱(u)·작가공방(p) 가운데 내 동네 것만. 끝 숫자: 글이 적을 때(1)·아주 적을 때(2)도 남는 글 */
- const u=i=>({...UN[i],ims:[UN[i].im],re:UN[i].re.length,un:UN[i]}), ME_=[{who:'실타래',t:'2시간',txt:'퇴근하고 한 시간만 같이 떠요',like:8,re:3,k:'모임',x:M('수요일 저녁 뜨개','1월 6일 (수)','오후 7:30','나무동 작은 도서관',8,5,0,'')},{who:'포근한코',t:'6시간',txt:'뜨던 것 아무거나 들고 오세요',like:14,re:4,k:'모임',x:M('토요일 오후 함께 뜨기','1월 9일 (토)','오후 2:00','예시 카페 2층',8,5,0,'음료는 각자 주문해요')}], DONG=[[10,'나무동',ME_[0],0],[10,'예시동',ME_[1],0],[10,'예시동',['mix','pg-p11'],0],[10,'나무동',['rank','pg-p1'],2],[10,'예시동',u(0),1],[10,'예시동',PRO[1],0],[10,'예시동',PRO[2],0],[10,'예시동',['rank','pg-p4'],0],[10,'바늘동',['work','pg-p9'],1],[30,'호수동',['pic','pg-night'],1],[30,'언덕동',['work','pg-p3'],1],[30,'언덕동',u(5),1],[30,'나루동',['work','pg-p10'],2],[50,'들꽃동',['pic','pg-lace'],2],[50,'새벽동',PRO[0],2],[50,'새벽동',['pic','pg-long'],2]];
- ME_.forEach(o=>JOIN.add(o.x));
+ const u=i=>({...UN[i],ims:[UN[i].im],re:UN[i].re.length,un:UN[i]}), ME_=[{who:'실타래',t:'2시간',txt:'퇴근하고 한 시간만 같이 떠요',like:8,re:3,k:'모임',x:M('수요일 저녁 뜨개','1월 6일 (수)','오후 7:30','나무동 작은 도서관',8,4,0,'')},{who:'포근한코',t:'6시간',txt:'뜨던 것 아무거나 들고 오세요',like:14,re:4,k:'모임',x:M('토요일 오후 함께 뜨기','1월 9일 (토)','오후 2:00','예시 카페 2층',8,4,0,'음료는 각자 주문해요')}], DONG=[[10,'나무동',ME_[0],0],[10,'예시동',ME_[1],0],[10,'예시동',['mix','pg-p11'],0],[10,'나무동',['rank','pg-p1'],2],[10,'예시동',u(0),1],[10,'예시동',PRO[1],0],[10,'예시동',PRO[2],0],[10,'예시동',['rank','pg-p4'],0],[10,'바늘동',['work','pg-p9'],1],[30,'호수동',['pic','pg-night'],1],[30,'언덕동',['work','pg-p3'],1],[30,'언덕동',u(5),1],[30,'나루동',['work','pg-p10'],2],[50,'들꽃동',['pic','pg-lace'],2],[50,'새벽동',PRO[0],2],[50,'새벽동',['pic','pg-long'],2]];
+ /* ── 모임: 앞으로 열릴 모임 모두, 가까운 곳부터(같은 동네 안에서는 날짜순) ── */
+ const FAR_=[{who:'예시 공방 모자집',job:'공방',k:'모임',txt:'뜨다 만 비니를 같이 끝내요. 정수리 줄이기부터 봐 드려요',x:M('비니 모자 완성하기','1월 12일 (화)','오전 10:30','언덕동 예시 공방',6,2,10000,'차와 간식이 들어 있어요')},{who:'보리차한잔',k:'모임',txt:'각자 뜨던 것 들고 모여요',x:M('호숫가 뜨개 산책','1월 17일 (일)','오후 1:00','호수동 예시 카페',10,6,0,'음료는 각자 주문해요')},{who:'예시 작가 모아',job:'작가',k:'모임',txt:'꽈배기 무늬를 처음부터 떠 봐요',ims:['cable'],x:M('꽈배기 무늬 하루 배우기','1월 23일 (토)','오후 2:00','새벽동 예시 작업실',6,6,30000,'연습할 실이 들어 있어요')}];
+ [[ME_[0],3.2,'나무동'],[FAR_[0],28,'언덕동'],[FAR_[1],24,'호수동'],[FAR_[2],42,'새벽동']].forEach(([o,k,d])=>Object.assign(o.x,{km:k,dong:d})); FAR_[0].x.ok=true;
+ [...ME_,FAR_[0]].forEach(o=>JOIN.add(o.x));
+ const mday=x=>{ const [a,b]=x.day.match(/\d+/g); return a*100+ +b; }, mtm=x=>{ const [a,b]=x.time.match(/\d+/g).map(Number); return (a%12+(x.time.startsWith('오후')?12:0))*60+b; };
+ function meets(f){ const L=[...ME_,...FAR_,...PRO.filter(o=>o.k==='모임')].sort((a,b)=>(a.x.km||0)-(b.x.km||0)||mday(a.x)-mday(b.x)||mtm(a.x)-mtm(b.x)), box=el('mls');
+  L.forEach(o=>{ const x=o.x, [mo,d]=x.day.match(/\d+/g), on=JOIN.has(x), full=cnt_(x)>=x.cap, b=h(`<button type="button"><i><small>${mo}월</small><b>${d}</b><small>${x.day.match(/\((.)\)/)[1]}요일</small></i><span><b>${esc(x.n)}</b><small>${x.time} · ${esc(x.at)}</small><small>${esc(o.who)} · ${x.cap}명 중 ${cnt_(x)}명</small><em><strong>${fee(x)}</strong><u class="${x.km?'':'near'}">${x.km?`${x.dong} ${x.km}km`:'우리 동네'}</u>${on?`<u class="on">${x.fee&&!x.ok?'신청했어요':'참여 중'}</u>`:full?'<u>마감</u>':''}</em></span></button>`); b.onclick=()=>meet_(o); box.append(b); });
+  f.append(box,h(NOTE)); }
  function dongs(f){ const lo={many:10,few:30,rare:50}[st.dq]; km=Math.max(km,lo); 
   f.append(h(`<div class="nearbar"><i class="ico" data-ico="location"><b>📍</b></i><span><b>예시동</b> 주변 ${km}km 안의 글</span><a>내 동네 바꾸기 ›</a></div>`)); if(lo>10) f.append(h(`<p class="wide">${lo===30?10:30}km 안에 새 글이 적어 ${lo}km까지 넓혔어요</p>`));
   const lv={many:0,few:1,rare:2}[st.dq], A=DONG.filter(x=>x[3]>=lv&&x[0]<=km).map(([k,d,x])=>{ const g=Array.isArray(x)?take([x])[0]:post(x); g.dataset.d=d; return [k,g]; });
@@ -149,8 +156,8 @@
   const nx={10:30,30:50}[km]; f.append(h(nx?`<button type="button" class="widen">${nx}km까지 넓혀 보기</button>`:'<p class="none">50km 안의 새 글을 모두 봤어요</p>')); }
 
  /* ── 화면 그리기(이전 탭은 원래 draw 그대로) ── */
- const old=draw, TAB={story:['이야기',story],yarn:['Unboxing',yarns],pro:['작가·공방',pros],dong:['동네',dongs]};
- draw=function(keep){ if(st.tabs==='old'){ if(TAB[st.tab]&&st.tab!=='dong') st.tab='rank'; app.classList.remove('nt'); return old(); } app.classList.add('nt'); if(!TAB[st.tab]) st.tab='story'; if(!keep) km=0; const y=v.scrollTop;
+ const old=draw, TAB={story:['이야기',story],yarn:['Unboxing',yarns],pro:['작가·공방',pros],meet:['모임',meets]}; /* 동네 탭은 모임으로 바뀜. 동네 글 모아 보기(dongs)는 만들어 둔 채 안 보이게 */
+ draw=function(keep){ if(st.tabs==='old'){ if(TAB[st.tab]) st.tab='rank'; app.classList.remove('nt'); return old(); } app.classList.add('nt'); if(!TAB[st.tab]) st.tab='story'; if(!keep) km=0; const y=v.scrollTop;
   v.innerHTML=TABS.pic; const f=v.querySelector('#feed'); f.replaceChildren(); all(v,'#homeNotice,#feedmore,.feedmore').forEach(x=>x.remove());
   v.querySelector('#commTabs').innerHTML=Object.entries(TAB).map(([k,[t]])=>`<button data-f="${k}" class="${k===st.tab?'on':''}">${t}</button>`).join(''); if(st.tab!=='story') v.querySelector('#tagRow').remove();
   TAB[st.tab][1](f); v.querySelector('.top h1').insertAdjacentHTML('beforeend','<span>우리 동네 뜨개 이야기</span>'); sheet(); full(); meetMark(v); all(v,'.pgroup').forEach(deco);
@@ -185,7 +192,7 @@
 
  /* ── 시안 설정 ── */
  const G=(k,o)=>`<div class="g" data-n="${k}">${o.map(([a,t])=>`<button type="button" data-v="${a}">${t}</button>`).join('')}</div>`;
- document.querySelector('#ctl .pan').prepend(...h(`<div class="r ponly">${G('tabs',[['new','새 탭'],['old','이전 탭']])}</div><div class="r ponly nto">${G('yq',[['many','Unboxing 글 많음'],['few','Unboxing 글 적음']])}</div><div class="r ponly nto">${G('dq',[['many','동네 글 많음'],['few','적음'],['rare','아주 적음']])}</div>`,1));
+ document.querySelector('#ctl .pan').prepend(...h(`<div class="r ponly">${G('tabs',[['new','새 탭'],['old','이전 탭']])}</div><div class="r ponly nto">${G('yq',[['many','Unboxing 글 많음'],['few','Unboxing 글 적음']])}</div>`,1));
  const ui=()=>{ document.body.classList.toggle('oldtabs',st.tabs==='old'); all(document,'#ctl [data-n] button').forEach(b=>b.setAttribute('aria-pressed',st[b.parentNode.dataset.n]===b.dataset.v)); };
- all(document,'#ctl [data-n]').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'), k=g.dataset.n; if(!b) return; st[k]=b.dataset.v; if(k!=='tabs') st.tab=k==='yq'?'yarn':'dong'; else if(b.dataset.v==='new') st.tab='story'; shut(); draw(); ui(); });
+ all(document,'#ctl [data-n]').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'), k=g.dataset.n; if(!b) return; st[k]=b.dataset.v; if(k!=='tabs') st.tab='yarn'; else if(b.dataset.v==='new') st.tab='story'; shut(); draw(); ui(); });
  ui(); draw(); window.NT={page,unbox,shut,back}; }

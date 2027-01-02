@@ -63,7 +63,7 @@ addEventListener('message',e=>{ const m=e.data&&e.data.one, k=Object.keys(F).fin
  if(m.ready){ F[k].ready=true; $('#wait').hidden=true; F[k].q.splice(0).forEach(x=>send(k,x)); }
  if(typeof m.set==='boolean'&&k===top_()) fold(m.set); if(NAME[m.go]) show(m.go);
  if(typeof m.nav==='boolean') F[k].box.classList.toggle('full',!m.nav);
- if(m.busy===false) write(false); if(m.post){ show('home'); send('home',{post:m.post}); } if(m.unbox){ show('home'); send('home',{unbox:1}); } if(m.dong){ show('home'); send('home',{dong:1}); } if(m.pro){ show('home'); send('home',{pro:m.pro}); } if(m.stash){ show('my'); send('my',{cam:1}); } });
+ if(m.busy===false) write(false); if(m.post){ show('home'); send('home',{post:m.post}); } if(m.unbox){ show('home'); send('home',{unbox:1}); } if(m.pro){ show('home'); send('home',{pro:m.pro}); } if(m.stash){ show('my'); send('my',{cam:1}); } });
 const at=()=>{ const h=location.hash.slice(1); return ['home','map','chat','my','town'].includes(h)?h:'home'; };
 addEventListener('hashchange',()=>{ if(at()!==cur) show(at()); }); show(at()); setTimeout(()=>frame('write'),1500);
 }
