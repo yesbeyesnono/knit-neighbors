@@ -77,7 +77,8 @@ body.oldtabs #ctl .nto,body:not(.oldtabs) #ctl .r:has([data-k=mode]),body:not(.o
 #app.nt .pro .dhr .who b{flex:0 0 100%}#app.nt .pro .job{order:2}#app.nt .pro .who time{flex:0 0 auto}#app.nt .pro .job::after{content:" ·"}#app.nt .pro .dhr .who{gap:0 4px}
 .fld input[inputmode]+em{margin-left:-4px}
 @media(max-width:375px){#app.nt .prow em img:nth-child(2){display:none}#app.nt.nx.pd .pgroup[data-d] .who .supbadge{flex:0 0 26px}}
-.ufeed{padding-bottom:12px}
+.ufeed{padding:8px 0 12px}
+.alb h2{margin:-28px 40px 12px 0;font-size:20px;font-weight:700;line-height:28px}.alb div{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -16px;max-height:60vh;overflow:auto}.alb div button{padding:0;border:0;background:none}.alb div img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 /* 언박싱: 사진 한 장씩, 화면 폭에 꽉 차게(2027-01-02 대표). 이야기의 얼굴 옆 글과 한눈에 다르게 */
 #app.nt .utl{display:block;width:100%;padding:0 0 32px;border:0;background:none;text-align:left;color:var(--ink)}
 .utl .im{position:relative;display:block;aspect-ratio:4/5;background:var(--soft)}.utl .im img{width:100%;height:100%;object-fit:cover;display:block}
@@ -85,8 +86,7 @@ body.oldtabs #ctl .nto,body:not(.oldtabs) #ctl .r:has([data-k=mode]),body:not(.o
 .utl>b{display:block;margin:12px 16px 0;font-size:20px;font-weight:700;line-height:28px;letter-spacing:-.02em;word-break:keep-all}.utl>small{display:block;margin:2px 16px 0;font-size:15px;line-height:22px;color:var(--mut);word-break:keep-all}
 /* 질문·찾는 글: 사진 사이에 글만 */
 #app.nt .utl.q{padding:28px 16px;margin-bottom:32px;background:var(--soft)}.utl.q>em{display:block;font-style:normal;font-size:15px;font-weight:600;line-height:22px;color:var(--color-primary)}.utl.q>b{margin:4px 0 0;font-size:24px;line-height:34px}.utl.q>small{margin:10px 0 0}
-#app.nt .ume{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:0 20px 0 16px;border:0;background:none;text-align:left;color:var(--ink)}.ume svg{flex:none;width:28px;height:28px}.ume span{flex:1}.ume b{font-size:17px;font-weight:600;margin-right:8px;color:var(--color-primary)}.ume small{font-size:15px;color:var(--mut)}
-.ume svg,.uph svg{color:var(--color-primary);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.uph svg{width:36px;height:36px;margin-bottom:8px}
+.uph svg{color:var(--color-primary);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.uph svg{width:36px;height:36px;margin-bottom:8px}
 /* 언박싱 글 하나 */
 .uim{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px}
 .uwho{display:flex;align-items:center;gap:12px;min-height:44px;margin:12px 0 8px}.uwho>i{flex:none;width:44px;height:44px;border-radius:99px;overflow:hidden;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:600}.uwho>i>*{width:100%;height:100%;object-fit:cover}.uwho>span{flex:1;min-width:0}.uwho b{display:block;font-size:17px;font-weight:600;line-height:24px}.uwho small{font-size:13px;color:var(--mut)}
