@@ -1,4 +1,4 @@
--- 268. (2027-01-02) 콘솔 오류 점검에서 찾은 것 둘. 서버의 마이그레이션 이름 s268_console_fixes
+-- 270. (2027-01-02) 콘솔 오류 점검에서 찾은 것 둘. 서버의 마이그레이션 이름 s270_console_fixes
 -- ① 콘솔에서 모임을 지우면 참여자(와 확정을 기다리던 분)에게도 알림. 지난 모임은 개설자에게만, 알림 없이 지우기(p_notify=false)는 그대로 아무에게도 안 감.
 --    삭제 사유는 개설자에게만 간다(참여자에게는 적지 않는다).
 create or replace function public.admin_delete_meetup(p_meetup uuid, p_reason text, p_notify boolean)

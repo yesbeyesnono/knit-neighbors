@@ -1767,6 +1767,7 @@ const AUTO_MSGS=[
  ['모임 · 클래스', [
   ['모임 전날','참여자','알림','내일 14:00 \'모임 이름\' — 장소. (준비물)','remind-daily'],
   ['클래스 전날','확정된 신청자','알림','내일 \'클래스 이름\' — 장소. (준비물)','remind-daily'],
+  ['콘솔에서 모임을 지울 때 (알림 보냄)','참여자 · 신청 대기자','알림','참여하신 모임 「모임 이름」이(가) 취소됐어요. 궁금한 점은 마이 › 설정 › 지기에게 말하기로 물어봐 주세요. (지난 모임은 안 감)','admin_delete_meetup'],
   ['모임이 끝난 뒤','참여자','알림 (푸시 없음)','\'모임 이름\' 어땠어요? 후기를 남기면 다음 모임에 도움이 돼요.','remind-tick'],
   ['내 모임 3일 전인데 참여자가 없을 때','모임을 연 회원','지기 채팅','\'모임 이름\'에 아직 참여자가 없어요. 커뮤니티에 소개 글을 올리거나 시간을 주말로 바꿔 볼까요?','cheer-daily'],
   ['모임 참여가 확정 / 거절된 순간','신청한 회원','알림','모임 참여가 확정됐어요: … / 이번 모임은 함께하기 어렵게 됐어요: …'],
@@ -3181,7 +3182,7 @@ VIEWS.apperr = async()=>{
     </div></details>`).join('')||'<p class="muted">이 기간에 기록된 오류가 없어요.</p>'}
   ${sv?`<h2 style="font-size:15px;margin:18px 0 6px">서버 오류 <small class="muted" style="font-weight:400">예약 작업 · 서버 요청 · 알림 발송 — 10분마다 모음</small></h2>
   ${(sv.push||[]).length?`<div class="mbrows">${sv.push.map(x=>`<div class="mbr"><span>${esc(String(x.day).slice(5))}</span><b style="font-weight:500">알림 보냄 ${x.ok} · 실패 ${x.fail} · 없어진 기기 ${x.dead}</b><span></span></div>`).join('')}</div>`:''}
-  ${(sv.list||[]).map(r=>`<div class="card" style="display:block;margin:8px 0 0;padding:10px 14px;line-height:1.5"><span class="chip ${r.src==='cron'?'y':''}">${({cron:'예약 작업',http:'서버 요청',push:'알림'})[r.src]||esc(r.src)}</span> <b style="word-break:break-all">${esc(r.key)}</b> <span class="muted" style="font-size:12.5px">${r.n}건 · ${r.days}일 · 마지막 ${at(r.last_at)}</span>${r.msg&&r.msg!==r.key?`<div class="muted" style="font-size:12px;word-break:break-all">${esc(r.msg)}</div>`:''}</div>`).join('')||'<p class="muted">이 기간에 기록된 서버 오류가 없어요.</p>'}`:''}
+  ${(sv.list||[]).map(r=>`<div class="card" style="display:block;margin:8px 0 0;padding:10px 14px;line-height:1.5"><span class="chip ${r.src==='cron'?'y':''}">${({cron:'예약 작업',http:'서버 요청',push:'알림',limit:'사용 한도'})[r.src]||esc(r.src)}</span> <b style="word-break:break-all">${esc(r.key)}</b> <span class="muted" style="font-size:12.5px">${r.n}건 · ${r.days}일 · 마지막 ${at(r.last_at)}</span>${r.msg&&r.msg!==r.key?`<div class="muted" style="font-size:12px;word-break:break-all">${esc(r.msg)}</div>`:''}</div>`).join('')||'<p class="muted">이 기간에 기록된 서버 오류가 없어요.</p>'}`:''}
   ${(d.q_ua||[]).length?`<h2 style="font-size:15px;margin:18px 0 6px">마을 화질이 3단계 아래로 내려간 기기</h2><div class="mbrows">${d.q_ua.map(x=>`<div class="mbr"><span>${x.q}단계</span><b style="font-weight:500">${esc(aeDev(x.ua))}</b><span></span></div>`).join('')}</div>`:''}
   <p class="muted" style="font-size:12.5px;line-height:1.6">보기만 하는 화면이에요. 오류 글·화면 이름·앱 버전·기기 종류만 적고, 회원이 쓴 글·사진·위치는 적지 않아요. 같은 오류는 회원 한 분당 하루 한 줄로 셉니다. 앱이 스스로 넘기는 요청 실패('요청 실패 · …')도 함께 적어요. 웹 앱은 바로, 휴대폰 앱은 1.0.20 부터 기록돼요.</p>`;
 };
