@@ -8,7 +8,7 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH, headless: 'new', args: ['--no-sandbox', '--hide-scrollbars', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'] });
 const results = [], dups = new Map(), known = new Set();
 // 이미 아는 앱 문제: 실패로 치지 않고 결과에 '아는 문제'로 적는다. 앱에서 고치면 그 줄을 지울 것
-const KNOWN_APP = [[/^작성 중인 (클래스를|소식을) 버릴까요/, '클래스·가게 소식 쓰기에서 [취소]를 누르면 휴대폰 기본 창이 뜸(창 규칙은 가운데 작은 창 askOk)']];
+const KNOWN_APP = [];
 export const ok = (name, pass, note = '') => results.push({ name, pass: !!pass, note: String(note).slice(0, 220) });
 
 // 로그인 직후 앱이 한 번 다시 열리는 계정(작가·테스트 계정)이 있다 → 다시 열린 뒤까지 기다린다. 다시 열리는 순간의 오류는 넘긴다

@@ -3,8 +3,8 @@ import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 // 역할 시나리오(flows_role_*.mjs)의 계정 — 모두 보통 회원(테스트 계정이 아님)
-//   applicant 작가 신청할 분 · student·student2 수강생 · shopper 가게 신청할 분 · owner 지울 가게의 주인 · host·guest·guest2 모임 · calm 차단하는 분 · troll 차단·신고당하는 분 · susp 정지된 분 · leaver 탈퇴할 분 · sup 서포터즈 · boss 관리자
-const ROLES = ['applicant', 'student', 'student2', 'shopper', 'owner', 'host', 'guest', 'guest2', 'calm', 'troll', 'susp', 'leaver', 'sup', 'boss'];
+//   applicant 작가 신청할 분 · student·student2 수강생 · shopper 가게 신청할 분 · owner 지울 가게의 주인 · host·guest·guest2 모임 · calm 차단하는 분 · troll 차단·신고당하는 분 · susp 정지된 분 · leaver 탈퇴할 분 · sup 서포터즈 · again 회원 정보를 못 읽어 보는 분(가입 시험) · boss 관리자
+const ROLES = ['applicant', 'student', 'student2', 'shopper', 'owner', 'host', 'guest', 'guest2', 'calm', 'troll', 'susp', 'leaver', 'sup', 'again', 'boss'];
 
 export async function seed(db, api, serviceKey) {
   if (!/^http:\/\/127\.0\.0\.1:/.test(api)) throw new Error('시험용 서버가 아닙니다');
