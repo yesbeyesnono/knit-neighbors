@@ -339,6 +339,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#myTop button,.myTop
  for(const w in HAVE) if(HAVE[w].length) P[w].stash=HAVE[w].length+'종'; draw();
  const g=mk('g','<button type="button" data-sp="fast">사진을 바로 읽을 때</button><button type="button" data-sp="slow">읽기가 늦을 때</button>'), ui=()=>all(g,'button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===speed)); g.onclick=e=>{ const b=e.target.closest('button'); if(b){ speed=b.dataset.sp; ui(); } }; ui(); $('#ctl').append(g);
  $('#cWho').addEventListener('click',()=>{ stack.length=0; show(); }); }
+document.addEventListener('click',e=>{ if(e.target.closest('[data-k=meetnew]')){ e.stopPropagation(); ONE.out({meetnew:'my'}); } },true);   /* 내 모임의 [모임 만들기] → 홈의 모임 만들기 */
 ONE.out({ready:1});
 </script>
 </body></html>

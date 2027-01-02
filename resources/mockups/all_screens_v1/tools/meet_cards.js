@@ -7,4 +7,7 @@ const prov=JSON.parse(fs.readFileSync(R+'/docs/kr-provinces.json')), J=[['mornin
 (async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:1020,height:714}});
   for(const [k,label,lat,lng,no] of J){ const ph=no?null:'data:image/jpeg;base64,'+fs.readFileSync(`${T}/meet_src/${k}.jpg`).toString('base64');
     await p.setContent(`<body style="margin:0">${svg({id:k,lat,lng,label,photo:null},prov,ph).replace(/Noto Sans CJK KR/g,'Pretendard, Noto Sans KR, sans-serif')}`); await p.screenshot({path:`${T}/yarn/meet_${k}.jpg`,type:'jpeg',quality:84}); }
+  /* 미리 보기에서 아무 사진 위에나 얹는 지도 판(투명) */
+  const o={id:'pin',lat:37.555,lng:126.93,label:'예시동',photo:null}, gif='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; await p.setContent(`<body style="margin:0;background:transparent">${svg(o,prov,gif).replace(/Noto Sans CJK KR/g,'Pretendard, Noto Sans KR, sans-serif')}`);
+  const r=await p.evaluate(()=>{ const a=[...document.querySelectorAll('svg>rect')].at(-1).getBBox(); return {x:a.x,y:a.y,width:a.width,height:a.height}; }); await p.screenshot({path:`${T}/yarn/pin.png`,omitBackground:true,clip:r}); console.log('pin',r);
   await b.close(); })();
