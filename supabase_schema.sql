@@ -7161,3 +7161,234 @@ end $function$;
 
 revoke all on function public.knit_log_unlink(uuid), public.knit_log_delete(uuid) from public, anon;
 grant execute on function public.knit_log_unlink(uuid), public.knit_log_delete(uuid) to authenticated, service_role;
+
+
+-- 261. 홈 탭 빠르게 (2027-01-02 10:51 적용, 되돌리기 supabase/feed_fast_rollback.sql)
+-- schema 261 (2026-12-31) 홈 탭 빠르게 — 대표 '올려줘' 뒤에만 적용. 되돌리기: feed_fast_rollback.sql
+--  ① posts_select: '보여도 되는 회원 전체(3,265명)'를 글을 읽을 때마다 훑던 것을 '가려야 할 회원 명단'을 한 번만 만들어 빼는 방식으로.
+--     규칙은 그대로다: 숨긴 글은 글쓴이만 · 차단은 양쪽 · 정지 회원의 글은 (본인에게도) 안 보임 · 시험용 계정의 글은 시험용 계정끼리만.
+--     관리자는 지금처럼 따로 있는 posts_admin_select 가 모두 보여 준다(건드리지 않음).
+--  ② feed_ranked: 점수는 보이는 원글 가운데 가장 새로운 500개만 계산하고, 그 뒤는 새 글 순서로 이어 준다.
+--     N번째(500 뒤) 자리 = N번째로 새로운 글이라 '더 보기'로 끝까지 내려도 빠지거나 겹치지 않는다. 받는 값·돌려주는 칸은 그대로(깔린 앱 그대로 동작).
+set local lock_timeout = '3s';
+
+-- 명단은 누가 나를 차단했는지·정지 회원을 담으므로 앱이 부를 수 있는 public 에 두지 않는다
+create schema if not exists app_private;
+revoke all on schema app_private from public, anon;
+grant usage on schema app_private to authenticated, service_role;
+
+create index if not exists profiles_hide_idx on public.profiles (id) where (suspended_at is not null or is_test);
+
+create or replace function app_private.hidden_author_ids()
+returns uuid[] language sql stable security definer set search_path to '' as $$
+  select coalesce(array_agg(z.id), '{}'::uuid[]) from (
+    select p.id from public.profiles p
+     where (p.suspended_at is not null or p.is_test)
+       and (p.suspended_at is not null or not public.is_test_user((select auth.uid())))
+    union
+    select f.addressee_id from public.friendships f where f.requester_id = (select auth.uid()) and f.status = 'blocked'
+    union
+    select f.requester_id from public.friendships f where f.addressee_id = (select auth.uid()) and f.status = 'blocked'
+  ) z
+$$;
+revoke all on function app_private.hidden_author_ids() from public, anon;
+grant execute on function app_private.hidden_author_ids() to authenticated, service_role;
+
+alter policy "posts_select" on public.posts using (
+  ((not hidden) or (author_id = (select auth.uid())))
+  and author_id <> all ((select app_private.hidden_author_ids())::uuid[])
+);
+
+create or replace function public.feed_ranked(p_limit integer default 30, p_offset integer default 0)
+ returns table(id uuid, author_id uuid, body text, photos text[], dong_code text, reply_count integer, like_count integer, created_at timestamp with time zone, author jsonb, score double precision, meetup_id uuid)
+ language sql
+ stable
+ set search_path to 'public', 'extensions'
+as $function$
+  with me as (
+    select p.id, p.dong_code, p.location, p.craft, p.level_crochet, p.level_knit
+    from public.profiles p where p.id = (select auth.uid())
+  ),
+  friends as (
+    select case when f.requester_id = (select auth.uid()) then f.addressee_id else f.requester_id end as fid
+    from public.friendships f
+    where f.status = 'accepted' and (f.requester_id = (select auth.uid()) or f.addressee_id = (select auth.uid()))
+  ),
+  recent as materialized (   -- 점수를 매기는 글: 보이는 원글 중 가장 새로운 500개
+    select po.id, po.author_id, po.body, po.dong_code, po.reply_count, po.like_count, po.created_at, po.meetup_id
+    from public.posts po
+    where po.parent_id is null and coalesce(p_offset, 0) < 500
+    order by po.created_at desc, po.id desc
+    limit 500
+  ),
+  authors as materialized (   -- 글쓴이마다 한 번만: 거리·뜨친·단계·종목
+    select a.id,  
+      case when a.location is null or me.location is null then 1.0
+           when st_dwithin(a.location, me.location, 3000) then 1.5
+           when st_dwithin(a.location, me.location, 10000) then 1.0
+           else 0.5 end as near,
+      case when exists (select 1 from friends f where f.fid = a.id) then 1.5 else 1.0 end
+      * case when (me.level_crochet > 0 and a.level_crochet > 0 and abs(me.level_crochet - a.level_crochet) <= 1)
+              or (me.level_knit > 0 and a.level_knit > 0 and abs(me.level_knit - a.level_knit) <= 1) then 1.2 else 1.0 end
+      * case when me.craft is not null and a.craft is not null
+              and (me.craft = a.craft or me.craft = 'both' or a.craft = 'both') then 1.1 else 1.0 end as rel
+    from (select distinct r.author_id from recent r) d
+    join public.profiles a on a.id = d.author_id
+    left join me on true
+  ),
+  scored as (
+    select r.id, r.author_id, r.created_at,
+      (1 + r.like_count + 2 * r.reply_count)::double precision
+      * case when r.dong_code is not null and r.dong_code = (select m.dong_code from me m) then 2.0 else a.near end
+      * a.rel
+      * case when r.body ~ '(\?|막히|어떻게|도와|질문|팁|방법|알려)' then 1.3 else 1.0 end
+      * case when r.meetup_id is not null then 1.4 else 1.0 end     -- 모임 글 부스트
+      / power(extract(epoch from (now() - r.created_at)) / 3600.0 + 2, 1.3) as base
+    from recent r join authors a on a.id = r.author_id
+  ),
+  ranked as (
+    select s.id, s.created_at, s.base, row_number() over (partition by s.author_id order by s.base desc, s.id) as rn from scored s
+  ),
+  page as (
+    (select 0 as part, k.id, case when k.rn > 2 then k.base * 0.3 else k.base end as score, k.created_at
+       from ranked k
+      order by 3 desc, k.created_at desc, k.id desc
+      limit p_limit offset p_offset)
+    union all
+    (select 1, po.id, 0::double precision, po.created_at    -- 500개 뒤: 새 글 순서로 이어서
+       from public.posts po
+      where po.parent_id is null and coalesce(p_offset, 0) + coalesce(p_limit, 30) > 500
+      order by po.created_at desc, po.id desc
+      limit greatest(0, coalesce(p_offset, 0) + coalesce(p_limit, 30) - greatest(coalesce(p_offset, 0), 500))
+      offset greatest(coalesce(p_offset, 0), 500))
+  )
+  select po.id, po.author_id, po.body, po.photos, po.dong_code, po.reply_count, po.like_count, po.created_at,
+         jsonb_build_object('id', a.id, 'nickname', a.nickname, 'avatar_url', a.avatar_url, 'dong_name', a.dong_name,
+                            'craft', a.craft, 'level_crochet', a.level_crochet, 'level_knit', a.level_knit) as author,
+         g.score, po.meetup_id
+  from page g
+  join public.posts po on po.id = g.id
+  join public.profiles a on a.id = po.author_id
+  order by g.part, g.score desc, g.created_at desc, g.id desc;
+$function$;
+
+
+
+-- 262. 알림 나눠 보내기 (2027-01-02 11:01 적용, 되돌리기 supabase/push_spread_rollback.sql)
+-- schema 262 (2027-01-02) 알림 나눠 보내기 — 되돌리기: push_spread_rollback.sql. 앱은 그대로(서버만)
+--  ① 토요일 10시 추천 뜨친: 받을 분 명단을 10시에 한 번 정하고, 1분에 100명씩(약 20분) 만들어 보낸다. 받는 분·문구·횟수는 그대로.
+--     한 묶음이 실패하면 그 묶음만 되돌아가 다음 분에 다시 하고, 한 분에게서 오류가 나면 그분만 건너뛰고 오류 기록에 남긴다.
+--  ② 한 번에 아주 많이 들어간 알림(전체 공지 등): 활동 목록에는 바로 쌓고, 휴대폰으로 보내는 것만 처음 200건은 바로·나머지는 1분에 200건씩.
+--     뜨친 신청·댓글처럼 하나씩 생기는 알림과 채팅은 이 길을 지나지 않아 늦어지지 않는다.
+-- 적용 시각 주의: 토요일 10~11시(한국) 사이에는 적용하지 말 것(그날 명단을 새로 만들어 돌기 시작함)
+set local lock_timeout = '3s';
+
+create table if not exists public.friend_rec_queue (
+  day date not null, profile_id uuid not null references public.profiles(id) on delete cascade, seq int not null,
+  done_at timestamptz, err text, primary key (day, profile_id));
+create index if not exists friend_rec_queue_wait on public.friend_rec_queue (day, seq) where done_at is null;
+create table if not exists public.push_queue (
+  id bigint generated always as identity primary key, notification_id uuid not null unique references public.notifications(id) on delete cascade, queued_at timestamptz not null default now());
+alter table public.friend_rec_queue enable row level security;
+alter table public.push_queue enable row level security;
+revoke all on public.friend_rec_queue, public.push_queue from public, anon, authenticated;
+grant all on public.friend_rec_queue, public.push_queue to service_role;
+
+create or replace function public.friend_rec_weekly()
+ returns integer language plpgsql security definer set search_path to 'public', 'extensions'
+as $function$
+declare u record; r public.friend_recs; nick text; why text; n int := 0; d date := (now() at time zone 'Asia/Seoul')::date; h int := extract(hour from now() at time zone 'Asia/Seoul'); pre text; head text := '오늘의 추천 뜨친: ';
+  batch constant int := 100;
+begin
+  if h < 8 or h >= 21 then return 0; end if;   -- 밤에는 보내지 않는다
+  if not pg_try_advisory_xact_lock(hashtext('friend_rec_weekly')) then return 0; end if;   -- 앞 묶음이 아직 돌고 있으면 쉰다
+  if not exists (select 1 from public.friend_rec_queue where day = d) then   -- 오늘 처음: 받을 분 명단(조건·순서는 예전과 같음)
+    delete from public.friend_rec_queue where day < d - 30;
+    insert into public.friend_rec_queue(day, profile_id, seq)
+    select d, q.id, row_number() over (order by q.last_seen_at desc, q.id) from (
+      select p.id, p.last_seen_at from public.profiles p
+       where p.onboarded_at is not null and p.deleted_at is null and p.suspended_at is null and not p.rec_off
+         and p.last_seen_at > now() - interval '30 days'
+         and not exists (select 1 from public.friendships f where f.requester_id = p.id and f.created_at > now() - interval '7 days')
+       order by p.last_seen_at desc limit 2000) q;
+  end if;
+  -- 한때만 붙이는 앞말(schema 171): 기한 안일 때만
+  select nullif(btrim(value->>'text'), '') into pre from public.app_config where key = 'friend_rec_prefix' and (value->>'until')::timestamptz > now();
+  if pre is not null then head := left(pre, 40) || ' 오늘의 추천: '; end if;
+  for u in
+    select q.profile_id as id from public.friend_rec_queue q where q.day = d and q.done_at is null order by q.seq limit batch
+  loop
+    begin
+      update public.friend_rec_queue set done_at = now() where day = d and profile_id = u.id;
+      -- 기다리는 사이 추천을 껐거나 탈퇴·정지된 분은 뺀다
+      continue when not exists (select 1 from public.profiles p where p.id = u.id and p.deleted_at is null and p.suspended_at is null and not p.rec_off);
+      perform public._friend_rec_make(u.id, d);
+      r := null; select * into r from public.friend_recs where profile_id = u.id and day = d;
+      continue when r.id is null or r.rec_id is null or r.pushed_at is not null;
+      continue when exists (select 1 from public.friendships f where (f.requester_id = u.id and f.addressee_id = r.rec_id) or (f.requester_id = r.rec_id and f.addressee_id = u.id));
+      nick := null; select coalesce(nullif(btrim(nickname), ''), '이웃') into nick from public.profiles where id = r.rec_id and deleted_at is null and suspended_at is null;
+      continue when nick is null;
+      why := null; select x->>'t' into why from jsonb_array_elements(r.reasons) x limit 1;
+      insert into public.notifications(recipient_id, actor_id, kind, snippet, link)
+        values (u.id, r.rec_id, 'remind', left(head || nick || ' 님 · ' || coalesce(r.near, '가까운 이웃') || coalesce(' · ' || why, ''), 120),
+                jsonb_build_object('type', 'profile', 'id', r.rec_id));
+      update public.friend_recs set pushed_at = now() where id = r.id;
+      n := n + 1;
+    exception when others then   -- 한 분의 오류로 묶음 전체가 멈추지 않게. 조용히 넘기지 않고 적어 둔다
+      update public.friend_rec_queue set done_at = now(), err = left(sqlerrm, 200) where day = d and profile_id = u.id;
+      perform public.srv_err_put('cron', 'friend-rec-weekly 한 분 건너뜀', left(sqlerrm, 200));
+    end;
+  end loop;
+  return n;
+end $function$;
+
+-- 알림 한 건을 휴대폰으로 보내 달라고 부르는 곳(트리거와 나눠 보내기가 함께 씀)
+create or replace function public._push_post(p_id uuid)
+ returns void language plpgsql security definer set search_path to 'public'
+as $function$
+declare v_secret text;
+begin
+  select value into v_secret from public.jigi_config where key = 'hook_secret';
+  perform net.http_post(url := 'https://thfcrodfaitzrzlrxyir.supabase.co/functions/v1/push-send',
+    body := jsonb_build_object('notification_id', p_id), headers := jsonb_build_object('Content-Type','application/json','x-jigi-secret', v_secret), timeout_milliseconds := 8000);
+end $function$;
+
+create or replace function public.push_on_notification()
+ returns trigger language plpgsql security definer set search_path to 'public'
+as $function$
+declare c int;
+begin
+  if new.kind = 'cheer' or coalesce(new.link->>'push','') = '0' then return null; end if;
+  begin
+    if exists (select 1 from public.device_tokens d where d.profile_id = new.recipient_id and d.disabled_at is null) then
+      c := coalesce(nullif(current_setting('knitup.push_n', true), '')::int, 0) + 1;   -- 이 작업(트랜잭션) 하나에서 몇 번째 발송인지
+      perform set_config('knitup.push_n', c::text, true);
+      if c <= 200 then perform public._push_post(new.id);
+      else insert into public.push_queue(notification_id) values (new.id); end if;
+    end if;
+  exception when others then null;
+  end;
+  return null;
+end $function$;
+
+create or replace function public.push_queue_drain(p_max integer default 200)
+ returns integer language plpgsql security definer set search_path to 'public'
+as $function$
+declare q record; n int := 0; h int := extract(hour from now() at time zone 'Asia/Seoul');
+begin
+  for q in
+    with t as (select id from public.push_queue
+                where (h between 8 and 21) or queued_at > now() - interval '30 minutes'   -- 밀린 것이 밤에 뒤늦게 울리지 않게
+                order by id limit p_max for update skip locked)
+    delete from public.push_queue p using t where p.id = t.id returning p.notification_id
+  loop
+    perform public._push_post(q.notification_id); n := n + 1;
+  end loop;
+  return n;
+end $function$;
+
+revoke all on function public.friend_rec_weekly(), public._push_post(uuid), public.push_queue_drain(integer), public.push_on_notification() from public, anon, authenticated;
+grant execute on function public.friend_rec_weekly(), public._push_post(uuid), public.push_queue_drain(integer), public.push_on_notification() to service_role;
+
+select cron.schedule('friend-rec-weekly', '0-59 1 * * 6', $$select public.friend_rec_weekly()$$);
+select cron.schedule('push-queue-drain', '* * * * *', $$select public.push_queue_drain() where exists (select 1 from public.push_queue)$$);
