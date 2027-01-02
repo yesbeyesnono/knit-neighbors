@@ -209,6 +209,8 @@
   #knBar span{font-size:12px;color:#777;margin-left:auto;padding-right:6px}
   @media(max-width:700px){ .ystats{grid-template-columns:1fr 1fr !important} table.instr{font-size:13px} }
 </style>
+<script>/* 도안은 이 화면을 연 앱에서만 받는다 */
+window.addEventListener('message', function(e){ var ok=false; try{ ok=window.parent!==window && e.source===window.parent && (/^about:/.test(location.href) || e.origin===location.origin); }catch(x){} if(!ok) e.stopImmediatePropagation(); }, true);</script>
 </head>
 <body oncontextmenu="return false">
 <header>
