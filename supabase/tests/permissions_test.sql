@@ -281,6 +281,8 @@ begin
   out := pg_temp.must_fail(out, 'meet_pay_decide(member)', 'select public.meet_pay_decide(1, true)');
   out := pg_temp.must_fail(out, 'meet_pay_waiting(member)', 'select public.meet_pay_waiting()');
   out := pg_temp.must_fail(out, 'town_testers(member)', 'select count(*) from public.town_testers');   -- schema 202
+  out := pg_temp.must_fail(out, 'report_alerts(member)', 'select 1 from public.report_alerts limit 1');   -- schema 272
+  out := pg_temp.must_fail(out, 'report_wait_text(member)', 'select public.report_wait_text()');
   out := pg_temp.must_fail(out, 'town_here(member)', 'select count(*) from public.town_here');   -- schema 203
   out := pg_temp.must_fail(out, 'cafe_surveys(member)', 'select count(*) from public.cafe_surveys');   -- schema 204
   out := pg_temp.must_fail(out, 'cafe_invites(member)', 'select count(*) from public.cafe_invites');   -- schema 205
@@ -550,6 +552,8 @@ begin
   out := pg_temp.must_fail(out, 'yarn_fill_list(anon, 틀린 열쇠)', $q$select public.yarn_fill_list('x')$q$);
   out := pg_temp.must_fail(out, 'yarn_fill_put(anon, 틀린 열쇠)', $q$select public.yarn_fill_put('x','[]'::jsonb)$q$);
   out := pg_temp.must_fail(out, 'srv_errors select(anon)', 'select 1 from public.srv_errors limit 1');
+  out := pg_temp.must_fail(out, 'report_alerts(anon)', 'select 1 from public.report_alerts limit 1');   -- schema 272
+  out := pg_temp.must_fail(out, 'report_wait_text(anon)', 'select public.report_wait_text()');
   out := pg_temp.must_fail(out, 'srv_err_state select(anon)', 'select 1 from public.srv_err_state limit 1');
   out := pg_temp.must_fail(out, 'srv_err_put(anon)', $q$select public.srv_err_put('http','x','x',1)$q$);
   out := pg_temp.must_fail(out, 'srv_err_collect(anon)', 'select public.srv_err_collect()');
