@@ -1,4 +1,4 @@
--- schema 264 시험(적용 전): 새 함수를 시험용 이름 _nb_try 로 만들어 지금 함수와 견주고 전부 rollback. ds(다른 줄)·dord(다른 순서)가 0 이어야 한다
+-- schema 264 시험(적용 전에 쓴 것 — 01-02 11:17 적용됨): 새 함수를 시험용 이름 _nb_try 로 만들어 지금 함수와 견주고 전부 rollback. ds(다른 줄)·dord(다른 순서)가 0 이어야 한다
 begin; set local statement_timeout = '55s';
 create or replace function public._nb_try(p_lat double precision, p_lng double precision, p_radius_m integer default 3000, p_craft public.craft_type default null, p_beginner_ok boolean default null)
 returns table(id uuid, nickname text, avatar_url text, dong_name text, lat double precision, lng double precision, craft public.craft_type, experience public.experience_level, now_making text, beginner_ok boolean, distance_m double precision, level_crochet smallint, level_knit smallint, available text[], waving boolean, is_author boolean, pattern_count integer, pri smallint)
