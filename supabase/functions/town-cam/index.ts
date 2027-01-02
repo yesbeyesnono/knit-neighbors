@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
         if (!/^[A-Za-z0-9]{1,16}$/.test(mid) || !NAMES.has(name)) return json({ error: "bad_track" }, 400);
         list.push({ location: "local", mid, trackName: name });
       }
-      const put = async () => {      // 누가 만든 연결인지 적어 둔다(schema 268)
+      const put = async () => {      // 누가 만든 연결인지 적어 둔다(schema 269)
         const arg = { p_sid: sid, p_me: uid, p_strict: Number(body.v) >= 2 };
         let { error } = await admin.rpc("cam_put", arg);
         if (error) ({ error } = await admin.rpc("cam_put", arg));
@@ -141,7 +141,7 @@ Deno.serve(async (req: Request) => {
         if (had.has(`${from}/${name}`)) continue;
         had.add(`${from}/${name}`); list.push({ location: "remote", sessionId: from, trackName: name });
       }
-      const can = async () => {      // 지금 같은 자리에 있는 이웃의 것만(schema 268)
+      const can = async () => {      // 지금 같은 자리에 있는 이웃의 것만(schema 269)
         const arg = { p_me: uid, p_sids: [...new Set(list.map((t) => t.sessionId))] };
         let { data, error } = await admin.rpc("cam_can", arg);
         if (error) ({ data, error } = await admin.rpc("cam_can", arg));

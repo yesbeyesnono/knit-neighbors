@@ -2189,7 +2189,7 @@ async function submitConsent(){
 let myShop = null;   // 내가 오너인 가게(파트너 계정)
 async function loadMe(){
   meFreshAt=Date.now();
-  let { data, error:meErr } = await sb.rpc('my_profile').single();   // 내 정보 전부는 이 길로(schema 268) — 서버에 아직 없으면 옛 길
+  let { data, error:meErr } = await sb.rpc('my_profile').single();   // 내 정보 전부는 이 길로(schema 269) — 서버에 아직 없으면 옛 길
   if(meErr) ({ data } = await sb.from('profiles').select('*').eq('id', me.id).single());
   myProfile = data;
   setTimeout(()=>{ frInit().catch(()=>{}); }, 6000);   // 오늘의 추천 뜨친(친구 탭의 빨간 점)

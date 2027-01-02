@@ -7864,8 +7864,8 @@ begin
   return t;
 end $function$;
 
--- 268. 내 정보 불러오기 · 함께 뜨기 자리 확인 (2027-01-02 대표 "2번 5번도 시작해", 되돌리기 supabase/seat_profile_268_rollback.sql)
--- 더하기만 한다 — 깔린 앱이 쓰는 길은 그대로. 되돌리기는 seat_profile_268_rollback.sql
+-- 269. (268 은 앱 오류 고치기 — 다른 브랜치, 이 절의 서버 마이그레이션 이름은 s268_seat_profile) 내 정보 불러오기 · 함께 뜨기 자리 확인 (2027-01-02 대표 "2번 5번도 시작해", 되돌리기 supabase/seat_profile_269_rollback.sql)
+-- 더하기만 한다 — 깔린 앱이 쓰는 길은 그대로. 되돌리기는 seat_profile_269_rollback.sql
 -- ① 내 정보: 본인 한 줄 전부(앱 loadMe)
 create or replace function public.my_profile()
 returns setof public.profiles language sql stable security definer set search_path to 'public' as $$
