@@ -17,7 +17,7 @@ export function rewrite(html, base, anonKey) {
   let out = html.replace(LIVE, base + '/sb')
     .replace(/(const SB_KEY\s*=\s*)'[^']*'/, `$1'${anonKey}'`)
     .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2[^"']*/g, '/_lib/supabase.js')
-    .replace(/https:\/\/unpkg\.com\/leaflet@[\d.]+\/dist\/leaflet\.(js|css)/g, '/_lib/leaflet.$1');
+    .replace(/https:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/leaflet@[\d.]+\/dist\/leaflet\.(js|css)/g, '/_lib/leaflet.$1');
   return { out, n };
 }
 

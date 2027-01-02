@@ -1,0 +1,63 @@
+// 차단(PART=1: 뜨친이던 사이 · PART=2: 처음 보는 사이) · 신고(PART=3)
+import { open, step, until, tap, wait, calm, finish, U } from './flows_lib.mjs';
+import { execFileSync } from 'node:child_process';
+const sql = q => execFileSync('psql', ['-h', '127.0.0.1', '-p', '54322', '-U', 'postgres', '-Atq', '-c', q], { env: { ...process.env, PGPASSWORD: 'postgres' } }).toString().trim();
+const part = process.env.PART || '1', X = U.blk1.id, Y = U.blk2.id, RP = U.reporter.id, T = U.target.id;
+const pair = (a, b) => `((requester_id='${a}' and addressee_id='${b}') or (requester_id='${b}' and addressee_id='${a}'))`;
+const toast = (p, re) => until(p, s => TOASTS.some(t => new RegExp(s).test(t)), re, 5000), clr = p => p.evaluate(() => { TOASTS.length = 0; }), exp = (p, v) => { p.errs.length = 0; return v; }, toasts = p => p.evaluate(() => TOASTS.join(' / '));
+const nick = i => sql(`select nickname from profiles where id='${i}'`);
+const prof = async (p, who) => { await calm(p); await p.evaluate(i => openProfile(i), who); await until(p, i => view === 'profile' && profId === i, who); await wait(300); };
+const block = async (p, who) => { await prof(p, who); await clr(p); await p.evaluate(() => profileMenu()); await tap(p, '#sheet button', '차단'); await tap(p, '#askdlg button', '차단'); return toast(p, '차단했어요'); };
+const post = (who, body) => sql(`insert into posts(author_id,body) values ('${who}','${body}') returning id`);
+const search = (p, q) => p.evaluate(async q => { const { data } = await sb.rpc('search_members', { p_q: q, p_limit: 10 }); return (data?.rows || []).map(r => r.id); }, q);
+const meet = who => { const r = sql(`insert into rooms(kind,title,created_by) values ('group','차단 시험 모임','${who}') returning id`); const m = sql(`insert into meetups(room_id,created_by,title,place_name,location,starts_at,is_public) values ('${r}','${who}','차단 시험 모임','시험 카페',(select location from profiles where id='${who}'),now()+interval '4 days',true) returning id`); sql(`insert into room_members(room_id,profile_id) values ('${r}','${who}') on conflict do nothing`); return m; };
+
+if (part === '1') {
+  sql(`delete from notifications where recipient_id in ('${X}','${Y}'); update friendships set status='accepted' where ${pair(X, Y)}; delete from rooms where id in (select room_id from meetups where title='차단 시험 모임'); delete from posts where body like '차단 시험%';`);
+  const px = post(X, '차단 시험 첫째 글'), py = post(Y, '차단 시험 둘째 글'), M = meet(Y), room = sql(`select a.room_id from room_members a join room_members b using(room_id) join rooms r on r.id=a.room_id where r.kind='direct' and a.profile_id='${X}' and b.profile_id='${Y}' limit 1`);
+  sql(`insert into messages(room_id,sender_id,body) values ('${room}','${Y}','차단 전 대화')`);
+  const [A, B] = await Promise.all([open(U.blk1.email), open(U.blk2.email)]);
+  await step(A, '차단 전: 서로 글이 보임', async () => { await A.evaluate(() => { commFilter = 'all'; go('comm'); feedReset(); loadFeed(); }); return until(A, () => /차단 시험 둘째 글/.test(document.querySelector('#feed').textContent)); });
+  await step(A, '프로필 ··· › 차단 → 확인 창 → 안내', () => block(A, Y));
+  await step(A, '차단한 사람의 글이 안 보임', async () => { await A.evaluate(() => { commFilter = 'all'; go('comm'); feedReset(); loadFeed(); }); await until(A, () => /차단 시험 첫째 글/.test(document.querySelector('#feed').textContent)); return A.evaluate(() => !/차단 시험 둘째 글/.test(document.querySelector('#feed').textContent)); });
+  await step(B, '차단당한 쪽에서도 글·프로필이 안 열림', async () => { await B.evaluate(() => { commFilter = 'all'; go('comm'); feedReset(); loadFeed(); }); await until(B, () => /차단 시험 둘째 글/.test(document.querySelector('#feed').textContent)); if (await B.evaluate(() => /차단 시험 첫째 글/.test(document.querySelector('#feed').textContent))) return '글이 보임'; await B.evaluate(i => openPost(i), px); await B.evaluate(i => openProfile(i), X); return exp(B, await toast(B, '불러올 수 없어요')); });
+  await step(B, '차단당한 쪽에 알림이 가지 않음', () => sql(`select count(*) from notifications where recipient_id='${Y}' and actor_id='${X}'`) === '0');
+  await step(A, '친구 목록에서 사라짐', async () => { await A.evaluate(() => { friendTab = 'friends'; return renderFriends(); }); return !(await A.evaluate(() => document.querySelector('#friendsBody').textContent)).includes(nick(Y)); });
+  await step(A, '지도(이웃)에 안 보임', async () => { const r = await A.evaluate(async i => { const { data, error } = await sb.rpc('nearby_profiles_v2', { p_lat: 37.5, p_lng: 127.036, p_radius_m: 20000, p_craft: null, p_beginner_ok: null }).then(r => r, e => ({ error: e })); return error ? 'err ' + error.message : data.some(x => x.id === i); }, Y).catch(e => '' + e); return r === false || '' + r; });
+  await step(A, '[오류] 안내대로 채팅 목록에서도 안 보임', async () => { await A.evaluate(() => go('chats')); await wait(1200); const t = await A.evaluate(() => [...document.querySelectorAll('#chatsBody .swrow')].map(e => e.textContent).join(' | ')); return !/나간 사용자|차단 전 대화/.test(t) || '채팅 목록: ' + t; });
+  await step(B, '[오류] 차단당한 사람이 그 방에 글을 보내면 막히거나 알려 줌', async () => { await calm(B); await B.evaluate(r => openRoom(r), room); await until(B, () => view === 'room' && !!roomChan); await clr(B); await B.evaluate(() => sendMsg('차단된 뒤 보낸 글')); await wait(1000); await A.evaluate(() => renderChats()); await wait(800); const t = await A.evaluate(() => document.querySelector('#chatsBody').textContent); return exp(B, !/차단된 뒤 보낸 글/.test(t) || '차단한 사람의 채팅 목록에 그대로 도착: (나간 사용자) 차단된 뒤 보낸 글 · 안 읽은 방 ' + await A.evaluate(async () => (await sb.rpc('my_unread_rooms')).data)); });
+  await step(A, '[오류] 차단한 회원이 검색에 안 나옴', async () => { const r = await search(A, nick(Y)); return !r.includes(Y) || '검색 결과에 나오고, 누르면 "프로필을 불러올 수 없어요"'; });
+  await step(B, '[오류] 나를 차단한 회원이 검색에 안 나옴', async () => !(await search(B, nick(X))).includes(X) || '검색 결과에 그대로 나옴');
+  await step(A, '[오류] 차단한 사람의 모임이 안 보임(홈 · 지도)', async () => { const r = await A.evaluate(async () => (await sb.from('meetups').select('id,title').eq('is_public', true).gte('starts_at', new Date().toISOString())).data.map(x => x.id)); return !r.includes(M) || '모임 목록·지도 자료에 그대로 나옴'; });
+  await step(A, '[오류] 차단한 사람의 모임에 참여되지 않음', async () => { await calm(A); await A.evaluate(i => openMeetup(i), M); await until(A, () => /차단 시험 모임/.test(document.querySelector('#sheet')?.textContent || '')); let b = 0; try { await tap(A, '#sheet button', '참여하기'); await tap(A, '#jmGo'); await wait(1200); } catch (e) { b = 1; } return exp(A, sql(`select count(*) from room_members where room_id=(select room_id from meetups where id='${M}') and profile_id='${X}'`) === '0' || '차단한 사이인데 같은 모임·대화방에 들어감'); });
+  await step(A, '차단을 푸는 길이 있음', async () => { await calm(A); await A.evaluate(() => { closeSheet(); openSettings(); }).catch(() => { }); await wait(800); const t = await A.evaluate(() => document.body.innerText); return /차단 ?(해제|풀기|목록|관리)|차단한 (사람|회원|이웃)/.test(t) || '설정·프로필 어디에도 차단한 사람 목록이나 푸는 버튼이 없음'; });
+  sql(`update friendships set status='accepted' where ${pair(X, Y)}; delete from rooms where id in (select room_id from meetups where title='차단 시험 모임'); delete from posts where body like '차단 시험%'; delete from messages where room_id='${room}';`);
+}
+if (part === '2') {
+  sql(`delete from friendships where requester_id='${RP}' or ${pair(RP, T)}; delete from notifications where recipient_id='${T}';`);
+  const [A, B] = await Promise.all([open(U.reporter.email), open(U.target.email)]);
+  await step(A, '처음 보는 사람을 차단', () => block(A, T));
+  await step(B, '[오류] 차단당한 사람에게 뜨친 신청 알림이 가지 않음', async () => { await wait(800); const n = sql(`select string_agg(kind,',') from notifications where recipient_id='${T}' and actor_id='${RP}'`); return !n || `차단당한 사람이 본 것: '${(await toasts(B))}' · 활동 목록에 ${n} 알림이 남음`; });
+  await step(B, '[오류] 그 알림을 누르면 프로필이 열리지 않음(위와 같은 원인)', async () => { await calm(B); await B.evaluate(() => openActivity()); await wait(700); const t = await B.evaluate(() => document.querySelector('#actBody .ntf')?.textContent || ''); if (!/신청/.test(t)) return true; await clr(B); await tap(B, '#actBody .ntf', '신청'); await wait(800); return `알림 글 "${t.trim()}" → 누르면 "${await toasts(B)}"`; });
+  sql(`delete from friendships where ${pair(RP, T)};`);
+  sql(`alter table friendships disable trigger user; insert into friendships(requester_id,addressee_id,status,created_at) select '${RP}',id,'pending',now() from profiles where id not in ('${RP}','${T}') and onboarded_at is not null limit 10; alter table friendships enable trigger user;`);
+  await step(A, '[오류] 그날 뜨친 신청을 10번 한 사람이 차단하면 실제로 차단됨', async () => { const before = sql(`select count(*) from friendships where requester_id='${RP}' and created_at>now()-interval '1 day'`); const ok = await block(A, T); await wait(500); console.log('  (앞선 신청 수 ' + before + ')'); const s = sql(`select status from friendships where ${pair(RP, T)}`); return exp(A, s === 'blocked' || `"${ok ? '차단했어요' : await toasts(A)}"라고 나오지만 서버에는 차단 기록이 없음(상태: ${s || '없음'})`); });
+  await step(A, '차단했다고 나온 사람의 글이 안 보임', async () => exp(A, !(await A.evaluate(async t => (await sb.from('posts').select('id').eq('author_id', t)).data.length, T)) || '글이 그대로 보임'));
+  sql(`delete from friendships where requester_id='${RP}';`);
+}
+if (part === '3') {
+  sql(`delete from reports where reported_id='${T}'; delete from post_reports where reporter_id in ('${RP}','${X}','${Y}'); update profiles set suspended_at=null where id='${T}'; delete from posts where body like '신고 시험%'; delete from friendships where requester_id='${RP}' or ${pair(RP, T)};`);
+  const P = post(T, '신고 시험 글'), C = sql(`insert into posts(author_id,body,parent_id) values ('${T}','신고 시험 댓글','${P}') returning id`);
+  const [A, B, D] = await Promise.all([open(U.reporter.email), open(U.target.email), open(U.blk1.email)]);
+  const rep = async (p, sel = P) => { await calm(p); await p.evaluate(i => openPost(i), P); await until(p, () => view === 'post'); await p.evaluate(([i, a]) => postMenu(i, a), [sel, T]); await tap(p, '#pmenu button', '이 글 신고'); await p.waitForSelector('#prReason'); await clr(p); await tap(p, '#sheet button', '신고하기'); };
+  await step(A, '글 신고 → 접수 안내', async () => { await rep(A); return toast(A, '신고를 접수했어요'); });
+  await step(A, '같은 글을 두 번 신고하면 안내', async () => { await rep(A); return exp(A, await toast(A, '이미 신고한 글')); });
+  await step(A, '댓글에도 신고·차단 메뉴가 있음', async () => { await A.evaluate(() => closeSheet()); await A.evaluate(i => openPost(i), P); await until(A, () => view === 'post' && /신고 시험 댓글/.test(document.querySelector('#v-post').textContent)); const r = await A.evaluate(() => { const e = [...document.querySelectorAll('#v-post *')].filter(x => x.children.length === 0 && /신고 시험 댓글/.test(x.textContent)).pop(); let n = e; for (let i = 0; i < 5 && n; i++, n = n.parentElement) { const b = [...n.querySelectorAll('[onclick]')].map(x => x.getAttribute('onclick')); const m = b.find(x => /postMenu|reportPost|replyMenu|pmShow/.test(x)); if (m) return m; } return ''; }); return !!r || '댓글 줄에 ··· 메뉴가 없음'; });
+  await step(A, '회원 신고 → 접수 안내', async () => { await prof(A, T); await clr(A); await A.evaluate(() => profileMenu()); await tap(A, '#sheet button', '신고'); await A.waitForSelector('#repReason'); await tap(A, '#sheet button', '신고하기'); return toast(A, '신고를 접수했어요'); });
+  await step(A, "[오류] '검토 전까지 이 사용자는 숨겨져요' 안내대로 글이 안 보임", async () => { const n = await A.evaluate(async t => (await sb.from('posts').select('id').eq('author_id', t)).data.length, T); return !n || `안내는 "${(await toasts(A))}" 인데 그 회원의 글 ${n}개가 그대로 보임`; });
+  await step(A, '같은 회원을 두 번 신고하면 안내', async () => { await calm(A); await clr(A); await A.evaluate(i => reportUser(i), T); await A.waitForSelector('#repReason'); await tap(A, '#sheet button', '신고하기'); return exp(A, await toast(A, '이미 신고한 사용자')); });
+  await step(D, '세 사람이 신고한 글은 모두에게 가려지고 글쓴이에게는 보임', async () => { sql(`insert into post_reports(post_id,reporter_id,reason) values ('${P}','${X}','spam'),('${P}','${Y}','spam')`); await D.evaluate(() => { commFilter = 'all'; go('comm'); feedReset(); loadFeed(); }); await wait(1200); if (await D.evaluate(() => /신고 시험 글/.test(document.querySelector('#feed').textContent))) return '아직 보임'; return B.evaluate(async i => (await sb.from('posts').select('id').eq('id', i)).data.length === 1, P); });
+  await step(B, '[규칙 확인] 세 사람이 회원을 신고해도 정지는 운영진이 정함', () => { sql(`insert into reports(reporter_id,reported_id,reason) values ('${X}','${T}','spam'),('${Y}','${T}','spam')`); const s = sql(`select suspended_at is not null from profiles where id='${T}'`); return s === 'f' || '신고 세 건이 쌓이는 순간 서버가 계정을 바로 정지함(사람 확인 없음)'; });
+  sql(`delete from reports where reported_id='${T}'; delete from post_reports where post_id in ('${P}','${C}'); update profiles set suspended_at=null where id='${T}'; delete from posts where id='${P}';`);
+}
+await finish();

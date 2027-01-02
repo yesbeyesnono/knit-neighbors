@@ -17,8 +17,12 @@ const ready = async (p, cond, ms = 30000) => {
   throw new Error('로그인 뒤 첫 화면이 열리지 않음 — ' + last);
 };
 
-export async function open(email, { asNew = false } = {}) {
+// native: 휴대폰 앱처럼 보이게(Capacitor 흉내, 'ios'·'android'). Android 뒤로 가기 = CAPL.backButton({}) · 바깥 주소로 연 것 = OPENED · 앱 종료 = EXITED
+export async function open(email, { asNew = false, native = '', page = '' } = {}) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage();
+  if (native) await p.evaluateOnNewDocument(pf => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => pf, Plugins: {
+    App: { addListener: (k, f) => { (window.CAPL = window.CAPL || {})[k] = f; return Promise.resolve({ remove() { } }); }, exitApp: () => { window.EXITED = true; }, getInfo: async () => ({ version: '1.0.25', build: '1' }) },
+    Browser: { open: async o => { (window.OPENED = window.OPENED || []).push(o.url); }, close: async () => { }, addListener: async () => ({ remove() { } }) } } }; }, native);
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   p.on('dialog', d => { const k = KNOWN_APP.find(x => x[0].test(d.message())); if (k) { known.add(k[1]); return d.accept(); } p.errs.push('휴대폰 기본 창: ' + d.message().slice(0, 60)); d.dismiss(); });
@@ -27,7 +31,7 @@ export async function open(email, { asNew = false } = {}) {
   await p.waitForFunction(() => typeof sb !== 'undefined' && !document.querySelector('#v-login').hidden, { timeout: 15000 });
   if (!email) return p;
   await p.evaluate(async ([email, password]) => { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw new Error(error.message); }, [email, PW]).catch(e => { if (!/context|navigat|detached/i.test(e.message)) throw e; });   // 로그인하자마자 앱이 한 번 다시 열리는 계정이 있다
-  await ready(p, asNew ? () => view === 'onboard' : email === U.maker.email ? () => view === 'map' && !!myProfile && WEB_PRO : () => view === 'map' && !!myProfile);
+  await ready(p, asNew ? () => view === 'onboard' : Object.values(U).some(x => x.pro && x.email === email) || email === U.maker?.email ? () => view === 'map' && !!myProfile && (WEB_PRO || isNative) : () => view === 'map' && !!myProfile);
   await p.evaluate(() => { window.TOASTS = []; const t = window.toast; window.toast = x => { TOASTS.push(String(x)); return t(x); }; });
   await wait(1200); await calm(p); return p;
 }
