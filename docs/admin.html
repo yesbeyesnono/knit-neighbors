@@ -801,7 +801,7 @@ function memDongPick(id, i){ const c=mbDongCands[i]; if(!c) return; const sp=c.s
 async function upAuthorClasses(id){ const el=$('#upAuthorCls'); if(!el) return; const {data}=await sb.from('shop_posts').select('id,title,created_at,hidden,extra').eq('author_id',id).eq('kind','class').order('created_at',{ascending:false}).limit(10); if(!$('#upAuthorCls')) return; el.innerHTML=(data||[]).length?'연 클래스 '+data.length+'개: '+data.map(c=>esc(c.title||'(제목 없음)')+(c.extra?.starts_at?' ('+fmtd(c.extra.starts_at)+')':'')+(c.hidden?' · 숨김':'')).join(' / '):'연 클래스 없음'; }
 async function openUserPanel(id){
   const [{data:p},{data:posts},{data:works},{data:reps},{data:ev},{data:adm},{data:mlog},{data:frs}] = await Promise.all([
-    sb.from('profiles').select('*').eq('id',id).single(),
+    sb.rpc('admin_profile',{p_id:id}).single(),
     sb.from('posts').select('id,body,photos,parent_id,hidden,created_at,like_count,reply_count').eq('author_id',id).order('created_at',{ascending:false}).limit(100),
     sb.from('works').select('id,title,photos,techniques,custom_techniques,yarn_info,created_at,review_status').eq('profile_id',id).order('created_at',{ascending:false}),
     sb.from('reports').select('reason,detail,created_at,reviewed_at,reporter:profiles!reports_reporter_id_fkey(nickname)').eq('reported_id',id).order('created_at',{ascending:false}),
@@ -1783,6 +1783,8 @@ const AUTO_MSGS=[
   ['클래스 신청이 온 순간','클래스를 연 작가·가게','알림','「클래스 이름」 클래스에 신청이 왔어요 (○○). 눌러서 확정해 주세요'],
   ['클래스 신청이 하루째 확인을 기다릴 때','클래스를 연 작가·가게','알림','\'클래스 이름\' 신청 2건이 하루째 확인을 기다려요. 확정하면 신청자가 채팅방에 들어와요.','remind-daily'],
   ['클래스 신청이 확정 / 거절된 순간','신청한 회원','알림 + 채팅방','「클래스 이름」 클래스 신청이 확정됐어요! 채팅방에서 결제·준비물 안내를 확인하세요'],
+  ['클래스를 연 분이 클래스를 지운 순간(끝난 클래스는 제외)','신청·확정된 회원','알림 + 채팅방','「클래스 이름」 클래스가 취소됐어요. 자세한 것은 클래스 채팅방에서 물어봐 주세요'],
+  ['모임을 연 분이 탈퇴한 순간(아직 안 끝난 모임만)','참여자·신청을 기다리던 회원','알림 + 채팅방','모임 취소 알림 — 주최자 사정으로 열리지 않게 됐어요'],
   ['클래스 입금 기한 전날','입금 전인 신청자','알림','\'클래스 이름\' 입금 기한이 내일(MM월 DD일)이에요. 이미 보내셨다면 채팅방에 알려 주세요.','remind-daily'],
   ['입금이 확인된 순간','신청한 회원','알림','「클래스 이름」 입금이 확인됐어요. 클래스에서 만나요!'],
   ['팔로우한 작가가 모임·클래스를 연 순간','팔로우한 회원','알림','팔로우한 작가가 모임을 열었어요: … / 팔로우한 작가가 클래스를 열었어요: …']]],

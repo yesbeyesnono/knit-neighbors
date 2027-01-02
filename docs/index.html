@@ -1409,7 +1409,7 @@ body.kdon #nav,body.kdon #myTop{display:none!important}body.towncamfull #nav{dis
 
   <!-- 온보딩(동네 → 닉네임 → 준비, 3단계 — 사진 칸 data-s=1 은 프로필 편집에서만 보임) / 프로필 편집(한 장) -->
   <section class="view" id="v-onboard">
-    <div class="top"><button class="back" id="obBack" onclick="go('my')" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="obTitle">프로필 만들기</h1></div>
+    <div class="top"><button class="back" id="obBack" onclick="obClose()" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5l-7 7 7 7"></path></svg></button><h1 id="obTitle">프로필 만들기</h1></div>
     <div class="prog" id="obProg"><i></i><i></i><i></i><i></i></div>
     <div class="body form obs" data-s="1">
       <h2 class="obttl">프로필 사진을 올려 주세요</h2><p class="obsub">얼굴이 아니어도 괜찮아요.<br>뜨개하는 손이나 작품 사진도 좋아요.</p>
@@ -1820,7 +1820,7 @@ const isNative = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 function metaEvent(name, params){ try{ const M = isNative && CAP.Plugins && CAP.Plugins.MetaEvents; if(M) M.logEvent({ name, params: params||{} }).catch(()=>{}); }catch(e){} }
 // ===== 아이콘 =====
 // 키 → 이모지(기본 표시). 디자인 이미지가 docs/icons/<key>.svg 로 들어오면 ICON_IMAGES=true 로 바꿔 일괄 교체
-const APP_VERSION = '1.0.25';
+const APP_VERSION = '1.0.26';
 const ICON_IMAGES = true;
 const EMOJI = { wave:'🙋', location:'📍', yarn:'🧶', cert:'🏅', check:'✓', close:'✕', handshake:'🤝', report:'🚩', camera:'📷', heart:'♥', reply:'💬', party:'🎉', review:'📝', group:'👥', learn:'📚', teach:'🧑‍🏫', at:'@', signal:'📶', tap:'👆', ruler:'📏' };
 function ico(k){ return `<i class="ico" data-ico="${k}"><b>${EMOJI[k]||''}</b></i>`; }
@@ -1967,13 +1967,26 @@ if(isNative){
     if(code){ const { error } = await sb.auth.exchangeCodeForSession(code); if(error) toast('로그인 실패: '+error.message); }
   });
   // 안드로이드 뒤로 가기: 화면 계층대로 처리
-  CAP.Plugins.App.addListener('backButton', () => {
+  CAP.Plugins.App.addListener('backButton', () => backKey(() => CAP.Plugins.App.exitApp()));
+}
+function backKey(exit){
+    // 가장 위에 뜬 창부터 닫는다(2027-01-02: 확인 창·공지·신청 팝업·실 촬영 화면이 떠 있으면 뒤 화면이 대신 움직이던 것)
+    const up=$('#updpop'); if(up){ if(!up.classList.contains('force')) up.remove(); return; }
+    if($('#studioWrap')?.classList.contains('on')) return studioClose();
+    const ad=$('#askdlg'); if(ad){ if(ad.onclick) ad.click(); if($('#askdlg')===ad){ const no=ad.querySelector('.bs button'); no ? no.click() : ad.remove(); } return; }
+    if($('#phv')?.classList.contains('on')) return closePhoto();
+    if($('#hnpop')) return hnShut();
+    if($('#kdWrap')?.classList.contains('on') && !$('#sheetwrap').classList.contains('on')) return kdClose();
+    if($('#skintro')) return $('#skintro').remove();
     // 겹쳐 뜬 것부터: 시트 → 도안 뷰어 → 보조 화면(기법·실·장소 고르기) → 단계 슬라이드
     if($('#sheetwrap').classList.contains('on')) return closeSheet();
-    if($('#phv')?.classList.contains('on')) return closePhoto();
     const pv=$('#pviewer'); if(pv && pv.classList.contains('on')) return closePatternViewer();
     if(!$('#subpg').hidden) return subBack();
     if($('#slides').classList.contains('on')) return closeSlides();
+    if($('#fipop')) return fiClose();
+    if($('#scap')){ const x=$('#scap .scbar [aria-label="닫기"]'); return x ? x.click() : undefined; }
+    if($('#fqpop')) return fqClose();
+    if($('#pmenu')) return pmClose();
     // 화면별 ‹ 버튼과 같은 동작
     if(view==='room') return leaveRoom();
     if(view==='post') return closePost();
@@ -1983,11 +1996,10 @@ if(isNative){
     if(view==='stash') return closeStash();
     if(view==='shop') return closeShop();
     if(view==='supporters') return closeSupporters();
-    if(['friends','activity','store','onboard'].includes(view)){ if(view==='onboard' && !myProfile?.onboarded_at) return; return go('my'); }
+    if(['friends','activity','store','onboard'].includes(view)){ if(view==='onboard' && !myProfile?.onboarded_at) return; return view==='onboard' ? obClose() : go('my'); }
     if(view==='my' && myPage==='thread') return goMy('dash');
     if(view!=='map' && view!=='login') return go('map');
-    CAP.Plugins.App.exitApp();
-  });
+    exit && exit();
 }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2003,7 +2015,13 @@ let me = null, myProfile = null, view = 'map', pins = [], filter = {mode:'all'},
 
 // ============ 유틸 ============
 function uuid4(){ if(crypto.randomUUID) return crypto.randomUUID(); const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&0x0f)|0x40; b[8]=(b[8]&0x3f)|0x80; const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join(''); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; }
-function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
+// 서버·통신의 영어 오류 글은 알아볼 수 있는 말로 바꿔 보인다(자세한 것은 요청 실패 기록에 남음)
+function plainErr(t){ t=String(t??'');
+  if(/row-level security|permission denied|violates (check|foreign|not-null|unique)|duplicate key|invalid input syntax|JSON object requested|^(실패: |.*: )?forbidden$/i.test(t)) return myProfile?.suspended_at ? '정지된 계정이라 지금은 할 수 없어요. 지기에게 물어봐 주세요' : '지금은 할 수 없어요. 잠시 뒤 다시 해 주세요';
+  if(/Failed to fetch|Load failed|NetworkError|FetchError/i.test(t)) return '인터넷 연결을 확인하고 다시 해 주세요';
+  return t; }
+const goneErr=e=>e?.code==='23503' || /foreign key/i.test(e?.message||'') ? '이미 지워진 글이에요' : '실패: '+(e?.message||'');
+function toast(t){ t=plainErr(t); const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
 function avatar(p, lg){ const ini=(p?.nickname||'?').slice(0,1); return `<div class="ava${lg?' lg':''}">${p?.avatar_url?`<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer" data-i="${esc(ini)}" onerror="this.replaceWith(this.dataset.i||'?')">`:esc(ini)}</div>`; }
 function ago(t){ const d=(Date.now()-new Date(t))/1000; if(d<60)return '방금'; if(d<3600)return Math.floor(d/60)+'분 전'; if(d<86400)return Math.floor(d/3600)+'시간 전'; return Math.floor(d/86400)+'일 전'; }
 function hhmm(t){ return new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}); }
@@ -2162,16 +2180,28 @@ sb.auth.onAuthStateChange(async (ev, session) => {
   if(!me){
     initStarted=false; closeSheet(); $('#slides').classList.remove('on'); show('login'); myProfile=null;
     if(friendChan){ sb.removeChannel(friendChan); friendChan=null; } if(chatChan){ sb.removeChannel(chatChan); chatChan=null; } { const cd=$('#chatDot'); if(cd) cd.hidden=true; } if(roomChan){ sb.removeChannel(roomChan); roomChan=null; }
-    likedSet=new Set(); repostSet=new Set(); feedRows=[]; feedReset(); feedActs.clear(); feedSideAt=0; myRoomIds=new Set(); curPost=null; roomId=null; expandedReplies=new Set();
+    likedSet=new Set(); repostSet=new Set(); feedRows=[]; feedReset(); feedActs.clear(); feedSideAt=0; myRoomIds=new Set(); curPost=null; roomId=null; msgRoom=null; msgKeep={}; { const mi=$('#msgIn'); if(mi) mi.value=''; } meMiss=false; expandedReplies=new Set();
     return;
   }
   if(initStarted){ setTimeout(pushKeep, 800); return; }   // TOKEN_REFRESHED·탭 복귀·OAuth 중복 이벤트: 보던 화면 유지
   initStarted=true;
-  await loadMe();
+  await startMe();
+});
+// 내 정보를 읽은 뒤 첫 화면을 연다. 읽지 못했으면(통신·서버 오류) 가입 화면을 띄우지 않고 다시 시도하게 한다 —
+// 기존 회원에게 가입 화면이 떠서 저장하면 닉네임·동네·소개가 새로 적은 것으로 덮이던 것(2027-01-02)
+let meMiss=false;
+async function startMe(){
+  meMiss=false; const uid=me?.id, ok=await loadMe();
+  if(!me || me.id!==uid) return;   // 그사이 로그아웃했거나 다른 계정으로 들어옴
+  if(!ok){ initStarted=false; meMiss=true; return askNote('회원 정보를 불러오지 못했어요', '인터넷 연결을 확인하고 다시 시도해 주세요. 내 정보는 그대로 있어요.', '다시 시도', startAgain); }
   if(myProfile?.deleted_at){ initStarted=false; openRestoreSheet(); return; }   // 삭제 유예 중(schema 77)
   if(!myProfile?.onboarded_at){ openOnboard(false); }
-  else { go('map'); watchFriends(); loadMyRooms(); if(!myProfile.terms_agreed_at) setTimeout(openConsent, 600); else setTimeout(pushSetup, 1500); setTimeout(studioImportCheck, 900); hnPrefetch(); setTimeout(()=>loadHomeNotice(true), 400); }
-});
+  else { go('map'); watchFriends(); loadMyRooms(); const susp=!!myProfile.suspended_at; if(susp) suspNote(); if(!myProfile.terms_agreed_at && !susp) setTimeout(openConsent, 600); else setTimeout(pushSetup, 1500); setTimeout(studioImportCheck, 900); hnPrefetch(); if(!susp) setTimeout(()=>loadHomeNotice(true), 400); }
+}
+function startAgain(){ if(!me || initStarted) return; $('#askdlg')?.remove(); initStarted=true; return startMe(); }
+window.addEventListener('online', ()=>{ if(meMiss) startAgain(); });   // 인터넷이 돌아오면 저절로 다시
+// 정지된 회원에게 까닭과 물어볼 곳을 알린다(앱을 열 때 · 켜 둔 채 정지됐을 때)
+function suspNote(){ askNote('이용이 정지된 계정이에요', '운영 정책에 따라 지금은 글·댓글·채팅·모임을 이용할 수 없어요. 궁금한 점이나 다른 의견이 있으면 지기에게 말씀해 주세요.', '지기에게 말하기', openSupportRoom); }
 function openConsent(){
   openSheet(`<b style="font-size:1.05rem">이용약관 동의</b>
     <div class="muted" style="font-size:.9rem;line-height:1.5">뜨개동네를 계속 이용하려면 <a href="terms.html" target="_blank">이용약관</a>, <a href="guidelines.html" target="_blank">커뮤니티 가이드라인</a>, <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의가 필요해요. 위치 정보는 200m 격자로 흐려진 좌표만 저장돼요.</div>
@@ -2188,22 +2218,28 @@ async function submitConsent(){
 
 let myShop = null;   // 내가 오너인 가게(파트너 계정)
 async function loadMe(){
-  meFreshAt=Date.now();
-  const { data } = await sb.from('profiles').select('*').eq('id', me.id).single();
+  meFreshAt=Date.now(); const uid=me.id; let data=null;
+  for(let i=0;i<4;i++){ if(i) await new Promise(r=>setTimeout(r, 500*i)); if(me?.id!==uid) return false;   // 잠깐 끊긴 것은 조용히 다시(3초쯤까지)
+    let r=await sb.rpc('my_profile').maybeSingle(); if(/^(PGRST202|42883)$/.test(r.error?.code||'')) r=await sb.from('profiles').select('*').eq('id', uid).maybeSingle();   // 내 정보 전부는 my_profile 로(schema 271), 서버에 그 함수가 없을 때만 옛 길
+    if(!r.error && r.data){ data=r.data; break; } }
+  if(me?.id!==uid) return false;
+  if(!data){ if(myProfile?.id!==uid) myProfile=null; return false; }   // 못 읽었으면 전에 읽어 둔 내 정보를 지우지 않는다. '가입 전'(onboarded_at 이 빈 회원)과 다른 일
   myProfile = data;
   setTimeout(()=>{ frInit().catch(()=>{}); }, 6000);   // 오늘의 추천 뜨친(친구 탭의 빨간 점)
-  const { data:shop } = await sb.from('shops').select('*').eq('owner_id', me.id).maybeSingle(); myShop = shop||null;
-  if(!isNative && !FULL){ try{ let tg=null; try{ const r=await sb.rpc('town_gate'); if(!r.error && r.data){ tg=r.data; townGate=tg; townGateAt=Date.now(); } }catch(e){} const pro=!!(myProfile?.is_author || myShop || (tg && tg.tester));   /* 내부 테스터(운영자·심사 계정·town_testers)도 웹에서 시험할 수 있게(2026-12-10 대표) */ if(pro!==WEB_PRO && !sessionStorage.getItem('kn_pro_re')){ sessionStorage.setItem('kn_pro_re','1'); pro ? localStorage.setItem('kn_web_pro','1') : localStorage.removeItem('kn_web_pro'); location.reload(); return; } }catch(e){} }   // 작가·공방의 웹 함뜨(WEB_PRO) — 한 번만 다시 연다
+  const { data:shop, error:shErr } = await sb.from('shops').select('*').eq('owner_id', uid).maybeSingle(); if(!shErr) myShop = shop||null;
+  if(!isNative && !FULL){ try{ let tg=null; try{ const r=await sb.rpc('town_gate'); if(!r.error && r.data){ tg=r.data; townGate=tg; townGateAt=Date.now(); } }catch(e){} const pro=!!(myProfile?.is_author || myShop || (tg && tg.tester));   /* 내부 테스터(운영자·심사 계정·town_testers)도 웹에서 시험할 수 있게(2026-12-10 대표) */ if(pro!==WEB_PRO && !sessionStorage.getItem('kn_pro_re')){ sessionStorage.setItem('kn_pro_re','1'); pro ? localStorage.setItem('kn_web_pro','1') : localStorage.removeItem('kn_web_pro'); location.reload(); return true; } }catch(e){} }   // 작가·공방의 웹 함뜨(WEB_PRO) — 한 번만 다시 연다
   if(myProfile?.location){ const c = parseGeo(myProfile.location); if(c) myProfile._c = c; }
   if(!loadMe.checked && myProfile?.onboarded_at){ loadMe.checked=true; supCheckIn(); pushTapRun(); } else renderBeta();
+  return true;
 }
 // 앱을 켜 둔 채 작가로 승인·해제돼도 바로 반영(회원 문의 51): 마이·설정을 열 때와 앱으로 돌아왔을 때 작가 여부를 뒤에서 다시 읽는다. 화면은 기다리지 않고, 20초에 한 번까지
 let meFreshAt=0;
 async function meFresh(){
   if(!me || !myProfile?.onboarded_at || document.hidden || Date.now()-meFreshAt<20000) return;
   meFreshAt=Date.now(); const mine=myProfile;
-  const { data, error } = await sb.from('profiles').select('is_author,author_link,author_links,cover_url,ask_off').eq('id', me.id).maybeSingle();
+  const { data, error } = await sb.from('profiles').select('is_author,author_link,author_links,cover_url,ask_off,suspended_at').eq('id', me.id).maybeSingle();
   if(error){ meFreshAt=0; return; }   // 못 읽었으면 다음에 열 때 바로 다시(실패는 요청 실패 기록에 남음)
+  if(data && myProfile===mine && !!data.suspended_at!==!!mine.suspended_at){ mine.suspended_at=data.suspended_at; if(mine.suspended_at) suspNote(); }
   if(!data || myProfile!==mine || !!data.is_author===!!mine.is_author) return;   // 그사이 로그아웃했거나 loadMe 가 새로 읽었으면 그쪽을 쓴다
   Object.assign(mine, data); authorChanged();
 }
@@ -2264,10 +2300,10 @@ addEventListener('resize', mapFit); addEventListener('orientationchange', mapFit
 let wsAt=0;
 async function wideSide(force){ const el=$('#wideSide'); if(!WIDE || !el || !MQ3.matches || !me) return; if(!force && Date.now()-wsAt<60000 && el.innerHTML) return; wsAt=Date.now();
   try{ const [mt, tg] = await Promise.all([
-      sb.from('meetups').select('id,title,starts_at,participant_count').eq('is_public',true).gte('starts_at',new Date().toISOString()).order('starts_at').limit(4),
+      sb.from('meetups').select('id,title,starts_at,duration_min,repeat,participant_count').eq('is_public',true).or(meetAlive()).order('starts_at').limit(60),
       sb.rpc('tag_popular',{p_limit:8}) ]);
-    const M=mt.data||[], T=tg.data||[];
-    el.innerHTML = `<div class="wsc"><h4>다가오는 모임</h4>${M.length? M.map(m=>`<button type="button" class="wsr" onclick="openMeetup('${m.id}')"><span>${esc(m.title)}</span><em>${esc(fmtWhen(m.starts_at))}${m.participant_count?' · '+m.participant_count+'명':''}</em></button>`).join('') : '<p>아직 예정된 모임이 없어요</p>'}</div>`
+    const M=(mt.data||[]).filter(m=>!meetEnded(m)).sort((a,b)=>mNext(a)-mNext(b)).slice(0,4), T=tg.data||[];
+    el.innerHTML = `<div class="wsc"><h4>다가오는 모임</h4>${M.length? M.map(m=>`<button type="button" class="wsr" onclick="openMeetup('${m.id}')"><span>${esc(m.title)}</span><em>${esc(fmtWhen(mNext(m)))}${m.participant_count?' · '+m.participant_count+'명':''}</em></button>`).join('') : '<p>아직 예정된 모임이 없어요</p>'}</div>`
       + (T.length? `<div class="wsc"><h4>인기 태그</h4><div class="wst">${T.map(x=>`<button type="button" class="tagchip" onclick="openTag('${esc(x.tag)}')">#${esc(x.tag)}</button>`).join('')}</div></div>` : '')
       + `<div class="wsc"><h4>소식·사용법</h4><button type="button" class="wsr" onclick="openHub('news')"><span>공지·새 소식</span><em>›</em></button><button type="button" class="wsr" onclick="openHub('guide')"><span>사용법 보기</span><em>›</em></button></div>`;
   }catch(e){ el.innerHTML=''; } }
@@ -2460,7 +2496,7 @@ function openOnboard(edit, step){
   $('#f_bio').value=p.bio||''; $('#f_mbti').value=p.mbti||'';
   if(!edit) $('#f_agree').checked = !!p.terms_agreed_at; $('#refWrap').hidden = !SUPPORTERS || !!edit || !!p.referred_by; $('#f_ref').value='';
   show('onboard');
-  if(edit){ document.querySelectorAll('#v-onboard .obs').forEach(el=>el.classList.remove('on')); $('#obFoot').classList.remove('on'); renderDong(); if(!loc.dong_name) detectLocation(); }
+  if(edit){ document.querySelectorAll('#v-onboard .obs').forEach(el=>el.classList.remove('on')); $('#obFoot').classList.remove('on'); renderDong(); wipMark(); if(!loc.dong_name) detectLocation(); }
   else obShow(step || (p.dong_name && p.nickname && p.terms_agreed_at ? 4 : 2));   // 가입은 동네부터(2026-11-23 대표: 프로필 사진 단계는 순서에서 뺌 — 사진은 프로필 수정에서만. 안의 단계 번호 1~4 는 그대로 두고 1 을 건너뛴다)
 }
 // 닉네임(schema 101): 이미 쓰는 이름·30일 제한을 서버에 물어 칸 아래에 알려 준다. 막힌 이유가 있으면 그 글자를 돌려준다(없으면 null). 최종 판정은 서버 트리거
@@ -2475,13 +2511,17 @@ async function saveProfile(){
   if(await nickCheck()){ toast($('#f_nick_msg').textContent); return false; }
   const mbti = $('#f_mbti').value.trim().toUpperCase();
   if(mbti && !/^[EI][NS][TF][JP]$/.test(mbti)){ toast('MBTI 형식을 확인해 주세요'); return false; }
+  if(!edit && !myProfile?.onboarded_at){   // 이미 가입을 마친 회원이면(다른 기기에서 마쳤거나 정보를 못 읽은 채 열린 경우) 덮어쓰지 않고 앱으로
+    const { data:was, error:we } = await sb.from('profiles').select('onboarded_at').eq('id', me.id).maybeSingle();
+    if(we || !was){ toast('회원 정보를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요'); return false; }
+    if(was.onboarded_at){ toast('이미 가입한 계정이에요. 내 정보로 들어갈게요'); await startMe(); return false; } }
   const row = { nickname:$('#f_nick').value.trim()||'뜨개인', dong_code:loc.dong_code, dong_name:loc.dong_name, dong_verified_at: loc.verified ? new Date().toISOString() : null, experience:segVal('#f_exp'),
-    bio:$('#f_bio').value.trim()||null, mbti:mbti||null, available:segVal('#f_avail',true), onboarded_at:new Date().toISOString(), ...(edit?{}:{terms_agreed_at:new Date().toISOString()}) };
+    bio:$('#f_bio').value.trim()||null, mbti:mbti||null, available:segVal('#f_avail',true), ...(edit?{}:{onboarded_at:new Date().toISOString(), terms_agreed_at:new Date().toISOString()}) };
   const { error } = await sb.from('profiles').update(row).eq('id', me.id);
   if(error){ toast('저장 실패: '+error.message); return false; }
   // 위치: 새로 잡은 GPS만 흐려서 저장 (원본은 서버에 남지 않음). 직접 입력만 했으면 기존 좌표 유지
   if(loc.lat && (loc.verified || loc.manual)){ const r = await sb.rpc('set_fuzzy_location', { p_lat:loc.lat, p_lng:loc.lng }); if(r.error) toast('위치 저장 실패: '+r.error.message); }
-  await loadMe(); toast('저장했어요'); watchFriends(); loadMyRooms(); feedReset(); if(commFilter==='dong') loadFeed();
+  if(!(await loadMe()) && myProfile) Object.assign(myProfile, row); toast('저장했어요'); watchFriends(); loadMyRooms(); feedReset(); if(commFilter==='dong') loadFeed();
   if(!edit) applyReferrer();
   if(!edit){ try{ if(!localStorage.getItem('kn_meta_reg')){ localStorage.setItem('kn_meta_reg','1'); metaEvent('fb_mobile_complete_registration', { fb_registration_method:'app' }); } }catch(e){} }
   if(edit) go('my');
@@ -2666,11 +2706,11 @@ async function fetchPins(){
     sb.rpc('nearby_shops',{p_lat:c.lat,p_lng:c.lng,p_radius_m:Math.max(RADIUS_M*2, R)}).then(r=>r).catch(()=>({data:[]})),
     // 모임 목록은 지도 위치와 상관없이 같은 내용 — 지도를 멀리 옮겨도 5분 동안은 받아 둔 것을 쓴다(2026-11-30: 지도 요청 가운데 모임이 가장 많았음)
     (!fresh && meetPinCache && Date.now()-meetPinCache.at<300000) ? meetPinCache.res
-      : sb.from('meetups').select('id,title,place_name,starts_at,location,participant_count,room_id').eq('is_public',true).gte('starts_at',new Date().toISOString()).then(r=>{ if(!r.error) meetPinCache={ at:Date.now(), res:r }; return r; })
+      : sb.from('meetups').select('id,title,place_name,starts_at,duration_min,repeat,location,participant_count,room_id').eq('is_public',true).or(meetAlive()).then(r=>{ if(!r.error) meetPinCache={ at:Date.now(), res:r }; return r; })
   ]);
     if(seq!==pinSeq) return;   // 그사이 지도가 또 움직였으면 새 요청에 맡긴다
     if(!got[0].error) pinCache={ at:Date.now(), c, got, r:R, need, full:(got[0].data||[]).filter(p=>p.distance_m<=R).length>=200 }; }
-  const [{data:people,error}, {data:shops}, {data:meetups}] = got;
+  const [{data:people,error}, {data:shops}, {data:mtAll}] = got; const meetups=(mtAll||[]).filter(m=>!meetEnded(m));
   if(error) return toast('근처 조회 실패: '+error.message);
   MapAdapter.begin();
   const mePin = myProfile?._c ? {lat:myProfile._c.lat,lng:myProfile._c.lng,me:true} : null;
@@ -2702,7 +2742,7 @@ async function fetchPins(){
     picked.push(x); }
   if(mePin) MapAdapter.marker({key:'me',lat:mePin.lat,lng:mePin.lng,label:'나',avatar:myProfile.avatar_url,cls:myProfile.is_author?'me author':'me',wave:isWaving(myProfile),sup:supShort(myProfile.supporter_badge)});
   picked.filter(x=>x.p).forEach(({lat,lng,p})=>MapAdapter.marker({key:'p'+p.id,lat,lng,label:p.nickname,avatar:p.avatar_url,cls:p.is_author?'author':(p.craft==='knit'?'knit':''),wave:!!p.waving,sup:supShort(supOf(p.id)),onClick:()=>showPinCard(p)}));
-  picked.filter(x=>x.mt).forEach(({lat,lng,mt:m})=>MapAdapter.marker({key:'m'+m.id,lat,lng,label:m.title,cls:'meet',when:m.starts_at,onClick:()=>openMeetup(m.id)}));
+  picked.filter(x=>x.mt).forEach(({lat,lng,mt:m})=>MapAdapter.marker({key:'m'+m.id,lat,lng,label:m.title,cls:'meet',when:mNext(m).toISOString(),onClick:()=>openMeetup(m.id)}));
   picked.filter(x=>x.sh).forEach(({lat,lng,sh})=>MapAdapter.marker({key:'s'+sh.id,lat,lng,label:sh.name,cls:'shop',bell:!!sh.unread,onClick:()=>openShop(sh.id)}));
   MapAdapter.end();
   let hint=$('#mapview .maphint'); if(!hint){ hint=document.createElement('div'); hint.className='maphint'; hint.textContent='확대하면 이웃이 더 보여요'; $('#mapview').appendChild(hint); }
@@ -2827,18 +2867,18 @@ async function loadFollowNews(){ const box=$('#fnStrip'); if(!box) return; box.h
     const { data }=await sb.from('shop_posts').select('*, shop:shops(id,name), author:profiles!shop_posts_author_id_fkey(id,nickname)').or(cond.join(',')).eq('hidden', false).gte('created_at', new Date(Date.now()-14*864e5).toISOString()).order('created_at',{ascending:false}).limit(20);
     fnRows=data||[]; if(!fnRows.length || commFilter!=='friends') return;
     box.innerHTML=`<div class="fnhd"><b>팔로우한 가게·작가 소식</b><button type="button" onclick="openFollowNews()">전체 ›</button></div><div class="fncards">${fnRows.slice(0,10).map((p,i)=>{ const ph=(p.photos||[])[0]; const who=(p.shop&&p.shop.name)||(p.author&&p.author.nickname)||''; return `<div class="fncd" onclick="fnOpen(${i})"><div class="fnim"${ph?` style="background-image:url('${esc(ph)}')"`:''}>${ph?'':SHOP_SVG}</div>${Date.now()-new Date(p.created_at)<864e5?'<em>새 글</em>':''}<div class="fnx"><small>${esc(who)} · ${agoShort(p.created_at)}</small><b>${esc(p.title)}</b></div></div>`; }).join('')}</div>`; box.hidden=false; }catch(e){} }
-function fnOpen(i){ const p=fnRows[i]; if(!p) return; if(p.shop_id) return openShop(p.shop_id); if(p.author_id) return openProfile(p.author_id); }
+function fnOpen(i){ const p=fnRows[i]; if(!p) return; if(!$('#subpg').hidden) closeSub(); if(p.shop_id) return openShop(p.shop_id); if(p.author_id) return openProfile(p.author_id); }
 function openFollowNews(){ openSub('팔로우한 가게·작가 소식', `<div style="padding-bottom:24px">${fnRows.length?fnRows.map((p,i)=>`<div class="fnwho" onclick="fnOpen(${i})">${esc((p.shop&&p.shop.name)||(p.author&&p.author.nickname)||'')} ›</div>`+spostCard(p,false)).join(''):'<div class="empty">최근 2주 동안 올라온 소식이 없어요</div>'}</div>`); }
-function pgClsRow(p, mine, label){ const x=p.extra||{}; const ap=classApps[p.id]||{}; const past=clsPast(p); const left = x.max ? Math.max(0, x.max-(ap.accepted||0)) : null;
-  const sub=[x.starts_at?fmtWhen(x.starts_at):'', past?'':(left===null?'':(left?`자리 ${left}개 남음`:'마감')), x.fee?won(x.fee):(p.extra?.v?'무료':'')].filter(Boolean).join(' · ');
-  return `<div class="pgli" onclick="pgToggle('${p.id}')"><div><b><span class="pgk ${past?'n':'c'}">${label||(past?'지난 클래스':'모집 중')}</span>${esc(p.title)}</b><div class="s">${esc(sub)}</div></div><span class="go">${past?'보기':'신청'} ›</span></div><div class="pgfull" id="pgf-${p.id}" hidden>${spostCard(p, mine)}</div>`; }
+function pgClsRow(p, mine, label){ const x=p.extra||{}; const ap=classApps[p.id]||{}; const past=clsPast(p); const left = x.max ? Math.max(0, x.max-(ap.accepted||0)) : null; const shut=!past && ((x.starts_at && new Date(x.starts_at)<new Date()) || (p.ends_at && new Date(p.ends_at)<new Date()));   // 시작했거나 모집이 끝난 클래스
+  const sub=[x.starts_at?fmtWhen(x.starts_at):'', past?'':shut?'모집 마감':(left===null?'':(left?`자리 ${left}개 남음`:'마감')), x.fee?won(x.fee):(p.extra?.v?'무료':'')].filter(Boolean).join(' · ');
+  return `<div class="pgli" onclick="pgToggle('${p.id}')"><div><b><span class="pgk ${past||shut?'n':'c'}">${label||(past?'지난 클래스':shut?'모집 마감':'모집 중')}</span>${esc(p.title)}</b><div class="s">${esc(sub)}</div></div><span class="go">${past||shut||left===0?'보기':'신청'} ›</span></div><div class="pgfull" id="pgf-${p.id}" hidden>${spostCard(p, mine)}</div>`; }
 function pgNewsRow(p, mine){ const ph=(p.photos||[])[0];
   return `<div class="pgli" onclick="pgToggle('${p.id}')"><div style="display:flex;gap:10px;align-items:center">${ph?`<img class="th" src="${esc(ph)}" alt="" loading="lazy">`:''}<div style="min-width:0"><b><span class="pgk n">${SPOST_KIND[p.kind]||'소식'}</span>${esc(p.title)}</b><div class="s">${(a=>/\d\.\s*$/.test(a)?a:a+' 전')(agoShort(p.created_at))}</div></div></div><span class="go">보기 ›</span></div><div class="pgfull" id="pgf-${p.id}" hidden>${spostCard(p, mine)}</div>`; }
 let shopPg=null, authPg=null;
-function openShopPast(kind){ const g=shopPg||{}; const rows = kind==='class' ? (g.past||[]) : (g.news||[]);
-  openSub(kind==='class'?'지난 클래스':'소식 전체', `<div style="padding-bottom:24px">${rows.length?rows.map(p=>spostCard(p,false)).join(''):'<div class="empty">아직 없어요</div>'}</div>`); }
+function openShopPast(kind){ const g=shopPg||{}, mine=!!(curShop && me && curShop.owner_id===me.id); const rows = kind==='class' ? (g.past||[]) : (g.news||[]);
+  openSub(kind==='class'?'지난 클래스':'소식 전체', `<div style="padding-bottom:24px">${rows.length?rows.map(p=>spostCard(p,mine)).join(''):'<div class="empty">아직 없어요</div>'}</div>`); }
 function pgMeetRow(m, sub){ const past=meetEnded(m); const n=m.participant_count||0;
-  return `<div class="pgli" onclick="${sub?'closeSub();':''}openMeetup('${m.id}')"><div><b><span class="pgk ${past?'n':''}">모임</span>${esc(m.title)}</b><div class="s">${esc([fmtWhen(m.starts_at), m.place_name, n?`${n}명 참여`:'' , past&&m.review_count?`후기 ${m.review_count}`:''].filter(Boolean).join(' · '))}</div></div><span class="go">${past?'보기':'참여'} ›</span></div>`; }
+  return `<div class="pgli" onclick="${sub?'closeSub();':''}openMeetup('${m.id}')"><div><b><span class="pgk ${past?'n':''}">모임</span>${esc(m.title)}</b><div class="s">${esc([fmtWhen(mNext(m)), m.place_name, n?`${n}명 참여`:'' , past&&m.review_count?`후기 ${m.review_count}`:''].filter(Boolean).join(' · '))}</div></div><span class="go">${past?'보기':'참여'} ›</span></div>`; }
 function openAuthorPast(f){ const g=authPg||{}; f=f||'all'; const all=g.past||[]; const rows=all.filter(x=>f==='all'||x.t===f); const nm=all.filter(x=>x.t==='m').length, nc=all.length-nm;
   openSub(`${g.nick||'작가'} 님의 지난 모임·클래스`, `<div class="pgchips"><button class="${f==='all'?'on':''}" onclick="openAuthorPast('all')">전체 ${all.length}</button><button class="${f==='m'?'on':''}" onclick="openAuthorPast('m')">모임 ${nm}</button><button class="${f==='c'?'on':''}" onclick="openAuthorPast('c')">클래스 ${nc}</button></div><div style="padding:0 16px 24px"><div class="pgcard">${rows.length?rows.map(x=>x.t==='m'?pgMeetRow(x.o,true):pgClsRow(x.o,false,'클래스')).join(''):'<div class="empty">아직 없어요</div>'}</div></div>`); }
 async function toggleFollowAuthor(id, on){
@@ -2857,7 +2897,7 @@ async function renderAuthorPage(p, r, own){
     sb.from('posts').select('id,photos').eq('author_id',id).is('parent_id',null).is('archived_at',null).not('work_id','is',null).order('created_at',{ascending:false}).limit(30)
   ]);
   const meets=(mt.data||[]).filter(m=>!m.hidden), classes=cl.data||[]; await loadClassApps(classes);
-  const items=[...meets.map(o=>({t:'m', o, at:new Date(o.starts_at).getTime(), past:meetEnded(o)})), ...classes.map(o=>({t:'c', o, at:clsTime(o), past:clsPast(o)}))];
+  const items=[...meets.map(o=>({t:'m', o, at:+mNext(o), past:meetEnded(o)})), ...classes.map(o=>({t:'c', o, at:clsTime(o), past:clsPast(o)}))];
   const up=items.filter(x=>!x.past).sort((a,b)=>a.at-b.at), past=items.filter(x=>x.past).sort((a,b)=>b.at-a.at);
   authPg={ past, nick:p.nickname };
   const following=!!(fol.data&&fol.data.length); const works=(wk.data||[]).filter(w=>(w.photos||[]).length);
@@ -2897,7 +2937,7 @@ function openAuthorPageEdit(){ const p=myProfile||{}; const L=(Array.isArray(p.a
 async function apCoverPick(file){ if(!file) return; toast('올리는 중…');
   try{ const blob=await shrinkImage(file, 1400); const path=`${me.id}/cover-${Date.now()}.jpg`; const up=await sb.storage.from('avatars').upload(path, blob, { contentType:'image/jpeg', upsert:false }); if(up.error) throw new Error(up.error.message);
     await apCoverSet(sb.storage.from('avatars').getPublicUrl(path).data.publicUrl); }catch(e){ toast('사진을 올리지 못했어요: '+(e.message||'')); } }
-async function apCoverSet(url){ const { error } = await sb.rpc('set_author_cover', { p_url:url }); if(error) return toast(error.message.replace(/^.*?: /,'')); myProfile.cover_url=url||null; toast(url?'사진을 넣었어요':'사진을 뺐어요'); openAuthorPageEdit(); if(view==='profile'&&profId===me.id) openProfile(me.id,false,true); }
+async function apCoverSet(url){ const { error } = await sb.rpc('set_author_cover', { p_url:url }); if(error) return toast(error.message.replace(/^.*?: /,'')); myProfile.cover_url=url||null; toast(url?'사진을 넣었어요':'사진을 뺐어요'); const ln=[0,1,2].map(i=>$('#apL'+i)?.value); await openAuthorPageEdit(); ln.forEach((v,i)=>{ const e=$('#apL'+i); if(e && v!==undefined) e.value=v; });   /* 적던 링크는 그대로 */ if(view==='profile'&&profId===me.id) openProfile(me.id,false,true); }
 async function saveAuthorPage(){ const arr=[0,1,2].map(i=>{ let v=$('#apL'+i).value.trim(); if(v && !/^https?:\/\//i.test(v)) v='https://'+v; return v; }).filter(Boolean);
   $('#apSave').disabled=true; const { data, error } = await sb.rpc('set_author_links', { p_links: arr }); if(error){ $('#apSave').disabled=false; return toast(error.message.replace(/^.*?: /,'')); }
   myProfile.author_links=(data&&data.length)?data:null; myProfile.author_link=(data&&data[0])||null; closeSheet(); toast('저장했어요'); if(view==='profile'&&profId===me.id) openProfile(me.id,false,true); }
@@ -2947,7 +2987,7 @@ async function toggleFollowShop(id, on){
   if(r.error) return toast('실패: '+r.error.message);
   toast(on?'팔로우했어요. 새 소식이 활동에 알림으로 와요':'팔로우를 취소했어요'); openShop(id);
 }
-async function deleteShopPost(id){ if(!await askOk('이 소식을 삭제할까요?', '삭제')) return; const {error}=await sb.from('shop_posts').delete().eq('id',id); if(error) return toast(error.message); toast('삭제했어요'); openShop(curShop.id); }
+async function deleteShopPost(id){ const { data:p }=await sb.from('shop_posts').select('kind').eq('id',id).maybeSingle(); if(p?.kind==='class') return deleteMyClass(id); if(!await askOk('이 소식을 삭제할까요?', '삭제')) return; const {error}=await sb.from('shop_posts').delete().eq('id',id); if(error) return toast(error.message); toast('삭제했어요'); shopPostGone(); }
 // ===== knitup 도안 뷰어 (docs/viewer.html, tools/build-viewer.js 로 생성) =====
 let pvId=null, pvTimer=null, pvMeta=null, pvTotal=0, pvDone=false;
 async function openPatternViewer(id){
@@ -3400,6 +3440,10 @@ function deleteMyShop(){   // 오너 본인 삭제(schema 85) — 소식·클래
 }
 async function submitDeleteMyShop(){
   const b=$('#sdBtn'); b.disabled=true; b.textContent='삭제 중…';
+  { const no=m=>{ b.disabled=false; b.textContent='가게 삭제하기'; toast(m); };   // 삭제가 안 되는 가게면 사진을 지우기 전에 멈춘다(사진만 먼저 사라지던 것)
+    const { data:cs, error:ce }=await sb.from('shop_posts').select('id,extra,ends_at,created_at').eq('shop_id', myShop.id).eq('kind','class'); if(ce) return no('가게 정보를 확인하지 못했어요. 잠시 뒤 다시 해 주세요');
+    const live=(cs||[]).filter(c=>+new Date(c.extra?.starts_at||c.ends_at||(+new Date(c.created_at)+60*864e5))>Date.now()).map(c=>c.id);
+    if(live.length){ const { data:sm, error:se }=await sb.rpc('class_app_summary', { p_posts:live }); if(se) return no('가게 정보를 확인하지 못했어요. 잠시 뒤 다시 해 주세요'); if(Object.values(sm||{}).some(x=>x.accepted>0)) return no('확정된 수강생이 있는 클래스가 있어요. 클래스를 마무리하거나 확정을 취소한 뒤 삭제해 주세요'); } }
   try{ const { data:files } = await sb.storage.from('shops').list(myShop.id); if(files?.length) await sb.storage.from('shops').remove(files.map(f=>`${myShop.id}/${f.name}`)); }catch(e){}   // 사진은 가게 행이 있을 때만 지울 수 있어 먼저
   const { data, error } = await sb.rpc('delete_my_shop', { p_shop: myShop.id });
   if(error){ b.disabled=false; b.textContent='가게 삭제하기'; return toast(error.message); }
@@ -3435,13 +3479,15 @@ async function cancelShopClaim(id){
   if(c?.doc_path) await sb.storage.from('shop-docs').remove([c.doc_path]);
   closeSheet(); toast('신청을 취소했어요');
 }
+// 다른 회원의 프로필 화면이 쓰는 칸만 읽는다 — 화면에 칸을 더하면 여기에도 적을 것(내 정보 전부는 my_profile)
+const PROF_COLS='id,nickname,avatar_url,dong_name,dong_code,dong_verified_at,craft,experience,mbti,trait,available,now_making,stuck_on,bio,cert_count,act_level,level_crochet,level_knit,is_author,author_link,author_links,cover_url,ask_off,supporter_badge,wave_until,idx_connect,idx_host,idx_skill,deleted_at';
 async function openProfile(id, back, own){
   if(id===me.id && !(own && myProfile?.is_author)) return go('my');
   const [{data:p},{data:rel}] = await Promise.all([
-    sb.from('profiles').select('*').eq('id',id).single(),
+    sb.from('profiles').select(PROF_COLS).eq('id',id).single(),
     sb.from('friendships').select('*').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`)
   ]);
-  if(!p) return toast('프로필을 불러올 수 없어요');
+  if(!p || (p.deleted_at && id!==me.id)){ toast(p?'탈퇴한 회원이에요':'프로필을 불러올 수 없어요'); if(back) navBack('comm'); return; }
   closeSheet();
   if(!back && !(view==='profile' && profId===id)) navPush();
   if(view!=='profile' || profId!==id){ profBack = view; profTab='posts'; }
@@ -3451,12 +3497,12 @@ async function openProfile(id, back, own){
   let action;
   const staff = id===SUPPORT_ID;   // 운영 계정: 친구 신청·비슷해요 칩·성향 삼각형을 숨기고 문의 버튼만
   if(staff) action = `<button class="btn primary" onclick="openSupportRoom()">지기에게 말하기</button>`;
-  else if(!r) action = `<button class="btn primary" onclick="requestFriend('${id}')">친구 신청</button>`;
+  else if(!r || frAgain(r)) action = `<button class="btn primary" onclick="requestFriend('${id}')">친구 신청</button>`;
   else if(r.status==='accepted') action = `<button class="btn primary" onclick="openDirectRoom('${id}')">메시지</button>`;
   else if(r.status==='pending' && r.requester_id===me.id) action = `<button class="btn o" disabled>친구 신청 보냄 · 수락을 기다려요</button><button type="button" class="frcx" data-n="${esc(p.nickname||'')}" onclick="friendCancel('${id}',this.dataset.n)">신청 취소</button>`;
   else if(r.status==='pending') action = '';   // 받은 신청: 화면 아래 노란 띠(.fqbar)에서 수락
   else if(r.status==='blocked') action = `<button class="btn o" disabled>차단됨</button>`;
-  else action = `<button class="btn o" disabled>거절됨 · 30일 후 재신청</button>`;
+  else action = `<button class="btn o" disabled>친구 신청 보냄 · 수락을 기다려요</button>`;
   const handle= p.id===SUPPORT_ID ? '운영진' : [p.dong_name?`${p.dong_name}${p.dong_verified_at?' ✓':''}`:'', lvShort(p)||(p.craft?CRAFT[p.craft]:'')].filter(Boolean).join(' · ');
   const bio = p.bio || [p.now_making?`지금 뜨는 것: ${p.now_making}`:'', p.stuck_on?`요즘 막히는 부분: ${p.stuck_on}`:''].filter(Boolean).join('\n');
   const meta = staff ? '' : [simBadge(p), p.experience?`<span class="chip">${EXP[p.experience]}</span>`:'', p.mbti?`<span class="chip">${esc(p.mbti)}</span>`:'', p.trait&&p.trait!=='new'?`<span class="chip" style="background:var(--chip);color:var(--olive);font-weight:700">${traitLabel(p.trait)}</span>`:'', p.available?.length?`<span class="chip">${p.available.map(a=>AVAIL[a]).join(' · ')}</span>`:''].filter(Boolean).join('');
@@ -3478,7 +3524,7 @@ async function openProfile(id, back, own){
   if(!staff && !r && fi && fi.kind==='one' && fi.p && fi.p.id===id && !fi.sent) $('#profBody').insertAdjacentHTML('beforeend', `<div class="fibar" id="fiBar"><p>인사를 보내면, 상대가 수락할 때 뜨친이 돼요</p><button type="button" class="btn" onclick="fiHello()">👋 인사하기</button></div>`);
 }
 function closeProfile(){ profBack=null; navBack('map'); }
-function profileMenu(){ const id=profId; openSheet(`<button class="btn o" onclick="closeSheet();reportUser('${id}')">${ico('report')} 신고</button><button class="btn r" onclick="closeSheet();blockUser('${id}')">차단</button><button class="btn o" onclick="closeSheet()">취소</button>`); }
+function profileMenu(){ const id=profId; if(id===me.id) return openSheet(`<button class="btn" onclick="closeSheet();openAuthorPageEdit()">작가 화면 꾸미기</button><button class="btn o" onclick="closeSheet()">닫기</button>`); openSheet(`<button class="btn o" onclick="closeSheet();reportUser('${id}')">${ico('report')} 신고</button><button class="btn r" onclick="closeSheet();blockUser('${id}')">차단</button><button class="btn o" onclick="closeSheet()">취소</button>`); }
 // 특정 사용자 글 목록 (마이·프로필 공용)
 async function loadUserFeed(uid, tab, el){
   if(tab==='patterns') return loadUserPatterns(uid, el);
@@ -3561,13 +3607,15 @@ async function fiWait(b){ if(b){ if(b.disabled) return; b.disabled=true; }
   const st=await pushState(); if(st==='granted') pushRegister(); else if(st==='denied') pushHow(); else if(st!=='none') await pushAsk(); }
 function fiPost(id){ if(!id) return; fiClose(true); openPost(id); }
 function fiMore(){ fiClose(true); openLink({ type:'view', view:'comm', tab:'work' }); }
+// 거절된 지 30일이 지났거나 내가 거절한 쪽이면 다시 신청할 수 있다. 그 안이면 거절을 드러내지 않고 '신청 보냄'으로 보인다
+const frAgain=r=>r?.status==='declined' && (r.addressee_id===me.id || Date.now()-new Date(r.responded_at||r.created_at) > 30*864e5);
 async function requestFriend(id, wave){
-  const { data:rel } = await sb.from('friendships').select('requester_id,addressee_id,status,created_at').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).limit(1);
+  const { data:rel } = await sb.from('friendships').select('requester_id,addressee_id,status,created_at,responded_at').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).limit(1);
   const r = rel?.[0];
   if(r?.status==='pending' && r.requester_id===me.id) return openSheet(`<b style="font-size:1.05rem">이미 인사를 건넸어요</b><div class="muted" style="font-size:.92rem;line-height:1.55">${agoShort(r.created_at)} 전에 친구 신청을 보냈어요. 상대가 앱을 열어 확인하면 알림으로 알려 드릴게요. 답이 늦어도 너무 서운해하지 마세요, 뜨개하느라 바쁠 수 있으니까요 🧶</div><button class="btn" onclick="closeSheet()">기다려 볼게요</button>`, 'c');
   if(r?.status==='pending' && r.addressee_id===me.id) return openSheet(`<b style="font-size:1.05rem">이분이 먼저 인사를 건넸어요</b><div class="muted" style="font-size:.92rem">받은 친구 신청이 있어요. 수락하면 바로 채팅방이 열려요.</div>${r.message?`<div class="story">"${esc(r.message)}"</div>`:''}<button class="btn" onclick="closeSheet();respond('${id}','accepted')">수락하기</button><button class="btn o" onclick="closeSheet()">나중에</button>`, 'c');
   if(r?.status==='accepted') return openDirectRoom(id);
-  if(r?.status==='declined') return toast('거절된 신청은 30일 뒤 다시 보낼 수 있어요');
+  if(r?.status==='declined' && !frAgain(r)) return toast('이미 신청을 보냈어요. 상대가 확인하면 알림으로 알려 드릴게요');
   if(r?.status==='blocked') return toast('차단 상태라 신청할 수 없어요');
   openSheet(`<b>${wave?ico('wave')+' 인사하며 친구 신청':'친구 신청'}</b><p class="muted" style="margin:0">${wave?'뜨개 친구를 찾는 이웃이에요. 짧은 인사만으로도 충분해요':'한 줄 메시지를 함께 보내면 수락률이 올라가요 (선택, 100자)'}</p><textarea id="reqMsg" maxlength="100" placeholder="예: 저도 그 도안 뜨고 있어요">${wave?'손 드신 거 보고 인사드려요 🧶 같이 떠요!':''}</textarea><button class="btn" onclick="sendRequest('${id}')">보내기</button>`);
 }
@@ -3575,11 +3623,11 @@ async function requestFriend(id, wave){
 async function townFriendAsk(id){
   try{
     if(!me || !/^[0-9a-f-]{36}$/i.test(String(id)) || id===me.id) return 'err';
-    const { data:rel } = await sb.from('friendships').select('requester_id,addressee_id,status').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).limit(1);
+    const { data:rel } = await sb.from('friendships').select('requester_id,addressee_id,status,created_at,responded_at').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).limit(1);
     const r = rel?.[0];
     if(r?.status==='accepted') return 'friend';
     if(r?.status==='pending') return r.requester_id===me.id ? 'sent' : 'theirs';
-    if(r?.status==='declined') return 'declined';
+    if(r?.status==='declined' && !frAgain(r)) return 'sent';
     if(r?.status==='blocked') return 'blocked';
     const { error } = await sb.from('friendships').insert({ requester_id:me.id, addressee_id:id, message:'뜨개 마을에서 만났어요 🧶' });
     if(error) return error.code==='23505' ? 'sent' : 'err';
@@ -3592,9 +3640,11 @@ async function sendRequest(id){
   setTimeout(()=>pushNudge('friend'), 1200);
   toast('친구 신청을 보냈어요'); metaEvent('friend_request'); openProfile(id);
 }
+// 수락·거절하려는 사이 상대가 신청을 취소했을 때(다른 기기에서 이미 처리했을 때도)
+function frGone(id){ toast('상대가 신청을 취소했거나 이미 처리된 신청이에요'); refreshBadge(); $('#fqBar')?.remove(); fq.rows=fq.rows.filter(r=>r.requester_id!==id); if(fq.i>=fq.rows.length) fq.i=Math.max(0, fq.rows.length-1); if($('#fqpop')) fqAfter(); if(view==='friends') renderFriends(); else if(view==='profile' && profId===id) openProfile(id, true); }
 async function respond(id, status){
-  const { error } = await sb.from('friendships').update({ status }).eq('requester_id',id).eq('addressee_id',me.id);
-  if(error) return toast('실패: '+error.message);
+  const { data, error } = await sb.from('friendships').update({ status }).eq('requester_id',id).eq('addressee_id',me.id).eq('status','pending').select('requester_id');
+  if(error) return toast('실패: '+error.message); if(!data?.length) return frGone(id);
   if(status!=='accepted') toast('거절했어요');
   if(view==='friends') renderFriends(); else if(view==='profile') openProfile(id); else closeSheet();
   if(status==='accepted'){ refreshBadge(); fqCelebrate(id); }
@@ -3660,12 +3710,12 @@ async function fqLoadExtra(id){ if(fq.extra[id]) return fq.extra[id];
 async function fqMore(id){ const ex=await fqLoadExtra(id); ex.open=true; if($('#fqpop') && fq.rows[fq.i]?.requester_id===id) fqDraw('who'); }
 function fqNext(){ if(fq.i < fq.rows.length-1){ fq.i++; fqDraw('who'); } else fqClose(); }
 async function fqAccept(id){
-  const { error } = await sb.from('friendships').update({ status:'accepted' }).eq('requester_id', id).eq('addressee_id', me.id);
-  if(error) return toast('실패: '+error.message);
+  const { data, error } = await sb.from('friendships').update({ status:'accepted' }).eq('requester_id', id).eq('addressee_id', me.id).eq('status','pending').select('requester_id');
+  if(error) return toast('실패: '+error.message); if(!data?.length) return frGone(id);
   refreshBadge(); $('#fqBar')?.remove(); if(view==='profile' && profId===id) openProfile(id, true); else if(view==='friends') renderFriends();
   fqCelebrate(id);
 }
-function fqDecline(id){ askConfirm('이 신청을 거절할까요?', '상대에게 따로 알리지는 않아요. 30일 뒤에 다시 신청할 수 있어요.', '거절', async()=>{ const { error } = await sb.from('friendships').update({ status:'declined' }).eq('requester_id', id).eq('addressee_id', me.id); if(error) return toast('실패: '+error.message); refreshBadge(); $('#fqBar')?.remove(); if($('#fqpop')){ fq.rows.splice(fq.i,1); if(fq.i>=fq.rows.length) fq.i=fq.rows.length-1; if(fq.rows.length) fqDraw('who'); else fqClose(); } else if(view==='profile' && profId===id) openProfile(id, true); toast('거절했어요'); }); }
+function fqDecline(id){ askConfirm('이 신청을 거절할까요?', '상대에게 따로 알리지는 않아요. 30일 뒤에 다시 신청할 수 있어요.', '거절', async()=>{ const { data, error } = await sb.from('friendships').update({ status:'declined' }).eq('requester_id', id).eq('addressee_id', me.id).eq('status','pending').select('requester_id'); if(error) return toast('실패: '+error.message); if(!data?.length) return frGone(id); refreshBadge(); $('#fqBar')?.remove(); if($('#fqpop')){ fq.rows.splice(fq.i,1); if(fq.i>=fq.rows.length) fq.i=fq.rows.length-1; if(fq.rows.length) fqDraw('who'); else fqClose(); } else if(view==='profile' && profId===id) openProfile(id, true); toast('거절했어요'); }); }
 // ③ 축하 카드: 팝업·프로필의 노란 띠·받은 신청 목록 어디서 수락하든 같은 카드
 async function fqCelebrate(id, opt){ opt=opt||{};
   let p=opt.profile || (fq.rows.find(r=>r.requester_id===id)||{}).requester; if(!p){ try{ const { data } = await sb.from('profiles').select('id,nickname,avatar_url').eq('id', id).maybeSingle(); p=data; }catch(e){} } p=p||{ nickname:'뜨친' };
@@ -3681,14 +3731,13 @@ async function fqCelebrate(id, opt){ opt=opt||{};
 function fqAfter(){ if(fq.rows.length){ fqDraw('who'); } else fqClose(); }
 const FQ_GREET=['안녕하세요! 반가워요 😊','요즘 뭐 뜨고 계세요?','같은 동네네요! 반가워요'];
 async function fqGreet(id){ fqClose(); await openDirectRoom(id);
-  setTimeout(()=>{ if(view!=='room') return; const inp=$('#msgIn'); if(inp && !inp.value){ inp.value=FQ_GREET[0]; kkGrow(); } $('#greetBar')?.remove(); const bar=document.createElement('div'); bar.id='greetBar'; bar.innerHTML=FQ_GREET.map(t=>`<button type="button">${esc(t)}</button>`).join(''); bar.onclick=e=>{ const b=e.target.closest('button'); if(b){ $('#msgIn').value=b.textContent; kkGrow(); $('#msgIn').focus(); } }; const c=$('#v-room .compose'); if(c) c.parentNode.insertBefore(bar, c); }, 900); }
+  if(view!=='room' || $('#msgs .bub.me')) return;   // 이미 보낸 글이 있으면 첫 인사를 채우지 않는다(0.9초 뒤 다시 채워져 두 번 보내지던 것)
+  { const inp=$('#msgIn'); if(inp && !inp.value){ inp.value=FQ_GREET[0]; kkGrow(); } $('#greetBar')?.remove(); const bar=document.createElement('div'); bar.id='greetBar'; bar.innerHTML=FQ_GREET.map(t=>`<button type="button">${esc(t)}</button>`).join(''); bar.onclick=e=>{ const b=e.target.closest('button'); if(b){ $('#msgIn').value=b.textContent; kkGrow(); $('#msgIn').focus(); } }; const c=$('#v-room .compose'); if(c) c.parentNode.insertBefore(bar, c); } }
+// 차단은 서버 함수 하나로(schema 268): 상대에게 알림이 가지 않고, 하루 신청 10건과 상관없다. 안 됐으면 까닭을 돌려준다
+async function blockDo(id){ const { error }=await sb.rpc('block_user', { p_id:id }); if(error) return '차단하지 못했어요: '+plainErr(error.message).replace(/^.*?: /,''); pinCache=null; return ''; }
 async function blockUser(id){
   if(!await askOk('차단하면 지도와 채팅에서 서로 보이지 않아요. 차단할까요?', '차단')) return;
-  const { data:rel } = await sb.from('friendships').select('requester_id,addressee_id').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`);
-  let r;
-  if(rel?.length) r = await sb.from('friendships').update({status:'blocked'}).eq('requester_id',rel[0].requester_id).eq('addressee_id',rel[0].addressee_id);
-  else r = await sb.from('friendships').insert({requester_id:me.id,addressee_id:id,status:'pending'}).then(()=>sb.from('friendships').update({status:'blocked'}).eq('requester_id',me.id).eq('addressee_id',id));
-  if(r.error) return toast('실패: '+r.error.message);
+  const e=await blockDo(id); if(e) return toast(e);
   toast('차단했어요'); feedReset(); closeSheet(); if(view==='profile') closeProfile(); else if(view==='comm') loadFeed(); loadPins();
 }
 function reportUser(id){
@@ -3697,7 +3746,7 @@ function reportUser(id){
 async function sendReport(id){
   const { error } = await sb.from('reports').insert({reporter_id:me.id,reported_id:id,reason:$('#repReason').value,detail:$('#repDetail').value.trim()||null});
   if(error) return toast(error.code==='23505'?'이미 신고한 사용자예요':'실패: '+error.message);
-  toast('신고를 접수했어요. 검토 전까지 이 사용자는 숨겨져요'); closeSheet();
+  closeSheet(); askNote('신고가 접수되었어요', '운영 정책에 따라 확인한 뒤 조치할게요. 이분의 글과 채팅을 보고 싶지 않으면 프로필에서 차단할 수 있어요.');
 }
 
 // ============ 친구 ============
@@ -3768,7 +3817,7 @@ async function renderActivity(){
   const { data, error } = await sb.from('notifications').select('*, actor:profiles!notifications_actor_id_fkey(id,nickname,avatar_url), shop:shops(name)').eq('recipient_id', me.id).gte('created_at', new Date(Date.now()-30*864e5).toISOString()).order('created_at',{ascending:false}).limit(100);
   if(error){ $('#actBody').innerHTML='<div class="empty">불러오기 실패: '+esc(error.message)+'</div>'; return; }
   actRows = (data||[]).filter(n=>SUPPORTERS || n.kind!=='supporter');   // 서포터즈 중단 뒤 옛 초대 알림은 숨김
-  const ntfRow=(n,i)=>{ const a=n.kind==='supporter'?{nickname:'서포터즈'}:(n.actor||{nickname:(n.kind||'').startsWith('event_')?'뜨개동네 이벤트':'(탈퇴한 사용자)'}); const who = n.kind==='shop_post' && n.shop ? {nickname:n.shop.name} : a; const txt = n.kind==='shop_post' && n.shop ? '에 새 소식이 올라왔어요' : (NTF_TEXT[n.kind]||''); const jg=NTF_JG.has(n.kind); return `<div class="ntfrow" id="ntfr-${i}"><button type="button" class="ntfdel" onclick="event.stopPropagation();delNotif(${i})">지우기</button><div class="ntf ${n.read_at?'':'unread'}${n.clicked_at?' seen':''}${jg?' jg':''}" onclick="openNotif(${i})"><div class="k">${NTF_ICON[n.kind]||''}</div>${n.kind==='shop_post'?`<div class="ava">${SHOP_SVG}</div>`:avatar(a)}<div class="tx"><b>${esc(who.nickname)}</b>${txt}${n.snippet?`<span class="sn">${esc(n.snippet)}</span>`:''}${jg&&ntfDest(n)?'<span class="ngo">보러 가기 ›</span>':''}</div><time>${agoShort(n.created_at)}</time></div></div>`; };
+  const ntfRow=(n,i)=>{ const a=n.kind==='supporter'?{nickname:'서포터즈'}:(n.actor||{nickname:(n.kind||'').startsWith('event_')?'뜨개동네 이벤트':'(탈퇴한 사용자)'}); const who = n.kind==='shop_post' && n.shop ? {nickname:n.shop.name} : a; const txt = n.kind==='shop_post' && n.shop ? '에 새 소식이 올라왔어요' : n.kind==='notice' && n.actor && n.actor.id!==SUPPORT_ID ? ' · ' : (NTF_TEXT[n.kind]||''); const jg=NTF_JG.has(n.kind); return `<div class="ntfrow" id="ntfr-${i}"><button type="button" class="ntfdel" onclick="event.stopPropagation();delNotif(${i})">지우기</button><div class="ntf ${n.read_at?'':'unread'}${n.clicked_at?' seen':''}${jg?' jg':''}" onclick="openNotif(${i})"><div class="k">${NTF_ICON[n.kind]||''}</div>${n.kind==='shop_post'?`<div class="ava">${SHOP_SVG}</div>`:avatar(a)}<div class="tx"><b>${esc(who.nickname)}</b>${txt}${n.snippet?`<span class="sn">${esc(n.snippet)}</span>`:''}${jg&&ntfDest(n)?'<span class="ngo">보러 가기 ›</span>':''}</div><time>${agoShort(n.created_at)}</time></div></div>`; };
   const pst=await pushState(), pnBar=(pst==='prompt'||pst==='prompt-with-rationale'||pst==='denied')?'<div class="pnbar"><span>🔔 알림이 꺼져 있어요.<br>댓글·뜨친 소식을 놓칠 수 있어요</span><button type="button" onclick="pushBarOn()">켜기</button></div>':'';   // 알림을 켜지 않은 회원에게만(시안 push_ask_v1 ④)
   const nw=[], old=[]; actRows.forEach((n,i)=>(n.read_at?old:nw).push(ntfRow(n,i)));   // 새 알림 = 이번에 처음 보는 것 · 지난 활동 = 그 밖(누른 것은 흐리게) — 30일 동안 보관(2026-11-16 대표 확정 시안)
   $('#actBody').innerHTML = pnBar + (actRows.length ? (nw.length?'<div class="ntfsec"><span>새 알림</span></div>'+nw.join(''):'') + (old.length?'<div class="ntfsec"><span>지난 활동 · 30일 동안 보관</span><button type="button" onclick="clearSeenNotifs()">모두 지우기</button></div>'+old.join(''):'')
@@ -3776,15 +3825,25 @@ async function renderActivity(){
   actSwipeInit(); pushBadgeClear();
   if(actRows.some(n=>!n.read_at)){ await sb.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',me.id).is('read_at',null); refreshBadge(); badgeSync(); }
 }
+// 알림·신청 목록에서 그 글까지 바로: 가게 화면(접힌 줄을 펼침 · 지난 클래스나 넷째부터의 소식은 전체 목록에서) · 작가 프로필의 탭
+async function shopOpenAt(id, post){ await openShop(id); if(view!=='shop' || !/^[0-9a-f-]{36}$/.test(String(post||''))) return;
+  let e=document.getElementById('pgf-'+post); if(e) e.hidden=false;
+  else { const g=shopPg||{}; const k=(g.past||[]).some(p=>p.id===post)?'class':(g.news||[]).some(p=>p.id===post)?'news':''; if(!k) return; openShopPast(k); e=document.querySelector(`#subBody [id="sp-${post}"]`); }
+  e?.scrollIntoView({ block:'center' }); }
+async function profOpenAt(id, tab, post){ await openProfile(id); if(view!=='profile' || profId!==id) return; const b=[...($('#profTabs')?.children||[])].find(x=>x.dataset.t===tab);
+  if(!b){ if(tab!=='classes' || !post) return; const { data:p }=await sb.from('shop_posts').select('*').eq('id', post).maybeSingle(); if(!p) return toast('클래스를 찾을 수 없어요'); await loadClassApps([p]); await loadTech(); return openSub('클래스', `<div style="padding-bottom:24px">${spostCard(p, false)}</div>`); }   // 지금은 작가가 아닌 분이 연 클래스: 그 클래스만 보여 준다
+  b.click();
+  for(let i=0;i<20 && post && profId===id && view==='profile';i++){ const e=document.querySelector(`#profFeed [id="sp-${post}"]`); if(e) return e.scrollIntoView({ block:'center' }); await new Promise(r=>setTimeout(r,150)); }
+  if(view==='profile' && profId===id) $('#profFeed')?.scrollIntoView({ block:'nearest' }); }
 // 공지 딥링크(콘솔 › 공지·알림 보내기): {type:'meetup'|'event'|'shop'|'post'|'pattern'|'view', id|view}
 async function openLink(l){
   try{
-    if(l.type==='meetup') return openMeetup(l.id); if(l.type==='event') return openEvent(l.id); if(l.type==='shop'||l.type==='class'){ await openShop(l.id); if(l.type==='shop' && /^[0-9a-f-]{36}$/.test(String(l.post||''))) setTimeout(()=>{ const e=document.getElementById('pgf-'+l.post); if(e){ e.hidden=false; e.scrollIntoView({ block:'center' }); } }, 700); return; } if(l.type==='post') return openPost(l.id);
+    if(l.type==='meetup') return openMeetup(l.id); if(l.type==='event') return openEvent(l.id); if(l.type==='shop') return shopOpenAt(l.id, l.class||l.post); if(l.type==='post') return openPost(l.id);
     if(l.type==='web'){ const u=String(l.url||''); if(GUIDE_URL.test(u)){ if(isNative) CAP.Plugins.Browser.open({ url:u }); else window.open(u,'_blank','noopener'); return; } }   /* 우리 홈페이지 화면(app.knitup.co.kr/○○.html)만 — 앱 안 화면으로 열리고 닫으면 돌아옴(1.0.17~ — 옛 앱은 이 종류를 몰라 지기 채팅으로 가므로 공지 카드에서는 btn3·link3 에만) */
     if(l.type==='news') return openNews(l.src||l.id);   /* 공지 글을 펼친 채로(1.0.14~ — 옛 앱은 지기 채팅으로 감) */
     if(l.type==='pattern') return typeof openPattern==='function' ? openPattern(l.id) : go('comm');
-    if(l.type==='class'||l.type==='class_manage'){ const { data:p } = await sb.from('shop_posts').select('id,shop_id,author_id').eq('id', l.id).single(); if(!p) return go('comm'); if(p.shop_id) await openShop(p.shop_id); else { myTab='classes'; if(p.author_id===me.id) goMy('thread','classes'); else { await openProfile(p.author_id); const b=document.querySelector('#profTabs [data-t="classes"]'); if(b) b.click(); } } if(l.type==='class_manage') setTimeout(()=>openClassApplicants(l.id), 400); return; }
-    if(l.type==='profile'){ if(l.id===me.id){ return goMy(l.tab?'thread':'dash', l.tab); } await openProfile(l.id); if(l.tab){ const b=document.querySelector('#profTabs [data-t=+l.tab+]'); if(b) b.click(); } return; }
+    if(l.type==='class'||l.type==='class_manage'){ const { data:p } = await sb.from('shop_posts').select('id,shop_id,author_id').eq('id', l.id).single(); if(!p) return go('comm'); if(p.shop_id) await shopOpenAt(p.shop_id, p.id); else if(p.author_id===me.id){ myTab='classes'; await goMy('thread','classes'); } else await profOpenAt(p.author_id, 'classes', p.id); if(l.type==='class_manage') setTimeout(()=>openClassApplicants(l.id), 400); return; }
+    if(l.type==='profile'){ if(l.id===me.id){ return goMy(l.tab?'thread':'dash', l.tab); } return profOpenAt(l.id, l.to||l.tab, l.class); }
     if(l.type==='view'){ const v=l.view; if(/^[0-9a-f-]{36}$/.test(String(l.room||''))) return openRoom(l.room);   /* 온라인 함뜨 알림: 그 대화방으로(옛 앱은 채팅 목록까지) */ if(v==='skills') return openSkills(); if(v==='supporters') return openSupporters(); if(v==='stash') return openStash(); if(v==='orders') return openMyOrders(); if(v==='settlement') return openSettlement(); if(v==='store') return openStore(); if(v==='cert') return openCert(); if(v==='diary'){ if(/^[0-9a-f-]{36}$/.test(String(l.id||''))) return klGoNext(l.id); return klOpenPick('new'); }   /* 지기의 이어 쓰기 권유(schema 215): 그 일기의 기록 쓰기로 바로 */ if(v==='author') return openAuthorApply(); if(v==='wave'){ await go('my'); return toggleWave(); } if(v==='hub') return openHub('guide'); if(v==='meets') return questMeet(); if(v==='support') return openSupportRoom(); if(v==='author_page') return (myProfile&&myProfile.is_author)?openAuthorPageEdit():openSupportRoom(); if(v==='shop_edit') return myShop?openShopEdit():openSupportRoom(); if(v==='shopclaim') return openShopClaim(); if(v==='events') return go('comm'); if(v==='certguide') return openCertGuide(); if(v==='ddeuchin'){ await loadEvents(); return ddOn()?openDdeuchin():go('comm'); } if(v==='comm' && ['rank','all','meet','work','dong','friends'].includes(l.tab)){ commFilter=l.tab; [...$('#commTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.f===l.tab)); return go('comm'); }   /* 커뮤니티의 탭까지 바로(1.0.13~ — 옛 앱은 커뮤니티까지만) */ if(['map','comm','chats','my'].includes(v)) return go(v); }
   }catch(e){}
   return openSupportRoom();
@@ -4099,7 +4158,8 @@ async function openSupporters(){
 }
 let supBack='my';
 function closeSupporters(){ go(['my','comm','map','chats'].includes(supBack)?supBack:'my'); }
-function supTellReferral(){ const n=prompt('가입한 친구의 닉네임을 정확히 적어 주세요'); if(!n||!n.trim()) return; const msg=`친구 '${n.trim()}'을(를) 초대해서 가입했어요. 확인해 주세요`; openSupportRoom().then(()=>setTimeout(()=>sendMsg(msg),400)); }
+function supTellReferral(){ openSheet(`<b>지기에게 가입 알리기</b><label class="f">가입한 친구의 닉네임<input id="stNick" maxlength="20" placeholder="정확히 적어 주세요"></label><button class="btn" onclick="supTellSend()">알리기</button>`); }
+function supTellSend(){ const n=($('#stNick')?.value||'').trim(); if(!n) return toast('닉네임을 적어 주세요'); closeSheet(); const msg=`친구 '${n}'을(를) 초대해서 가입했어요. 확인해 주세요`; openSupportRoom().then(()=>setTimeout(()=>sendMsg(msg),400)); }
 async function supInvite(){
   const code=supStatus?.ref_code; if(!code) return; const url=`https://yesbeyesnono.github.io/knit-neighbors/?ref=${code}`;
   const text=`뜨개동네에서 같이 떠요! 우리 동네 뜨개 이웃을 찾는 앱이에요. 이 링크로 가입하면 저와 연결돼요 🧶 ${url}`;
@@ -4243,11 +4303,12 @@ function isSupportRoom(r){ return r?.kind==='direct' && (r.others||r.room_member
 // includeLeft: 나간 1:1 방도 돌려준다(친구 프로필에서 다시 대화를 열 때)
 async function fetchRooms(includeLeft){
   await loadMyRooms(); if(!myRoomIds.size) return [];
-  const { data, error } = await sb.from('rooms').select('id,kind,title,created_at,created_by,inquiry, room_members(profile_id, profiles(id,nickname,avatar_url)), messages(body,photo_url,place,created_at,sender_id)').in('id',[...myRoomIds]).order('created_at',{foreignTable:'messages',ascending:false}).limit(1,{foreignTable:'messages'});
+  const { data, error } = await sb.from('rooms').select('id,kind,title,created_at,created_by,inquiry, room_members(profile_id, left_at, profiles(id,nickname,avatar_url)), messages(body,photo_url,place,created_at,sender_id)').in('id',[...myRoomIds]).order('created_at',{foreignTable:'messages',ascending:false}).limit(1,{foreignTable:'messages'});
   if(error){ toast('채팅 조회 실패: '+error.message); return []; }
-  const { data:mts } = await sb.from('meetups').select('id,room_id,title,place_name,starts_at,duration_min,repeat').in('room_id',[...myRoomIds]); const mtBy={}; (mts||[]).forEach(m=>{ const o=mtBy[m.room_id]; if(!o || new Date(m.starts_at)>new Date(o.starts_at)) mtBy[m.room_id]=m; });
-  return (data||[]).map(r=>{ r.meetup=mtBy[r.id]||null; r.others=r.room_members.map(m=>m.profiles).filter(p=>p&&p.id!==me.id); r.name=r.kind==='direct'?(r.others[0]?.nickname||'(나간 사용자)'):(r.title||r.others.map(p=>p.nickname).join(', ')); r.last=r.messages?.[0]; return r; })
-    .filter(r=>{ const st=myRoomState[r.id]||{}; const lt=r.last?new Date(r.last.created_at).getTime():0;
+  const [{ data:mts }, { data:blk }] = await Promise.all([ sb.from('meetups').select('id,room_id,title,place_name,starts_at,duration_min,repeat').in('room_id',[...myRoomIds]), sb.from('friendships').select('requester_id,addressee_id').eq('status','blocked') ]); const blkIds=new Set((blk||[]).map(b=>b.requester_id===me.id?b.addressee_id:b.requester_id)); const mtBy={}; (mts||[]).forEach(m=>{ const o=mtBy[m.room_id]; if(!o || new Date(m.starts_at)>new Date(o.starts_at)) mtBy[m.room_id]=m; });
+  return (data||[]).map(r=>{ r.meetup=mtBy[r.id]||null; r.others=r.room_members.filter(m=>r.kind==='direct'||!m.left_at).map(m=>m.profiles).filter(p=>p&&p.id!==me.id); r.name=r.kind==='direct'?(r.others[0]?.nickname||'(나간 사용자)'):(r.title||r.others.map(p=>p.nickname).join(', ')); r.last=r.messages?.[0]; return r; })
+    .filter(r=>{ if(r.kind==='direct' && r.room_members.some(m=>blkIds.has(m.profile_id))) return false;   // 차단한 사이의 1:1 방은 목록에 두지 않는다('(나간 사용자)'로 남던 것)
+      const st=myRoomState[r.id]||{}; const lt=r.last?new Date(r.last.created_at).getTime():0;
       if(r.inquiry && !r.last && r.created_by!==me.id) return false;   // 문의방: 상대가 아직 아무 말도 안 했으면 받는 쪽 목록에 안 보임
       if(st.left_at){ if(r.kind!=='direct') return false; if(!includeLeft && !(lt>new Date(st.left_at).getTime())) return false; if(!(lt>new Date(st.left_at).getTime())) r.last=null; }   // 나간 방: 모임·클래스는 안 보임, 1:1 은 그 뒤 새 메시지가 왔을 때만
       const D30=30*864e5; const autoArch = r.kind!=='direct' && r.meetup && meetEnded(r.meetup) && Date.now()-new Date(r.meetup.starts_at).getTime()>D30 && Date.now()-lt>D30;   // 끝난 지 30일 넘은 모임 방은 저절로 보관
@@ -4258,7 +4319,7 @@ async function renderChats(){
   const [rooms, kdBy, pst] = await Promise.all([fetchRooms(), kdMine(), pushState()]); const pnBar=(pst==='prompt'||pst==='prompt-with-rationale'||pst==='denied')?'<div class="pnbar"><span>🔔 알림이 꺼져 있어요.<br>켜 두면 뜨친의 메시지와 신청을 바로 알 수 있어요</span><button type="button" onclick="pushBarOn()">알림 켜기</button></div>':'';   // 알림을 켜지 않은 회원에게만(시안 push_clear_v1 ③) · kdBy: 잡아 둔 온라인 함뜨 약속(방 → 약속, Lab 만)
   const sup = rooms.find(isSupportRoom); const rest = rooms.filter(r=>r!==sup); const main = rest.filter(r=>!r.arch); chArch = rest.filter(r=>r.arch); chSwipeBind();
   const supRow = me.id===SUPPORT_ID ? '' : `<div class="item support" onclick="${sup?`openRoom('${sup.id}')`:'openSupportRoom()'}"><div class="ava">${ico('yarn')}</div><div class="tx"><b>뜨개동네 지기<span class="tag">운영진</span></b><span>${esc(sup?.last?.body||'궁금한 점·불편한 점을 편하게 남겨 주세요')}</span></div><span class="muted">${sup?.last?ago(sup.last.created_at):''}</span></div>`;
-  $('#chatsBody').innerHTML = pnBar + `<div class="pfriends" id="pfriends" onclick="go('friends')"><span class="fic">${ico('handshake')}</span><span class="ft"><b>친구</b><span>불러오는 중…</span></span><span class="car">›</span></div>` + (sup?.last ? supRow : '') + (main.length ? `<div class="list">${main.map(r=>`<div class="swrow" data-r="${r.id}"><div class="item" onclick="chRowTap('${r.id}')" oncontextmenu="event.preventDefault();chMenu('${r.id}')">${r.kind==='direct'?avatar(r.others[0]||{nickname:'?'}):r.meetup?'<div class="ava meet">'+ico('location')+'</div>':'<div class="ava">'+ico('group')+'</div>'}<div class="tx"><b>${esc(r.name)}${r.inquiry?'<span class="mbadge">문의</span>':''}${r.meetup?(meetEnded(r.meetup)?'<span class="mbadge end">모임 종료</span>':'<span class="mbadge">모임</span>'):''} ${kdBy[r.id]?`<span class="mbadge${kdBy[r.id].open?' now':''}">${kdBy[r.id].open?'함뜨 지금':'함뜨'}</span>`:''} ${r.kind==='group'?`<span class="muted">${r.room_members.length}</span>`:''}</b>${kdBy[r.id]?`<span class="when">${kdBy[r.id].open?'지금 입장할 수 있어요':kdWhen(kdBy[r.id].at)+' · 온라인 함뜨'}</span>`:''}${r.meetup&&!meetEnded(r.meetup)?`<span class="when">${esc(fmtWhen(r.meetup.starts_at)+' · '+r.meetup.place_name)}</span>`:''}<span>${r.last?.body?esc(r.last.body):(r.last?.photo_url?ico('camera')+' 사진':r.last?.place?ico('location')+' 장소':'대화를 시작해 보세요')}</span></div><span class="muted">${r.last?ago(r.last.created_at):''}</span></div><div class="swacts"><button type="button" class="a1" onclick="chArchive('${r.id}')">보관</button><button type="button" class="a2" onclick="chLeave('${r.id}')">나가기</button></div></div>`).join('')}</div>` : `<div class="empty">${chArch.length?'지금 이어지는 대화가 없어요':'친구가 되면 채팅방이 자동으로 열려요'}</div>`) + (chArch.length?`<button type="button" class="archrow" onclick="openArchived()"><span>${ico('group')} 보관한 대화 ${chArch.length}</span><span>›</span></button>`:'');
+  $('#chatsBody').innerHTML = pnBar + `<div class="pfriends" id="pfriends" onclick="go('friends')"><span class="fic">${ico('handshake')}</span><span class="ft"><b>친구</b><span>불러오는 중…</span></span><span class="car">›</span></div>` + (sup?.last ? supRow : '') + (main.length ? `<div class="list">${main.map(r=>`<div class="swrow" data-r="${r.id}"><div class="item" onclick="chRowTap('${r.id}')" oncontextmenu="event.preventDefault();chMenu('${r.id}')">${r.kind==='direct'?avatar(r.others[0]||{nickname:'?'}):r.meetup?'<div class="ava meet">'+ico('location')+'</div>':'<div class="ava">'+ico('group')+'</div>'}<div class="tx"><b>${esc(r.name)}${r.inquiry?'<span class="mbadge">문의</span>':''}${r.meetup?(meetEnded(r.meetup)?'<span class="mbadge end">모임 종료</span>':'<span class="mbadge">모임</span>'):''} ${kdBy[r.id]?`<span class="mbadge${kdBy[r.id].open?' now':''}">${kdBy[r.id].open?'함뜨 지금':'함뜨'}</span>`:''} ${r.kind==='group'?`<span class="muted">${r.room_members.filter(m=>!m.left_at).length}</span>`:''}</b>${kdBy[r.id]?`<span class="when">${kdBy[r.id].open?'지금 입장할 수 있어요':kdWhen(kdBy[r.id].at)+' · 온라인 함뜨'}</span>`:''}${r.meetup&&!meetEnded(r.meetup)?`<span class="when">${esc(fmtWhen(mNext(r.meetup))+' · '+r.meetup.place_name)}</span>`:''}<span>${r.last?.body?esc(r.last.body):(r.last?.photo_url?ico('camera')+' 사진':r.last?.place?ico('location')+' 장소':'대화를 시작해 보세요')}</span></div><span class="muted">${r.last?ago(r.last.created_at):''}</span></div><div class="swacts"><button type="button" class="a1" onclick="chArchive('${r.id}')">보관</button><button type="button" class="a2" onclick="chLeave('${r.id}')">나가기</button></div></div>`).join('')}</div>` : `<div class="empty">${chArch.length?'지금 이어지는 대화가 없어요':'친구가 되면 채팅방이 자동으로 열려요'}</div>`) + (chArch.length?`<button type="button" class="archrow" onclick="openArchived()"><span>${ico('group')} 보관한 대화 ${chArch.length}</span><span>›</span></button>`:'');
   renderMyFriends(); pushBadgeClear();
 }
 // ---- 채팅 목록 정리(schema 106): 왼쪽으로 밀어 [보관][나가기]. 둘 다 내 목록에서만 — 대화 기록은 서버에 남는다. 지기 채팅 줄은 대상이 아니다
@@ -4282,7 +4343,7 @@ async function openDirectRoom(otherId){
   const rooms = await fetchRooms(true);
   const r = rooms.find(x=>x.kind==='direct'&&x.others.some(p=>p.id===otherId));
   if(!r) return toast('채팅방을 찾을 수 없어요');
-  openRoom(r.id);
+  return openRoom(r.id);
 }
 let roomInfo=null;
 function closePost(){ postBack=null; navBack('comm'); }
@@ -4305,31 +4366,33 @@ function chatThemeApply(){ const v=$('#v-room'); if(!v) return; const t=chatThem
     v.insertBefore(w, v.firstChild); } }
 async function openRoom(id){
   chatThemeApply(); const ctP=chatThemeLoad();   // 운영진 목록(chat_staff)도 함께 — 말풍선을 그리기 전에 기다림
-  if(['comm','my','profile','map','chats','post'].includes(view)) roomBack=view;
+  if(['comm','my','profile','map','chats','post','shop'].includes(view)) roomBack=view;
+  msgDraft(id);
   roomId=id; closeSheet();
   let { data:r } = await sb.from('rooms').select('id,kind,title,created_by,inquiry, room_members(profile_id,joined_at,left_at, profiles(id,nickname,avatar_url))').eq('id',id).single();
   if(!r) ({ data:r } = await sb.from('rooms').select('id,kind,title,created_by, room_members(profile_id, profiles(id,nickname,avatar_url))').eq('id',id).single());
   if(!r) return toast('방을 열 수 없어요');
-  roomInfo=r; const others=r.room_members.map(m=>m.profiles).filter(p=>p&&p.id!==me.id);
+  roomInfo=r; const others=r.room_members.filter(m=>r.kind==='direct'||!m.left_at).map(m=>m.profiles).filter(p=>p&&p.id!==me.id);
   supMode = isSupportRoom(r) && me.id!==SUPPORT_ID; supDay=''; supNewEl=null; chatPrev=null; $('#msgs').classList.toggle('sup', supMode);
   $('#roomTitle').textContent = r.kind==='direct'?(others[0]?.nickname||'채팅'):(r.title||others.map(p=>p.nickname).join(', '));
   roomMeetup=null; $('#roomBadge').hidden=true; $('#meetInfoBtn').hidden=true; $('#roomStrip').hidden=true; $('#kdBtn').hidden=true; $('#kdBar').hidden=true; kdInfo=null; clearInterval(kdTimer); $('#invBtn').hidden=true; roomPlain=false;
-  let mtP=null; if(r.kind==='group') mtP=sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(roomMeetup.starts_at))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||r.room_members.length}명`; });
+  let mtP=null; if(r.kind==='group') mtP=sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname)').eq('room_id', id).order('starts_at',{ascending:false}).limit(1).then(({data})=>{ if(roomId!==id || !data?.[0]) return; roomMeetup=data[0]; const end=meetEnded(roomMeetup); const b=$('#roomBadge'); b.hidden=false; b.textContent=end?'모임 종료':'모임'; b.classList.toggle('end', end); $('#meetInfoBtn').hidden=false; const st=$('#roomStrip'); st.hidden=end; st.innerHTML=`${ico('location')} ${esc(fmtWhen(mNext(roomMeetup)))} · ${esc(roomMeetup.place_name)} · ${roomMeetup.participant_count||roomActive().length}명`; });
   show('room');
-  let mq = sb.from('messages').select('*').eq('room_id',id); const leftAt = myRoomState[id]?.left_at; if(leftAt) mq = mq.gt('created_at', leftAt);   // 나갔던 방은 그 뒤의 대화만
+  let mj=null, mq = sb.from('messages').select('*').eq('room_id',id); const leftAt = myRoomState[id]?.left_at; if(leftAt) mq = mq.gt('created_at', leftAt);   // 나갔던 방은 그 뒤의 대화만
   /* 뜨친 초대(schema 217): 일반 단체방(모임·클래스·문의 방 아님)과 뜨친과의 1:1 방에 [참여자 N]. 나중에 초대받은 분은 들어온 뒤의 대화부터 본다 */
   if(!r.inquiry && !isSupportRoom(r)){ try{
     let plain = r.kind==='direct';
     if(r.kind==='group'){ const [, cls] = await Promise.all([mtP, sb.from('shop_posts').select('id').eq('room_id',id).limit(1)]); plain = !roomMeetup && !cls?.data?.[0]; }
     if(roomId!==id) return;
-    if(plain){ roomPlain=true; invBtnDraw(); const mj=r.kind==='group' && r.room_members.find(m=>m.profile_id===me.id)?.joined_at; if(mj) mq = mq.gte('created_at', mj); }
+    if(r.kind==='group' && roomMeetup && !roomMeetup.is_public && roomMeetup.created_by===me.id && roomMeetup.join_mode!=='apply' && !meetEnded(roomMeetup)){ roomPlain=true; invBtnDraw(); }   // 초대만 되는 모임은 주최자가 여기서 뜨친을 부른다(schema 269)
+    if(plain){ roomPlain=true; invBtnDraw(); mj=r.kind==='group' && r.room_members.find(m=>m.profile_id===me.id)?.joined_at; if(mj) mq = mq.gte('created_at', mj); }
   }catch(e){} }
-  const { data:msgs } = await mq.order('created_at').limit(200); await ctP;
+  const { data:msgs0 } = await mq.order('created_at',{ascending:false}).limit(MSG_PAGE); const msgs=(msgs0||[]).slice().reverse(); await ctP; if(roomId!==id) return;   // 가장 최근 것부터 받는다(오래된 200개만 보이던 것)
   let supRead=0; { try{ const { data:rm } = await sb.from('room_members').select('last_read_at').eq('room_id',id).eq('profile_id',me.id).maybeSingle(); supRead = rm?.last_read_at ? +new Date(rm.last_read_at) : 0; }catch(e){} }   // 지난번에 어디까지 봤는지(새 메시지 선)
-  $('#msgs').innerHTML = (isSupportRoom(r) && me.id!==SUPPORT_ID) ? `<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>` : ''; (msgs||[]).forEach((m,i)=>{ if(supRead && !supNewEl && i>0 && m.sender_id!==me.id && +new Date(m.created_at)>supRead){ supNewEl=document.createElement('div'); supNewEl.className='snew'; supNewEl.textContent='여기부터 새 메시지'; $('#msgs').appendChild(supNewEl); } appendMsg(m); }); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
+  msgLog={ id, rows:msgs, more:msgs.length>=MSG_PAGE, since:[leftAt, mj].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0]||null, read:supRead }; msgDrawAll(r, true); scrollMsgs(); if(KD && (r.kind==='direct' || r.kind==='group') && !isSupportRoom(r)) kdLoad(id);
   await sb.from('room_members').update({last_read_at:new Date().toISOString()}).eq('room_id',id).eq('profile_id',me.id); badgeSync();
   if(roomChan) sb.removeChannel(roomChan);
-  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ supNewEl=null; if(p.new.card?.type==='invite') roomMemReload(id); appendMsg(p.new); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).subscribe();
+  roomChan = sb.channel('room:'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room_id=eq.${id}`},p=>{ supNewEl=null; if(p.new.card?.type==='invite') roomMemReload(id); if(msgLog.id===id) msgLog.rows.push(p.new); appendMsg(p.new); scrollMsgs(); if(p.new.sender_id!==me.id){ roomSeen(id); setTimeout(()=>chatWarns(id), 600); } }).subscribe();
   chatDot(); chatWarns(id);
 }
 // 채팅 안전 점검(schema 96): 기계가 위험 신호를 찾은 메시지 아래에, 받는 사람에게만 주의 문구를 작게 붙인다(보낸 사람에게는 안 보임). 점검이 꺼져 있으면 아무것도 안 옴
@@ -4340,6 +4403,16 @@ const GUIDE_URL=/^https:\/\/app\.knitup\.co\.kr\/[a-z0-9-]+\.html$/;
 const EXT_CARD=/^https:\/\/(smartstore\.naver\.com|m\.smartstore\.naver\.com|brand\.naver\.com|naver\.me)\/[^\s"<>]{1,300}$/;
 function guideCard(el){ const u=el.dataset.u||''; if(!GUIDE_URL.test(u)) return; if(isNative) CAP.Plugins.Browser.open({ url:u }); else window.open(u,'_blank','noopener'); }
 function nameOf(uid){ const m=roomInfo?.room_members.find(m=>m.profile_id===uid); return m?.profiles?.nickname||'알 수 없음'; }
+// 대화방의 지난 글: 최근 200개를 먼저 보이고, 맨 위 [지난 대화 더 보기]로 200개씩 거슬러 올라간다
+const MSG_PAGE=200; let msgLog={ id:null, rows:[], more:false, since:null, read:0 };
+function msgDrawAll(r, first){ const sup=isSupportRoom(r) && me.id!==SUPPORT_ID, L=msgLog, box=$('#msgs'); supDay=''; chatPrev=null; supNewEl=null;
+  box.innerHTML=(L.more?'<div class="sday"><button type="button" id="msgOlder" style="background:none;border:0;font:inherit;color:inherit;text-decoration:underline;padding:8px 12px;cursor:pointer" onclick="msgOlder(this)">지난 대화 더 보기</button></div>':'')+(sup?`<div class="notice"><b class="tt">뜨개동네 지기 · 운영진</b>${SUPPORT_NOTICE}</div>`:'');
+  L.rows.forEach((m,i)=>{ if(first && L.read && !supNewEl && i>0 && m.sender_id!==me.id && +new Date(m.created_at)>L.read){ supNewEl=document.createElement('div'); supNewEl.className='snew'; supNewEl.textContent='여기부터 새 메시지'; box.appendChild(supNewEl); } appendMsg(m); }); }
+async function msgOlder(b){ const L=msgLog, r=roomInfo; if(b.disabled || !L.rows.length || L.id!==roomId) return; b.disabled=true;
+  let q=sb.from('messages').select('*').eq('room_id', L.id).lte('created_at', L.rows[0].created_at); if(L.since) q=q.gte('created_at', L.since);
+  const { data, error }=await q.order('created_at',{ascending:false}).limit(MSG_PAGE); if(msgLog!==L || roomId!==L.id) return; if(error){ b.disabled=false; return toast('지난 대화를 불러오지 못했어요'); }
+  const has=new Set(L.rows.map(m=>m.id)), old=data.filter(m=>!has.has(m.id)).reverse(), v=$('#v-room'), h0=v.scrollHeight, t0=v.scrollTop;
+  L.more=data.length>=MSG_PAGE && old.length>0; L.rows=[...old, ...L.rows]; msgDrawAll(r); v.scrollTop=t0+v.scrollHeight-h0; chatWarns(L.id); }
 function appendMsg(m){
   if(m.card?.type==='invite' && m.body && !supMode){ const s=document.createElement('div'); s.className='sday inv'; s.textContent=m.body; $('#msgs').appendChild(s); return; }   /* 초대 안내 줄(schema 217) */
   const mine=m.sender_id===me.id; const el=document.createElement('div'); el.className='bub'+(mine?' me':''); if(m.id!=null) el.dataset.mid=m.id;
@@ -4555,9 +4628,8 @@ async function kdRepSend(){ const L=kdLive, R=kdRep; if(!L || !R || R.reason==nu
   if(error && error.code!=='23505'){ b.disabled=false; return toast('신고를 보내지 못했어요. 다시 눌러 주세요'); }
   if(blk) await kdBlockDo(R.target||L.peer);
   kdOut(null, 'chats'); askNote('신고가 접수되었어요', '운영 정책에 따라 확인한 뒤 조치할게요.'); }
-async function kdBlockDo(id){ try{ const { data:rel }=await sb.from('friendships').select('requester_id,addressee_id').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`);
-    if(rel && rel.length) await sb.from('friendships').update({ status:'blocked' }).eq('requester_id', rel[0].requester_id).eq('addressee_id', rel[0].addressee_id); loadPins(); return true; }catch(e){ return false; } }
-window.kdBlock=async()=>{ const L=kdLive; if(!L) return; if(!(await askOk('차단하면 지도와 채팅에서 서로 보이지 않아요. 차단할까요?', '차단'))) return; await kdBlockDo(L.peer); if(kdLive===L) kdOut('차단했어요', 'chats'); };
+async function kdBlockDo(id){ const e=await blockDo(id); if(e){ toast(e); return false; } loadPins(); return true; }
+window.kdBlock=async()=>{ const L=kdLive; if(!L) return; if(!(await askOk('차단하면 지도와 채팅에서 서로 보이지 않아요. 차단할까요?', '차단'))) return; if(!(await kdBlockDo(L.peer))) return; if(kdLive===L) kdOut('차단했어요', 'chats'); };
 function scrollMsgs(){ const v=$('#v-room'); if(supNewEl && supNewEl.isConnected){ v.scrollTop += supNewEl.getBoundingClientRect().top - v.getBoundingClientRect().top - 76; return; }   /* 새 메시지 선이 있으면 그 선이 위쪽에 오게 */ v.scrollTop=v.scrollHeight; }
 // 채팅 입력칸(2026-11-15): 여러 줄(4줄까지 늘어남). 휴대폰은 엔터 = 줄바꿈·보내기는 버튼, PC 는 엔터 = 보내기·Shift+엔터 = 줄바꿈
 /* 자판이 올라오며 화면을 옮기면(scrollTo) 아이폰이 커서를 옛 자리에 그린 채 두어 안 보이던 것(2026-12-14 대표 [이정표 #9-2]) — 화면이 멈춘 뒤 커서 자리를 다시 정해 새로 그리게 한다 */
@@ -4574,25 +4646,29 @@ function kkKey(e){ if(e.key!=='Enter' || e.shiftKey || e.isComposing || e.keyCod
       if(window.scrollY || vv.offsetTop){ window.scrollTo(0,0); kkCaret(); } if(ch){ requestAnimationFrame(()=>{ try{ scrollMsgs(); }catch(e){} }); kkCaret(); } }
     else if(on){ on=false; lastH=0; root.classList.remove('vvk'); root.style.removeProperty('--vvh'); } };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); document.addEventListener('focusin', ()=>setTimeout(fit, 250)); document.addEventListener('focusout', ()=>setTimeout(fit, 250)); })();
+// 쓰던 글은 방마다 따로 기억한다(다른 방의 입력칸에 따라가지 않게). 방을 나간 뒤 보내기가 실패한 글도 그 방에 돌려 둔다
+let msgRoom=null, msgKeep={};
+function msgDraft(id){ const el=$('#msgIn'); if(!el || msgRoom===id) return; if(msgRoom) msgKeep[msgRoom]=el.value; el.value=msgKeep[id]||''; msgRoom=id; kkGrow(); }
 async function sendMsg(txt){ $('#greetBar')?.remove();   // txt 를 주면 입력창 대신 그 글을 보낸다(서포터즈 신청·친구 초대 알리기)
-  const t=(typeof txt==='string'?txt:$('#msgIn').value).trim(); if(!t||!roomId)return;
-  await loadBanned(); if(hasBanned(t)) return toast('커뮤니티 가이드라인에 맞지 않는 표현이 있어요');
-  if(typeof txt!=='string'){ $('#msgIn').value=''; kkGrow(); }
-  const { error } = await sb.from('messages').insert({room_id:roomId,sender_id:me.id,body:t});
-  if(error){ toast('전송 실패: '+error.message); $('#msgIn').value=t; kkGrow(); }
+  const own=typeof txt!=='string', t=(own?$('#msgIn').value:txt).trim(), room=roomId; if(!t||!room)return;   // 누른 순간의 방으로 — 보내는 사이 방을 나가거나 옮겨도 그 방에 들어간다
+  if(own){ $('#msgIn').value=''; kkGrow(); }   // 먼저 비운다(빨리 두 번 눌러도 한 번만)
+  const back=()=>{ if(!own) return; if(msgRoom!==room) msgKeep[room]=msgKeep[room]||t; else if(!$('#msgIn').value){ $('#msgIn').value=t; kkGrow(); } };   // 못 보낸 글은 그 방의 입력칸에 되돌려 둔다
+  await loadBanned(); if(hasBanned(t)){ back(); return toast('커뮤니티 가이드라인에 맞지 않는 표현이 있어요'); }
+  const { error } = await sb.from('messages').insert({room_id:room,sender_id:me.id,body:t});
+  if(error){ back(); toast(plainErr(error.message)===error.message ? '보내지 못했어요: '+error.message : plainErr(error.message)); }
   else if(typeof txt!=='string') setTimeout(()=>pushNudge('chat'), 600);
 }
 async function sendChatPhoto(file){
-  if(!file||!roomId) return;
+  const room=roomId; if(!file||!room) return;   // 사진을 줄이고 올리는 몇 초 사이 다른 방을 열어도 고른 방으로 간다
   toast('사진 보내는 중…');
   try{
     const blob = await shrinkImage(file, 1280);
-    const path = `${me.id}/${roomId}/${Date.now()}.jpg`;
+    const path = `${me.id}/${room}/${Date.now()}.jpg`;
     const { error } = await sb.storage.from('chat-photos').upload(path, blob, { contentType:'image/jpeg', upsert:false });
     if(error) throw new Error(error.message);
-    const { error:e2 } = await sb.from('messages').insert({ room_id:roomId, sender_id:me.id, photo_url: path });
+    const { error:e2 } = await sb.from('messages').insert({ room_id:room, sender_id:me.id, photo_url: path });
     if(e2) throw new Error(e2.message);
-  }catch(e){ toast('사진 전송 실패: '+e.message); }
+  }catch(e){ toast(plainErr(e.message)===e.message ? '사진을 보내지 못했어요: '+e.message : plainErr(e.message)); }
 }
 // chat-photos 버킷은 비공개 → 저장된 경로를 1시간짜리 서명 URL로 바꿔 표시
 async function resolveChatPhoto(img, ref){
@@ -4600,7 +4676,7 @@ async function resolveChatPhoto(img, ref){
   const { data } = await sb.storage.from('chat-photos').createSignedUrl(ref, 3600);
   if(data?.signedUrl) img.src=data.signedUrl;
 }
-function leaveRoom(){ clearInterval(kdTimer); if(roomChan){ sb.removeChannel(roomChan); roomChan=null; } roomId=null; const b=roomBack||'chats'; roomBack=null; if(b==='profile' && profId) return openProfile(profId, true); if(b==='post' && curPost) return openPost(curPost.id); go(['comm','my','map','chats'].includes(b)?b:'chats'); }
+function leaveRoom(){ clearInterval(kdTimer); if(roomChan){ sb.removeChannel(roomChan); roomChan=null; } roomId=null; const b=roomBack||'chats'; roomBack=null; if(b==='profile' && profId) return openProfile(profId, true); if(b==='post' && curPost) return openPost(curPost.id); if(b==='shop' && curShop){ const k=shopBack, p=openShop(curShop.id); shopBack=k; return p; } go(['comm','my','map','chats'].includes(b)?b:'chats'); }
 
 // 단체방
 async function openGroupForm(){
@@ -4609,7 +4685,8 @@ async function openGroupForm(){
   openSheet(`<b>단체방 만들기</b><label class="f">방 이름<input id="grpTitle" maxlength="40" placeholder="예: 토요 뜨개"></label><label class="f">초대할 친구<div class="seg" id="grpMembers">${rows.map(p=>`<button type="button" data-k="${p.id}">${esc(p.nickname)}</button>`).join('')}</div></label><button class="btn" onclick="createGroup()">만들기</button>`);
   $('#grpMembers').onclick=e=>{const b=e.target.closest('button'); if(b)b.classList.toggle('on');};
 }
-async function createGroup(){
+async function createGroup(){ if(createGroup.busy) return; createGroup.busy=true; try{ return await createGroupGo(); } finally { createGroup.busy=false; } }   // 두 번 눌러도 한 번만
+async function createGroupGo(){
   const ids=segVal('#grpMembers',true); if(!ids.length) return toast('초대할 친구를 골라 주세요');
   // 방 id를 클라이언트에서 정함: 멤버가 생기기 전에는 RLS 때문에 insert 결과를 읽어올 수 없음
   const room = { id: uuid4() };
@@ -4626,6 +4703,7 @@ let roomPlain=false, invSel=new Set(), invRows=[], invQ='', invBusy=false, tsInv
 function roomActive(){ return (roomInfo?.room_members||[]).filter(m=>!m.left_at && m.profiles); }
 function invBtnDraw(){ const b=$('#invBtn'); if(!b || !roomPlain || !roomInfo) return; b.hidden=false; b.innerHTML=`<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M19 8v6M16 11h6"/></svg>참여자 ${roomActive().length}`; }
 async function roomMemReload(id){ try{ const { data } = await sb.from('room_members').select('profile_id,joined_at,left_at, profiles(id,nickname,avatar_url)').eq('room_id', id); if(data && roomId===id && roomInfo){ roomInfo.room_members=data; invBtnDraw(); } }catch(e){} }
+async function meetInvite(room){ closeSheet(); await openRoom(room); if(roomId===room && view==='room') openInvite(); }   // 비공개 모임: 주최자가 뜨친을 부른다
 async function openInvite(){
   if(!roomInfo || !roomPlain) return; const rid=roomId; tsInv=null; invSel=new Set(); invQ=''; invRows=[];
   openSub('뜨친 초대하기', `<div class="invpg"><div class="srin">${SVG_SEARCH}<input id="invQ" maxlength="20" placeholder="뜨친 닉네임 검색" autocomplete="off" autocorrect="off" enterkeyhint="search" oninput="invQ=this.value.trim();invDraw()"></div><div class="invpk" id="invPk"></div><div id="invList"><div class="empty">불러오는 중…</div></div><div class="invfoot"><button class="btn" id="invGo" onclick="invSend()" disabled>초대할 뜨친을 골라 주세요</button></div></div>`);
@@ -4674,6 +4752,14 @@ async function invSend(){ if(tsInv) return tsSend(); if(!invSel.size || invBusy 
 }
 // 모임 채팅방: 모임 정보 시트 (방에서 모임을 새로 만드는 기능은 2026-09-20 대표 지시로 삭제 — DB 함수는 남아 있음)
 let roomMeetup=null;
+// 반복 모임은 끝나지 않는다 — 지난 회차 대신 다음 날짜를 보인다(서버 _mt_next 와 같은 셈: 그 회차가 끝나면 다음으로)
+function mNext(m){ let t=new Date(m.starts_at); const r=m.repeat; if(!r || r==='once') return t; const len=(m.duration_min||120)*60000;
+  for(let i=0;i<600 && +t+len<Date.now();i++){
+    if(r==='monthly'){ const d=t.getUTCDate(), n=new Date(t); n.setUTCDate(1); n.setUTCMonth(n.getUTCMonth()+1); n.setUTCDate(Math.min(d, new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth()+1, 0)).getUTCDate())); t=n; }
+    else t=new Date(+t+(r==='weekly'?7:14)*864e5); }
+  return t; }
+// 아직 안 끝난 모임만 받는 조건(지금 하고 있는 모임과 반복 모임도). 받은 뒤 meetEnded 로 한 번 더 거른다
+const meetAlive=()=>`starts_at.gte."${new Date(Date.now()-864e5).toISOString()}",repeat.neq.once`;
 function meetEnded(m){ if(!m) return false; if(m.repeat && m.repeat!=='once') return false; return new Date(m.starts_at).getTime() + (m.duration_min||120)*60000 < Date.now(); }
 function durTxt(min){ if(!min) return ''; return min>=240?'반나절':min%60?`${Math.floor(min/60)}시간 ${min%60}분`:`${min/60}시간`; }
 function openMeetInfo(){
@@ -4681,7 +4767,7 @@ function openMeetInfo(){
   const lv = m.level_min||m.level_max ? `${m.level_min||1}~${m.level_max||5}단계` : '';
   openSheet(`<div><span class="mbadge" style="margin-left:0">${end?'모임 종료':'모임'}</span> <span class="chip">${esc(MKIND[m.kind]||'자유 뜨개')}</span>${lv?` <span class="chip">${lv}</span>`:''}</div>
     <b style="font-size:1.2rem">${esc(m.title)}</b><div class="muted" style="margin-top:-6px">주최 ${esc(m.host?.nickname||'')}</div>
-    <div class="mirow">${SVG_CAL}<div>${esc(fmtWhen(m.starts_at))}${m.duration_min?' · '+durTxt(m.duration_min):''}<span>${MREPEAT[m.repeat]||'한 번'}</span></div></div>
+    <div class="mirow">${SVG_CAL}<div>${esc(fmtWhen(mNext(m)))}${m.duration_min?' · '+durTxt(m.duration_min):''}<span>${MREPEAT[m.repeat]||'한 번'}</span></div></div>
     <div class="mirow">${ico('location')}<div>${esc(m.place_name)}${m.address?`<span>${esc(m.address)}</span>`:''}</div></div>
     <div class="mirow">${ico('group')}<div>${m.participant_count||0}명 참여${m.capacity?` · 정원 ${m.capacity}명`:''}${m.fee||m.bring?`<span>${esc([m.fee?'참가비 '+m.fee:'', m.bring?'준비물 '+m.bring:''].filter(Boolean).join(' · '))}</span>`:''}</div></div>
     <div style="display:flex;gap:8px">${g?`<a class="btn o" style="flex:1;text-align:center;text-decoration:none" href="${gmPin(g)}" target="_blank" rel="noopener">지도에서 보기</a>`:''}<button class="btn o" style="flex:1" onclick="openRoomMembers()">참여자 보기</button></div>
@@ -4689,7 +4775,7 @@ function openMeetInfo(){
     ${end?'':host?`<button class="btn r" onclick="askCancelMeetup('${m.id}', ${m.participant_count||1})">모임 취소 (주최자)</button>`:`<button class="btn o" onclick="leaveMeetup('${m.id}')">참여 취소</button>`}`);
 }
 function openRoomMembers(){
-  const ms=(roomInfo?.room_members||[]).map(x=>x.profiles).filter(Boolean);
+  const ms=roomActive().map(x=>x.profiles);   // 나간 분은 세지 않는다
   openSheet(`<b style="font-size:1.05rem">참여자 ${ms.length}명</b><div class="list">${ms.map(p=>`<div class="item" style="padding:10px 0" onclick="closeSheet();openProfile('${p.id}')">${avatar(p)}<div class="tx"><b>${esc(p.nickname||'')}${roomMeetup?.created_by===p.id?'<span class="mbadge">주최</span>':''}</b></div></div>`).join('')}</div>`);
 }
 
@@ -4742,8 +4828,7 @@ async function feedFetch(key, C){
   if(key==='meet'){
     const all=ok(await base().is('archived_at', null).not('meetup_id','is',null).limit(100));
     await Promise.all([loadLikes(all, t0), attachMeetups(all), loadTech()]);
-    const now=Date.now();
-    const rows=all.filter(p=>p.meetup).sort((a,b)=>{ const ap=new Date(a.meetup.starts_at)<now, bp=new Date(b.meetup.starts_at)<now; if(ap!==bp) return ap?1:-1; return ap ? new Date(b.meetup.starts_at)-new Date(a.meetup.starts_at) : new Date(a.meetup.starts_at)-new Date(b.meetup.starts_at); });
+    const rows=all.filter(p=>p.meetup).sort((a,b)=>{ const ap=meetEnded(a.meetup), bp=meetEnded(b.meetup); if(ap!==bp) return ap?1:-1; return ap ? mNext(b.meetup)-mNext(a.meetup) : mNext(a.meetup)-mNext(b.meetup); });
     return { rows, t0, more:false };
   }
   if(key==='work'){
@@ -5059,15 +5144,17 @@ function feedRest(on){ const f=$('#feed'); if(!f) return;
 $('#feed').addEventListener('focusin', e=>{ if(e.target.tagName!=='TEXTAREA') return; clearTimeout(feedRestT); feedRestT=setTimeout(()=>feedRest(true), 60); });
 $('#feed').addEventListener('focusout', ()=>{ clearTimeout(feedRestT); feedRestT=setTimeout(()=>{ if(!$('#feed').contains(document.activeElement)) feedRest(false); }, 400); });
 function rpText(v){ return (v||'').trim().replace(/\n{3,}/g,'\n\n'); }
+const rpBusy=new Set();
 async function submitInlineReply(pid){
-  const inp=vEl('rin-'+pid); const t=rpText(inp?.value); if(!t) return;
+  const inp=vEl('rin-'+pid); const t=rpText(inp?.value); if(!t || rpBusy.has(pid)) return; rpBusy.add(pid); try{   // 두 번 눌러도 한 번만
   await loadBanned(); if(hasBanned(t)) return toast('커뮤니티 가이드라인에 맞지 않는 표현이 있어요');
   const { data, error } = await sb.from('posts').insert({ author_id: me.id, parent_id: pid, body: t, mentions: mentionsFor(pid, t), ...(inlineTarget[pid]?{ reply_to: inlineTarget[pid].id }:{}) }).select('*, '+AUTHOR_SEL).single();
   if(!error){ if(inlineTarget[pid]) rsubOpen.add(inlineTarget[pid].id); delete mentionMap[pid]; delete inlineTarget[pid]; }
-  if(error) return toast('실패: '+error.message);
+  if(error) return toast(goneErr(error));
   await loadMentionNames([data]);
   const p=findPost(pid); if(p){ p.replies=[...(p.replies||[]), data]; p.reply_count=(p.reply_count||0)+1; if(!p.firstReply) p.firstReply=data; }
   const grp=vEl('pg-'+pid); if(grp && p){ grp.outerHTML=postGroup(p); }
+  } finally { rpBusy.delete(pid); }
 }
 const ICON = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6S3.2 15.2 3.2 9.2a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6c0 6-8.8 11.4-8.8 11.4Z"></path></svg>',
@@ -5463,10 +5550,10 @@ function meetupTags(m){
 }
 function meetupCard(m){
   if(!m) return '';
-  const joined = myRoomIds.has(m.room_id); const past = new Date(m.starts_at) < new Date();
+  const joined = myRoomIds.has(m.room_id); const past = meetEnded(m);
   const full = m.capacity && (m.participant_count||0) >= m.capacity;
   const btn = past ? `<button class="btn o" onclick="event.stopPropagation();openMeetup('${m.id}')">${joined?'후기 쓰기 · ':''}후기 ${m.review_count||0}</button>` : joined ? `<button class="btn o" onclick="event.stopPropagation();openRoom('${m.room_id}')">참여 중 · 채팅</button>` : full ? '<span class="muted">마감</span>' : `<button class="btn" onclick="event.stopPropagation();joinMeetup('${m.id}')">참여하기</button>`;
-  return `<div class="mcard" onclick="event.stopPropagation();openMeetup('${m.id}')"><div class="mh">${ico('location')} 모임${m.is_public?'':' · 초대만'}<span class="kind">${MKIND[m.kind]||'자유 뜨개'}</span></div><b>${esc(m.title)}</b><div class="ml">${esc(m.place_name)}</div><div class="ml">${fmtWhen(m.starts_at)}${m.repeat&&m.repeat!=='once'?` · ${MREPEAT[m.repeat]}`:''}</div>${m.bring?`<div class="ml">준비물: ${esc(m.bring)}</div>`:''}<div class="mtags">${meetupTags(m)}</div><div class="mrow"><span class="mwho">${past?'종료 · ':''}${meetFaces(m)}</span>${btn}</div></div>`;
+  return `<div class="mcard" onclick="event.stopPropagation();openMeetup('${m.id}')"><div class="mh">${ico('location')} 모임${m.is_public?'':' · 초대만'}<span class="kind">${MKIND[m.kind]||'자유 뜨개'}</span></div><b>${esc(m.title)}</b><div class="ml">${esc(m.place_name)}</div><div class="ml">${fmtWhen(mNext(m))}${m.repeat&&m.repeat!=='once'?` · ${MREPEAT[m.repeat]}`:''}</div>${m.bring?`<div class="ml">준비물: ${esc(m.bring)}</div>`:''}<div class="mtags">${meetupTags(m)}</div><div class="mrow"><span class="mwho">${past?'종료 · ':''}${meetFaces(m)}</span>${btn}</div></div>`;
 }
 // ===== 모임 참여 · 참여 취소 · 모임 취소 — 누르면 바로 처리하지 않고 확인 단계를 거친다 =====
 // 참여: 요약 확인(+주최자에게 한마디) → 단체 채팅방 입장 + 채팅방에 "참여했어요" + 주최자 활동 알림
@@ -5477,7 +5564,7 @@ async function joinMeetup(id){
   if(!m) return toast('모임을 찾을 수 없어요');
   if(myRoomIds.has(m.room_id)) return openRoom(m.room_id);
   if(m.join_mode==='apply') return openMeetup(id);   // 신청 → 확정 모임은 모임 화면에서 신청
-  const info=[fmtWhen(m.starts_at)+(m.duration_min?` · ${m.duration_min>=60?Math.floor(m.duration_min/60)+'시간':m.duration_min+'분'}`:''), m.place_name+(m.address?` (${m.address})`:''), m.fee?`참가비 ${m.fee}`:'', m.bring?`준비물 ${m.bring}`:'', `참여 ${m.participant_count||0}명${m.capacity?' / 정원 '+m.capacity+'명':''}`].filter(Boolean);
+  const info=[fmtWhen(mNext(m))+(m.duration_min?` · ${m.duration_min>=60?Math.floor(m.duration_min/60)+'시간':m.duration_min+'분'}`:''), m.place_name+(m.address?` (${m.address})`:''), m.fee?`참가비 ${m.fee}`:'', m.bring?`준비물 ${m.bring}`:'', `참여 ${m.participant_count||0}명${m.capacity?' / 정원 '+m.capacity+'명':''}`].filter(Boolean);
   openSheet(`<b style="font-size:1.1rem">「${esc(m.title)}」에 참여할까요?</b>
     <div class="card soft" style="font-size:.92rem;line-height:1.6">${info.map(x=>esc(x)).join('<br>')}</div>
     <div class="muted" style="font-size:.85rem;line-height:1.55">참여하면 ① 모임 단체 채팅방에 들어가고 ② 주최자 <b style="color:var(--ink)">${esc(m.host?.nickname||'')}</b>님에게 참여 알림이 가요. 못 가게 되면 모임 화면에서 <b style="color:var(--ink)">참여 취소</b>를 눌러 알려 주세요.</div>
@@ -5536,29 +5623,28 @@ async function saveMeetupLoc(id){
   toast('모임 장소를 옮겼어요'); if(MapAdapter.ready) loadPins(); openMeetup(id);
 }
 async function openMeetup(id){
-  await loadTech();
-  const { data:m } = await sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname,avatar_url,dong_name,level_crochet,level_knit)').eq('id', id).single();
+  const [, , { data:m }] = await Promise.all([ loadTech(), loadMyRooms().catch(()=>{}), sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname,avatar_url,dong_name,level_crochet,level_knit)').eq('id', id).single() ]);   // 내 참여 방을 먼저 다시 읽는다 — 확정된 직후에도 '참여 신청'이 보이던 것;
   if(!m) return toast('모임을 찾을 수 없어요');
-  const joined = myRoomIds.has(m.room_id), past = new Date(m.starts_at) < new Date(), full = m.capacity && (m.participant_count||0) >= m.capacity;
+  const joined = myRoomIds.has(m.room_id), past = meetEnded(m), rvOn = past || (m.repeat && m.repeat!=='once' && new Date(m.starts_at) < new Date()), full = m.capacity && (m.participant_count||0) >= m.capacity;
   let app=null; if(m.join_mode==='apply' && !past){ const { data:sm } = await sb.rpc('meetup_app_summary', { p_meetup:id }); app=sm||{}; }
   let pay=null; if(m.join_mode==='apply' && !past){ const { data:pi } = await sb.rpc('meetup_pay_info', { p_meetup:id }); pay=pi||null; } MEET_PAY[id]=pay; if(app) app.pay=pay;   // 참가비 입금 확인 모임(schema 209)
   await meetPeopleLoad([id], 5); const people=MEET_PEOPLE[id]||null;
   let mph=[]; { const { data:pp } = await sb.from('posts').select('photos').eq('meetup_id', id).order('created_at').limit(1); mph=(pp?.[0]?.photos)||[]; }   // 모임 창에도 사진(2026-12-10 대표)
   let reviews=[], myReviewed=false;
-  if(past){ const { data:rv } = await sb.from('posts').select('*, '+AUTHOR_SEL).eq('review_of', id).order('created_at'); reviews=rv||[]; myReviewed = reviews.some(r=>r.author_id===me.id); }
-  const reviewHtml = past ? `<div class="mh" style="font-size:12px;color:var(--ink3);font-weight:700;margin-top:4px">${ico('yarn')} 후기 ${reviews.length}</div>
+  if(rvOn){ const { data:rv } = await sb.from('posts').select('*, '+AUTHOR_SEL).eq('review_of', id).order('created_at'); reviews=rv||[]; myReviewed = reviews.some(r=>r.author_id===me.id); }
+  const reviewHtml = rvOn ? `<div class="mh" style="font-size:12px;color:var(--ink3);font-weight:700;margin-top:4px">${ico('yarn')} 후기 ${reviews.length}</div>
     ${reviews.length?`<div class="rvlist">${reviews.map(r=>`<div class="rv"><div onclick="closeSheet();${r.author?.id?`openProfile('${r.author.id}')`:''}">${avatar(r.author||{})}</div><div class="rvb"><b>${esc(r.author?.nickname||'(탈퇴한 사용자)')}</b> <span class="muted" style="font-size:12px">${agoShort(r.created_at)}</span>${r.body?`<div class="t">${esc(r.body)}</div>`:''}${(r.photos||[]).length?`<div class="ph">${r.photos.map(u=>`<img src="${esc(u)}" alt="" onclick="openPhoto(this.src)">`).join('')}</div>`:''}</div></div>`).join('')}</div>`:'<div class="muted">아직 후기가 없어요</div>'}
     ${joined && !myReviewed ? `<button class="btn" onclick="closeSheet();openCompose('review','${m.id}')">후기 쓰기</button>` : ''}` : '';
   openSheet(`<div class="mh" style="font-size:12px;color:var(--ink3);font-weight:700">${ico('location')} 모임${m.is_public?'':' · 초대만'} · ${MKIND[m.kind]||'자유 뜨개'}</div>
     <b style="font-size:1.25rem">${esc(m.title)}</b>
-    <div>${esc(m.place_name)}${(()=>{ const g=parseGeo(m.location), t=[m.address?esc(m.address):'', g?`<a href="${gmPin(g)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">지도에서 보기</a>`:''].filter(Boolean).join(' · '); return t?`<div class="muted" style="font-size:.88rem">${t}</div>`:''; })()}${m.created_by===me.id&&!past?`<div><a href="#" onclick="editMeetOpen('${m.id}');return false" style="font-size:.85rem;color:var(--ink2);text-decoration:underline">모임 수정 · 일시·장소·참가비</a></div>`:''}</div><div class="muted">${fmtWhen(m.starts_at)}${m.repeat&&m.repeat!=='once'?` · ${MREPEAT[m.repeat]}`:''}${m.duration_min?` · ${m.duration_min>=60?Math.floor(m.duration_min/60)+'시간':m.duration_min+'분'}`:''}</div>
+    <div>${esc(m.place_name)}${(()=>{ const g=parseGeo(m.location), t=[m.address?esc(m.address):'', g?`<a href="${gmPin(g)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">지도에서 보기</a>`:''].filter(Boolean).join(' · '); return t?`<div class="muted" style="font-size:.88rem">${t}</div>`:''; })()}${m.created_by===me.id&&!past?`<div><a href="#" onclick="editMeetOpen('${m.id}');return false" style="font-size:.85rem;color:var(--ink2);text-decoration:underline">모임 수정 · 일시·장소·참가비</a></div>`:''}</div><div class="muted">${fmtWhen(mNext(m))}${m.repeat&&m.repeat!=='once'?` · ${MREPEAT[m.repeat]}`:''}${m.duration_min?` · ${m.duration_min>=60?Math.floor(m.duration_min/60)+'시간':m.duration_min+'분'}`:''}</div>
     ${mph.length?`<div class="pgrid n${mph.length}" style="margin-top:0;margin-bottom:0;flex:none">${mph.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" onclick="openPhoto(this.src)">`).join('')}</div>${mph.length>1?`<div class="muted" style="font-size:.78rem;margin-top:-4px">사진 ${mph.length}장 · 옆으로 넘겨 보세요</div>`:''}`:''}
     <div class="mcard" style="margin:0"><div class="mtags" style="margin:0">${meetupTags(m)}</div>${m.bring?`<div class="ml" style="margin-top:8px">준비물: ${esc(m.bring)}</div>`:''}</div>
     ${(m.fee_note||m.refund_note||m.join_mode==='apply')?`<div class="card soft" style="font-size:.9rem;line-height:1.6">${m.fee?`<b>참가비 ${esc(m.fee)}</b>`:''}${m.fee_note?`<div class="muted">${esc(m.fee_note)}</div>`:''}${m.refund_note?`<div>취소·환불 · ${esc(m.refund_note)}</div>`:''}${pay?`${pay.note?`<div class="muted" style="font-size:.82rem">${esc(pay.note)}</div>`:''}<button type="button" id="mpBtn" class="btn o" style="margin-top:10px;border-color:var(--color-primary);color:var(--color-primary);font-weight:700" onclick="meetPayShow('${m.id}', true)">계좌 보기</button><div id="mpBox" hidden style="margin-top:10px;background:var(--surface);border-radius:12px;padding:12px 14px;line-height:1.5"><div class="muted" style="font-size:.85rem">${esc(pay.bank)}</div><b style="font-size:1.15rem;letter-spacing:.02em;display:block">${esc(pay.acct)}</b><div class="muted" style="font-size:.85rem">예금주 ${esc(pay.holder)} · ${esc(pay.amount)}</div><button type="button" class="btn" style="margin-top:10px" data-a="${esc(pay.acct)}" onclick="meetPayCopy(this.dataset.a)">계좌번호 복사</button><div class="muted" style="font-size:.82rem;line-height:1.55;margin-top:10px">${pay.due?`<b style="display:inline;font-size:inherit;color:var(--ink)">${esc(pay.due)}까지 입금해 주세요.</b> `:''}신청한 닉네임과 입금자 이름이 다르면 지기 채팅에 입금자 이름을 알려 주세요.</div></div>`:m.join_mode==='apply'?'<div class="muted">신청하면 개설자가 확정해요. 확정된 분만 채팅방에 들어와요.</div>':''}</div>`:''}
     ${m.descr?`<div style="white-space:pre-wrap">${esc(m.descr)}</div>`:''}
     <div class="row" style="cursor:pointer" onclick="closeSheet();openProfile('${m.host?.id}')">${avatar(m.host||{})}<div><b>${esc(m.host?.nickname||'')}</b><div class="muted">주최 · ${esc(m.host?.dong_name||'')}</div></div></div>
     ${meetPeopleBox(m, people)}
-    ${past? reviewHtml + (joined?`<button class="btn o" onclick="closeSheet();openRoom('${m.room_id}')">단체 채팅 열기</button>`:'') : joined ? `${m.join_mode==='apply'&&m.created_by===me.id?`<button class="btn" onclick="openMeetApplicants('${m.id}')">신청자 관리${app?.waiting?` · ${app.waiting}명 대기`:''}</button>`:''}<button class="btn${m.join_mode==='apply'&&m.created_by===me.id?' o':''}" onclick="closeSheet();openRoom('${m.room_id}')">단체 채팅 열기</button>${m.created_by!==me.id?`<button class="btn o" onclick="leaveMeetup('${m.id}')">참여 취소</button>`:`<button class="btn r" onclick="askCancelMeetup('${m.id}', ${m.participant_count||1})">모임 취소 (주최자)</button>`}` : full ? '<button class="btn o" disabled>정원이 찼어요</button>' : m.join_mode==='apply' ? meetApplyBtn(m, app) : `<button class="btn" onclick="joinMeetup('${m.id}')">참여하기</button><p class="muted" style="font-size:.76rem;text-align:center;margin:0">참여하면 다른 회원에게 내 닉네임이 보여요</p>`}`);
+    ${past? reviewHtml + (joined?`<button class="btn o" onclick="closeSheet();openRoom('${m.room_id}')">단체 채팅 열기</button>`:'') : joined ? `${m.join_mode==='apply'&&m.created_by===me.id?`<button class="btn" onclick="openMeetApplicants('${m.id}')">신청자 관리${app?.waiting?` · ${app.waiting}명 대기`:''}</button>`:''}<button class="btn${m.join_mode==='apply'&&m.created_by===me.id?' o':''}" onclick="closeSheet();openRoom('${m.room_id}')">단체 채팅 열기</button>${m.created_by!==me.id?`<button class="btn o" onclick="leaveMeetup('${m.id}')">참여 취소</button>`:`<button class="btn r" onclick="askCancelMeetup('${m.id}', ${m.participant_count||1})">모임 취소 (주최자)</button>${!m.is_public&&m.join_mode!=='apply'?`<button class="btn o" onclick="meetInvite('${m.room_id}')">뜨친 초대하기</button>`:''}`}` : full && app?.mine!=='applied' ? '<button class="btn o" disabled>정원이 찼어요</button>' : m.join_mode==='apply' ? meetApplyBtn(m, app) : `<button class="btn" onclick="joinMeetup('${m.id}')">참여하기</button><p class="muted" style="font-size:.76rem;text-align:center;margin:0">참여하면 다른 회원에게 내 닉네임이 보여요</p>`}${past?'':reviewHtml}`);
 }
 // 참가비가 있는 모임(schema 109): 신청 → 개설자 확정
 function meetApplyBtn(m, app){ const st=app?.mine;
@@ -5685,7 +5771,7 @@ async function openArchivedPosts(){
 }
 // 글 수정 (schema 110): 일반 글은 글쓰기 화면, 완성작품 인증은 완성작품 인증 화면에 지금 내용을 채워서 엶
 let editPostId=null, editWorkPost=null, wLocked=new Set(), editWorkYarn0='', editWorkStory0='', editWorkStatus=null;
-function editBackGo(){ feedMut(); const b=composeBack||'comm'; composeBack=null; go(['map','comm','chats','my','friends'].includes(b)?b:'comm'); }
+function editBackGo(){ feedMut(); const b=composeBack||'comm'; composeBack=null; composeReturn(b); }   // 글 화면·프로필에서 고쳤으면 그 화면으로
 async function editPostOpen(id, focus){
   const p=pmFind(id); if(!p) return toast('글을 찾을 수 없어요');
   if(p.work_id) return editWorkOpen(p, focus);
@@ -5693,7 +5779,7 @@ async function editPostOpen(id, focus){
   $('#composeTitle').textContent='글 수정'; $('#sPost').textContent='저장';
   $('#sText').value=p.body||''; autoGrow($('#sText')); sVideo=(p.video && (p.video.url || p.video.cf))?{ old:true, url:p.video.url||'', purl:p.video.poster||'', poster:p.video.poster||null, dur:p.video.dur, w:p.video.w, h:p.video.h }:null;   // 고치기: 지금 영상을 그대로 보여 주고, ✕ 로 빼거나 새 영상으로 바꿀 수 있다(schema 151)
   sPhotos=(p.photos||[]).filter(u=>!(sVideo && sVideo.poster && u===sVideo.poster)).map(u=>({ url:u, old:true })); renderPv('s');
-  $('#sHint').textContent='좋아요·댓글은 그대로 남아요. 고친 글에는 \'수정됨\'이 붙어요';
+  $('#sHint').textContent='좋아요·댓글은 그대로 남아요. 고친 글에는 \'수정됨\'이 붙어요'; wipMark();
 }
 async function editWorkOpen(p, focus){
   const r0=await sb.from('works').select('id,title,note,techniques,custom_techniques,yarns,needles,gauge,finished_size,item_type,took,knowhow,regret,review_status,made_how,source_id,source_note,pattern_source').eq('id', p.work_id).single(); const w=r0.data||p.work;
@@ -5708,6 +5794,8 @@ async function editWorkOpen(p, focus){
   // 실·바늘·기록: 저장된 값을 입력 상태로 되돌려 채움. 저장할 때 바뀐 경우에만 서버에 보냄(edit_work_yarn — 실함 차감을 다시 계산)
   wItemSet(w.item_type||'');
   wYarns=(Array.isArray(w.yarns)?w.yarns:[]).map(y=>Object.assign(wyBlank(), { name:y.name||'', color:y.color||'', amount:(y.amount===null||y.amount===undefined)?'':String(y.amount), unit:y.unit||'볼', ball_g:y.ball_g?String(y.ball_g):'', ball_m:y.ball_m?String(y.ball_m):'', weight:y.weight||'', weightManual:!!y.weight, fiber:y.fiber||'', rating:(y.rating===null||y.rating===undefined)?'':y.rating, rating_reason:y.rating_reason||'', mix:y.fibers?Object.entries(y.fibers).map(([k,v])=>k+' '+v).join(', '):'', stashId:y.stash_id||undefined, colorHex:(Array.isArray(y.color_hex)&&y.color_hex.length)?y.color_hex:null, colorMode:y.color_mode||'solid', colorFamilies:Array.isArray(y.color_families)?y.color_families:[], colorFamily:(Array.isArray(y.color_families)&&y.color_families[0])||'' }));
+  { const sid=[...new Set(wYarns.map(y=>y.stashId).filter(Boolean))]; if(sid.length){ const [a,b]=await Promise.all([sb.from('yarn_stash').select('id,left_balls').in('id', sid), sb.from('yarn_stash_log').select('stash_id,delta').eq('work_id', p.work_id).in('stash_id', sid)]);   // 실함에서 고른 실: 지금 남은 볼 + 이 작품에 쓴 볼(저장할 때 서버가 되돌린 뒤 다시 뺀다)
+      wYarns.forEach(y=>{ const r=(a.data||[]).find(x=>x.id===y.stashId); if(r) y.stashLeft=Math.max(0, (+r.left_balls||0)-(b.data||[]).filter(x=>x.stash_id===y.stashId).reduce((n,x)=>n+(+x.delta||0),0)); else delete y.stashId; }); if(editWorkPost!==p.id) return; } }
   wNeedles=(Array.isArray(w.needles)?w.needles:[]).filter(n=>n&&n.size).map(n=>({ type:n.type||'코바늘', size:n.size }));
   renderWYarns(); renderWNeedles(); $('#wGauge').value=w.gauge||''; $('#wSize').value=w.finished_size||'';
   editWorkYarn0=JSON.stringify(wYarnPayload()); certCheck(); renderWQuick();
@@ -5721,14 +5809,16 @@ async function sendPostReport(id){
   if(error) return toast(error.code==='23505'?'이미 신고한 글이에요':'실패: '+error.message);
   toast('신고를 접수했어요. 검토 후 조치할게요'); closeSheet();
 }
-async function toggleRepost(id, btn){
+async function toggleRepost(id, btn){ if(actBusy.has('r'+id)) return; actBusy.add('r'+id); try{ await toggleRepostGo(id, btn); } finally { actBusy.delete('r'+id); } }   // 빨리 두 번 눌러도 한 번만
+async function toggleRepostGo(id, btn){
   actStart('r', id);
   const on = repostSet.has(id);
   const r = on ? await sb.from('post_reposts').delete().eq('post_id',id).eq('profile_id',me.id)
                : await sb.from('post_reposts').insert({post_id:id, profile_id:me.id});
-  actEnd('r', id, !r.error); if(r.error) return toast(r.error.code==='42501'?'내 글은 리포스트할 수 없어요':'실패: '+r.error.message);
+  const dup=r.error?.code==='23505'; if(dup) r.error=null;   // 다른 기기에서 이미 누른 글
+  actEnd('r', id, !r.error); if(r.error?.code==='23503') return toast(goneErr(r.error)); if(r.error) return toast(r.error.code==='42501'?'내 글은 리포스트할 수 없어요':'실패: '+r.error.message);
   if(on) repostSet.delete(id); else repostSet.add(id);
-  const bump = on?-1:1;
+  const bump = dup?0:on?-1:1;
   [...feedAll(), curPost].filter(Boolean).forEach(x=>{ if(x.id===id) x.repost_count=(x.repost_count||0)+bump; });
   if(btn){ btn.classList.toggle('on3',!on); const cnt=btn.querySelector('span'); const v=Math.max(0,(parseInt(cnt.textContent)||0)+bump); cnt.textContent = v||''; }
   toast(on?'리포스트를 취소했어요':'리포스트했어요. 내 프로필 › 리포스트에 모여요');
@@ -5781,14 +5871,17 @@ function openPhoto(u){
 }
 function closePhoto(){ const w=$('#phv'); if(!w) return; w.classList.remove('on'); w.innerHTML='';
   if(phvDirty && phvPost){ const p=findPost(phvPost), g=vEl('pg-'+phvPost); if(p && g) g.outerHTML=postGroup(p); } phvPost=null; phvDirty=false; }
-async function toggleLike(id, btn){
+const actBusy=new Set();
+async function toggleLike(id, btn){ if(actBusy.has('l'+id)) return; actBusy.add('l'+id); try{ await toggleLikeGo(id, btn); } finally { actBusy.delete('l'+id); } }
+async function toggleLikeGo(id, btn){
   actStart('l', id);
   const on = likedSet.has(id);
   const r = on ? await sb.from('post_likes').delete().eq('post_id',id).eq('profile_id',me.id)
                : await sb.from('post_likes').insert({post_id:id, profile_id:me.id});
-  actEnd('l', id, !r.error); if(r.error) return toast('실패: '+r.error.message);
+  const dup=r.error?.code==='23505'; if(dup) r.error=null;   // 다른 기기에서 이미 누른 글
+  actEnd('l', id, !r.error); if(r.error) return toast(goneErr(r.error));
   if(on) likedSet.delete(id); else likedSet.add(id);
-  const bump = on?-1:1;
+  const bump = dup?0:on?-1:1;
   const fa=feedAll(); [...new Set([...fa, ...fa.map(x=>x.firstReply), ...fa.flatMap(x=>x.replies||[]), curPost, ...(curPost?.replies||[])])].filter(Boolean).forEach(p=>{ if(p.id===id) p.like_count=(p.like_count||0)+bump; });
   if(btn){ btn.classList.toggle('on',!on); const cnt=btn.querySelector('span'); const v=Math.max(0,(parseInt(cnt.textContent)||0)+bump); cnt.textContent = v||''; }
 }
@@ -5968,7 +6061,7 @@ async function klOpen(id){
   const ks=mine && KLSRC[k.id], srcH=!mine?'':!k.work_id?`<div><button type="button" class="klsrcb" id="klSrcB" data-k="${k.id}" onclick="klSrcEdit(this.dataset.k)">${ks?'도안 · '+esc(klSrcTx(ks)):'＋ 도안 적기'}</button></div>`:ks?`<div><span class="klsrcb" style="cursor:default">도안 · ${esc(klSrcTx(ks))}</span></div>`:'';
   const [r3, r4]=await Promise.all([sb.from('profiles').select('id,nickname,avatar_url').eq('id', k.profile_id).maybeSingle(), k.work_id ? sb.from('posts').select('id,photos,created_at').eq('work_id', k.work_id).is('parent_id', null).limit(1) : Promise.resolve({ data:[] })]);
   const ow=r3.data, wp=(r4.data||[])[0]||null;
-  const item=(dt, sub, ph, body, meta, pid, rec)=>`<div class="klit"><div class="dt"><b>${dt}</b><span>${sub}</span></div><div class="cd${ph?'':' np'}" onclick="closeSub();openPost('${pid}')">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:''}${body?`<p>${esc(body)}</p>`:''}${meta?`<small>${meta}</small>`:''}${rec&&mine?`<button type="button" class="klm" aria-label="이 기록 고치기·지우기" onclick="event.stopPropagation();klRecMenu(this,'${pid}','${k.id}')">···</button>`:''}</div></div>`;
+  const item=(dt, sub, ph, body, meta, pid, rec)=>`<div class="klit"><div class="dt"><b>${dt}</b><span>${sub}</span></div><div class="cd${ph?'':' np'}" onclick="closeSub();navKl='${k.id}';openPost('${pid}')">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:''}${body?`<p>${esc(body)}</p>`:''}${meta?`<small>${meta}</small>`:''}${rec&&mine?`<button type="button" class="klm" aria-label="이 기록 고치기·지우기" onclick="event.stopPropagation();klRecMenu(this,'${pid}','${k.id}')">···</button>`:''}</div></div>`;
   const html=`<div class="klhd"><h2>${esc(k.title)}</h2><p>${klMD(k.started_at)} 시작 · ${wp?'완성 · '+klDay(k, wp.created_at)+'일':(k.folded_at?'쉬는 중':klDayTx(klDay(k)))} · 기록 ${ps.length}개</p>${ow?`<span class="ow" onclick="closeSub();openProfile('${ow.id}')">${avatar(ow)}${esc(ow.nickname||'')}</span>`:''}${srcH}</div>
     ${ps.length?ps.map((p,i)=>item(i===0?'시작':klDay(k, p.created_at)+'일째', klMD(p.created_at), (p.photos||[])[0], p.body, [p.like_count?'좋아요 '+p.like_count:'', p.reply_count?'댓글 '+p.reply_count:''].filter(Boolean).join(' · '), p.id, 1)).join(''):'<div class="empty">아직 기록이 없어요</div>'}
     ${wp?item('완성', klMD(wp.created_at), (wp.photos||[])[0], '완성작품 인증', '', wp.id):''}
@@ -6263,7 +6356,7 @@ async function submitCert(){
     const skAsk = !klAsk && skEmpty() && skLs(skKey('kn_sk_cert'))!=='1';   // 기법이 빈 회원에게 한 번: 나머지 기법도 선택해 달라고 권한다([이정표 #5])
     if(skAsk){ skLs(skKey('kn_sk_cert'),'1'); const tn=[...wTechSel].map(techName).filter(Boolean).slice(0,3); askNote('게시했어요', (evDone?'이벤트 인증으로 접수했어요. ':'')+'이번 작품의 기법'+(tn.length?'('+tn.join(' · ')+')':'')+'은 내 기법에 저절로 선택돼요. 사용하고 있는 다른 뜨개 기법도 선택해 주세요.', '선택하기', skOpen); }
     else toast((myProfile&&myProfile.is_test)?'확인 요청을 보냈어요':(evDone?'게시했어요 · 이벤트 인증으로 접수했어요':'게시했어요'));   /* 테스트 계정 인증은 즉시 게시가 아니다 */
-    if(!klAsk) $('#askdlg')?.querySelector('button')?.addEventListener('click', ()=>setTimeout(async()=>{ await pushNudge('post'); if(leftYs.length) stashLeftAsk(leftYs); else showRecsAfterWork(); }, 400));
+    certAfter(leftYs);
   }catch(e){ toast(e.message); }
   certCheck.busy=false; certCheck();
 }
@@ -6278,10 +6371,11 @@ function renderShopNewsPhotos(){
 }
 function openShopNewsForm(){
   if(!myShop) return toast('가게 계정만 올릴 수 있어요');
+  if(!myShop.is_active) return toast('가게가 지도에 공개된 뒤 소식을 올릴 수 있어요');
   closeSub(); closeSheet(); composeKind='shop'; sPhotos=[]; editNewsId=null; $('#v-shopform .top h1').textContent='가게 소식'; $('#shopPost').textContent='게시';
   if(!['compose','cert','meetform','classform','shopform'].includes(view)) composeBack=view;
   $('#nTitle').value=''; $('#nBody').value=''; $('#nLink').value=''; nLinkPv(); $('#nShopName').textContent='· '+myShop.name; $('#shopPost').disabled=false;
-  renderShopNewsPhotos(); show('shopform'); $('#v-shopform .body').scrollTop=0;
+  show('shopform'); renderShopNewsPhotos();   /* 화면을 연 뒤에 그려야 지난번 사진이 지워진다 */ $('#v-shopform .body').scrollTop=0;
 }
 // 가게 소식 링크(schema 130): 한 개, https 주소만. 소식에는 버튼으로 보이고 누르면 확인 시트(openExt)
 const NEWS_LINK_RE=/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}([\/?#][^\s<>"']*)?$/;
@@ -6312,7 +6406,7 @@ async function submitShopNews(){
 // 작가 클래스 목록(프로필·마이 '클래스' 탭): shop_id 가 null 인 class 글
 async function loadMyClasses(el){
   el.innerHTML='<div class="empty">불러오는 중…</div>';
-  const q = myShop ? sb.from('shop_posts').select('*').eq('shop_id', myShop.id).eq('kind','class') : sb.from('shop_posts').select('*').eq('author_id', me.id).is('shop_id', null).eq('kind','class');
+  const q = myShop ? sb.from('shop_posts').select('*').or(`shop_id.eq.${myShop.id},and(author_id.eq.${me.id},shop_id.is.null)`).eq('kind','class') : sb.from('shop_posts').select('*').eq('author_id', me.id).is('shop_id', null).eq('kind','class');
   const [{ data:mine }, { data:apps }] = await Promise.all([(myShop||myProfile?.is_author) ? q.order('created_at',{ascending:false}).limit(30) : Promise.resolve({data:[]}), sb.rpc('my_class_applications')]);
   if(myShop) curShop = curShop && curShop.id===myShop.id ? curShop : myShop;
   await loadClassApps(mine||[]);
@@ -6329,14 +6423,19 @@ async function loadUserClasses(uid, el){
   el.innerHTML = (data||[]).length ? data.map(p=>`<div class="spost" id="sp-${p.id}" style="border-top:0;border-bottom:1px solid var(--line)"><span class="k class">클래스</span><time>${agoShort(p.created_at)}</time>${p.ends_at?`<span class="ends">${new Date(p.ends_at)<new Date()?'마감':'~'+fmtd(p.ends_at)+'까지'}</span>`:''}${mine?`<button class="menu" style="float:right;background:none;border:0;cursor:pointer" onclick="deleteMyClass('${p.id}')">삭제</button><button class="menu" style="float:right;background:none;border:0;cursor:pointer;margin-right:10px" onclick="editShopPost('${p.id}')">수정</button>`:''}<div><b>${esc(p.title)}</b></div>${p.body?`<div class="txt">${esc(p.body)}</div>`:''}${(p.photos||[]).length?`<div class="pgrid n${Math.min(p.photos.length,4)}">${p.photos.slice(0,4).map(u=>`<img src="${esc(u)}" alt="" loading="lazy" onclick="openPhoto(this.src)">`).join('')}</div>`:''}${p.extra?.v?classBox(p):''}</div>`).join('')
     : `<div class="empty" style="white-space:pre-line">${mine?'아직 연 클래스가 없어요.\n＋ › 클래스 열기로 첫 클래스를 열어 보세요':'아직 연 클래스가 없어요'}</div>`;
 }
-async function deleteMyClass(id){ if(!await askOk('이 클래스를 삭제할까요?', '삭제')) return; const {error}=await sb.from('shop_posts').delete().eq('id',id); if(error) return toast(error.message); toast('삭제했어요'); if(view==='my') loadMyFeed(); else if(curShop) openShop(curShop.id); }
+// 클래스 삭제: 신청·확정된 분이 있으면 몇 명인지 먼저 알린다(지우면 그분들에게 알림이 감 — schema 269)
+async function clsDelAsk(id){ const { data, error }=await sb.rpc('class_app_summary', { p_posts:[id] }); if(error){ toast('신청자를 확인하지 못했어요. 잠시 뒤 다시 해 주세요'); return false; } const a=(data||{})[id]||{}, n=a.accepted||0, w=a.applied||0;
+  if(!n && !w) return askOk('이 클래스를 삭제할까요?', '삭제'); return askOk(`${[n?`확정된 분 ${n}명`:'', w?`신청하고 기다리는 분 ${w}명`:''].filter(Boolean).join(', ')}이 있어요. 삭제하면 클래스가 취소됐다는 알림이 가요. 삭제할까요?`, '삭제'); }
+function shopPostGone(){ if(!$('#subpg').hidden) closeSub(); if(view==='my') loadMyFeed(); else if(view==='profile' && profId) openProfile(profId, true, true); else if(curShop) openShop(curShop.id); }
+async function deleteMyClass(id){ if(!await clsDelAsk(id)) return; const {error}=await sb.from('shop_posts').delete().eq('id',id); if(error) return toast(error.message); toast('삭제했어요'); shopPostGone(); }
 // ===== 가게 클래스 열기 (shop_posts kind 'class' + extra) =====
 const C_CRAFT={crochet:'코바늘',knit:'대바늘',other:'기타'}, C_TYPE={oneday:'원데이',course:'정규 (여러 회차)'}, C_MAT={incl:'수강료에 포함',extra:'별도',none:'재료비 없음'}, C_PLACE={shop:'우리 가게',other:'다른 장소',online:'온라인'};
 const C_APPLY={link:'링크로 신청',phone:'전화',insta:'인스타그램 DM',visit:'가게에 직접'};
 const C_REFUND={d3:'3일 전까지 100% · 이후 재료비 제외 · 당일 불가',d1:'1일 전까지 100% · 당일 불가',custom:'직접 입력'};
 const C_REFUND_TXT={d3:'수업 3일 전까지 취소하면 전액 환불돼요. 그 이후에는 재료비를 제외하고 환불되고, 수업 당일에는 환불이 어려워요. 환불은 호스트가 이체로 돌려드려요(영업일 3일 안).',d1:'수업 1일 전까지 취소하면 전액 환불돼요. 수업 당일에는 환불이 어려워요. 환불은 호스트가 이체로 돌려드려요(영업일 3일 안).',custom:''};
 const C_PAY={onsite:'현장 결제',transfer:'계좌이체',deposit:'예약금 + 현장 잔금'}, C_PAYDAYS={1:'1일 안',2:'2일 안',3:'3일 안',7:'7일 안'};
-const ACCT_RE=/\d{2,6}-\d{2,6}-\d{2,8}|\d{10,16}/;
+// 계좌번호처럼 보이는 숫자열. 날짜(2027-01-20)와 전화번호(010-…·02-…)는 계좌로 보지 않는다
+const ACCT_RE={ test(t){ return /\d{2,6}-\d{2,6}-\d{2,8}|\d{10,16}/.test(String(t||'').replace(/(?<![\d-])(?:19|20)\d{2}-\d{1,2}-\d{1,2}(?![\d-])/g,' ').replace(/(?<![\d-])(?:01[016789]-?\d{3,4}-?\d{4}|0(?:2|[3-6]\d|50\d|70|80)-\d{3,4}-\d{4}|1[5-9]\d{2}-\d{4})(?![\d-])/g,' ')); } };
 const LINK_RE=/https?:\/\/|www\.|[a-z0-9-]+\.(com|net|kr|co|io|me|shop|store|link|page)(\/|\b)/i;   // 클래스·모임 본문에 링크 금지(결제·신청은 앱 안에서만)   // 계좌번호처럼 보이는 숫자열 — 양식에 못 적게
 let cTechSel=new Set(), cTechCraft='crochet';
 function renderClassPhotos(){
@@ -6349,6 +6448,7 @@ function renderClassPhotos(){
 let editClassId=null, editClassOrig=null, editNewsId=null;
 async function editShopPost(id){
   const { data:p, error } = await sb.from('shop_posts').select('*').eq('id', id).single(); if(error || !p) return toast('글을 찾을 수 없어요');
+  if(!$('#subpg').hidden) closeSub();   // '소식 전체'·'지난 클래스'에서 눌렀으면 그 목록을 닫고 연다
   if(p.kind==='class' && p.extra?.v) return editClassOpen(p);
   return editNewsOpen(p);
 }
@@ -6384,7 +6484,7 @@ async function openClassForm(){
     $('#cMat').addEventListener('click', ()=>{ $('#cMatFee').hidden = segVal('#cMat')!=='extra'; });
     $('#cPlace').addEventListener('click', ()=>{ $('#cPlaceTxt').hidden = segVal('#cPlace')==='shop'; });
     $('#cRefund').addEventListener('click', ()=>{ const k=segVal('#cRefund'); if(k && k!=='custom') $('#cRefundTxt').value=C_REFUND_TXT[k]; if(k==='custom') $('#cRefundTxt').focus(); });
-    $('#cDate').addEventListener('change', ()=>{ if($('#cDate').value && !$('#cEnds').dataset.touched){ const d=new Date($('#cDate').value); d.setDate(d.getDate()-1); $('#cEnds').value=d.toISOString().slice(0,10); } });
+    $('#cDate').addEventListener('change', ()=>{ if($('#cDate').value && !$('#cEnds').dataset.touched){ const [y,mo,dd]=$('#cDate').value.split('-').map(Number), f=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`, e=f(new Date(y, mo-1, dd-1)), now=f(new Date()); $('#cEnds').value = e<now ? now : e; } });   // 마감은 하루 전, 오늘 수업이면 오늘
     $('#cEnds').addEventListener('input', ()=>{ $('#cEnds').dataset.touched='1'; });
     loadTech();
   }
@@ -6424,7 +6524,7 @@ async function submitClass(){
     const mat=segVal('#cMat')||'incl'; const matFee=mat==='extra'?+v('cMatFee')||0:0; if(mat==='extra' && !matFee) throw new Error('재료비가 별도면 금액을 적어 주세요');
     const place=segVal('#cPlace')||'shop'; const placeTxt=place==='shop'&&myShop?(myShop.address||myShop.name):v('cPlaceTxt'); if(place!=='shop' && !placeTxt) throw new Error('장소를 적어 주세요');
     const refund=v('cRefundTxt'); if(!refund) throw new Error('취소·환불 규정을 적어 주세요');
-    const ends = v('cEnds') ? new Date(v('cEnds')+'T23:59:59') : null; if(ends && ends>startsAt) throw new Error('모집 마감은 시작 전이어야 해요');
+    const ends = v('cEnds') ? (v('cEnds')===date ? startsAt : new Date(v('cEnds')+'T23:59:59')) : null;   /* 수업 날까지 받으면 시작 시각에 마감 */ if(ends && ends>startsAt) throw new Error('모집 마감은 시작 전이어야 해요');
     const pay=segVal('#cPay')||'onsite'; const deposit=pay==='deposit'?+v('cDeposit')||0:0; if(pay==='deposit' && !deposit) throw new Error('예약금 금액을 적어 주세요'); const payDays=+(segVal('#cPayDays')||2);
     const cTexts=[title,v('cTag'),v('cDescr'),v('cProvide'),v('cBring'),v('cFor'),v('cCurri'),v('cTeacher'),v('cRefundTxt'),v('cNote'),v('cPlaceHint'),v('cWork')];
     if(cTexts.some(t=>ACCT_RE.test(t))) throw new Error('계좌번호는 양식에 적을 수 없어요. 확정 뒤 클래스 채팅방에서만 알려 주세요');
@@ -6437,7 +6537,7 @@ async function submitClass(){
     if(editClassId){
       const { error:e2 } = await sb.from('shop_posts').update({ title, body: extra.tag, photos, ends_at: ends?ends.toISOString():null, extra, edited_at: new Date().toISOString() }).eq('id', editClassId);
       if(e2) throw new Error(e2.message);
-      editClassId=null; editClassOrig=null; sPhotos=[]; composeBack=null; toast('고쳤어요. 일시·장소·수강료가 바뀌었으면 신청자에게 알림이 가요'); b.disabled=false; if(myShop) return openShop(myShop.id); return goMy('thread','classes');
+      const ofShop=!!editClassOrig?.shop_id; editClassId=null; editClassOrig=null; sPhotos=[]; composeBack=null; toast('고쳤어요. 일시·장소·수강료가 바뀌었으면 신청자에게 알림이 가요'); b.disabled=false; if(ofShop && myShop) return openShop(myShop.id); return goMy('thread','classes');
     }
     const { error } = await sb.from('shop_posts').insert({ shop_id: myShop?myShop.id:null, author_id: me.id, kind:'class', title, body: extra.tag, photos, ends_at: ends?ends.toISOString():null, extra });
     if(error) throw new Error(error.message);
@@ -6449,7 +6549,8 @@ const won = n => (n||0).toLocaleString('ko-KR')+'원';
 let classApps={};
 function classHostOf(p){ return p.shop_id ? (curShop&&curShop.id===p.shop_id ? curShop.owner_id : (myShop&&myShop.id===p.shop_id ? me?.id : null)) : p.author_id; }
 async function loadClassApps(posts){ const ids=(posts||[]).filter(p=>p.kind==='class').map(p=>p.id); if(!ids.length || !me) return; const { data } = await sb.rpc('class_app_summary', { p_posts: ids }); classApps = Object.assign(classApps, data||{}); }
-async function refreshClassCard(postId){ const { data } = await sb.rpc('class_app_summary', { p_posts:[postId] }); Object.assign(classApps, data||{}); const { data:p } = await sb.from('shop_posts').select('*').eq('id', postId).single(); const el=document.querySelector(`#sp-${postId} .clsbox`); if(el && p) el.outerHTML = classBox(p); }
+async function refreshClassCard(postId){ const { data } = await sb.rpc('class_app_summary', { p_posts:[postId] }); Object.assign(classApps, data||{}); const { data:p } = await sb.from('shop_posts').select('*').eq('id', postId).single(); if(p) document.querySelectorAll(`[id="sp-${postId}"] .clsbox`).forEach(el=>{ el.outerHTML = classBox(p); });
+  if(p) document.querySelectorAll(`[id="pgf-${postId}"]`).forEach(el=>{ const row=el.previousElementSibling; if(!row?.classList.contains('pgli')) return; const t=document.createElement('template'); t.innerHTML=pgClsRow(p, false, row.querySelector('.pgk')?.textContent==='클래스'?'클래스':''); row.replaceWith(t.content.firstElementChild); }); }   // 같은 클래스가 작가 화면의 접힌 줄과 탭 두 곳에 있다
 async function openClassApply(postId){
   const { data:p } = await sb.from('shop_posts').select('*').eq('id', postId).single(); if(!p) return toast('클래스를 찾을 수 없어요'); const x=p.extra||{};
   openSheet(`<b style="font-size:1.05rem">클래스 신청</b><div><b>${esc(p.title)}</b><div class="muted" style="font-size:.85rem">${x.fee?won(x.fee):'무료'}${x.material==='extra'?` + 재료비 ${won(x.material_fee)}`:''} · 최대 ${x.max||'-'}명</div></div>
@@ -6463,14 +6564,23 @@ async function openClassApplicants(postId){
   const [{ data:rows, error },{ data:p }] = await Promise.all([sb.rpc('class_applicants', { p_post: postId }), sb.from('shop_posts').select('id,title,extra,room_id').eq('id', postId).single()]); if(error) return toast(error.message);
   const x=p?.extra||{}; const acc=(rows||[]).filter(r=>r.status==='accepted').length; const ST={applied:'대기',accepted:'확정',rejected:'거절',cancelled:'취소'};
   openSheet(`<b style="font-size:1.05rem">신청자 관리</b><div class="muted" style="font-size:.85rem">${esc(p?.title||'')} · 확정 ${acc}${x.max?'/'+x.max:''}명${p?.room_id?` · <a href="#" onclick="closeSheet();openRoom('${p.room_id}');return false" style="color:var(--olive)">클래스 채팅방 열기</a>`:''}</div>
-    <div>${(rows||[]).map(r=>`<div class="aprow">${avatar({nickname:r.nickname,avatar_url:r.avatar_url})}<div class="nm"><b>${esc(r.nickname)} <span class="st ${r.status==='rejected'||r.status==='cancelled'?'r':''}">${ST[r.status]}</span></b><span>${esc(r.dong||'')}${r.lv_crochet?` · 코바늘 ${r.lv_crochet}단계`:''}${r.lv_knit?` · 대바늘 ${r.lv_knit}단계`:''}${r.note?`<br>"${esc(r.note)}"`:''}</span></div>${r.status==='applied'?`<button class="p" onclick="decideClassApp(${r.id},true,'${postId}')">확정</button><button onclick="decideClassApp(${r.id},false,'${postId}')">거절</button>`:r.status==='accepted'?`<button class="${r.paid_at?'':'p'}" onclick="markPaid(${r.id},${!r.paid_at},'${postId}')">${r.paid_at?'입금 확인됨 ✓':'입금 확인'}</button><button onclick="decideClassApp(${r.id},false,'${postId}')">확정 취소</button>`:''}</div>`).join('')||'<div class="empty">아직 신청이 없어요</div>'}</div>
+    <div>${(rows||[]).map(r=>`<div class="aprow">${avatar({nickname:r.nickname,avatar_url:r.avatar_url})}<div class="nm"><b>${esc(r.nickname)} <span class="st ${r.status==='rejected'||r.status==='cancelled'?'r':''}">${ST[r.status]}</span></b><span>${esc(r.dong||'')}${r.lv_crochet?` · 코바늘 ${r.lv_crochet}단계`:''}${r.lv_knit?` · 대바늘 ${r.lv_knit}단계`:''}${r.note?`<br>"${esc(r.note)}"`:''}</span></div>${r.status==='applied'?`<button class="p" onclick="decideClassApp(${r.id},true,'${postId}')">확정</button><button onclick="decideClassApp(${r.id},false,'${postId}')">거절</button>`:r.status==='accepted'?`<button class="${r.paid_at?'':'p'}" onclick="markPaid(${r.id},${!r.paid_at},'${postId}')">${r.paid_at?'입금 확인됨 ✓':'입금 확인'}</button><button onclick="decideClassApp(${r.id},false,'${postId}',true)">확정 취소</button>`:''}</div>`).join('')||'<div class="empty">아직 신청이 없어요</div>'}</div>
     <p class="muted" style="font-size:.78rem;margin:0">확정하면 신청자에게 알림이 가고 클래스 채팅방에 들어와요. 결제·준비물 안내는 채팅방에서 해 주세요.</p>`);
 }
 async function markPaid(id, paid, postId){ const { error } = await sb.rpc('mark_class_paid', { p_id:id, p_paid:paid }); if(error) return toast(error.message); toast(paid?'입금 확인을 표시했어요. 신청자에게 알림이 가요':'입금 확인을 취소했어요'); openClassApplicants(postId); }
-async function decideClassApp(id, accept, postId){
-  const note = accept ? null : (prompt('거절 사유 (선택, 신청자에게 전달돼요)') ?? null); if(!accept && note===null) return;
-  const { error } = await sb.rpc('decide_class_application', { p_id:id, p_accept:accept, p_note:note||null }); if(error) return toast(error.message);
-  toast(accept?'확정했어요. 채팅방에 초대됐어요':'처리했어요'); openClassApplicants(postId); refreshClassCard(postId);
+// 거절 · 확정 취소: 남길 말을 적는 앱 안의 창(모임 취소 창과 같은 모양)
+function classNoAsk(id, postId, was){
+  openSheet(`<b style="font-size:1.1rem">${was?'확정을 취소할까요?':'신청을 거절할까요?'}</b><div class="muted" style="font-size:.9rem;line-height:1.55">${was?'클래스 채팅방에서 나가게 되고, 신청한 분에게 알림이 가요.':'신청한 분에게 알림이 가요.'}</div>
+    <label class="f">신청한 분에게 남길 말 (선택)<input id="cnNote" maxlength="200" placeholder="예: 정원이 찼어요. 다음 클래스에서 만나요"></label>
+    <button class="btn r" id="cnGo" onclick="classNoDo(${+id}, '${postId}')">${was?'확정 취소':'거절하기'}</button><button class="btn o" onclick="openClassApplicants('${postId}')">돌아가기</button>`, 'c');
+}
+async function classNoDo(id, postId){ const b=$('#cnGo'); b.disabled=true;
+  const { error } = await sb.rpc('decide_class_application', { p_id:id, p_accept:false, p_note:$('#cnNote').value.trim()||null }); if(error){ b.disabled=false; return toast(error.message); }
+  toast('처리했어요. 신청한 분에게 알렸어요'); openClassApplicants(postId); refreshClassCard(postId); }
+async function decideClassApp(id, accept, postId, was){
+  if(!accept) return classNoAsk(id, postId, !!was);
+  const { error } = await sb.rpc('decide_class_application', { p_id:id, p_accept:true, p_note:null }); if(error) return toast(error.message);
+  toast('확정했어요. 채팅방에 초대됐어요'); openClassApplicants(postId); refreshClassCard(postId);
 }
 function payText(x){ const d=x.pay_days||2; return x.pay==='transfer'?`계좌이체 · 확정 후 ${d}일 안 입금 (계좌는 채팅방에서 안내)`:x.pay==='deposit'?`예약금 ${won(x.deposit)} 이체(확정 후 ${d}일 안) + 잔금 현장`:'현장 결제 (수업 당일)'; }
 function classBox(p){
@@ -6485,6 +6595,7 @@ function classBox(p){
     : ap.mine==='accepted' ? `<button type="button" class="o" onclick="${ap.room_id?`openRoom('${ap.room_id}')`:`toast('채팅방이 곧 열려요')`}">${ico('check')} ${ap.mine_paid?'입금 확인됨':'확정됐어요'} · 채팅방</button><button type="button" class="o" onclick="cancelClassApp('${p.id}')">취소</button>`
     : ap.mine==='applied' ? `<button type="button" class="o" onclick="toast('호스트가 확인하면 알림으로 알려 드려요')">신청 완료 · 확인 기다리는 중</button><button type="button" class="o" onclick="cancelClassApp('${p.id}')">취소</button>`
     : ap.mine==='rejected' ? `<button type="button" class="o" disabled>이번엔 함께하지 못했어요</button>`
+    : (d && d<new Date()) ? `<button type="button" class="o" disabled>이미 시작한 클래스예요</button>`
     : (p.ends_at && new Date(p.ends_at)<new Date()) ? `<button type="button" class="o" disabled>모집 마감</button>`
     : full ? `<button type="button" class="o" disabled>정원이 찼어요</button>`
     : `<button type="button" onclick="openClassApply('${p.id}')">신청하기${x.max?` · 남은 자리 ${Math.max(0,x.max-(ap.accepted||0))}`:''}</button>`;
@@ -6767,7 +6878,8 @@ function scEditOk(k, clear){ if(!sc) return closeSheet(); let v = clear ? '' : (
   else sc.ed[k]=v; closeSheet(); scResult(); }
 // 결과 화면의 ✕ = 담지 않고 닫기(2026-11-15 대표 제보: ✕ 를 눌러도 안 닫힘 — 확인 창이 촬영 화면 뒤에 떠 있었음). 아직 [맞아요]를 누르기 전이므로 방금 찍은 줄과 사진을 지운다
 function scQuit(){ askConfirm('담지 않고 닫을까요?', '방금 찍은 사진과 읽은 내용은 지워져요.', '담지 않기', async ()=>{ const r=sc&&sc.row; if(r&&r.id){ try{ const { error } = await sb.from('yarn_stash').delete().eq('id', r.id); if(!error){ const ps=[r.band_photo, r.band_photo2].filter(Boolean); if(ps.length) sb.storage.from('bands').remove(ps).then(()=>{}); } }catch(e){} } scClose(); }); }
-async function scCommit(){
+async function scCommit(){ if(scCommit.busy) return; scCommit.busy=true; try{ return await scCommitGo(); } finally { scCommit.busy=false; } }   // 두 번 눌러도 한 번만
+async function scCommitGo(){
   if(!sc || !sc.row) return; const r=sc.row, e=sc.ed, keys=Object.keys(e); const edited=new Set(r.edited||[]); const patch={ bought_balls:sc.balls, left_balls:sc.balls };
   if('brand' in e || 'product' in e){ const [b,p]=scBP(); patch.brand=String(b||'').slice(0,40)||null; patch.raw_name=ybJoin(b,p)||null; patch.catalog_id=null; edited.add('raw_name'); edited.add('brand'); }
   if('mix' in e){ patch.fibers=parseMix(e.mix); edited.add('fibers'); }
@@ -6807,7 +6919,8 @@ async function stashPickBands(files){
     }catch(e){ toast('추가하지 못했어요: '+(e.message||'')); }
   }
 }
-async function stashAddSave(){
+async function stashAddSave(){ if(stashAddSave.busy) return; stashAddSave.busy=true; try{ return await stashAddSaveGo(); } finally { stashAddSave.busy=false; } }   // 두 번 눌러도 한 번만
+async function stashAddSaveGo(){
   for(const d of saDraft){ const b=parseFloat(d.balls); if(!(b>0) || b>999) return toast('볼 수를 확인해 주세요'); }
   for(const d of saDraft){ const b=Math.round(parseFloat(d.balls)*100)/100; const { error } = await sb.from('yarn_stash').update({ bought_balls:b, left_balls:b }).eq('id', d.id); if(error) return toast(error.message); }
   toast('내 실함에 담았어요'); closeSub(); if(ypStashMode==='cert'){ ypStashMode=''; return openYarnPick(ypIdx); } openStash();
@@ -6889,19 +7002,24 @@ async function stashYarn(s){   // 실함의 실 → 인증 입력용 실
 }
 // 인증에 쓴 실 가운데 실함에 없던 것: 남은 볼 수만 적어 실함에 담는다(실 정보는 인증에서 그대로)
 let slYs=[];
+// 인증을 올린 뒤: 떠 있는 창이 닫히기를 기다렸다가 알림 권유 → 남은 실 담기(또는 추천 도안). 다른 화면으로 가셨으면 묻지 않는다
+async function certAfter(ys){ const end=Date.now()+180000; await new Promise(r=>setTimeout(r,1400)); while($('#askdlg')||$('#skintro')){ if(Date.now()>end) return; await new Promise(r=>setTimeout(r,300)); }
+  if(view!=='my' || $('#sheetwrap').classList.contains('on')) return; await pushNudge('post'); if(view!=='my') return; if(ys.length) stashLeftAsk(ys); else showRecsAfterWork(); }
 async function stashLeftAsk(ys){ slYs=ys.map(y=>Object.assign({}, y, { leftN:0 }));
   const nm=slYs[0].name+(slYs.length>1?` 외 ${slYs.length-1}개`:'');
   if(!await askOk(`「${nm}」 남은 실이 있나요? 실함에 담아 두면 다음 인증 때 바로 골라 써요.`, '남은 실 담기', '다 썼어요')) return showRecsAfterWork();
   stashLeftDraw(); }
 function stashLeftDraw(){ openSheet(`<b>남은 실 담기</b><p class="muted" style="font-size:.82rem;margin:4px 0 10px">남은 볼 수를 적어 주세요. 0 인 실은 담지 않아요.</p>${slYs.map((y,i)=>`<div class="slrow"><i class="ychip" style="background:${yColorCss(y)}"></i><div class="tx"><b>${esc(y.name)}</b><span>${esc(y.color||'')}</span></div><div class="stepper"><button type="button" onclick="stashLeftStep(${i},-1)">−</button><input id="slN${i}" inputmode="decimal" maxlength="5" value="${y.leftN||''}" placeholder="0" onfocus="this.select()" oninput="slYs[${i}].leftN=parseFloat(this.value.replace(',', '.'))||0"><button type="button" onclick="stashLeftStep(${i},1)">＋</button></div></div>`).join('')}<button class="btn" id="slGo" onclick="stashLeftSave()">실함에 담기</button>`); }
 function stashLeftStep(i, d){ const y=slYs[i]; if(!y) return; y.leftN=Math.max(0, Math.round(((+y.leftN||0)+d*0.5)*100)/100); const el=$('#slN'+i); if(el) el.value=y.leftN||''; }
-async function stashLeftSave(){ const rows=slYs.filter(y=>+y.leftN>0 && +y.leftN<1000); if(!rows.length){ closeSheet(); return showRecsAfterWork(); }
+async function stashLeftSave(){ if(stashLeftSave.busy) return; stashLeftSave.busy=true; try{ return await stashLeftSaveGo(); } finally { stashLeftSave.busy=false; } }   // 두 번 눌러도 한 번만
+async function stashLeftSaveGo(){ const rows=slYs.filter(y=>+y.leftN>0 && +y.leftN<1000); if(!rows.length){ closeSheet(); return showRecsAfterWork(); }
   const b=$('#slGo'); if(b) b.disabled=true; let n=0;
   for(const y of rows){ const g=parseFloat(y.ball_g)||null, m=parseFloat(y.ball_m)||null, k=Math.round(+y.leftN*100)/100;
     const { data:row, error } = await sb.from('yarn_stash').insert({ catalog_id:y.catalogId||null, raw_name:y.name.slice(0,60), brand:(y.brand||ybSplit(y.name)[0]||'').slice(0,40)||null, color:(y.color||'').slice(0,40)||null, color_hex:(y.colorHex&&y.colorHex.length)?y.colorHex:null, color_mode:(y.colorHex&&y.colorHex.length)?(y.colorMode||'solid'):null, color_families:(y.colorFamilies&&y.colorFamilies.length)?y.colorFamilies:null, ball_g:g, ball_m:m, fiber:y.fiber||null, fibers:parseMix(y.mix), weight:y.weight||null, bought_balls:k, left_balls:k, read_status:'manual' }).select('id').single();
     if(error){ toast(error.message); continue; } n++; if(!y.catalogId) sb.rpc('stash_link_catalog', { p_id:row.id }).then(()=>{}); }
   closeSheet(); if(n) toast(`내 실함에 ${n}개 담았어요`); showRecsAfterWork(); }
-async function stashAddFromDict(y){   // 실 사전·직접 입력으로 고른 실을 실함에 담기
+async function stashAddFromDict(y){ if(stashAddFromDict.busy) return; stashAddFromDict.busy=true; try{ return await stashAddFromDictGo(y); } finally { stashAddFromDict.busy=false; } }   // 두 번 눌러도 한 번만
+async function stashAddFromDictGo(y){   // 실 사전·직접 입력으로 고른 실을 실함에 담기
   const g=parseFloat(y.ball_g)||null, m=parseFloat(y.ball_m)||null;
   const { data:row, error } = await sb.from('yarn_stash').insert({ catalog_id:y.catalogId||null, raw_name:y.name.slice(0,60), brand:(y.brand||ybSplit(y.name)[0]||'').slice(0,40)||null, color:(y.color||'').slice(0,40)||null, color_hex:(y.colorHex&&y.colorHex.length)?y.colorHex:null, color_mode:(y.colorHex&&y.colorHex.length)?(y.colorMode||'solid'):null, color_families:(y.colorFamilies&&y.colorFamilies.length)?y.colorFamilies:null, ball_g:g, ball_m:m, fiber:y.fiber||null, fibers:parseMix(y.mix), weight:y.weight||null, bought_balls:+y.amount||1, left_balls:+y.amount||1, read_status:'manual' }).select('id').single();
   if(error) return toast(error.message);
@@ -6970,7 +7088,7 @@ async function editMeetOpen(mid){
   segSet('#mFeeSeg', fk); $('#mFee').hidden=!cu; $('#mFee').value=cu?(m.fee||''):''; $('#mPaidBox').hidden=!(cu && meetApplyOK!==false);
   $('#mFeeNote').value=m.fee_note||''; $('#mRefund').value=m.refund_note||''; segSet('#mJoinSeg', m.join_mode||'open'); $('#mJoinHint').textContent=M_JOIN_HINT[m.join_mode||'open'];
   $('#mPublic').checked=!!m.is_public; mTechSel=new Set(m.technique_ids||[]); renderMTech(); renderMeetPub(); renderMeetChips();
-  sPhotos=((po&&po[0]&&po[0].photos)||[]).map(u=>({ url:u, old:true })); renderMeetPhotos();
+  sPhotos=((po&&po[0]&&po[0].photos)||[]).map(u=>({ url:u, old:true })); renderMeetPhotos(); wipMark();
 }
 async function openMeetForm(){
   if(!myProfile?.onboarded_at) return toast('프로필을 먼저 완성해 주세요');
@@ -6992,7 +7110,7 @@ async function openMeetForm(){
   if(meetApplyOK===null) sb.from('meetups').select('join_mode').limit(1).then(r=>{ meetApplyOK=!r.error; });
   $('#mTechWrap').hidden=true; $('#mLvMin').value=''; $('#mLvMax').value=''; $('#mFee').hidden=true; $('#mFee').value=''; $('#mBring').value=''; $('#mTitle').value=''; $('#mDesc').value=''; $('#mPlaceDetail').value=''; $('#mPublic').checked=true; $('#meetPost').disabled=false;
   mCap=0; $('#mCapVal').textContent='0'; placePick.m=null; mTechSel=new Set(); renderMTech(); renderMeetPlace(); renderMeetPub(); renderMeetChips();
-  show('meetform'); $('#v-meetform').scrollTop=0;
+  show('meetform'); $('#v-meetform').scrollTop=0; wipMark();
 }
 function renderMeetPlace(){
   const box=$('#mPlaceBox'); if(!box) return; const r=placePick.m;
@@ -7005,7 +7123,8 @@ async function miniMap(el, c, interactive){
   try{ await loadGoogleMaps(); if(!el.isConnected) return null; return new google.maps.Map(el, { center:{lat:c.lat,lng:c.lng}, zoom:interactive?16:16, disableDefaultUI:true, clickableIcons:false, gestureHandling:interactive?'greedy':'none', keyboardShortcuts:false , styles:MAP_STYLE }); }
   catch(e){ el.innerHTML='<div class="muted" style="padding:16px;font-size:.85rem">지도를 불러오지 못했어요. 주소를 확인해 주세요.</div>'; return null; }
 }
-async function submitMeet(){
+async function submitMeet(){ if(submitMeet.busy) return; submitMeet.busy=true; try{ return await submitMeetGo(); } finally { submitMeet.busy=false; } }   // 두 번 눌러도 한 번만
+async function submitMeetGo(){
   const b=$('#meetPost'); b.disabled=true;
   try{
     const title=$('#mTitle').value.trim(), date=$('#mDate').value, clock=$('#mClock').value, c=placePick.m;
@@ -7106,7 +7225,7 @@ async function openCompose(kind, meetupId){
   $('#sText').value=''; $('#sPv').innerHTML=''; $('#sPost').disabled=false;
   if(myShop) $('#pShopName').textContent = myShop.name+' 소식'; $('#pTitle').value=''; $('#pEnds').value=''; $('#pKind').value='notice';
   setComposeKind(composeKind); klComposeUi();
-  show('compose');
+  show('compose'); wipMark();
   setTimeout(()=>$('#sText')?.focus(), 80);
 }
 // 저작권 만료 작품(작가 사망 1962년 이전)에서 고른 구절, 직역. 하루 단위로 순환
@@ -7140,8 +7259,18 @@ function renderWTech(){
   renderCertTech();
 }
 function toggleWTech(id){ if(wLocked.has(id)) return toast('이미 인증한 기법은 뺄 수 없어요'); if(wTechSel.has(id)) wTechSel.delete(id); else wTechSel.add(id); renderWTech(); }
+// 쓰던 내용이 있는지: 화면을 연 때의 칸 값과 지금을 견준다(새 글·후기·글 수정·모임·프로필 수정)
+let wip0=null;
+function wipNow(){ const v=$('#v-'+view); if(!v) return ''; return JSON.stringify([[...v.querySelectorAll('input:not([type=file]),textarea,select')].map(e=>e.type==='checkbox'?e.checked:e.value), [...v.querySelectorAll('.seg button.on')].map(e=>e.dataset.k), view==='onboard'?[]:sPhotos.map(p=>p.url), view==='compose'&&sVideo?(sVideo.url||sVideo.poster||1):'', view==='meetform'?[mCap, [...mTechSel], placePick.m&&placePick.m.lat]:'']); }
+function wipMark(){ wip0={ v:view, s:wipNow() }; }
+const wipDirty=()=>!!wip0 && wip0.v===view && wip0.s!==wipNow();
+async function obClose(){ if(wipDirty() && !await askOk('바꾼 내용을 저장하지 않고 나갈까요?', '나가기', '계속 고치기')) return; wip0=null; go('my'); }
+function composeReturn(b){ if(b==='post' && curPost) return openPost(curPost.id, true); if(b==='profile' && profId) return openProfile(profId, true, true); go(['map','comm','chats','my','friends'].includes(b)?b:'comm'); }
 function closeCompose(){ if(cdHas() && !closeCompose.force) return cdCloseAsk();
-  if(view==='shopform' && ($('#nTitle').value.trim()||sPhotos.length) && !confirm('작성 중인 소식을 버릴까요?')) return; if(view==='classform' && ($('#cTitle').value.trim()||sPhotos.length) && !confirm('작성 중인 클래스를 버릴까요?')) return; const b=composeBack||'comm'; composeBack=null; go(['map','comm','chats','my','friends'].includes(b)?b:'comm'); }
+  if(['compose','meetform'].includes(view) && wipDirty() && !closeCompose.force) return askOk(view==='meetform'?(editMeetId?'고치던 내용을 버릴까요?':'작성 중인 모임을 버릴까요?'):(editPostId?'고치던 내용을 버릴까요?':'작성 중인 글을 버릴까요?'), '버리기', '계속 쓰기').then(y=>{ if(y) cdGo(); });
+  const wip = view==='shopform' ? ($('#nTitle').value.trim()||sPhotos.length)&&'소식' : view==='classform' ? ($('#cTitle').value.trim()||sPhotos.length)&&'클래스' : '';
+  if(wip && !closeCompose.force) return askOk(`작성 중인 ${wip==='소식'?'소식을':'클래스를'} 버릴까요?`, '버리기', '계속 쓰기').then(y=>{ if(y) cdGo(); });
+  const b=composeBack||'comm'; composeBack=null; composeReturn(b); }
 async function submitCompose(){
   const body = $('#sText').value.trim();
   $('#sPost').disabled = true;
@@ -7225,12 +7354,12 @@ async function submitPost(){
 }
 async function deletePost(id, ok){
   const p=[...feedRows, ...feedRows.flatMap(x=>x.replies||[]), curPost, ...(curPost?.replies||[])].find(x=>x&&x.id===id);
-  if(p?.meetup_id && p.author_id===me.id) return askCancelMeetup(p.meetup_id, p.meetup?.participant_count||1);   // 모임 안내 글 삭제 = 모임 취소
+  if(p?.meetup_id && p.author_id===me.id && !(p.meetup && meetEnded(p.meetup))) return askCancelMeetup(p.meetup_id, p.meetup?.participant_count||1);   // 모임 안내 글 삭제 = 모임 취소
   if(!ok) return askConfirm(p?.parent_id?'이 댓글을 삭제할까요?':'이 글을 삭제할까요?', p?.parent_id?'되돌릴 수 없어요.':'댓글도 함께 지워지고, 되돌릴 수 없어요.', '삭제', ()=>deletePost(id, true));
   const { error } = await sb.from('posts').delete().eq('id', id);
   if(error) return toast('실패: '+error.message);
   toast('삭제했어요'); feedDrop(id); if(!p?.parent_id) feedMut(); if($('#arcList')) openArchivedPosts();
-  if(p?.parent_id){ const par=findPost(p.parent_id); if(par){ par.replies=(par.replies||[]).filter(r=>r.id!==id); par.reply_count=Math.max(0,(par.reply_count||0)-1); const g=vEl('pg-'+par.id); if(g){ g.outerHTML=postGroup(par); return; } } }
+  if(p?.parent_id){ const par=findPost(p.parent_id); if(par){ par.replies=(par.replies||[]).filter(r=>r.id!==id); par.reply_count=Math.max(0,(par.reply_count||0)-1); const g=vEl('pg-'+par.id); if(g){ g.outerHTML=postGroup(par); if(view!=='post') return; } } }
   if(view==='post' && curPost?.id===id) go('comm'); else if(view==='post') openPost(curPost.id); else if(view==='my') loadMyFeed(); else if(view==='profile') loadUserFeed(profId, profTab, $('#profFeed')); else loadFeed();
 }
 async function cancelMeetup(mid, note){
@@ -7242,8 +7371,9 @@ async function cancelMeetup(mid, note){
 let postBack=null, roomBack=null;
 // ---- 글 상세 ↔ 프로필 뒤로 가기(2026-11-10): 예전엔 '어디서 왔는지'를 화면마다 한 칸(postBack·profBack)만 기억해서
 //      글 → 글쓴이 프로필 → 뒤로 → 글 → 뒤로 가 서로를 가리키며 끝없이 돌았다(탈출 불가). 지나온 길을 차례로 쌓아 두고 하나씩 되돌아간다
-let navStack=[];
-function navPush(){
+let navStack=[], navKl=null;   // navKl: 뜨개 일기에서 글을 열 때 그 일기 — 뒤로 오면 일기를 다시 연다
+function navPush(){ const kl=navKl; navKl=null; navPushV(); if(kl) navStack.push({ v:'kl', id:kl }); }
+function navPushV(){
   if(view==='post' && curPost) navStack.push({ v:'post', id:curPost.id });
   else if(view==='profile' && profId) navStack.push({ v:'profile', id:profId });
   else if(['map','comm','chats','my'].includes(view)) navStack=[{ v:view }];   // 탭 화면에서 출발하면 새로 시작
@@ -7256,23 +7386,30 @@ function navBack(def){
   if(e.v==='post') return openPost(e.id, true);
   if(e.v==='profile') return openProfile(e.id, true);
   if(e.v==='activity') return openActivity();
+  if(e.v==='shop' && curShop) return openShop(curShop.id);
+  if(e.v==='kl')return Promise.resolve(navBack(def)).then(()=>klOpen(e.id));
   go(['map','comm','chats','my','friends'].includes(e.v) ? e.v : def);
 }
+let postSeq=0, postGo=null;   // 마지막에 연 글만 보인다 · postGo = 지금 여는 중인 글(늦게 온 앞의 답이 화면을 되돌리지 않게)
 async function openPost(id, back){
-  if(!back && !(view==='post' && curPost?.id===id)) navPush();   // 같은 글을 새로 고치는 경우(답글 뒤)는 쌓지 않는다
+  const n=++postSeq; postGo=id; try{
   const [{data:p},{data:replies}] = await Promise.all([
     sb.from('posts').select('*, '+AUTHOR_SEL).eq('id', id).single(),
     sb.from('posts').select('*, '+AUTHOR_SEL).eq('parent_id', id).order('created_at')
   ]);
-  if(!p) return toast('글을 찾을 수 없어요');
+  if(n!==postSeq) return;
+  if(!p){ navKl=null; toast('글을 찾을 수 없어요'); if(back) navBack('comm'); return; }   // 지워진 글이면 쌓지 않고, 돌아오던 길이면 그 앞 화면으로
+  if(!back && !(view==='post' && curPost?.id===id)) navPush(); else navKl=null;   // 같은 글을 새로 고치는 경우(답글 뒤)는 쌓지 않는다
   if(curPost?.id!==id){ replyTarget=null; subOpen.clear(); if(typeof rpPhotoClear==='function') rpPhotoClear(); }
   curPost = p; curPost.replies = replies||[];
   await Promise.all([loadLikes([p, ...curPost.replies]), attachMeetups([p]), attachWorks([p])]);
+  if(n!==postSeq) return;
   show('post');
   renderPostDetail();
   $('#replyAva').innerHTML = avatar(myProfile||{});
   $('#replyIn').value=''; rpIn($('#replyIn'));
   if(replyTarget && !curPost.replies.some(r=>r.id===replyTarget.id)) setReplyTo(null); else setReplyTo(replyTarget);
+  } finally { if(n===postSeq) postGo=null; }
 }
 // ---- 글 상세: 본문 카드 + 댓글(작게) + 대댓글(그 댓글 아래 한 단계). posts.reply_to(schema 103) = 어느 댓글에 단 답글인지. 옛 댓글·옛 앱의 댓글은 reply_to 가 없어 일반 댓글로 보인다
 let replyTarget=null, rpPhoto=null; const subOpen=new Set();
@@ -7304,17 +7441,17 @@ function setReplyTo(x){
 // 댓글 사진은 2026-11-13 대표 결정으로 뺌(목록의 답글 칸과 글 화면의 댓글 칸을 같게 — 사진 버튼 없음). 이미 올라온 댓글 사진은 그대로 보여 준다. 아래 함수는 남겨 둠
 function rpPhotoClear(){ if(rpPhoto){ try{ URL.revokeObjectURL(rpPhoto.url); }catch(e){} } rpPhoto=null; const pv=$('#replyPv'); if(pv) pv.hidden=true; const t=$('#replyIn'); if(t) rpIn(t); }
 async function submitReply(){
-  const t=rpText($('#replyIn').value); if((!t && !rpPhoto) || !curPost) return;
-  const btn=$('#replyBtn'); if(btn) btn.disabled=true;
+  const t=rpText($('#replyIn').value), post=curPost, tgt=replyTarget, ph=rpPhoto; if((!t && !ph) || !post) return;   // 누른 순간의 글로 — 보내는 사이 다른 글을 열어도 그 글에 달린다
+  const btn=$('#replyBtn'); if(btn){ if(btn.disabled) return; btn.disabled=true; } const here=()=>view==='post' && curPost?.id===post.id;
   try{
     await loadBanned(); if(hasBanned(t)) throw new Error('커뮤니티 가이드라인에 맞지 않는 표현이 있어요');
-    const photos = rpPhoto ? await uploadPhotos([rpPhoto]) : [];
-    const row={ author_id: me.id, parent_id: curPost.id, body: t||null, mentions: mentionsFor('detail', t) }; if(photos.length) row.photos=photos; if(replyTarget) row.reply_to=replyTarget.id;
-    const { error } = await sb.from('posts').insert(row); if(error) throw new Error('실패: '+error.message);
-    delete mentionMap.detail; if(replyTarget) subOpen.add(replyTarget.id); replyTarget=null; rpPhotoClear();
-    $('#replyIn').value=''; rpIn($('#replyIn')); openPost(curPost.id);
-    feedAll().forEach(f=>{ if(f.id===curPost.id) f.reply_count=(f.reply_count||0)+1; });
-  }catch(e){ toast(e.message); if(btn) btn.disabled=false; }
+    const ment=mentionsFor('detail', t), photos = ph ? await uploadPhotos([ph]) : [];
+    const row={ author_id: me.id, parent_id: post.id, body: t||null, mentions: ment }; if(photos.length) row.photos=photos; if(tgt) row.reply_to=tgt.id;
+    const { error } = await sb.from('posts').insert(row); if(error) throw new Error(goneErr(error));
+    if(here()){ delete mentionMap.detail; if(tgt) subOpen.add(tgt.id); replyTarget=null; rpPhotoClear();
+      $('#replyIn').value=''; rpIn($('#replyIn')); if(!postGo || postGo===post.id) openPost(post.id); }
+    feedAll().forEach(f=>{ if(f.id===post.id) f.reply_count=(f.reply_count||0)+1; });
+  }catch(e){ toast(e.message); } finally { if(btn) btn.disabled=false; if(here()) rpIn($('#replyIn')); }
 }
 
 // ============ 뜨개 단계 자가진단 ============
@@ -7672,10 +7809,10 @@ async function renderMyTop(){
   // ② 할 일 — 맨 위는 뜨던 도안(이어뜨기, schema 71 · Lab)
   const items=[]; const roomIds=(rm.data||[]).map(r=>r.room_id);
   if(FULL){ const { data:ip } = await sb.rpc('my_patterns_in_progress'); (ip||[]).slice(0,2).forEach(x=>items.push({ic:ico('learn'), t:`이어뜨기 · ${esc(x.title)}`, s:`${x.prog}/${x.total||'?'}단 · ${agoShort(x.updated_at)} · 누르면 그 단부터 열려요`, ch:'도안', fn:`openPatternViewer('${x.id}')`})); }
-  if(roomIds.length){ const { data:ms } = await sb.from('meetups').select('id,title,starts_at,place_name,room_id').in('room_id', roomIds).gte('starts_at', now.toISOString()).lte('starts_at', in7).order('starts_at').limit(3);
-    (ms||[]).forEach(m=>items.push({ic:ico('location'), t:esc(m.title), s:`${fmtd(m.starts_at)} ${new Date(m.starts_at).toTimeString().slice(0,5)} · ${esc(m.place_name||'')}`, ch:'모임', fn:`openMeetup('${m.id}')`})); }
+  if(roomIds.length){ const { data:ms } = await sb.from('meetups').select('id,title,starts_at,duration_min,repeat,place_name,room_id').in('room_id', roomIds).or(meetAlive()).lte('starts_at', in7).order('starts_at').limit(60);
+    (ms||[]).filter(m=>!meetEnded(m) && mNext(m)<=new Date(in7)).sort((a,b)=>mNext(a)-mNext(b)).slice(0,3).forEach(m=>items.push({ic:ico('location'), t:esc(m.title), s:`${fmtd(mNext(m))} ${mNext(m).toTimeString().slice(0,5)} · ${esc(m.place_name||'')}`, ch:'모임', fn:`openMeetup('${m.id}')`})); }
   (apps.data||[]).filter(a=>a.status!=='rejected').forEach(a=>{ const soon=!a.starts_at||new Date(a.starts_at)>=now; if(!soon) return; if(a.status==='applied') items.push({ic:ico('cert'), t:esc(a.title), s:'클래스 신청 · 호스트 확인 기다리는 중', ch:'대기', fn:`openLink({type:'class',id:'${a.post_id}'})`}); else if(a.status==='accepted' && (!a.starts_at || new Date(a.starts_at)<=new Date(in7))) items.push({ic:ico('cert'), t:esc(a.title), s:`${a.starts_at?fmtd(a.starts_at)+' · ':''}확정 · 결제·준비물은 채팅방에서`, ch:'클래스', fn:a.room_id?`openRoom('${a.room_id}')`:`openLink({type:'class',id:'${a.post_id}'})`}); });
-  if(fr.count) items.push({ic:ico('handshake'), t:`받은 친구 신청 ${fr.count}건`, s:'수락하면 지도에서 친구로 보여요', ch:'친구', fn:"go('chats')"});
+  if(fr.count) items.push({ic:ico('handshake'), t:`받은 친구 신청 ${fr.count}건`, s:'수락하면 지도에서 친구로 보여요', ch:'친구', fn:"friendTab='inbox';go('friends')"});
   const pendN=(pend.data||[]).filter(x=>x.post&&((myShop&&x.post.shop_id===myShop.id)||(!x.post.shop_id&&x.post.author_id===me.id))).length;
   if(pendN) items.push({ic:ico('group'), t:`클래스 신청 대기 ${pendN}건`, s:'확정하면 신청자가 채팅방에 들어와요', ch:'호스트', fn: myShop?`openShop('${myShop.id}')`:"goMy('thread','classes')"});
   const td=$('#myTodo'); if(td) td.innerHTML = items.length ? `<div class="todo"><div class="tt">지금 할 일</div>${items.slice(0,5).map(i=>`<button type="button" onclick="${i.fn}"><span class="ic">${i.ic}</span><span style="flex:1;min-width:0"><b>${i.t}</b><span>${i.s}</span></span><span class="ch">${i.ch}</span></button>`).join('')}</div>` : '';
@@ -7703,13 +7840,13 @@ async function loadMyMeetups(el){
   const ids=[...myRoomIds]; if(!ids.length){ el.innerHTML='<div class="empty">참여한 모임이 없어요.<br>지도나 커뮤니티 "모임" 탭에서 참여해 보세요</div>'; return; }
   const { data, error } = await sb.from('meetups').select('*, host:profiles!meetups_created_by_fkey(id,nickname,avatar_url)').in('room_id', ids).order('starts_at');
   if(error){ el.innerHTML='<div class="empty">'+esc(error.message)+'</div>'; return; }
-  const now=Date.now(); const up=(data||[]).filter(m=>new Date(m.starts_at)>=now), past=(data||[]).filter(m=>new Date(m.starts_at)<now).reverse();
+  const up=(data||[]).filter(m=>!meetEnded(m)).sort((a,b)=>mNext(a)-mNext(b)), past=(data||[]).filter(meetEnded).reverse();
   const row = (m, done) => `<div class="mitem" onclick="openMeetup('${m.id}')">
-      <div class="mdate ${done?'done':''}"><b>${new Date(m.starts_at).getDate()}</b><span>${new Date(m.starts_at).getMonth()+1}월</span></div>
+      <div class="mdate ${done?'done':''}"><b>${mNext(m).getDate()}</b><span>${mNext(m).getMonth()+1}월</span></div>
       <div class="mtx"><div class="mtt"><b>${esc(m.title)}</b>${m.created_by===me.id?'<span class="role">주최</span>':'<span class="role p">참여</span>'}</div>
-        <div class="msub">${fmtWhen(m.starts_at)}${m.repeat&&m.repeat!=='once'?` · ${MREPEAT[m.repeat]}`:''}</div>
+        <div class="msub">${fmtWhen(mNext(m))}${m.repeat&&m.repeat!=='once'?` · ${MREPEAT[m.repeat]}`:''}</div>
         <div class="msub">${esc(m.place_name)} · 참여 ${m.participant_count||0}명${m.capacity?`/${m.capacity}`:''}</div></div>
-      <div class="mstat ${done?(m.review_count?'rv':'done'):''}">${done?(m.review_count?`후기 ${m.review_count}`:'후기 쓰기'):dday(m.starts_at)}</div>
+      <div class="mstat ${done?(m.review_count?'rv':'done'):''}">${done?(m.review_count?`후기 ${m.review_count}`:'후기 쓰기'):dday(mNext(m))}</div>
     </div>`;
   const upHost=up.filter(m=>m.created_by===me.id), upJoin=up.filter(m=>m.created_by!==me.id);
   el.innerHTML = `<div class="msec">내가 연 모임 ${upHost.length} <button type="button" class="btn sm o" style="float:right;margin-top:-4px" onclick="openMeetForm()">＋ 모임 만들기</button></div>${upHost.length?upHost.map(m=>row(m,false)).join(''):'<div class="empty" style="padding:20px">예정된 내 모임이 없어요</div>'}
@@ -7816,11 +7953,11 @@ function delStep1(){
     <span style="flex:1"></span><div class="dlbtns"><button class="btn o" onclick="delWhy=null;delTxt='';delStep2()">건너뛰기</button><button class="btn" ${delWhy?'':'disabled'} onclick="delStep2()">다음</button></div></div>`);
 }
 function delPick(k){ if(delWhy==='other'){ const e=$('#delTxt'); if(e) delTxt=e.value; } delWhy=k; delStep1(); }
-async function delPinOff(){ await toggleVisible(false); closeSheet(); }
+async function delPinOff(){ if(await toggleVisible(false)) closeSheet(); }
 function delStep2(){ const e=$('#delTxt'); if(e) delTxt=e.value;
   openSheet(`<div class="dlbox"><div class="dlstp"><i class="on"></i><i class="on"></i></div>
     <b style="font-size:1.05rem;color:#b3261e">계정을 삭제할까요?</b>
-    <div class="card soft" style="font-size:.9rem;line-height:1.55;margin-top:10px"><div>삭제하면 <b>프로필·글·사진·채팅·모임 참여 기록</b>이 다른 회원에게 더 이상 보이지 않아요.</div>
+    <div class="card soft" style="font-size:.9rem;line-height:1.55;margin-top:10px"><div>삭제하면 <b>프로필·글·사진·채팅·모임 참여 기록</b>이 다른 회원에게 더 이상 보이지 않아요. 내가 연 예정 모임은 <b>취소</b>되고 참여자에게 알림이 가요.</div>
     <div style="margin-top:8px">마음이 바뀌면 <b>${DEL_DAYS}일 안에 같은 계정으로 다시 로그인</b>하세요. 그대로 복구돼요. ${DEL_DAYS}일이 지나면 완전히 지워지고 되돌릴 수 없어요.</div></div>
     <label class="f">확인을 위해 "삭제"라고 적어 주세요<input id="delWord" placeholder="삭제" autocomplete="off" oninput="$('#delBtn').disabled=this.value.trim()!=='삭제'"></label>
     <span style="flex:1"></span><div class="dlbtns"><button class="btn o" onclick="closeSheet()">그만두기</button><button class="btn danger" id="delBtn" disabled onclick="submitDeleteAccount()">삭제하기</button></div></div>`);
@@ -7843,10 +7980,10 @@ async function openRestoreSheet(){
 }
 async function restoreAccount(){
   const { error } = await sb.rpc('restore_my_account'); if(error) return toast('복구 실패: '+error.message);
-  closeSheet(); toast('계정을 복구했어요'); await loadMe();
-  if(!myProfile?.onboarded_at){ openOnboard(false); } else { go('map'); watchFriends(); loadMyRooms(); setTimeout(pushSetup, 1500); hnPrefetch(); setTimeout(()=>loadHomeNotice(true), 400); }
+  closeSheet(); toast('계정을 복구했어요'); initStarted=true; await startMe();
 }
-async function toggleVisible(v){ await sb.from('profiles').update({is_visible:v}).eq('id',me.id); myProfile.is_visible=v; toast(v?'지도에 보여요':'지도에서 숨겼어요'); }
+async function toggleVisible(v){ const { error }=await sb.from('profiles').update({is_visible:v}).eq('id',me.id); if(error){ document.querySelectorAll('input[onchange*="toggleVisible"]').forEach(x=>{ x.checked=!!myProfile.is_visible; }); toast(v?'지도에 보이도록 바꾸지 못했어요. 잠시 뒤 다시 해 주세요':'지도에서 숨기지 못했어요. 잠시 뒤 다시 해 주세요'); return false; }
+  myProfile.is_visible=v; toast(v?'지도에 보여요':'지도에서 숨겼어요'); return true; }
 
 // ============ 시작 ============
 show('login');

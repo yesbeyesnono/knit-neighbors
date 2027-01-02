@@ -1,6 +1,6 @@
 // 사진 첨부 — 사진 칸마다 회원처럼 누르고 골라, ① 그 화면에 보이고 ② 올린 뒤 실제로 열리고 ③ 상대에게도 보이는지.
 //   새 사진 칸을 만들면 여기에 한 줄 더할 것.
-import { open, step, until, tap, pick, photo, loads, wait, calm, finish, U, ROOM } from './flows_lib.mjs';
+import { open, step, until, tap, pick, photo, loads, wait, yes, calm, finish, U, ROOM } from './flows_lib.mjs';
 const [red, blue, green] = [await photo('red', '#c0392b'), await photo('blue', '#2c5faa'), await photo('green', '#3E6B48')];
 const [M, F] = await Promise.all([open(U.maker.email), open(U.friend.email)]);   // M = 작가이면서 가게 주인 · F = 그 뜨친(보통 회원)
 const bg = (p, sel) => until(p, s => /url\("?blob:/.test(document.querySelector(s)?.style.backgroundImage || ''), sel, 5000);
@@ -30,7 +30,7 @@ const shop = (async () => {
   const openClass = async () => { await plus(M, '클래스'); await M.waitForSelector('#v-classform #cHero', { visible: true }); };
   await step(M, '클래스: 대표 사진을 고르면 그 화면에 보임', async () => { await openClass(); await pick(M, '#cHero', '', red); return await bg(M, '#cHero') || '고른 사진이 클래스 화면에 나타나지 않음'; });
   await step(M, '클래스: [추가]로 한 장 더', async () => { await pick(M, '#v-classform .cfphotos button', '추가', blue); return until(M, () => document.querySelectorAll('#v-classform .cfphotos > div').length === 2, null, 4000); });
-  await step(M, '클래스: 취소하고 다시 열면 지난 사진이 남지 않음', async () => { await tap(M, '#v-classform .tbtn', '취소'); await wait(500); await openClass(); await wait(300); const left = await M.evaluate(() => document.querySelectorAll('#v-classform .cfphotos > div').length + (document.querySelector('#cHero').style.backgroundImage ? 1 : 0)); return !left || '지난 사진이 남아 있음'; });
+  await step(M, '클래스: 취소하고 다시 열면 지난 사진이 남지 않음', async () => { await tap(M, '#v-classform .tbtn', '취소'); await yes(M); await wait(500); await openClass(); await wait(300); const left = await M.evaluate(() => document.querySelectorAll('#v-classform .cfphotos > div').length + (document.querySelector('#cHero').style.backgroundImage ? 1 : 0)); return !left || '지난 사진이 남아 있음'; });
   await step(M, '클래스: 게시하면 대표 사진과 함께 올라감', async () => {
     await pick(M, '#cHero', '', red); for (const [i, v] of [['cTitle', '검사용 클래스'], ['cWork', '파우치 1개'], ['cMax', '4'], ['cFee', '0']]) { await M.$eval('#' + i, e => { e.value = ''; }); await M.type('#' + i, v); }
     await tap(M, '#classPost'); if (!await until(M, () => view !== 'classform', null, 6000)) return '게시되지 않음';
@@ -48,4 +48,15 @@ await step(F, '채팅: 글 보내기', async () => { await F.evaluate(r => openR
 await step(M, '채팅: 상대가 열면 보임', async () => { await M.evaluate(r => openRoom(r), ROOM); return until(M, () => /검사예요/.test(document.querySelector('#msgs').textContent)); });
 await step(F, '채팅: 사진 보내기', async () => { await wait(1500); await pick(F, '.kkplus', '', red); return until(F, () => [...document.querySelectorAll('#msgs img')].some(i => /chat-photos/.test(i.src) && i.naturalWidth > 0), null, 10000); });
 await step(M, '채팅: 상대 화면에 사진이 바로 뜸(실시간)', () => until(M, () => [...document.querySelectorAll('#msgs img')].some(i => /chat-photos/.test(i.src) && i.naturalWidth > 0), null, 10000));
+// 보내는 사이 방을 나가거나 옮겨도 고른 방에 들어간다(다른 분에게 사진이 가면 안 됨)
+const inRoom = (r, like) => F.evaluate(async ([r, like]) => { const { data } = await sb.from('messages').select('body,photo_url').eq('room_id', r).eq('sender_id', me.id); return data.filter(m => like ? m.body === like : m.photo_url).length; }, [r, like]);
+await step(F, '채팅: 사진을 보내는 사이 다른 방을 열어도 고른 방으로만 감', async () => {
+  const before = await inRoom(ROOM); await F.evaluate(() => { const o = window.shrinkImage; window.__o = o; window.shrinkImage = async (...a) => { await new Promise(r => setTimeout(r, 1500)); return o(...a); }; });
+  await pick(F, '.kkplus', '', red); await F.evaluate(() => { leaveRoom(); return openSupportRoom(); }); await until(F, () => view === 'room'); const other = await F.evaluate(async r => { for (let i = 0; i < 30 && (!roomId || roomId === r); i++) await new Promise(r => setTimeout(r, 100)); return roomId; }, ROOM);
+  await wait(3500); await F.evaluate(() => { window.shrinkImage = window.__o; }); const [a, b] = [await inRoom(ROOM) - before, await inRoom(other)]; return a === 1 && b === 0 || `고른 방에 ${a}장 · 다른 방에 ${b}장`; });
+await step(F, '채팅: 글을 보내고 바로 나가도 사라지지 않음', async () => {
+  await F.evaluate(async r => { const o = window.loadBanned; window.__b = o; window.loadBanned = async () => { await new Promise(r => setTimeout(r, 800)); return o(); }; await openRoom(r); }, ROOM);
+  await F.evaluate(() => { $('#msgIn').value = '보내고 바로 나가요'; sendMsg(); leaveRoom(); }); await wait(2000); await F.evaluate(() => { window.loadBanned = window.__b; }); const n = await inRoom(ROOM, '보내고 바로 나가요'); return n === 1 || `저장된 글 ${n}개 · ${await F.evaluate(() => TOASTS.at(-1))}`; });
+await step(F, '채팅: 쓰던 글이 다른 방의 입력칸에 따라가지 않고, 돌아오면 그대로', async () => {
+  await F.evaluate(r => openRoom(r), ROOM); await F.evaluate(() => { $('#msgIn').value = '쓰던 글'; leaveRoom(); }); await F.evaluate(() => openSupportRoom()); await wait(1200); const o = await F.evaluate(() => $('#msgIn').value); await F.evaluate(r => { leaveRoom(); return openRoom(r); }, ROOM); await wait(600); const b = await F.evaluate(() => { const v = $('#msgIn').value; $('#msgIn').value = ''; return v; }); return o === '' && b === '쓰던 글' || `다른 방: "${o}" · 돌아온 방: "${b}"`; });
 await finish();

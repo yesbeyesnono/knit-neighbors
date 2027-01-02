@@ -14,10 +14,10 @@ function parentTest() { try { return !!(window.parent !== window && window.paren
 function hostFull(on) { try { if (window.KN_TOWN_COVER) window.KN_TOWN_COVER(!!on); } catch (e) {} try { if (window.parent !== window) window.parent.document.body.classList.toggle('towncamfull', !!on); } catch (e) { /* 시안 */ } }   // 함께 뜨기 화면이 꽉 찼을 때 앱의 아래 메뉴를 감춤(혼자 기다리는 카드일 때는 그대로)
 function hostCam(on) { try { if (window.parent !== window) window.parent.document.body.classList.toggle('towncam', on); } catch (e) { /* 시안 */ } }   // 앱의 위 오른쪽 마이 버튼이 마이크 버튼을 가리지 않게
 function parentSb() { try { return (window.parent !== window && window.parent.KN_TOWN_SB) || null; } catch (e) { return null; } }
-function openTx(id, recv, ready) {
+function openTx(id, recv, ready, lock) {
   const sb = parentSb();
   if (sb) {
-    const ch = sb.channel('town-cam:' + (parentTest() ? 'test:' : '') + id, { config: { private: /^g?date:/.test(id), broadcast: { self: false } } });   // 온라인 함뜨 방은 잠긴 채널 — 약속한 두 사람만(schema 193)
+    const ch = sb.channel('town-cam:' + (parentTest() ? 'test:' : '') + id, { config: { private: !!lock || /^g?date:/.test(id), broadcast: { self: false } } });   // 온라인 함뜨 방은 잠긴 채널 — 약속한 두 사람만(schema 193) · 마을 탁자는 서버 값 lock 을 켠 뒤부터(schema 271)
     ch.on('broadcast', { event: 'm' }, e => recv(e.payload)).subscribe(st => { if (st === 'SUBSCRIBED') ready(); });
     return { kind: 'server', send: m => ch.send({ type: 'broadcast', event: 'm', payload: m }), close: () => sb.removeChannel(ch) };
   }
@@ -321,7 +321,7 @@ async function pubStart(g) {
   try {
   pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && S.pub === pub) { pc.close(); S.pub = null; if (local.cam || local.mic) pubEnsure(); } };
   await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
-  const body = { sdp: { type: 'offer', sdp: pc.localDescription.sdp }, tracks: [{ mid: vt.mid, name: 'cam' }, { mid: at.mid, name: 'mic' }] }; let r = null;
+  const body = { v: 2, sdp: { type: 'offer', sdp: pc.localDescription.sdp }, tracks: [{ mid: vt.mid, name: 'cam' }, { mid: at.mid, name: 'mic' }] }; let r = null;
   if (one !== false) { try { r = await fn('pub', body); if (!r.sid || !r.key) r = null; else one = true; } catch (e) { r = null; if (one === null) one = false; } }   /* 세션 만들기와 올리기를 한 번에(서버 함수가 옛 판이면 두 번으로) */
   if (r) { pub.sid = r.sid; pub.key = r.key; } else { const n = await fn('new'); pub.sid = n.sid; pub.key = n.key; r = await fn('pub', Object.assign({ sid: n.sid, key: n.key }, body)); }
   if ((r.tracks || []).some(t => t && t.errorCode)) throw new Error('pub track ' + JSON.stringify(r.tracks));
@@ -502,7 +502,9 @@ export const Cam = {
     lite = !!(cb.seat && cb.quick); hs = !lite; box.classList.toggle('lite', lite); box.querySelector('#camBack').lastChild.textContent = lite ? '일어나기' : '나가기'; if (lite) { box.querySelector('#camWait').innerHTML = '이웃이 이 탁자에 앉으면 바로 알려 드려요'; who(); } else box.querySelector('#camWait').innerHTML = '<b>아직 혼자예요</b>이웃이 이 자리에 앉으면 여기에 이름이 나오고<br>그때 함께 뜰 수 있어요';
     srv = null; had = false; clearTimeout(seatT); clearTimeout(aloneT); clearTimeout(quickT); if (cb.seat) seatT = setTimeout(seatPoll, 400);
     myT = tile('나', true, 'me'); box.classList.add('on'); hostCam(true); hostFull(!lite); requestAnimationFrame(() => requestAnimationFrame(() => { if (room === id) box.classList.add('in'); }));
-    const go = () => { if (room !== id || tx) return; tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null, host: cb.host ? 1 : 0 }); });
+    const go = async () => { if (room !== id || tx) return; const lock = !!(cb.seat && cb.lock && parentSb());
+      if (lock) { try { await parentSb().rpc('town_seat', { p_seat: id }); } catch (e) { console.warn('[cam] seat', e); } if (room !== id || tx) return; }   // 잠긴 채널은 앉은 사람만 들어가므로 앉았다고 먼저 알린다
+      tx = openTx(id, recv, () => { if (room === id && tx) tx.send({ t: 'hello', id: uid, name, sid: null, nid: cb.nid || null, host: cb.host ? 1 : 0 }); }, lock);
       if (cb.cap) setTimeout(() => { if (room === id && peers.size >= cb.cap) { if (cb.note) cb.note('자리가 가득 찼어요. 잠시 뒤 다시 와 주세요'); (cb.leave || Cam.leave)(); } }, 2500); };   // 자리 한도(작가 자리 20명 — 서버 값)
     mode = 'p2p'; count();
     if (cb.quick && cb.now) box.querySelector('#camSkip').click();   // 탁자 창에서 [함께 뜨기]로 들어오면 시작 화면 없이 바로(카메라·마이크는 꺼진 채로)

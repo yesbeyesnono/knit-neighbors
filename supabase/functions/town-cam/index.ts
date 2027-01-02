@@ -84,9 +84,9 @@ Deno.serve(async (req: Request) => {
       return json({ iceServers: list });
     }
 
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const fresh = async () => {      // 새 세션(정지·탈퇴 회원은 못 만든다)
       if (!(await room("new"))) return { res: json({ error: "rate" }, 429) };
-      const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       const { data: prof } = await admin.from("profiles").select("suspended_at, deleted_at").eq("id", uid).maybeSingle();
       if (!prof || prof.suspended_at || prof.deleted_at) return { res: json({ error: "forbidden" }, 403) };
       const r = await cf("POST", "/sessions/new");
@@ -122,7 +122,13 @@ Deno.serve(async (req: Request) => {
         if (!/^[A-Za-z0-9]{1,16}$/.test(mid) || !NAMES.has(name)) return json({ error: "bad_track" }, 400);
         list.push({ location: "local", mid, trackName: name });
       }
-      const r = await cf("POST", `/sessions/${sid}/tracks/new`, { sessionDescription: offer, tracks: list });
+      const put = async () => {      // 누가 만든 연결인지 적어 둔다(schema 271)
+        const arg = { p_sid: sid, p_me: uid, p_strict: Number(body.v) >= 2 };
+        let { error } = await admin.rpc("cam_put", arg);
+        if (error) ({ error } = await admin.rpc("cam_put", arg));
+        if (error) console.error("[town-cam] put", error.code ?? "", error.message);
+      };
+      const [r] = await Promise.all([cf("POST", `/sessions/${sid}/tracks/new`, { sessionDescription: offer, tracks: list }), put()]);
       return json(made && r.ok && r.j ? { ...r.j, sid: made.sid, key: made.key } : (r.j ?? { error: "cf" }), r.ok ? 200 : 502);
     }
     if (body.op === "sub") {          // 이웃의 영상 받기: 이웃 세션 번호 + 줄 이름
@@ -135,9 +141,21 @@ Deno.serve(async (req: Request) => {
         if (had.has(`${from}/${name}`)) continue;
         had.add(`${from}/${name}`); list.push({ location: "remote", sessionId: from, trackName: name });
       }
-      if (!(await room("sub"))) return json({ error: "rate" }, 429);
-      const r = await cf("POST", `/sessions/${sid}/tracks/new`, { tracks: list });
-      return json(r.j ?? { error: "cf" }, r.ok ? 200 : 502);
+      const can = async () => {      // 지금 같은 자리에 있는 이웃의 것만(schema 271)
+        const arg = { p_me: uid, p_sids: [...new Set(list.map((t) => t.sessionId))] };
+        let { data, error } = await admin.rpc("cam_can", arg);
+        if (error) ({ data, error } = await admin.rpc("cam_can", arg));
+        if (error) console.error("[town-cam] can", error.code ?? "", error.message);
+        return new Set<string>(Array.isArray(data) ? data : []);
+      };
+      const [free, ok] = await Promise.all([room("sub"), can()]);
+      if (!free) return json({ error: "rate" }, 429);
+      // 아직 아닌 것은 줄마다 알려 준다 — 앱은 잠시 뒤 다시 묻는다(막 앉은 참일 수 있다)
+      const wait = list.filter((t) => !ok.has(t.sessionId)).map((t) => ({ sessionId: t.sessionId, trackName: t.trackName, errorCode: "seat", errorDescription: "not at the same seat" }));
+      const go = list.filter((t) => ok.has(t.sessionId));
+      if (!go.length) return json({ tracks: wait });
+      const r = await cf("POST", `/sessions/${sid}/tracks/new`, { tracks: go });
+      return json(r.j ? (wait.length ? { ...r.j, tracks: [...(r.j.tracks ?? []), ...wait] } : r.j) : { error: "cf" }, r.ok ? 200 : 502);
     }
     if (body.op === "answer") {       // 서버가 준 offer 에 대한 내 answer
       const answer = sdpOf(body.sdp, "answer");
