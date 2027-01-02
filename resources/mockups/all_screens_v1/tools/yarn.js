@@ -110,9 +110,9 @@
   {who:'예시 작가 모아',job:'작가',k:'판매',t:'6일',ims:['tools'],txt:'천 주머니까지 직접 만들었어요',like:19,re:0,x:G_('대바늘 세트',39000,['대바늘 7쌍','천 주머니','단수 표시 고리 4개'],0,'moa.example.com/needle')}];
  const SAY=[{who:'예시 작가 모아',t:'50분',ims:['cable'],txt:'겨울 스웨터에 넣을 무늬를 고르고 있어요. 이번에는 꽈배기 폭을 조금 넓혔어요',like:42,re:11},{who:'예시 작가 바늘숲',t:'5시간',txt:'소매 코를 주울 때 두 단에 한 코씩 건너뛰면 구멍이 덜 생겨요',like:27,re:6}];
  const fee=x=>x.fee?won(x.fee):'무료', JOIN=new Set();
- /* 종류 고르는 글자 줄과 판매 몰아 보기는 만들어 둔 채 숨김: 올라온 순서대로 한 줄로(대표 2027-01-02). 다시 보려면 KBAR=true */
+ /* 종류 고르는 글자 줄과 판매 몰아 보기는 만들어 둔 채 숨김: 올라온 순서대로 한 줄로(대표 2027-01-02). '작가와 공방 · 팔로우만' 줄도 뺌. 다시 보려면 KBAR=true */
  const KBAR=false;
- function pros(f){ const k=only.kind; f.append(h(!KBAR?`<div class="fbar"><b>작가와 공방</b>${SW('팔로우만',only.follow)}</div>`:`<div class="kbar" role="tablist">${['전체','소식','모임','판매'].map(x=>`<button type="button" role="tab" aria-selected="${x===k}" data-kd="${x}">${x}</button>`).join('')}${SW('팔로우만',only.follow)}</div>`));
+ function pros(f){ const k=only.kind; if(!KBAR) only.follow=false; else f.append(h(`<div class="kbar" role="tablist">${['전체','소식','모임','판매'].map(x=>`<button type="button" role="tab" aria-selected="${x===k}" data-kd="${x}">${x}</button>`).join('')}${SW('팔로우만',only.follow)}</div>`));
   let L=PRO.filter(o=>(!only.follow||FOL.has(o.who))&&(k==='전체'||o.k===k)); if(!L.length) f.append(h(`<p class="none">팔로우한 작가와 공방의 ${k==='전체'?'글이':k==='모임'?'모임이':k+(k==='소식'?'이':'가')} 아직 없어요</p>`));
   if(k==='판매'){ const g=el('sgr'); L.sort((a,b)=>!a.x.left-!b.x.left).forEach(o=>{ const b=h(`<button type="button"><img src="${src(o.ims[0])}" alt="">${o.x.left?'':'<em>다 팔렸어요</em>'}<strong>${won(o.x.p)}</strong><b>${esc(o.x.n)}</b><small>${esc(o.who)}</small></button>`); b.onclick=()=>goods_(o); g.append(b); }); f.append(g); }
   else { if(k==='모임') L=[...L].sort((a,b)=>parseInt(a.x.day.slice(3))-parseInt(b.x.day.slice(3))); const g=L.map(post); f.append(...g); if(k==='전체'&&!only.follow&&st.own==='on') ownCard(OWN[1],g[2]); }
