@@ -1,11 +1,18 @@
 { const {S,st,tm,draw,recv}=MOCK, $=s=>document.querySelector(s), app=$('#app');
- st.fs='17'; draw();
+ st.fs='17';
+ /* 내가 참여하는 모임: 목록 맨 위에 작게, 그 모임 채팅방에는 날짜와 장소를 고정 */
+ S.grp.title='토요일 오후 함께 뜨기'; const SAT=S.grp, WED={title:'수요일 저녁 뜨개',who:['me','b','c','a','sup'],m:[['b','18:20','수요일에 봬요. 입구 옆 큰 탁자예요'],['c','18:24','저는 장갑 들고 갈게요'],['me','18:31','저도 갈게요'],['b','18:33','네, 자리 맡아 둘게요']]};
+ const MEET=[{k:'wed',s:WED,d:6,w:'수',t:'오후 7:30',at:'나무동 작은 도서관',n:'8명 중 5명',fee:'무료'},{k:'grp',s:SAT,d:9,w:'토',t:'오후 2:00',at:'예시 카페 2층',n:'8명 중 5명',fee:'무료'}]; let cur='dm';
+ draw();
  const l=document.createElement('div'); l.id='clist'; app.append(l);
- const list=()=>{ l.innerHTML='<header><h1>친구·모임 대화</h1><button type="button">＋ 단체방</button></header><ul></ul>'; const u=l.querySelector('ul');
-  for(const [k,im] of [['dm','a'],['grp','c'],['sup','']]){ const s=S[k], m=s.m.at(-1), li=document.createElement('li'); li.innerHTML=`<button type="button">${im?`<img alt="" src="${S.ava[im]}">`:'<i>지기</i>'}<span><b></b><em></em></span><time></time></button>`;
+ const list=()=>{ l.innerHTML='<header><h1>친구·모임 대화</h1><button type="button">＋ 단체방</button></header><section><div class="mh"><h2>다가오는 모임</h2><button type="button">동네 모임 보기</button></div>'+MEET.map(m=>`<button type="button" class="mt"><i><b>${m.d}</b>1월</i><span><b>${m.s.title}</b><em>(${m.w}) ${m.t} · ${m.at}</em></span></button>`).join('')+'</section><ul></ul>'; const u=l.querySelector('ul');
+  l.querySelectorAll('.mt').forEach((b,i)=>b.onclick=()=>room(MEET[i].k)); l.querySelector('.mh button').onclick=()=>ONE.out({dong:1});
+  for(const [k,im] of [['dm','a'],['wed','b'],['grp','c'],['sup','']]){ const s=k==='wed'?WED:k==='grp'?SAT:S[k], m=s.m.at(-1), li=document.createElement('li'); li.innerHTML=`<button type="button">${S.ava[im]?`<img alt="" src="${S.ava[im]}">`:im?'<i>수</i>':'<i>지기</i>'}<span><b></b><em></em></span><time></time></button>`;
    li.querySelector('b').textContent=s.title; li.querySelector('em').textContent=m[2].replace(/\s+/g,' '); li.querySelector('time').textContent=tm(m[1]); li.firstChild.onclick=()=>room(k); u.append(li); }
   l.querySelector('header button').onclick=()=>{ const t=document.createElement('div'); t.id='toast'; t.style.zIndex=40; t.textContent='단체방 만들기는 아직 그리지 않았어요'; app.append(t); setTimeout(()=>t.remove(),2200); }; };
- const room=k=>{ st.room=k; st.typ=false; l.hidden=true; draw(); ONE.out({nav:false}); };
+ /* 모임방 맨 위 한 줄: 누르면 그 자리에서 비용과 인원까지 펼쳐짐 */
+ const pin=()=>{ $('#mpin')?.remove(); const m=MEET.find(x=>x.k===cur); $('#v-room').classList.toggle('haspin',!!m); if(!m) return; const e=document.createElement('div'); e.id='mpin'; e.innerHTML=`<button type="button" aria-expanded="false"><span><b>1월 ${m.d}일 (${m.w}) ${m.t}</b><em>${m.at}</em></span><i></i></button><div hidden>${m.fee} · ${m.n} 참여</div>`; $('#v-room .top').after(e); const b=e.firstChild; b.onclick=()=>{ const o=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',o); e.lastChild.hidden=!o; }; };
+ const room=k=>{ cur=k; if(k==='wed'||k==='grp') S.grp=k==='wed'?WED:SAT; st.room=k==='wed'?'grp':k; st.typ=false; l.hidden=true; pin(); draw(); ONE.out({nav:false}); };
  const back=()=>{ MOCK.kb(false); document.activeElement?.blur(); l.hidden=false; ONE.out({nav:true}); };
  list(); $('#v-room .back').onclick=back;
  ONE.on.set=()=>{ if(!l.hidden) room('dm'); };

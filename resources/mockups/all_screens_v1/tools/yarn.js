@@ -25,7 +25,8 @@
 
  /* ── 이야기 ── */
  const MINE=[]; ONE.on.post=p=>{ const g=post({who:'예시회원',t:'방금',txt:p.body,ims:p.photos.length?p.photos:null}); if(p.info){ const w=document.createElement('div'); w.className='wcard mine'; w.innerHTML=p.info; g.querySelector('.acts').before(w); } MINE.unshift(g); st.tabs='new'; st.tab='story'; only.work=false; shut(); draw(); };
- function story(f){ const m=part('meet','.mcard').slice(0,3), box=h('<div id="meetSoon"><div class="mshd"><b>예정 모임</b><small>가까운 날짜부터</small></div><div class="msrow"></div></div>'); box.querySelector('.msrow').append(...m); f.before(box); v.querySelector('#tagRow').before(box);
+ /* 예정 모임은 채팅 목록 맨 위로 옮김(chat.js) — 이야기에는 글만 */
+ function story(f){
   f.append(h(`<div class="fbar"><b>새 이야기</b>${SW('작품만 보기',only.work)}</div>`));
   let g=[...MINE.map(x=>{ const c=x.cloneNode(true); c._o=x._o; return c; }),...byTime([...SAY.map(post),...take([['pic','pg-lace'],['mix','pg-p11'],['rank','pg-p1'],['mpic','pg-p17'],['pic','pg-night'],['work','pg-p3'],['rank','pg-p4'],['mpic','pg-p7'],['work','pg-p9'],['work','pg-p10'],['pic','pg-p6'],['pic','pg-long'],['pic','pg-shawl']])])];
   if(only.work) g=g.filter(x=>x.querySelector('.wcard')); f.append(...g); if(only.work) return;
@@ -132,11 +133,13 @@
   const d=q('.uph'), ph=()=>{ d.innerHTML=im?`<img src="${src(im)}" alt="고른 사진"><button type="button" class="re">사진 바꾸기</button>`:`<button type="button" class="cam">${PIC}<b>사진첩에서 고르기</b>${k==='소식'?'<span>사진은 없어도 돼요</span>':''}</button>`; d.querySelector('button').onclick=()=>album(x=>{ im=x; ph(); ok(); }); }; if(d) ph();
   if(k==='모임'){ const B=all(s,'.fee button'), fh=()=>q('.fh').textContent=paid?'신청한 분을 확인하고 확정해요. 입금 안내는 채팅방에서 해 주세요':'누르면 바로 참여해요'; B.forEach((b,i)=>b.onclick=()=>{ paid=!!i; B.forEach((z,j)=>z.setAttribute('aria-pressed',i===j)); q('.fe').hidden=!paid; fh(); ok(); }); fh(); }
   up.onclick=()=>{ const o={who:'예시회원',job:'작가',k,t:'방금',txt:D.txt||'',like:0,re:0}; if(im) o.ims=[im]; if(k==='모임') o.x=M(D.n,dstr(D.day),tstr(D.time),D.at,D.cap,0,paid?D.fee:0,paid?D.inc||'':''); if(k==='판매') o.x=G_(D.n,D.p,D.has?[D.has]:['적지 않았어요'],D.left,D.url.replace(/^https?:\/\//i,'')); PRO.unshift(o); only.kind=k; only.follow=false; st.tabs='new'; st.tab='pro'; shut(); draw(); toast_(k+(k==='모임'?'을':k==='소식'?'을':'를')+' 올렸어요'); }; }
+ ONE.on.dong=()=>{ st.tabs='new'; st.tab='dong'; shut(); draw(); v.scrollTop=0; /* 첫 모임 글로 */ const g=all(v,'.pgroup').find(x=>x._o?.k==='모임'); if(g) requestAnimationFrame(()=>{ v.scrollTop+=g.getBoundingClientRect().top-v.querySelector('#commTabs').getBoundingClientRect().bottom-8; }); };
  ONE.on.pro=k=>{ st.tabs='new'; st.tab='pro'; shut(); draw(); write_(k); };
 
  /* ── 동네: 10km → 30km → 50km ── */
  /* 이야기·언박싱(u)·작가공방(p) 가운데 내 동네 것만. 끝 숫자: 글이 적을 때(1)·아주 적을 때(2)도 남는 글 */
- const u=i=>({...UN[i],ims:[UN[i].im],re:UN[i].re.length,un:UN[i]}), DONG=[[10,'예시동',['mix','pg-p11'],0],[10,'나무동',['rank','pg-p1'],2],[10,'예시동',u(0),1],[10,'예시동',PRO[1],0],[10,'예시동',PRO[2],0],[10,'예시동',['rank','pg-p4'],0],[10,'바늘동',['work','pg-p9'],1],[30,'호수동',['pic','pg-night'],1],[30,'언덕동',['work','pg-p3'],1],[30,'언덕동',u(5),1],[30,'나루동',['work','pg-p10'],2],[50,'들꽃동',['pic','pg-lace'],2],[50,'새벽동',PRO[0],2],[50,'새벽동',['pic','pg-long'],2]];
+ const u=i=>({...UN[i],ims:[UN[i].im],re:UN[i].re.length,un:UN[i]}), ME_=[{who:'실타래',t:'2시간',txt:'퇴근하고 한 시간만 같이 떠요',like:8,re:3,k:'모임',x:M('수요일 저녁 뜨개','1월 6일 (수)','오후 7:30','나무동 작은 도서관',8,5,0,'')},{who:'포근한코',t:'6시간',txt:'뜨던 것 아무거나 들고 오세요',like:14,re:4,k:'모임',x:M('토요일 오후 함께 뜨기','1월 9일 (토)','오후 2:00','예시 카페 2층',8,5,0,'음료는 각자 주문해요')}], DONG=[[10,'나무동',ME_[0],0],[10,'예시동',ME_[1],0],[10,'예시동',['mix','pg-p11'],0],[10,'나무동',['rank','pg-p1'],2],[10,'예시동',u(0),1],[10,'예시동',PRO[1],0],[10,'예시동',PRO[2],0],[10,'예시동',['rank','pg-p4'],0],[10,'바늘동',['work','pg-p9'],1],[30,'호수동',['pic','pg-night'],1],[30,'언덕동',['work','pg-p3'],1],[30,'언덕동',u(5),1],[30,'나루동',['work','pg-p10'],2],[50,'들꽃동',['pic','pg-lace'],2],[50,'새벽동',PRO[0],2],[50,'새벽동',['pic','pg-long'],2]];
+ ME_.forEach(o=>JOIN.add(o.x));
  function dongs(f){ const lo={many:10,few:30,rare:50}[st.dq]; km=Math.max(km,lo); 
   f.append(h(`<div class="nearbar"><i class="ico" data-ico="location"><b>📍</b></i><span><b>예시동</b> 주변 ${km}km 안의 글</span><a>내 동네 바꾸기 ›</a></div>`)); if(lo>10) f.append(h(`<p class="wide">${lo===30?10:30}km 안에 새 글이 적어 ${lo}km까지 넓혔어요</p>`));
   const lv={many:0,few:1,rare:2}[st.dq], A=DONG.filter(x=>x[3]>=lv&&x[0]<=km).map(([k,d,x])=>{ const g=Array.isArray(x)?take([x])[0]:post(x); g.dataset.d=d; return [k,g]; });
