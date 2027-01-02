@@ -41,7 +41,7 @@ const biz = (async () => {
   await step(O, '주인: 가게 클래스 열기', async () => { await shop(O); await tap(O, '.ownerbar button', '클래스 열기'); await pick(O, '#cHero', '', red); await fill(O, { cTitle: '가게 클래스', cWork: '목도리', cMax: '3', cFee: '0' }); await tap(O, '#classPost'); return until(O, () => view === 'shop', null, 8000); });
   await step(S, '손님: 가게 클래스 신청', async () => { await shop(S); await tap(S, '#shopBody .pgli', '가게 클래스'); await tap(S, '#shopBody .clsbox button', '신청하기'); await tap(S, '#capSend'); return said(S, '호스트가 확정하면'); });
   await step(S, '손님: 신청하면 그 자리에서 버튼이 [신청 완료]로 바뀜', () => until(S, () => /신청 완료/.test(document.querySelector('#shopBody .clsbox .btnrow')?.textContent || '')));
-  await step(O, '주인: 신청 알림을 누르면 신청자 관리가 열림', async () => { const r = await follow(O, '신청'); return /신청자 관리/.test(r.sheet) || await O.evaluate(() => /신청자 관리/.test(document.body.innerText)) || JSON.stringify(r); });
+  await step(O, '주인: 신청 알림을 누르면 신청자 관리가 열림', async () => { const r = await follow(O, '가게 클래스'); return await until(O, () => /신청자 관리/.test(document.body.innerText) && !!document.querySelector('.aprow')) || JSON.stringify(r); });
   await step(O, '주인: 확정', async () => { await tap(O, '.aprow button', '확정'); return said(O, '확정했어요'); });
   await bug(S, '손님: 확정 알림을 누르면 그 가게로', async () => { const r = await follow(S, '확정됐어요'); return r.view === 'shop' && r.shop === SHOP2 || JSON.stringify(r); }, '가게 클래스 확정 알림을 누르면 "가게를 찾을 수 없어요"');
   // ── 가게 삭제 ──
