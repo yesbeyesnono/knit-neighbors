@@ -581,6 +581,7 @@ begin
   out := pg_temp.must_fail(out, '_push_post(anon)', 'select public._push_post(gen_random_uuid())');
   out := pg_temp.must_fail(out, 'push_queue select(anon)', 'select 1 from public.push_queue limit 1');
   out := pg_temp.must_fail(out, 'friend_rec_queue select(anon)', 'select 1 from public.friend_rec_queue limit 1');
+  out := pg_temp.must_fail(out, 'was_room_member(anon)', $q$select public.was_room_member('00000000-0000-0000-0000-000000000000'::uuid)$q$);   -- schema 265
   out := pg_temp.must_fail(out, '_dm_closed(anon)', 'select public._dm_closed(gen_random_uuid())');   -- schema 266
   out := pg_temp.must_fail(out, '_first_color_photo(anon)', $q$select public._first_color_photo('[]'::jsonb)$q$);
   reset role;

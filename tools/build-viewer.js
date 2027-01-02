@@ -83,7 +83,10 @@ html = html.replace("function vzReset(){ vz={s:1, x:Math.max(0,(vp.clientWidth-5
   "function vzReset(){ var s0=Math.min(1, vp.clientWidth/560); vz={s:s0, x:(vp.clientWidth-560*s0)/2, y:0}; applyVz(); }");
 html = html.replace('<meta name="viewport"', '<meta name="kn-x" content=""><meta name="viewport"');
 if (!/name="viewport"/.test(html)) html = html.replace('<head>', '<head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
-html = html.replace('</head>', css + '\n</head>');
+// 도안은 이 화면을 연 앱에서만 받는다(다른 스크립트보다 먼저)
+const guard = `<script>/* 도안은 이 화면을 연 앱에서만 받는다 */
+window.addEventListener('message', function(e){ var ok=false; try{ ok=window.parent!==window && e.source===window.parent && (/^about:/.test(location.href) || e.origin===location.origin); }catch(x){} if(!ok) e.stopImmediatePropagation(); }, true);<\/script>`;
+html = html.replace('</head>', () => css + '\n' + guard + '\n</head>');
 const end = html.lastIndexOf('</body>');
 // 게이지 · 완성 크기 카드(schema 69): 별도 파일을 그대로 넣는다(템플릿 문자열 이스케이프를 피하려고 분리)
 const gaugeJs = '<script>\n' + fs.readFileSync(path.join(__dirname, 'viewer-gauge.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</' + 'script>';
