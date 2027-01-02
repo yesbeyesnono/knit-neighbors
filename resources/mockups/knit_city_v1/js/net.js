@@ -36,7 +36,7 @@ let o = null, tx = null, room = null, sendT = 0, beatT = 0, last = '', lastL = '
 const caps = { gap: 0.4, near: 30, cafe: 20 };   // 서버 값(app_config.town_caps)으로 덮어쓴다 — gap 위치 보내는 간격(초) · near 한 화면에 그리는 이웃 수 · cafe 작가 자리 한도
 // 마을 나누기(schema 203): 사람이 많으면 서버가 '산타 마을 2, 3…'으로 나눠 넣는다. 1번은 옛 채널 이름 그대로
 async function rpc(fn, args) { const sb = par('KN_TOWN_SB'); if (!sb) return null; try { const { data, error } = await sb.rpc(fn, args || {}); return error ? null : data; } catch (e) { return null; } }
-function tune(info) { if (!info) return; if (+info.gap) caps.gap = Math.max(0.2, Math.min(2, +info.gap)); if (+info.near) caps.near = Math.max(5, Math.min(80, +info.near)); if (+info.cafe) caps.cafe = Math.max(2, Math.min(50, +info.cafe)); }
+function tune(info) { if (!info) return; if (+info.gap) caps.gap = Math.max(0.2, Math.min(2, +info.gap)); if (+info.near) caps.near = Math.max(5, Math.min(80, +info.near)); if (+info.cafe) caps.cafe = Math.max(2, Math.min(50, +info.cafe)); caps.lock = !!info.lock; }
 function open(r, info) { tune(info); shard = (info && (info.shard | 0)) || 1; tx = openTx(r + (shard > 1 ? ':' + shard : ''), recv); beatT = 0.8; sendT = 0; hi = true; srvT = 45; if (o.room) o.room({ shard, n: (info && info.n) || 0 }); }
 function shut() { if (tx) { tx.send({ t: 'bye', id: uid }); tx.close(); tx = null; } clear(); last = ''; lastL = ''; }
 const peers = new Map();

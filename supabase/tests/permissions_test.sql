@@ -590,6 +590,11 @@ begin
   out := pg_temp.must_fail(out, '_dm_closed(anon)', 'select public._dm_closed(gen_random_uuid())');   -- schema 266
   out := pg_temp.must_fail(out, '_first_color_photo(anon)', $q$select public._first_color_photo('[]'::jsonb)$q$);
   out := pg_temp.must_fail(out, '_use_ok(anon)', $q$select public._use_ok(null,'x',1,60)$q$);   -- schema 267
+  out := pg_temp.must_fail(out, 'my_profile(anon)', 'select * from public.my_profile()');   -- schema 270
+  out := pg_temp.must_fail(out, 'admin_profile(anon)', 'select * from public.admin_profile(null)');
+  out := pg_temp.must_fail(out, 'cam_put(anon)', $q$select public.cam_put('xxxxxxxx',null,true)$q$);
+  out := pg_temp.must_fail(out, 'cam_can(anon)', 'select public.cam_can(null,null)');
+  out := pg_temp.must_fail(out, 'cam_sessions select(anon)', 'select 1 from public.cam_sessions limit 1');
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

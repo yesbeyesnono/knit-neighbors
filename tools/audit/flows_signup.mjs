@@ -25,7 +25,7 @@ await step(p, '앱을 다시 열면 가입을 다시 묻지 않고 지도로', a
 // ── 기존 회원인데 회원 정보를 못 읽은 때: 가입 화면이 뜨면 저장할 때 닉네임·동네가 덮인다 ──
 const old = await open(); let cut = 0, seen = 0;
 await old.setRequestInterception(true);
-old.on('request', r => { if (/\/rest\/v1\/profiles\?select=\*&id=eq/.test(r.url()) && r.method() === 'GET' && ++seen <= cut) return r.respond({ status: 503, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"message":"upstream"}' }); r.continue(); });
+old.on('request', r => { if (((/\/rest\/v1\/profiles\?select=\*&id=eq/.test(r.url()) && r.method() === 'GET') || (/\/rest\/v1\/rpc\/my_profile/.test(r.url()) && r.method() === 'POST')) && ++seen <= cut) return r.respond({ status: 503, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"message":"upstream"}' }); r.continue(); });
 const login = () => old.evaluate(async ([email, password]) => { await sb.auth.signInWithPassword({ email, password }); }, [U.again.email, process.env.KN_PW]).catch(() => { });
 await step(old, '기존 회원: 정보를 한 번 못 읽어도 스스로 다시 읽어 지도로', async () => { old.fine = /^503/; cut = 1; seen = 0; await login(); return await until(old, () => view === 'map', null, 9000) || '화면: ' + await old.evaluate(() => view); });
 await step(old, '기존 회원: 계속 못 읽으면 가입 화면이 아니라 [다시 시도]', async () => { old.fine = /^(503|401|403)/; await old.evaluate(() => sb.auth.signOut()); await until(old, () => view === 'login'); cut = 1e9; seen = 0; await login(); await until(old, () => view === 'onboard' || /다시 시도/.test(document.querySelector('#askdlg')?.textContent || ''), null, 9000); const v = await old.evaluate(() => view); return v === 'login' || '열린 화면: ' + v; });
