@@ -11,7 +11,7 @@ await bug(C, '신고 안내("검토 전까지 이 사용자는 숨겨져요")대
 await step(C, '같은 분을 다시 신고하면 안내만', async () => { C.fine = /^409/; await C.evaluate(id => reportUser(id), U.troll.id); await tap(C, 'button', '신고하기'); return said(C, '이미 신고한'); });
 // ── 차단 ──
 await step(C, '뜨친이 아닌 회원 차단', async () => { C.fine = /^406/; await calm(C); await C.evaluate(id => openProfile(id), U.troll.id); await until(C, () => view === 'profile'); await C.evaluate(() => profileMenu()); await tap(C, 'button', '차단'); await yes(C); return said(C, '차단했어요'); });
-await step(C, '차단한 분의 글이 안 보임', async () => !(await sees(C, '불편한 분이 쓴 글이에요')));
+await step(C, '차단한 분의 글이 안 보임', async () => { C.fine = /^406/; return !(await sees(C, '불편한 분이 쓴 글이에요')); });   // 406 = 차단한 분의 글이 안 열리는 것(느린 컴퓨터에서는 여기로 밀려 옴)
 await bug(T, '차단당한 분에게 알림이 가지 않음', async () => { const k = await T.evaluate(async () => (await sb.from('notifications').select('kind').eq('recipient_id', me.id).eq('kind', 'friend_request')).data.length); return !k || "'뜨친 신청' 알림이 감"; }, '차단하면 상대에게 뜨친 신청 알림이 감');
 await step(T, '차단당한 분이 프로필을 열거나 신청해도 이어지지 않음', async () => { T.fine = /^400/; await calm(T); await T.evaluate(id => requestFriend(id), U.calm.id); return said(T, '차단 상태라'); });
 await bug(C, '차단한 분이 차단을 풀 수 있음', async () => { await calm(C); await C.evaluate(id => openProfile(id), U.troll.id); await wait(900); const t = await C.evaluate(() => document.querySelector('#profBody .pbtns')?.textContent || ''); return /해제|풀기/.test(t) || '차단을 푸는 버튼이 어디에도 없음(프로필: ' + t.trim() + ')'; }, '차단을 푸는 길이 없음');
