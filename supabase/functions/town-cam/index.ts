@@ -18,6 +18,8 @@ const json = (body: unknown, status = 200) =>
 const SID = /^[A-Za-z0-9_-]{8,128}$/;
 const NAMES = new Set(["cam", "mic"]);
 const MAX_SDP = 120_000, MAX_TRACKS = 24;
+// 한 회원이 하루에 부를 수 있는 횟수(2027-01-02) — 함께 뜨는 시간과는 상관없다. 보통 쓰는 양보다 훨씬 넉넉하다
+const DAY = { ice: 100, new: 600, sub: 3000 };
 
 async function sign(secret: string, text: string): Promise<string> {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -45,6 +47,13 @@ Deno.serve(async (req: Request) => {
     const uid = u?.user?.id;
     if (!uid) return json({ error: "auth" }, 401);
 
+    const room = async (k: "ice" | "new" | "sub") => {   // 세지 못하면 막지 않는다
+      const { data: ok } = await sb.rpc("rate_hit", { p_key: `cam_${k}`, p_limit: DAY[k], p_window_sec: 86400 });
+      if (ok !== false) return true;
+      console.error("[town-cam] limit", k);
+      try { await createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!).rpc("srv_err_put", { p_src: "limit", p_key: "함께 뜨기 영상", p_msg: "한 회원이 하루 한도를 넘음" }); } catch (_e) { /* 기록 실패는 넘어감 */ }
+      return false;
+    };
     const cf = async (method: string, path: string, payload?: unknown) => {
       const t0 = Date.now();
       const r = await fetch(`https://rtc.live.cloudflare.com/v1/apps/${appId}${path}`, {
@@ -63,7 +72,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.op === "ice") {         // 연결 길 목록(STUN + 잠깐 쓰는 TURN 자격). 열쇠 자체는 내보내지 않는다
       const tid = Deno.env.get("CF_TURN_KEY_ID") ?? "", ttok = Deno.env.get("CF_TURN_KEY_TOKEN") ?? "";
-      if (!tid || !ttok) return json({ iceServers: null });
+      if (!tid || !ttok || !(await room("ice"))) return json({ iceServers: null });
       const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${tid}/credentials/generate-ice-servers`, {
         method: "POST", headers: { Authorization: `Bearer ${ttok}`, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: 21600 }),
       });
@@ -76,6 +85,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const fresh = async () => {      // 새 세션(정지·탈퇴 회원은 못 만든다)
+      if (!(await room("new"))) return { res: json({ error: "rate" }, 429) };
       const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       const { data: prof } = await admin.from("profiles").select("suspended_at, deleted_at").eq("id", uid).maybeSingle();
       if (!prof || prof.suspended_at || prof.deleted_at) return { res: json({ error: "forbidden" }, 403) };
@@ -118,12 +128,14 @@ Deno.serve(async (req: Request) => {
     if (body.op === "sub") {          // 이웃의 영상 받기: 이웃 세션 번호 + 줄 이름
       const tracks = Array.isArray(body.tracks) ? body.tracks.slice(0, MAX_TRACKS) : [];
       if (!tracks.length) return json({ error: "bad_request" }, 400);
-      const list = [];
+      const list = [], had = new Set<string>();
       for (const t of tracks) {
         const from = String(t?.sid ?? ""), name = String(t?.name ?? "");
         if (!SID.test(from) || from === sid || !NAMES.has(name)) return json({ error: "bad_track" }, 400);
-        list.push({ location: "remote", sessionId: from, trackName: name });
+        if (had.has(`${from}/${name}`)) continue;
+        had.add(`${from}/${name}`); list.push({ location: "remote", sessionId: from, trackName: name });
       }
+      if (!(await room("sub"))) return json({ error: "rate" }, 429);
       const r = await cf("POST", `/sessions/${sid}/tracks/new`, { tracks: list });
       return json(r.j ?? { error: "cf" }, r.ok ? 200 : 502);
     }
