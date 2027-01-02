@@ -1120,7 +1120,7 @@ window.YPH={"bowl": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAk
 
  /* ── 작가·공방 ── */
  const FOL=new Set(['예시 뜨개방']);
- /* 작가·공방·가게가 똑같이 올리는 세 가지: 소식 · 모임(비용만 무료/유료) · 판매. 도안은 아직 정하지 않음. 평소 글(SAY)은 이야기에 */
+ /* 작가·공방·가게가 똑같이 올리는 세 가지: 소식 · 모임(비용만 무료/유료) · 판매. 모임은 모임 탭에만 나온다. 도안은 아직 정하지 않음. 평소 글(SAY)은 이야기에 */
  const M=(n,day,time,at,cap,join,fee,inc)=>({k:'모임',n,day,time,at,cap,join,fee,inc,pay:fee?'paid':'free'}), G_=(n,p,has,left,url)=>({k:'판매',n,p,has,left,url});
  const PRO=[
   {who:'예시 뜨개방',job:'가게',k:'소식',t:'50분',ims:['shelf'],txt:'겨울 실이 새로 들어왔어요',like:12,re:2},
@@ -1136,10 +1136,10 @@ window.YPH={"bowl": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAk
  const fee=x=>x.fee?won(x.fee):'무료', JOIN=new Set(), cnt_=x=>x.join+(JOIN.has(x)&&(!x.fee||x.ok)?1:0);
  /* 종류 고르는 글자 줄과 판매 몰아 보기는 만들어 둔 채 숨김: 올라온 순서대로 한 줄로(대표 2027-01-02). '작가와 공방 · 팔로우만' 줄도 뺌. 다시 보려면 KBAR=true */
  const KBAR=false;
- function pros(f){ const k=only.kind; if(!KBAR) only.follow=false; else f.append(h(`<div class="kbar" role="tablist">${['전체','소식','모임','판매'].map(x=>`<button type="button" role="tab" aria-selected="${x===k}" data-kd="${x}">${x}</button>`).join('')}${SW('팔로우만',only.follow)}</div>`));
-  let L=PRO.filter(o=>(!only.follow||FOL.has(o.who))&&(k==='전체'||o.k===k)); if(!L.length) f.append(h(`<p class="none">팔로우한 작가와 공방의 ${k==='전체'?'글이':k==='모임'?'모임이':k+(k==='소식'?'이':'가')} 아직 없어요</p>`));
+ function pros(f){ const k=only.kind; if(!KBAR) only.follow=false; else f.append(h(`<div class="kbar" role="tablist">${['전체','소식','판매'].map(x=>`<button type="button" role="tab" aria-selected="${x===k}" data-kd="${x}">${x}</button>`).join('')}${SW('팔로우만',only.follow)}</div>`));
+  let L=PRO.filter(o=>o.k!=='모임'&&(!only.follow||FOL.has(o.who))&&(k==='전체'||o.k===k)); if(!L.length) f.append(h(`<p class="none">팔로우한 작가와 공방의 ${k==='전체'?'글이':k+(k==='소식'?'이':'가')} 아직 없어요</p>`));
   if(k==='판매'){ const g=el('sgr'); L.sort((a,b)=>!a.x.left-!b.x.left).forEach(o=>{ const b=h(`<button type="button"><img src="${src(o.ims[0])}" alt="">${o.x.left?'':'<em>다 팔렸어요</em>'}<strong>${won(o.x.p)}</strong><b>${esc(o.x.n)}</b><small>${esc(o.who)}</small></button>`); b.onclick=()=>goods_(o); g.append(b); }); f.append(g); }
-  else { if(k==='모임') L=[...L].sort((a,b)=>parseInt(a.x.day.slice(3))-parseInt(b.x.day.slice(3))); const g=L.map(post); f.append(...g); if(k==='전체'&&!only.follow&&st.own==='on') ownCard(OWN[1],g[2]); }
+  else { const g=L.map(post); f.append(...g); if(k==='전체'&&!only.follow&&st.own==='on') ownCard(OWN[1],g[2]); }
   f.append(h(NOTE)); }
  /* 모임 하나 · 판매 하나 */
  const byl=o=>`<div class="uwho"><i>${FACE[o.who]||esc(o.who.split(' ').at(-1)[0])}</i><span><b>${esc(o.who)}</b><small>${o.job}</small></span></div>`, row=(a,b,c)=>`<div><em>${a}</em><span><b>${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</span></div>`, ask1=o=>toast_(o.who+' 님과의 채팅이 열려요');
@@ -1158,7 +1158,7 @@ window.YPH={"bowl": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAk
   all(s,'[data-i]').forEach(i=>i.oninput=()=>{ const n=i.inputMode==='numeric'; D[i.dataset.i]=n?+i.value.replace(/\D/g,''):i.value.trim(); if(n) i.value=D[i.dataset.i]?D[i.dataset.i].toLocaleString('ko-KR'):''; const z=q(`[data-s=${i.dataset.i}]`); if(z){ const g=D[i.dataset.i]; z.textContent=g?(i.type==='date'?dstr:tstr)(g):'고르기'; z.classList.toggle('on',!!g); } ok(); });
   const d=q('.uph'), ph=()=>{ d.innerHTML=im?`<img src="${src(im)}" alt="고른 사진"><button type="button" class="re">사진 바꾸기</button>`:`<button type="button" class="cam">${PIC}<b>사진첩에서 고르기</b>${k==='소식'?'<span>사진은 없어도 돼요</span>':''}</button>`; d.querySelector('button').onclick=()=>album(x=>{ im=x; ph(); ok(); }); }; if(d) ph();
   if(k==='모임'){ const B=all(s,'.fee button'), fh=()=>q('.fh').textContent=paid?'신청한 분을 확인하고 확정해요. 입금 안내는 채팅방에서 해 주세요':'누르면 바로 참여해요'; B.forEach((b,i)=>b.onclick=()=>{ paid=!!i; B.forEach((z,j)=>z.setAttribute('aria-pressed',i===j)); q('.fe').hidden=!paid; fh(); ok(); }); fh(); }
-  up.onclick=()=>{ const o={who:'예시회원',job:'작가',k,t:'방금',txt:D.txt||'',like:0,re:0}; if(im) o.ims=[im]; if(k==='모임') o.x=M(D.n,dstr(D.day),tstr(D.time),D.at,D.cap,0,paid?D.fee:0,paid?D.inc||'':''); if(k==='판매') o.x=G_(D.n,D.p,D.has?[D.has]:[],D.left,D.url.replace(/^https?:\/\//i,'')); PRO.unshift(o); only.kind=KBAR?k:'전체'; only.follow=false; st.tabs='new'; st.tab='pro'; shut(); draw(); toast_(k+(k==='모임'?'을':k==='소식'?'을':'를')+' 올렸어요'); }; }
+  up.onclick=()=>{ const o={who:'예시회원',job:'작가',k,t:'방금',txt:D.txt||'',like:0,re:0}; if(im) o.ims=[im]; if(k==='모임') o.x=M(D.n,dstr(D.day),tstr(D.time),D.at,D.cap,0,paid?D.fee:0,paid?D.inc||'':''); if(k==='판매') o.x=G_(D.n,D.p,D.has?[D.has]:[],D.left,D.url.replace(/^https?:\/\//i,'')); PRO.unshift(o); only.kind=KBAR?k:'전체'; only.follow=false; st.tabs='new'; st.tab=k==='모임'?'meet':'pro'; shut(); draw(); if(k==='모임') v.scrollTop+=o.x.el.getBoundingClientRect().top-v.querySelector('#commTabs').getBoundingClientRect().bottom-12; toast_(k+(k==='모임'?'을':k==='소식'?'을':'를')+' 올렸어요'); }; }
  ONE.on.meet=()=>{ st.tabs='new'; st.tab='meet'; shut(); draw(); };
  ONE.on.pro=k=>{ st.tabs='new'; st.tab='pro'; shut(); draw(); write_(k); };
 
@@ -1174,7 +1174,7 @@ window.YPH={"bowl": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAk
  [[PRO[7],'morning'],[ME_[1],'table'],[PRO[1],'hook'],[PRO[2],'scarf'],[ME_[0],'night'],[FAR_[1],'lake'],[FAR_[0],'beanie'],[FAR_[2],'cable']].forEach(([o,k])=>o.x.pic='meet_'+k);
  const mpic=o=>{ const k=o.x.pic||o.ims?.[0]||'meet_none'; return src(YPH[k]?k:IMG[k]||k); };
  function meets(f){ const L=[...ME_,...FAR_,...PRO.filter(o=>o.k==='모임')].sort((a,b)=>(a.x.km||0)-(b.x.km||0)||mday(a.x)-mday(b.x)||mtm(a.x)-mtm(b.x)), box=el('mcs');
-  L.forEach(o=>{ const x=o.x, on=JOIN.has(x), full=!on&&cnt_(x)>=x.cap, im=mpic(o), map=im===YPH.meet_none[0]||x.pic==='meet_lake', c=h(`<button type="button" class="mc" data-pay="${x.pay}"><span class="mim${map?' map':''}"><img src="${im}" alt=""><span class="mtg"><em class="${x.pay}">${x.pay==='paid'?'유료':'무료'}</em>${on||full?`<em class="${on?'on':''}">${on?(x.fee&&!x.ok?'신청했어요':'참여 중'):'마감'}</em>`:''}</span></span><span class="mtx"><strong>${esc(x.n)}</strong><span class="ml"><b>${x.day.replace(' (','(')} ${x.time.replace(':00','시').replace(/:(\d+)/,'시 $1분')}</b><i> · ${esc(x.at)}</i></span><span class="ml">${x.km?x.km+'km':'우리 동네'} · ${x.fee?`참가비 ${fee(x)} · `:''}${x.cap}명 중 ${cnt_(x)}명</span></span></button>`); c.onclick=()=>meet_(o); box.append(c); });
+  L.forEach(o=>{ const x=o.x, on=JOIN.has(x), full=!on&&cnt_(x)>=x.cap, im=mpic(o), map=im===YPH.meet_none[0]||x.pic==='meet_lake', c=h(`<button type="button" class="mc" data-pay="${x.pay}"><span class="mim${map?' map':''}"><img src="${im}" alt=""><span class="mtg"><em class="${x.pay}">${x.pay==='paid'?'유료':'무료'}</em>${on||full?`<em class="${on?'on':''}">${on?(x.fee&&!x.ok?'신청했어요':'참여 중'):'마감'}</em>`:''}</span></span><span class="mtx"><strong>${esc(x.n)}</strong><span class="ml"><b>${x.day.replace(' (','(')} ${x.time.replace(':00','시').replace(/:(\d+)/,'시 $1분')}</b><i> · ${esc(x.at)}</i></span><span class="ml">${x.km?x.km+'km':'우리 동네'} · ${x.fee?`참가비 ${fee(x)} · `:''}${x.cap}명 중 ${cnt_(x)}명</span></span></button>`); c.onclick=()=>meet_(o); x.el=c; box.append(c); });
   f.append(box,h(NOTE)); }
  function dongs(f){ const lo={many:10,few:30,rare:50}[st.dq]; km=Math.max(km,lo); 
   f.append(h(`<div class="nearbar"><i class="ico" data-ico="location"><b>📍</b></i><span><b>예시동</b> 주변 ${km}km 안의 글</span><a>내 동네 바꾸기 ›</a></div>`)); if(lo>10) f.append(h(`<p class="wide">${lo===30?10:30}km 안에 새 글이 적어 ${lo}km까지 넓혔어요</p>`));

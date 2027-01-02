@@ -2,13 +2,13 @@
  st.fs='17';
  /* 내가 참여하는 모임: 목록 맨 위에 작게, 그 모임 채팅방에는 날짜와 장소를 고정 */
  S.grp.title='토요일 오후 함께 뜨기'; const SAT=S.grp, WED={title:'수요일 저녁 뜨개',who:['me','b','c','a','sup'],m:[['b','18:20','수요일에 봬요. 입구 옆 큰 탁자예요'],['c','18:24','저는 장갑 들고 갈게요'],['me','18:31','저도 갈게요'],['b','18:33','네, 자리 맡아 둘게요']]}, FAR={title:'비니 모자 완성하기',who:['me','c','b'],m:[['c','14:05','버스는 공방 바로 앞에서 내리면 돼요'],['me','14:12','고맙습니다. 그날 봬요']]};
- const GRP={wed:WED,grp:SAT,far:FAR}, KM=10; /* 동네 = 10km 안 */ let near=false;
- const MEET=[{k:'wed',km:3,s:WED,d:6,w:'수',t:'오후 7:30',at:'나무동 작은 도서관',n:'8명 중 5명',fee:'무료'},{k:'grp',km:1,s:SAT,d:9,w:'토',t:'오후 2:00',at:'예시 카페 2층',n:'8명 중 5명',fee:'무료'},{k:'far',km:28,s:FAR,d:12,w:'화',t:'오전 10:30',at:'언덕동 예시 공방',n:'6명 중 3명',fee:'10,000원'}]; let cur='dm';
+ const GRP={wed:WED,grp:SAT,far:FAR};
+ const MEET=[{k:'wed',s:WED,d:6,w:'수',t:'오후 7:30',at:'나무동 작은 도서관',n:'8명 중 5명',fee:'무료'},{k:'grp',s:SAT,d:9,w:'토',t:'오후 2:00',at:'예시 카페 2층',n:'8명 중 5명',fee:'무료'},{k:'far',s:FAR,d:12,w:'화',t:'오전 10:30',at:'언덕동 예시 공방',n:'6명 중 3명',fee:'10,000원'}]; let cur='dm';
  draw();
  const l=document.createElement('div'); l.id='clist'; app.append(l);
- /* 다가오는 모임: [동네 모임 보기]는 그 자리에서 동네 모임만, [전체 보기]로 되돌림 */
- const meets=()=>{ const A=MEET.filter(m=>!near||m.km<=KM), x=l.querySelector('section'); x.innerHTML=`<div class="mh"><h2>다가오는 모임</h2><button type="button">${near?'전체 보기':'동네 모임 보기'}</button></div>`+(A.map(m=>`<button type="button" class="mt"><i><b>${m.d}</b>1월</i><span><b>${m.s.title}</b><em>(${m.w}) ${m.t} · ${m.at}</em></span></button>`).join('')||'<p>동네 모임이 없어요</p>');
-  x.querySelectorAll('.mt').forEach((b,i)=>b.onclick=()=>room(A[i].k)); x.querySelector('.mh button').onclick=()=>{ near=!near; meets(); x.querySelector('.mh button').focus(); }; };
+ /* 다가오는 모임: 내가 참여한 모임만. 새 모임 찾기는 홈의 모임 탭에서 */
+ const meets=()=>{ const x=l.querySelector('section'); x.innerHTML='<div class="mh"><h2>다가오는 모임</h2></div>'+MEET.map(m=>`<button type="button" class="mt"><i><b>${m.d}</b>1월</i><span><b>${m.s.title}</b><em>(${m.w}) ${m.t} · ${m.at}</em></span></button>`).join('');
+  x.querySelectorAll('.mt').forEach((b,i)=>b.onclick=()=>room(MEET[i].k)); };
  const list=()=>{ l.innerHTML='<header><h1>친구·모임 대화</h1><button type="button">＋ 단체방</button></header><section></section><ul></ul>'; const u=l.querySelector('ul');
   meets();
   for(const [k,im] of [['dm','a'],['wed','b'],['grp','c'],['far','f'],['sup','']]){ const s=GRP[k]||S[k], m=s.m.at(-1), li=document.createElement('li'); li.innerHTML=`<button type="button">${S.ava[im]?`<img alt="" src="${S.ava[im]}">`:im?`<i>${s.title[0]}</i>`:'<i>지기</i>'}<span><b></b><em></em></span><time></time></button>`;
