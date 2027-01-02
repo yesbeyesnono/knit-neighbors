@@ -1,37 +1,55 @@
 // 화면별 동작 점검: 테스트 계정 두 개(demo1·demo2 — 둘 다 가입을 마친 정상 계정이어야 한다. demo4·demo6 은 정지 상태)로 주요 흐름을 실제로 눌러 본다.
 //   스테이징(127.0.0.1:8767/knit.html)에서 실행. 테스트 계정의 글은 테스트 계정끼리만 보인다.
 //   만든 것(글·댓글·친구·대화)의 id 를 끝에 출력한다 → 점검 뒤 지울 것. 신고·모임 만들기·주문은 하지 않는다.
+//   자동 검사(GitHub Actions)에서는 tools/ci/run.mjs 가 이 파일을 시험용 서버에 대고 돌린다(계정·비밀번호는 그때 새로 만든 것).
+//   ⚠ 노트북에서 스테이징으로 돌리면 운영 서버에 실제로 쓴다. 비밀번호는 여기 적지 않는다: KN_PW 환경 변수로 넘길 것.
 import puppeteer from 'puppeteer-core';
+import fs from 'node:fs';
 const URL = process.argv[2] || 'http://127.0.0.1:8767/knit.html';
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--no-sandbox', '--hide-scrollbars'] });
+const CI = !!process.env.KN_CI, PW = process.env.KN_PW, U = JSON.parse(process.env.KN_USERS || '{"a":{"email":"demo1@knit.local"},"b":{"email":"demo2@knit.local"}}');
+if (!PW) { console.error('KN_PW(테스트 계정 비밀번호)를 환경 변수로 넘겨 주세요'); process.exit(2); }
+if (CI && !/^http:\/\/127\.0\.0\.1:/.test(URL)) { console.error('자동 검사는 시험용 서버에서만 돕니다'); process.exit(2); }
+// 자동 검사에서는 브라우저가 이 컴퓨터(127.0.0.1) 말고는 어디에도 접속하지 못한다
+const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--no-sandbox', '--hide-scrollbars', ...(CI ? ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'] : [])] });
 const results = []; const made = {};
-const ok = (name, pass, note = '') => { results.push({ name, pass: !!pass, note: String(note).slice(0, 160) }); };
+let tPrev = Date.now();
+const ok = (name, pass, note = '') => { results.push({ name, pass: !!pass, note: String(note).slice(0, 160), ms: Date.now() - tPrev }); tPrev = Date.now(); };
 async function open(email, extra = '') {
   const ctx = await b.createBrowserContext(); const p = await ctx.newPage();
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   p.errs = []; p.net = [];
   p.on('pageerror', e => p.errs.push(e.message));
   p.on('dialog', d => { p.errs.push('native dialog: ' + d.message().slice(0, 60)); d.dismiss(); });
-  p.on('response', r => { const u = r.url(); if (r.status() >= 400 && /supabase\.co|api\.knitup\.co\.kr/.test(u)) p.net.push(r.status() + ' ' + u.replace(/^https:\/\/[^/]+/, '').slice(0, 90)); });
+  p.on('response', r => { const u = r.url(); if (r.status() >= 400 && /supabase\.co|api\.knitup\.co\.kr|127\.0\.0\.1:\d+\/sb\//.test(u)) p.net.push(r.status() + ' ' + u.replace(/^https:\/\/[^/]+/, '').slice(0, 90)); });
   await p.goto(URL + extra, { waitUntil: 'networkidle2' });
-  await p.evaluate(async (email) => { localStorage.setItem('kn_notice_s', '20261114-ddeuchin'); localStorage.setItem('kn_fq_acc', '[]'); window.TOASTS = []; await sb.auth.signInWithPassword({ email, password: 'knit1234' }); }, email);
-  await wait(7000);
+  await p.evaluate(async ([email, password]) => { localStorage.setItem('kn_notice_s', '20261114-ddeuchin'); localStorage.setItem('kn_fq_acc', '[]'); window.TOASTS = []; await sb.auth.signInWithPassword({ email, password }); }, [email, PW]).catch(e => { if (!/context|navigat|detached/i.test(e.message)) throw e; });   // 로그인하자마자 앱이 한 번 다시 열리는 계정이 있다
+  if (CI) { await p.waitForFunction(() => view === 'map' && myProfile, { timeout: 20000 }); await wait(2500); } else await wait(7000);
   await p.evaluate(() => { try { closeSheet(); } catch (e) { } window.TOASTS = window.TOASTS || []; const t0 = window.toast; window.toast = t => { TOASTS.push(String(t)); return t0(t); }; });
   return p;
 }
-const step = async (p, name, fn, arg, ms = 1500) => { const e0 = p.errs.length, n0 = p.net.length; let r, err = ''; try { r = await p.evaluate(fn, arg); } catch (e) { err = e.message.split('\n')[0]; } await wait(ms); const bad = p.errs.slice(e0).concat(p.net.slice(n0)); ok(name, !err && !bad.length && r !== false, err || bad.join(' | ') || (r === false ? 'check failed' : (typeof r === 'string' ? r : ''))); return r; };
+// 한 화면 안에서 같은 id 가 둘이면 엉뚱한 칸이 눌린다(클래스 대표 사진 오류, [이정표 #51])
+//   글마다 붙는 번호 id(pg-<글 번호> 등)는 앱이 일부러 여러 목록에 두므로(vEl 이 보이는 것을 고름) 함께 보일 때만 센다
+const dups = new Map();
+const dupIds = async (p, name) => { const d = await p.evaluate(() => { const c = {}; document.querySelectorAll('[id]').forEach(e => { if (/[0-9a-f]{8}-[0-9a-f]{4}-|\d{4,}$/.test(e.id) && !e.getClientRects().length) return; c[e.id] = (c[e.id] || 0) + 1; }); return Object.keys(c).filter(k => c[k] > 1); }).catch(() => []); d.forEach(x => { if (!dups.has(x)) dups.set(x, name); }); };
+// 자동 검사에서는 정해진 시간을 다 쉬지 않고, 서버와 주고받기가 끝나면(0.5초 조용하면) 넘어간다
+const rest = (p, ms) => CI ? p.waitForNetworkIdle({ idleTime: 500, concurrency: 1, timeout: ms }).catch(() => { }) : wait(ms);
+const step = async (p, name, fn, arg, ms = 1500) => { const e0 = p.errs.length, n0 = p.net.length; let r, err = ''; try { r = await p.evaluate(fn, arg); } catch (e) { err = e.message.split('\n')[0]; } await rest(p, ms); await dupIds(p, name); const bad = p.errs.slice(e0).concat(p.net.slice(n0)); ok(name, !err && !bad.length && r !== false, err || bad.join(' | ') || (r === false ? 'check failed' : (typeof r === 'string' ? r : ''))); return r; };
 
-const A = await open('demo1@knit.local'), B = await open('demo2@knit.local');
+const [A, B] = await Promise.all([open(U.a.email), open(U.b.email)]);
 const idA = await A.evaluate(() => me.id), idB = await B.evaluate(() => me.id);
 const tag = '점검' + Date.now().toString().slice(-6);
 
+// KN_PART: 자동 검사는 시간을 줄이려고 둘로 나눠 동시에 돌린다(1 = 글·댓글·뜨친·대화 / 2 = 화면 열기). 안 적으면 모두
+const PART = process.env.KN_PART || '', LONG = PART !== '2', SCREENS = PART !== '1';
+let pid, L;
+if (LONG) {
 // ── 1. 글 쓰기·좋아요·수정·고정·보관·태그 ──
 await step(A, '커뮤니티 열기', () => { go('comm'); }, null, 3000);
 await step(A, '글 쓰기', async (tag) => { $('#cText').value = '점검용 글이에요 #' + tag; updateCnt(); await submitPost(); }, tag, 3500);
 made.post = await A.evaluate(async () => { const { data } = await sb.from('posts').select('id,tags').eq('author_id', me.id).is('parent_id', null).order('created_at', { ascending: false }).limit(1); return data && data[0]; });
 ok('글이 저장되고 태그가 뽑힘', made.post && (made.post.tags || []).includes(tag), JSON.stringify(made.post));
-const pid = made.post?.id;
+pid = made.post?.id;
 if (pid) {
   await step(A, '좋아요', async (id) => { const lb=document.querySelector(`[onclick*="toggleLike('${id}'"]`); if(!lb) return '좋아요 버튼 없음'; lb.click(); await new Promise(r => setTimeout(r, 1200)); const { count } = await sb.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', id); return count === 1; }, pid);
   await step(A, '글 수정 화면', async (id) => { await editPostOpen(id); return view === 'compose' && /점검용/.test($('#sText').value); }, pid, 1200);
@@ -66,6 +84,8 @@ else {
   await step(A, '실시간으로 답장이 보임', async () => document.querySelectorAll('#msgs .bub').length >= 2, null, 300);
   await step(B, '대화 보관 → 목록에서 빠짐 → 되돌리기', async (rid) => { go('chats'); await new Promise(r => setTimeout(r, 2000)); await chArchive(rid, true); await new Promise(r => setTimeout(r, 1500)); const gone = !document.querySelector(`#chatsBody [onclick*="${rid}"]`); await chArchive(rid, false); await new Promise(r => setTimeout(r, 1500)); return gone; }, made.room, 500);
 }
+}
+if (SCREENS) {
 // ── 4. 화면 열기 (오류가 없는지) ──
 const screens = [
   ['지도', () => { try { closeSheet(); closeSub(); } catch (e) { } go('map'); }, 4500],
@@ -90,20 +110,26 @@ const screens = [
   ['글 ··· 메뉴', async () => { go('comm'); await new Promise(r => setTimeout(r, 2500)); const m = document.querySelector('#feed .post [onclick*="postMenu"]'); if (m) m.click(); }, 800],
   ['＋ 시트', () => { try { pmClose(); } catch (e) { } openPlusSheet(); }, 800],
 ];
-for (const [name, fn, ms, arg] of screens) await step(A, '화면: ' + name, fn, arg ?? null, ms);
-await A.evaluate(() => { try { closeSheet(); closeSub(); } catch (e) { } });
-// ── 5. Lab(전체 기능) 화면 ──
-const L = await open('demo1@knit.local', '?edition=full');
+// ── 5. Lab(전체 기능) 화면 — 시간을 줄이려고 4 와 함께 돈다 ──
+const lab = (async () => {
+L = await open(U.a.email, '?edition=full');
 for (const [name, fn, ms] of [['상점', () => openStore(), 2500], ['장바구니', () => openCart(), 1500], ['도안 탭', () => { try { closeSheet(); } catch (e) { } openStore('patterns'); }, 2500],
   ['도안 상세', async () => { const { data } = await sb.from('patterns').select('id').limit(1); if (data && data[0]) await openPattern(data[0].id); }, 2500], ['내 주문', () => { try { closeSheet(); closeSub(); } catch (e) { } openMyOrders(); }, 2000], ['내 도안(작가 아님)', () => { try { closeSheet(); } catch (e) { } if (typeof openMyPatterns === 'function') openMyPatterns(); }, 2000]])
   await step(L, 'Lab: ' + name, fn, null, ms);
 await L.evaluate(async () => { localStorage.setItem('kn_edition', 'meet'); });
+})();
+for (const [name, fn, ms, arg] of screens) await step(A, '화면: ' + name, fn, arg ?? null, ms);
+await A.evaluate(() => { try { closeSheet(); closeSub(); } catch (e) { } });
+await lab;
+}
 // ── 6. 뒷정리(앱에서 할 수 있는 것) ──
 if (pid) await step(A, '글 삭제', async (id) => { go('comm'); await new Promise(r => setTimeout(r, 2000)); await deletePost(id, true); await new Promise(r => setTimeout(r, 1500)); return ((await sb.from('posts').select('id').eq('id', id)).data || []).length === 0; }, pid, 500);
 const tq = () => (window.TOASTS ? TOASTS.filter(t => /실패|오류|못 |없어요|안 돼/.test(t)) : ['(TOASTS 없음 — 화면이 다시 열림)']);
 const toasts = { A: await A.evaluate(tq), B: await B.evaluate(tq) };
-for (const p of [A, B, L]) await p.evaluate(async () => { await sb.auth.signOut(); localStorage.clear(); });
+for (const p of [A, B, L].filter(Boolean)) await p.evaluate(async () => { await sb.auth.signOut(); localStorage.clear(); });
 await b.close();
+ok('모든 화면에서 겹치는 id 가 없음', !dups.size, [...dups].map(([i, n]) => `${i}(${n})`).join(', '));
+if (process.env.KN_OUT) fs.writeFileSync(process.env.KN_OUT, JSON.stringify(results));
 const fail = results.filter(r => !r.pass);
 console.log(`점검 ${results.length}개 · 통과 ${results.length - fail.length} · 실패 ${fail.length}`);
 for (const r of results) console.log((r.pass ? 'OK  ' : 'FAIL') + ' ' + r.name + (r.note ? '  — ' + r.note : ''));

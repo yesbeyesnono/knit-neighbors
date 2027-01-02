@@ -1,0 +1,79 @@
+# 자동 검사 — 브랜치에 올릴 때와 main 에 합치기 전(PR)에 돈다. 결과만 보여 주고 아무것도 막지 않는다.
+#   무엇을 보는지·막는 설정을 켜는 법: tools/ci/README.md
+#   운영 서버에 접속하지 않고, 저장소의 비밀 값(secrets)도 쓰지 않는다 — 넣지 말 것.
+name: 자동 검사
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DO_NOT_TRACK: '1'
+  SUPABASE_TELEMETRY_DISABLED: '1'
+jobs:
+  static:
+    name: 정적 검사
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, package-manager-cache: false }
+      - name: 스크립트 문법 · 겹치는 id
+        run: node tools/ci/static.mjs
+
+  flows:
+    name: 누름 시험
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: tools/ci/package-lock.json }
+      - name: 부품 받기
+        run: npm ci --prefix tools/ci --no-audit --no-fund
+      - name: 시험용 서버 켜기 (이 컴퓨터 안에서만)
+        working-directory: tools/ci
+        # 켜지면 시험용 열쇠를 화면에 찍으므로 기록에 남기지 않는다
+        run: for i in 1 2 3; do npx supabase start >/dev/null 2>"$RUNNER_TEMP/sb.log" && exit 0; npx supabase stop --no-backup >/dev/null 2>&1 || true; sleep 5; done; grep -iE 'error|failed' "$RUNNER_TEMP/sb.log" | tail -5; exit 1
+      - name: 누름 시험
+        run: node tools/ci/run.mjs
+      - name: 실패한 화면 사진
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: 실패한 화면, path: 'tools/ci/.run/실패_*.png', if-no-files-found: ignore, retention-days: 7 }
+
+  # 검사가 정말 오류를 잡는지: 클래스 사진 오류를 고치기 전 코드(b6f2197 바로 앞)로 돌려 '실패해야 통과'. 커밋 메시지에 [증명] 을 적을 때만 돈다
+  proof:
+    name: 증명(옛 오류를 잡는지)
+    if: contains(github.event.head_commit.message, '[증명]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false, fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: tools/ci/package-lock.json }
+      - name: 고치기 전 코드 꺼내기
+        run: mkdir -p "$RUNNER_TEMP/old" && git archive b6f2197^ docs | tar x -C "$RUNNER_TEMP/old" && git init -q "$RUNNER_TEMP/old"
+      - name: 정적 검사가 잡는지
+        run: |
+          node tools/ci/static.mjs "$RUNNER_TEMP/old" | sed 's/^::error/  /' | tee "$RUNNER_TEMP/s.txt"
+          grep -q 'id "cFile" 가 2번' "$RUNNER_TEMP/s.txt"
+      - run: npm ci --prefix tools/ci --no-audit --no-fund
+      - name: 시험용 서버 켜기
+        working-directory: tools/ci
+        run: npx supabase start >/dev/null 2>&1
+      - name: 사진 첨부 시험이 잡는지
+        run: |
+          node tools/ci/run.mjs --only photo --app "$RUNNER_TEMP/old/docs" > "$RUNNER_TEMP/p.txt" || true
+          cat "$RUNNER_TEMP/p.txt"
+          grep -q '실패 클래스: 대표 사진을 고르면 그 화면에 보임' "$RUNNER_TEMP/p.txt"
+          grep -q '통과 글쓰기: 게시하면 사진과 함께 저장됨' "$RUNNER_TEMP/p.txt"
