@@ -41,7 +41,7 @@ if (missing.length) console.log('⚠ 저장소 기록에 없는 서버 함수: '
 const run = path.join(HERE, '.run'); fs.mkdirSync(run, { recursive: true });
 const chrome = process.env.CHROME_PATH || ['/opt/pw-browsers/chromium', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(f => fs.existsSync(f)) || die('Chrome 을 찾지 못했습니다(CHROME_PATH)');
 const SUITES = { flows: ['flows.mjs', 8767, { KN_PART: '1' }], screens: ['flows.mjs', 8766, { KN_PART: '2', KN_USERS: JSON.stringify({ a: s.users.c, b: s.users.d }) }], photo: ['flows_photo.mjs', 8768], signup: ['flows_signup.mjs', 8769],
-  author: ['flows_role_author.mjs', 8770], shop: ['flows_role_shop.mjs', 8771], meetup: ['flows_role_meetup.mjs', 8772], member: ['flows_role_member.mjs', 8773], admin: ['flows_role_admin.mjs', 8774] };
+  author: ['flows_role_author.mjs', 8770], shop: ['flows_role_shop.mjs', 8771], meetup: ['flows_role_meetup.mjs', 8772], member: ['flows_role_member.mjs', 8773], admin: ['flows_role_admin.mjs', 8774], more: ['flows_role_more.mjs', 8775] };
 const only = arg('only', Object.keys(SUITES).join(',')).split(',');
 const results = await Promise.all(only.map(async k => {
   const [file, port, more] = SUITES[k]; fs.copyFileSync(path.join(ROOT, 'tools/audit', file), path.join(run, file));   // 부품(puppeteer)이 있는 폴더에서 돌도록
@@ -49,7 +49,7 @@ const results = await Promise.all(only.map(async k => {
   const srv = await serve({ app, port, api: st.API_URL, anonKey: st.ANON_KEY || st.PUBLISHABLE_KEY });
   const out = path.join(run, k + '.json'); fs.rmSync(out, { force: true });
   const p = spawn(process.execPath, [path.join(run, file), `http://127.0.0.1:${port}/knit.html`], { cwd: run, env: { PATH: process.env.PATH, HOME: os.homedir(), CHROME_PATH: chrome, KN_CI: '1', KN_OUT: out, KN_TMP: run, KN_USERS: JSON.stringify(s.users), KN_PW: s.password, KN_ROOM: s.room, KN_SHOP: s.shop, KN_SHOP2: s.shop2, ...more } });
-  let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
+  let log = ''; p.stdout.on('data', d => { log += d; if (process.env.KN_LIVE) process.stdout.write(d); }); p.stderr.on('data', d => log += d);
   const timer = setTimeout(() => p.kill('SIGKILL'), 6 * 60e3);
   const code = await new Promise(r => p.on('close', r)); clearTimeout(timer); srv.closeAllConnections?.(); srv.close();
   const res = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out)) : [{ name: '시험이 끝까지 돌지 못함', pass: false, note: (/\w*Error:[^\n]*/.exec(log)?.[0] || '') + ' … ' + log.slice(-300) }];
@@ -58,7 +58,7 @@ const results = await Promise.all(only.map(async k => {
 await db.end();
 const clean = t => String(t).split(s.password).join('***').replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_(secret|publishable)_\w+/g, '***');
 let bad = 0, total = 0, md = '';
-const TITLE = { flows: '기존 누름 시험 ① 글·댓글·뜨친·채팅', screens: '기존 누름 시험 ② 화면 열기', photo: '사진 첨부 · 완성작품 인증 · 클래스', signup: '가입', author: '작가(신청·클래스·수강생)', shop: '공방·가게(등록·관리·소식·삭제)', meetup: '모임(여는 분·참가자)·단체방', member: '차단·신고·정지·탈퇴·서포터즈', admin: '관리자 콘솔' };
+const TITLE = { flows: '기존 누름 시험 ① 글·댓글·뜨친·채팅', screens: '기존 누름 시험 ② 화면 열기', photo: '사진 첨부 · 완성작품 인증 · 클래스', signup: '가입', author: '작가(신청·클래스·수강생)', shop: '공방·가게(등록·관리·소식·삭제)', meetup: '모임(여는 분·참가자)·단체방', member: '차단·신고·정지·탈퇴·서포터즈', admin: '관리자 콘솔', more: '새로 찾은 오류 63가지' };
 for (const { k, res, at } of results) {
   const kn = res.filter(r => r.known); res.splice(0, res.length, ...res.filter(r => !r.known));
   const f = res.filter(r => !r.pass); bad += f.length; total += res.length;

@@ -3,8 +3,8 @@ import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 // 역할 시나리오(flows_role_*.mjs)의 계정 — 모두 보통 회원(테스트 계정이 아님)
-//   applicant 작가 신청할 분 · student·student2 수강생 · shopper 가게 신청할 분 · owner 지울 가게의 주인 · host·guest·guest2 모임 · calm 차단하는 분 · troll 차단·신고당하는 분 · susp 정지된 분 · leaver 탈퇴할 분 · sup 서포터즈 · again 회원 정보를 못 읽어 보는 분(가입 시험) · boss 관리자
-const ROLES = ['applicant', 'student', 'student2', 'shopper', 'owner', 'host', 'guest', 'guest2', 'calm', 'troll', 'susp', 'leaver', 'sup', 'again', 'boss'];
+//   applicant 작가 신청할 분 · student·student2 수강생 · shopper 가게 신청할 분 · owner 지울 가게의 주인 · host·guest·guest2 모임 · calm 차단하는 분 · troll 차단·신고당하는 분 · susp 정지된 분 · leaver 탈퇴할 분 · sup 서포터즈 · mhost·mgst·mpal·mcrew·msus(정지)·mauth(작가 겸 가게 주인) 새로 찾은 오류 63가지(flows_role_more.mjs) · again 회원 정보를 못 읽어 보는 분(가입 시험) · boss 관리자
+const ROLES = ['applicant', 'student', 'student2', 'shopper', 'owner', 'host', 'guest', 'guest2', 'calm', 'troll', 'susp', 'leaver', 'sup', 'again', 'boss', 'mhost', 'mgst', 'mpal', 'msus', 'mauth', 'mcrew'];
 
 export async function seed(db, api, serviceKey) {
   if (!/^http:\/\/127\.0\.0\.1:/.test(api)) throw new Error('시험용 서버가 아닙니다');
@@ -49,6 +49,15 @@ export async function seed(db, api, serviceKey) {
   const shop2 = (await q(`insert into shops(owner_id, name, kind, descr, address, location, is_active) select $1, '지울 공방', kind, '자동 검사에서만 쓰는 꾸민 가게', '서울 강남구 꾸민길 9', location, true from shops where id = $2 returning id`, [u.owner.id, shop])).rows[0].id;
   await q(`insert into friendships(requester_id, addressee_id, status) values ($1, $2, 'accepted'), ($1, $3, 'accepted'), ($2, $4, 'accepted')`, [u.host.id, u.guest.id, u.guest2.id, u.sup.id]);
   await q(`insert into posts(author_id, body) values ($1, '불편한 분이 쓴 글이에요'), ($2, '정지된 분이 쓴 글이에요'), ($3, '탈퇴할 분이 쓴 글이에요')`, [u.troll.id, u.susp.id, u.leaver.id]);
+  // ── 새로 찾은 오류(flows_role_more.mjs) ──
+  await q(`update profiles set is_author = true, author_since = now() where id = $1`, [u.mauth.id]);
+  await q(`update profiles set suspended_at = now() where id = $1`, [u.msus.id]);
+  await work(u.mhost.id, '검사용 작품', '{C01}'); await q(`update profiles set cert_count = 1 where id = $1`, [u.mhost.id]);
+  await q(`insert into friendships(requester_id, addressee_id, status) values ($1, $2, 'accepted')`, [u.mhost.id, u.mpal.id]);
+  const dm = (await q(`insert into rooms(kind) values ('direct') returning id`)).rows[0].id;
+  await q(`insert into room_members(room_id, profile_id) values ($1, $2), ($1, $3)`, [dm, u.mhost.id, u.mpal.id]);
+  await q(`insert into messages(room_id, sender_id, body, created_at) select $1, case when g % 2 = 0 then $2::uuid else $3::uuid end, '옛 대화 ' || g, now() - interval '2 days' + g * interval '1 minute' from generate_series(1, 450) g`, [dm, u.mhost.id, u.mpal.id]);
+  await q(`insert into shops(owner_id, name, kind, descr, address, location, is_active) select $1, '겸업 공방', kind, '자동 검사에서만 쓰는 꾸민 가게', '서울 강남구 꾸민길 12', location, true from shops where id = $2`, [u.mauth.id, shop]);
   // 이미 시작한 모임 셋(주최 host · 참가 guest): 30분 전에 시작한 두 시간짜리 · 지난주에 시작한 매주 모임 · 어제 끝난 모임
   for (const [t, ago, rep] of [['지금 하는 모임', '30 minutes', 'once'], ['매주 여는 모임', '6 days', 'weekly'], ['어제 끝난 모임', '1 day', 'once']]) {
     const r = (await q(`insert into rooms(kind, title, created_by) values ('group', $1, $2) returning id`, [t, u.host.id])).rows[0].id;

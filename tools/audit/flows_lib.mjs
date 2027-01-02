@@ -9,7 +9,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH, head
 const results = [], dups = new Map(), known = new Set();
 // 이미 아는 앱 문제: 실패로 치지 않고 결과에 '아는 문제'로 적는다. 앱에서 고치면 그 줄을 지울 것
 const KNOWN_APP = [];
-export const ok = (name, pass, note = '') => results.push({ name, pass: !!pass, note: String(note).slice(0, 220) });
+export const ok = (name, pass, note = '') => { results.push({ name, pass: !!pass, note: String(note).slice(0, 220) }); console.log((pass ? '✓ ' : '✗ ') + name + ' ' + String(note).slice(0, 300)); };   // 줄마다 바로 적어 둔다 — 시험이 멈추면 어디서 멈췄는지 보임
 
 // 로그인 직후 앱이 한 번 다시 열리는 계정(작가·테스트 계정)이 있다 → 다시 열린 뒤까지 기다린다. 다시 열리는 순간의 오류는 넘긴다
 const ready = async (p, cond, ms = 30000) => {
@@ -38,7 +38,7 @@ export const calm = p => p.evaluate(() => { try { closeSheet(); } catch (e) { } 
 // 한 가지를 해 보고 결과를 적는다. fn 은 참이면 통과, 글자를 돌려주면 그 까닭으로 실패
 export async function step(p, name, fn) {
   const e0 = p.errs.length; let r, err = ''; await p.evaluate(() => { if (window.TOASTS) TOASTS.length = 0; }).catch(() => { });
-  try { r = await fn(); } catch (e) { err = e.message.split('\n')[0]; }
+  let tm; try { r = await Promise.race([fn(), new Promise((_, no) => { tm = setTimeout(() => no(new Error('60초 안에 끝나지 않음')), 60e3); })]).finally(() => clearTimeout(tm)); } catch (e) { err = e.message.split('\n')[0]; }
   const last = await p.evaluate(() => (window.TOASTS || []).slice(-2).join(' / ')).catch(() => '');
   const d = await p.evaluate(() => { const c = {}; document.querySelectorAll('[id]').forEach(e => { if (/[0-9a-f]{8}-[0-9a-f]{4}-|\d{4,}$/.test(e.id) && !e.getClientRects().length) return; c[e.id] = (c[e.id] || 0) + 1; }); return Object.keys(c).filter(k => c[k] > 1); }).catch(() => []);
   d.forEach(x => { if (!dups.has(x)) dups.set(x, name); });

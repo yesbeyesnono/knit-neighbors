@@ -583,6 +583,7 @@ begin
   out := pg_temp.must_fail(out, 'friend_rec_queue select(anon)', 'select 1 from public.friend_rec_queue limit 1');
   out := pg_temp.must_fail(out, 'was_room_member(anon)', $q$select public.was_room_member('00000000-0000-0000-0000-000000000000'::uuid)$q$);   -- schema 265
   out := pg_temp.must_fail(out, 'block_user(anon)', 'select public.block_user(gen_random_uuid())');   -- schema 268
+  out := pg_temp.must_fail(out, 'work_day_marks(anon)', 'select 1 from public.work_day_marks');   -- schema 269
   out := pg_temp.must_fail(out, '_is_support_dm(anon)', 'select public._is_support_dm(gen_random_uuid())');
   out := pg_temp.must_fail(out, '_dm_blocked(anon)', 'select public._dm_blocked(gen_random_uuid(), gen_random_uuid())');
   out := pg_temp.must_fail(out, '_meet_over(anon)', 'select public._meet_over(gen_random_uuid())');
