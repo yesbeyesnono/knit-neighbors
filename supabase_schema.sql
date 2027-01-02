@@ -7164,5 +7164,5 @@ grant execute on function public.knit_log_unlink(uuid), public.knit_log_delete(u
 
 -- ============================================================
 -- 262. knitup cafe 서버(2027-01-01 적용, s262_cafe_live — 테스터만). 원본 supabase/cafe_live.sql · 되돌리기 cafe_live_rollback.sql · 시험 tests/cafe_live_test.sql
--- 263. knitup cafe 음악 보관함(2027-01-01) — ★ 아직 적용 안 함. 원본 supabase/cafe_music.sql
+-- 263. knitup cafe 음악 보관함(2027-01-01) — 2027-01-02 적용함. 원본 supabase/cafe_music.sql
 -- ============================================================
