@@ -11,6 +11,12 @@ const results = [], dups = new Map(), known = new Set();
 const KNOWN_APP = [[/^작성 중인 (클래스를|소식을) 버릴까요/, '클래스·가게 소식 쓰기에서 [취소]를 누르면 휴대폰 기본 창이 뜸(창 규칙은 가운데 작은 창 askOk)']];
 export const ok = (name, pass, note = '') => results.push({ name, pass: !!pass, note: String(note).slice(0, 220) });
 
+// 로그인 직후 앱이 한 번 다시 열리는 계정(작가·테스트 계정)이 있다 → 다시 열린 뒤까지 기다린다. 다시 열리는 순간의 오류는 넘긴다
+const ready = async (p, cond, ms = 30000) => {
+  let last = ''; for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(150)) { try { if (await p.evaluate(cond)) return true; last = await p.evaluate(() => `화면 ${view} · 로그인 ${!!me} · 회원 정보 ${!!myProfile}`); } catch (e) { last = e.message.split('\n')[0]; } }
+  throw new Error('로그인 뒤 첫 화면이 열리지 않음 — ' + last);
+};
+
 export async function open(email, { asNew = false } = {}) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage();
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -21,7 +27,7 @@ export async function open(email, { asNew = false } = {}) {
   await p.waitForFunction(() => typeof sb !== 'undefined' && !document.querySelector('#v-login').hidden, { timeout: 15000 });
   if (!email) return p;
   await p.evaluate(async ([email, password]) => { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw new Error(error.message); }, [email, PW]).catch(e => { if (!/context|navigat|detached/i.test(e.message)) throw e; });   // 로그인하자마자 앱이 한 번 다시 열리는 계정이 있다
-  await p.waitForFunction(n => view === (n ? 'onboard' : 'map') && myProfile, { timeout: 20000 }, asNew);
+  await ready(p, asNew ? () => view === 'onboard' : email === U.maker.email ? () => view === 'map' && !!myProfile && WEB_PRO : () => view === 'map' && !!myProfile);
   await p.evaluate(() => { window.TOASTS = []; const t = window.toast; window.toast = x => { TOASTS.push(String(x)); return t(x); }; });
   await wait(1200); await calm(p); return p;
 }

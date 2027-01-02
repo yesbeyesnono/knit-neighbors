@@ -15,6 +15,11 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || 'C
 const results = []; const made = {};
 let tPrev = Date.now();
 const ok = (name, pass, note = '') => { results.push({ name, pass: !!pass, note: String(note).slice(0, 160), ms: Date.now() - tPrev }); tPrev = Date.now(); };
+// 로그인 직후 앱이 한 번 다시 열리는 계정(작가·테스트 계정)이 있다 → 다시 열린 뒤까지 기다린다. 다시 열리는 순간의 오류는 넘긴다
+const ready = async (p, cond, ms = 30000) => {
+  let last = ''; for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(150)) { try { if (await p.evaluate(cond)) return true; last = await p.evaluate(() => `화면 ${view} · 로그인 ${!!me} · 회원 정보 ${!!myProfile}`); } catch (e) { last = e.message.split('\n')[0]; } }
+  throw new Error('로그인 뒤 첫 화면이 열리지 않음 — ' + last);
+};
 async function open(email, extra = '') {
   const ctx = await b.createBrowserContext(); const p = await ctx.newPage();
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -24,7 +29,7 @@ async function open(email, extra = '') {
   p.on('response', r => { const u = r.url(); if (r.status() >= 400 && /supabase\.co|api\.knitup\.co\.kr|127\.0\.0\.1:\d+\/sb\//.test(u)) p.net.push(r.status() + ' ' + u.replace(/^https:\/\/[^/]+/, '').slice(0, 90)); });
   await p.goto(URL + extra, { waitUntil: 'networkidle2' });
   await p.evaluate(async ([email, password]) => { localStorage.setItem('kn_notice_s', '20261114-ddeuchin'); localStorage.setItem('kn_fq_acc', '[]'); window.TOASTS = []; await sb.auth.signInWithPassword({ email, password }); }, [email, PW]).catch(e => { if (!/context|navigat|detached/i.test(e.message)) throw e; });   // 로그인하자마자 앱이 한 번 다시 열리는 계정이 있다
-  if (CI) { await p.waitForFunction(() => view === 'map' && myProfile, { timeout: 20000 }); await wait(2500); } else await wait(7000);
+  if (CI) { await ready(p, () => view === 'map' && !!myProfile && (FULL || WEB_PRO)); await wait(2500); } else await wait(7000);
   await p.evaluate(() => { try { closeSheet(); } catch (e) { } window.TOASTS = window.TOASTS || []; const t0 = window.toast; window.toast = t => { TOASTS.push(String(t)); return t0(t); }; });
   return p;
 }
