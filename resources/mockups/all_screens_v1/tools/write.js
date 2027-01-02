@@ -5,6 +5,6 @@
  ONE.on.plus=()=>{ st.scr='home'; st.toast=''; A.plus(); render(false); was=true; };
  /* ＋ 창의 언박싱: 쓰기 화면을 닫고 홈의 언박싱 올리기로 */
  IC.gift='<path d="M4 10h16v9.500a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1ZM3 6.500h18V10H3ZM12 6.500v14M12 6.500C9 6.500 7 5.500 7.500 3.800 8 2.200 11 2.600 12 6.500c1-3.900 4-4.300 4.500-2.700C17 5.500 15 6.500 12 6.500Z"/>';
- const plus=SHEETS.plus; SHEETS.plus=()=>{ const r=plus(); r[1]=r[1].replace('<div class="msb">',`<button class="mb" data-a="unbox"><i>${ic('gift')}</i><span><b>Unboxing</b><span>이번에 산 실, 키트, 부자재</span></span></button><div class="msb">`); return r; }; A.unbox=()=>{ st.sheet=null; ONE.out({unbox:1}); };
+ const plus=SHEETS.plus; SHEETS.plus=()=>{ const r=plus(); r[1]=r[1].replace('<div class="msb">',`<button class="mb" data-a="unbox"><i>${ic('gift')}</i><span><b>Unboxing</b><span>이번에 산 실, 키트, 부자재</span></span></button><div class="msb">`); if(st.who==='pro') r[1]=r[1].replace(/<div class="msb">[\s\S]*$/,`<div class="msb">${[['소식','shop'],['모임','pin'],['판매','gift']].map(([k,i])=>`<button class="ms" data-a="pro" data-v="${k}">${ic(i)}${k} 올리기</button>`).join('')}</div>`); return r; }; A.pro=k=>{ st.sheet=null; ONE.out({pro:k}); }; A.unbox=()=>{ st.sheet=null; ONE.out({unbox:1}); };
  const post=A.post; A.post=()=>{ const n=st.posts.length, fin=st.d.mode==='fin'; post(); if(st.posts.length>n){ const p=st.posts[0]; ONE.out({post:{body:p.body,photos:p.photos.map(url),info:p.info,fin}}); } };
 }

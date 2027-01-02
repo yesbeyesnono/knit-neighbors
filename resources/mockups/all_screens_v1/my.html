@@ -108,7 +108,7 @@ const P={
  active:{nm:'포근한코',lv:12,tags:['1기 서포터즈'],dong:'푸른시 초록동',step:'코바늘 2단계 · 대바늘 3단계',cert:'12개',diary:'뜨는 중 2개',stash:'8종',level:'코바늘 2 · 대바늘 3',cr:2,kn:3,posts:26,meets:3,applied:1,rp:5,wave:9,news:1,guideNew:1,guide:'뜨개 일기에 새 설명이 있어요',bell:1,
   todo:[['friend','받은 뜨친 신청 1건','수락하면 바로 이야기할 수 있어요'],['meet','토요 뜨개 모임','1월 2일 오후 2시 · 초록 카페']]},
  author:{nm:'물레방아',lv:20,tags:['작가'],dong:'푸른시 초록동',step:'코바늘 5단계 · 대바늘 5단계',cert:'31개',diary:'뜨는 중 1개',stash:'24종',level:'코바늘 5 · 대바늘 5',cr:5,kn:5,posts:84,meets:6,rp:2,wave:0,news:1,guide:'다시 볼 수 있어요',bell:1,author:1,shop:'물레방아 공방',cls:2,
-  todo:[['cls','클래스 신청 대기 2건','확정하면 신청자가 채팅방에 들어와요']]}};
+  todo:[['meets','모임 신청 대기 2건','확정하면 신청자가 채팅방에 들어와요']]}};
 const QUEST=[['프로필 완성하기'],['사용하는 뜨개 기법 고르기','비슷한 실력의 이웃을 찾기 쉬워요','고르기'],['첫 완성작품 올리기','사진 두 장이면 돼요','올리기'],['뜨개 친구 찾기 켜기','이웃이 먼저 인사할 수 있어요','켜기'],['동네 모임 구경하기','가까운 모임을 보여 드려요','구경하기'],['실함에 실 하나 담기','사진만 찍어도 담겨요','담기']];
 let who=P[Q.get('who')]?Q.get('who'):'active', S={}, qi=1;
 const reset=()=>{const p=P[who];S={wave:p.wave>0,rec:true,ask:true,pin:true,intro:true};qi=1};
@@ -121,8 +121,8 @@ function draw(){const p=P[who], q=p.quest&&QUEST[qi], top=$('#my').scrollTop;
  <div class="card pro"><div class="t">${avSvg(who)}<div><div class="nmr"><span class="nm">${p.nm}</span>${p.tags.map(t=>`<span class="tag ${/서포터즈/.test(t)?'sup':''}">${t}</span>`).join('')}</div><div class="sub">${p.dong}<br>${p.step}</div></div></div><button class="b s w" style="margin-top:12px" data-k="profile">프로필 고치기</button></div>
  ${todo?`<h2>지금 할 일</h2><div class="card todo">${todo}</div>`:''}
  <h2>내 뜨개</h2><div class="big">${big('cert','완성작품',p.cert)}${big('diary','뜨개 일기',p.diary)}${big('stash','실함',p.stash)}${big('level','뜨개 단계',p.level)}</div>
- ${p.author||p.shop?`<h2>${[p.author&&'작가',p.shop&&'가게'].filter(Boolean).join('·')}</h2><div class="card">${row('cls','클래스','열기 · 신청한 분 확정',p.cls?`신청 ${p.cls}건`:'','r')}${p.shop?row('shop','내 가게 보기',p.shop+' · 소식 올리기 · 팔로워')+row('shopedit','내 가게 고치기'):''}${p.author?row('authorview','내 작가 화면 보기')+row('authoredit','작가 화면 꾸미기')+row('studio','도안 만들기','노트북이나 패드에서 쓰기 좋아요')+tog('ask','회원 질문 받기','글에서 나를 골라 물어볼 수 있어요'):''}</div>`:''}
- <h2>내 활동</h2><div class="card">${row('posts','내 글','',p.posts||'')}${row('meets','내 모임','',p.meets||'')}${row('rp','리포스트','',p.rp||'')}${p.applied?row('mycls','내 클래스','',p.applied):''}</div>
+ ${p.author||p.shop?`<h2>${[p.author&&'작가',p.shop&&'가게'].filter(Boolean).join('·')}</h2><div class="card">${row('meets','모임','열기 · 신청한 분 확정',p.cls?`신청 ${p.cls}건`:'','r')}${p.shop?row('shop','내 가게 보기',p.shop+' · 소식 올리기 · 팔로워')+row('shopedit','내 가게 고치기'):''}${p.author?row('authorview','내 작가 화면 보기')+row('authoredit','작가 화면 꾸미기')+row('studio','도안 만들기','노트북이나 패드에서 쓰기 좋아요')+tog('ask','회원 질문 받기','글에서 나를 골라 물어볼 수 있어요'):''}</div>`:''}
+ <h2>내 활동</h2><div class="card">${row('posts','내 글','',p.posts||'')}${p.author||p.shop?'':row('meets','내 모임','',p.meets||'')}${row('rp','리포스트','',p.rp||'')}</div>
  <h2>뜨개 친구</h2><div class="card">${tog('wave','친구 찾기',S.wave?`지도에 손 든 표시 · ${p.wave||14}일 남았어요`:'켜면 지도의 내 자리에 손 든 표시가 떠요')}${tog('rec','친구 추천','하루 한 명, 가까운 이웃을 소개해요')}</div>
  <h2>도움</h2><div class="card">${row('news','공지사항','새해 인사를 드려요',p.news?'새 글':'','r')}${row('guide','사용법',p.guide,p.guideNew?'새 카드':'','r')}${row('jigi','지기에게 물어보기','운영진이 직접 읽고 채팅으로 답해요')}</div>
  <h2 id="set">설정</h2><div class="card">${row('push','알림','','켜짐')}${tog('pin','지도에 보이기','내 위치는 200m쯤 흐리게 저장돼요')}${tog('intro','내 작품 소개하기','앱을 여는 이웃에게 작품이 보여요')}${row('dong','동네 바꾸기','','초록동')}${row('account','계정과 약관','')}${p.shop?'':row('shopapply','가게 등록하기','공방 · 실 가게 · 뜨개 카페 사장님')}${p.author?'':row('authorapply','작가 신청하기','전문(5단계) 기법 작품 3개부터')}</div>
@@ -137,12 +137,10 @@ const knit=(a,b,k)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><defs><pattern 
 const bar=(t,n)=>`<div class="card lv" style="margin-bottom:10px"><div class="l"><span>${t}</span><span>${n}단계</span></div><div class="bar">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div><div class="sub">${n<5?`${n+1}단계까지 기법 3개 남았어요`:'모든 단계를 익혔어요'}</div></div>`;
 const PG={
  posts:p=>['내 글',p.posts?post('어제','양말 뒤꿈치를 세 번 풀고 드디어 성공했어요','좋아요 8 · 댓글 3')+post('3일 전','면사 남은 걸로 컵받침 떠 봤어요','좋아요 12 · 댓글 5')+post('지난주','겨울 모자 실, 어떤 색이 나을까요?','좋아요 4 · 댓글 11')+arc:empty('아직 올린 글이 없어요','첫 글 쓰기')],
- meets:p=>['내 모임',`<h2>내가 연 모임</h2>${p.meets?`<div class="card">${meet(9,1,'목도리 같이 뜨기','초록 카페 · 참여 4명','10일 뒤')}</div>`:empty('아직 연 모임이 없어요')}<button class="b w" style="margin-top:10px" data-k="meetnew">모임 만들기</button><h2>참여하는 모임</h2>${p.meets?`<div class="card">${meet(2,1,'토요 뜨개 모임','초록 카페 · 참여 5명','3일 뒤')}</div>`:empty('참여하는 모임이 없어요','모임 구경하기')}${p.meets?`<h2>끝난 모임</h2><div class="card">${meet(13,12,'코바늘 첫걸음','동네 책방 · 참여 6명','후기 쓰기')}</div>`:''}`],
+ meets:p=>['내 모임',`<h2>내가 연 모임</h2>${p.meets?`<div class="card">${meet(9,1,'목도리 같이 뜨기','초록 카페 · 무료 · 참여 4명','10일 뒤')}${p.cls?meet(16,1,'겨울 모자 하루 수업','물레방아 공방 · 30,000원','신청 2건'):''}</div>`:empty('아직 연 모임이 없어요')}<button class="b w" style="margin-top:10px" data-k="meetnew">모임 만들기</button><h2>참여하는 모임</h2>${p.meets?`<div class="card">${meet(2,1,'토요 뜨개 모임','초록 카페 · 무료 · 참여 5명','3일 뒤')}${p.applied?meet(16,1,'겨울 모자 하루 수업','물레방아 공방 · 30,000원','확정'):''}</div>`:empty('참여하는 모임이 없어요','모임 구경하기')}${p.meets?`<h2>끝난 모임</h2><div class="card">${meet(13,12,'코바늘 첫걸음','동네 책방 · 참여 6명','후기 쓰기')}</div>`:''}`],
  rp:p=>['리포스트',p.rp?post('겨울목도리 님의 글','대바늘 호수 헷갈릴 때 보는 표를 만들었어요','좋아요 31 · 댓글 9')+post('실타래 님의 글','배색 뜨기 실 정리하는 법','좋아요 18 · 댓글 2'):empty('아직 리포스트한 글이 없어요')],
  cert:p=>['완성작품',p.level==='골라 주세요'?empty('아직 올린 작품이 없어요','첫 완성작품 올리기'):`<div class="works">${[['겨울 조끼','#C77A5C','#D98F72'],['줄무늬 양말','#5F7F99','#7D9BB3'],['컵받침','#D9B65C','#E6C878'],['아기 모자','#A78BA6','#BCA3BB']].map((w,i)=>`<div class="card">${knit(w[1],w[2],i)}<div>${w[0]}</div></div>`).join('')}</div>${arc}`],
  level:p=>['뜨개 단계',(p.cr?bar('코바늘',p.cr)+bar('대바늘',p.kn):empty('사용하는 기법을 고르면 단계가 정해져요'))+`<button class="b w" data-k="skills">사용하는 기법 고르기</button><div class="card" style="margin-top:10px">${row('slides','뜨개 단계 설명','다섯 단계가 어떻게 나뉘는지')}</div>`],
- cls:p=>['클래스',`<h2>내가 연 클래스</h2><div class="card">${row('clsone','겨울 모자 하루 수업','1월 16일 · 물레방아 공방','신청 2건','r')}</div><button class="b w" style="margin-top:10px" data-k="clsnew">클래스 열기</button><h2>내가 신청한 클래스</h2>${empty('아직 신청한 클래스가 없어요')}`],
- mycls:p=>['내 클래스',`<h2>신청한 클래스</h2><div class="card">${row('clsone','겨울 모자 하루 수업','1월 16일 · 물레방아 공방','확정')}</div>`],
  account:p=>['계정과 약관',`<h2>약관</h2><div class="card">${row('terms','이용약관')}${row('rules','커뮤니티 이용 규칙')}${row('privacy','개인정보처리방침')}</div><h2>문의</h2><div class="card">${row('mail','이메일로 문의하기','knitup.official@gmail.com')}</div><h2>계정</h2><div class="card">${row('logout','로그아웃','example@example.com')}${row('delete','<span style="color:var(--red);font-size:17px">계정 삭제</span>')}</div><p class="foot">뜨개동네 1.0.24</p>`]};
 let last=null;
 function open(k){const [t,h]=PG[k](P[who]);last=document.activeElement;$('#pt').textContent=t;$('#pb').innerHTML=h;$('#pb').scrollTop=0;$('#pg').classList.add('on');$('#my').inert=true;$('#back').focus({preventScroll:true})}
@@ -163,7 +161,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.a==='skip'){qi=qi>=5?1:qi+1;return draw()}
  if(b.dataset.a==='quest')return toast('지금 앱의 그 화면이 열려요');
  const t=b.dataset.t;if(t){if(t==='wave'&&!S.wave)return ask('뜨개 친구를 찾고 있다고 알릴게요','지도의 내 자리에 손 든 표시가 떠요. 14일 뒤 저절로 내려가고, 언제든 끌 수 있어요.','알리기',()=>flip(t),'나중에');return flip(t)}
- const k=b.dataset.k;if(!k)return;if(k==='todo-cls')return open('cls');if(PG[k])return open(k);if(DLG[k])return DLG[k]();toast('지금 앱의 그 화면이 열려요')});
+ const k=b.dataset.k;if(!k)return;if(k==='todo-meets')return open('meets');if(PG[k])return open(k);if(DLG[k])return DLG[k]();toast('지금 앱의 그 화면이 열려요')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#dim').hidden)$('#dim').hidden=true;else close()}});
 function bg(v){document.body.classList.toggle('cream',v==='cream');document.querySelectorAll('#cBg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 if(Q.get('shot'))document.body.classList.add('shot');bg(Q.get('bg')||'');reset();draw();
