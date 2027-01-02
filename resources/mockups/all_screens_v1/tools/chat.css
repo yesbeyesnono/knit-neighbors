@@ -26,3 +26,4 @@
 #mpin button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left}
 #mpin span{flex:1;min-width:0}#mpin b,#mpin em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mpin b{font-size:17px;font-weight:600;line-height:24px}#mpin em{font-style:normal;font-size:15px;line-height:22px;color:#55604F}
 #mpin i{flex:none;width:8px;height:8px;border:solid #3E6B48;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}#mpin [aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}#mpin div{padding:0 16px 12px;font-size:15px;line-height:22px}#mpin div[hidden]{display:none}
+#clist section p{margin:0;padding:8px 16px 12px;font-size:15px;line-height:22px;color:#55604F}
