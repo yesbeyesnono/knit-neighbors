@@ -97,7 +97,7 @@
  /* ── 작가·공방 ── */
  const FOL=new Set(['예시 뜨개방']);
  /* 작가·공방·가게가 똑같이 올리는 세 가지: 소식 · 모임(비용만 무료/유료) · 판매. 도안은 아직 정하지 않음. 평소 글(SAY)은 이야기에 */
- const M=(n,day,time,at,cap,join,fee,inc)=>({k:'모임',n,day,time,at,cap,join,fee,inc}), G_=(n,p,has,left,url)=>({k:'판매',n,p,has,left,url});
+ const M=(n,day,time,at,cap,join,fee,inc)=>({k:'모임',n,day,time,at,cap,join,fee,inc,pay:fee?'paid':'free'}), G_=(n,p,has,left,url)=>({k:'판매',n,p,has,left,url});
  const PRO=[
   {who:'예시 뜨개방',job:'가게',k:'소식',t:'50분',ims:['shelf'],txt:'겨울 실이 새로 들어왔어요',like:12,re:2},
   {who:'예시 공방 실바람',job:'공방',k:'모임',t:'3시간',ims:['meet_hook'],txt:'처음 코바늘을 잡는 분도 괜찮아요',like:15,re:3,x:M('코바늘 첫걸음','1월 14일 (목)','오전 10:30','예시 공방 실바람',4,2,35000,'실과 바늘이 들어 있어요')},
@@ -150,7 +150,7 @@
  [[PRO[7],'morning'],[ME_[1],'table'],[PRO[1],'hook'],[PRO[2],'scarf'],[ME_[0],'night'],[FAR_[1],'lake'],[FAR_[0],'beanie'],[FAR_[2],'cable']].forEach(([o,k])=>o.x.pic='meet_'+k);
  const mpic=o=>{ const k=o.x.pic||o.ims?.[0]||'meet_none'; return src(YPH[k]?k:IMG[k]||k); };
  function meets(f){ const L=[...ME_,...FAR_,...PRO.filter(o=>o.k==='모임')].sort((a,b)=>(a.x.km||0)-(b.x.km||0)||mday(a.x)-mday(b.x)||mtm(a.x)-mtm(b.x)), box=el('mcs');
-  L.forEach(o=>{ const x=o.x, on=JOIN.has(x), full=!on&&cnt_(x)>=x.cap, im=mpic(o), map=im===YPH.meet_none[0]||x.pic==='meet_lake', c=h(`<button type="button" class="mc"><span class="mim${map?' map':''}"><img src="${im}" alt="">${on||full?`<em class="${on?'on':''}">${on?(x.fee&&!x.ok?'신청했어요':'참여 중'):'마감'}</em>`:''}</span><span class="mtx"><small>${x.km?`${x.dong} · ${x.km}km`:'우리 동네 새 모임 · 예시동'}</small><strong>${esc(x.n)}</strong><span class="ml"><b>${x.day.replace(' (','(')} ${x.time.replace(':00','시').replace(/:(\d+)/,'시 $1분')}</b><i> · ${esc(x.at)}</i></span><span class="ml">${x.fee?'참가비 ':''}${fee(x)} · ${x.cap}명 중 ${cnt_(x)}명</span></span></button>`); c.onclick=()=>meet_(o); box.append(c); });
+  L.forEach(o=>{ const x=o.x, on=JOIN.has(x), full=!on&&cnt_(x)>=x.cap, im=mpic(o), map=im===YPH.meet_none[0]||x.pic==='meet_lake', c=h(`<button type="button" class="mc" data-pay="${x.pay}"><span class="mim${map?' map':''}"><img src="${im}" alt=""><span class="mtg"><em class="${x.pay}">${x.pay==='paid'?'유료':'무료'}</em>${on||full?`<em class="${on?'on':''}">${on?(x.fee&&!x.ok?'신청했어요':'참여 중'):'마감'}</em>`:''}</span></span><span class="mtx"><small>${x.km?`${x.dong} · ${x.km}km`:'우리 동네 새 모임 · 예시동'}</small><strong>${esc(x.n)}</strong><span class="ml"><b>${x.day.replace(' (','(')} ${x.time.replace(':00','시').replace(/:(\d+)/,'시 $1분')}</b><i> · ${esc(x.at)}</i></span><span class="ml">${x.fee?`참가비 ${fee(x)} · `:''}${x.cap}명 중 ${cnt_(x)}명</span></span></button>`); c.onclick=()=>meet_(o); box.append(c); });
   f.append(box,h(NOTE)); }
  function dongs(f){ const lo={many:10,few:30,rare:50}[st.dq]; km=Math.max(km,lo); 
   f.append(h(`<div class="nearbar"><i class="ico" data-ico="location"><b>📍</b></i><span><b>예시동</b> 주변 ${km}km 안의 글</span><a>내 동네 바꾸기 ›</a></div>`)); if(lo>10) f.append(h(`<p class="wide">${lo===30?10:30}km 안에 새 글이 적어 ${lo}km까지 넓혔어요</p>`));
