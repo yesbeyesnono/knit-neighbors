@@ -77,15 +77,16 @@ body.oldtabs #ctl .nto,body:not(.oldtabs) #ctl .r:has([data-k=mode]),body:not(.o
 #app.nt .pro .dhr .who b{flex:0 0 100%}#app.nt .pro .job{order:2}#app.nt .pro .who time{flex:0 0 auto}#app.nt .pro .job::after{content:" ·"}#app.nt .pro .dhr .who{gap:0 4px}
 .fld input[inputmode]+em{margin-left:-4px}
 @media(max-width:375px){#app.nt .prow em img:nth-child(2){display:none}#app.nt.nx.pd .pgroup[data-d] .who .supbadge{flex:0 0 26px}}
-/* 언박싱: 사진 바둑판(이야기의 흐르는 글과 한눈에 다르게) */
-.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:20px 8px;padding:8px 12px 20px}
-#app.nt .utl{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;padding:0;border:0;background:none;text-align:left;color:var(--ink)}
-.utl .im{position:relative;display:block;flex:none;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--soft)}.utl .im img{width:100%;height:100%;object-fit:cover;display:block}
-.utl .im em{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:13px;font-weight:600;line-height:20px;padding:4px 10px;border-radius:99px;background:#fff;color:var(--ink)}
-.utl.q .im{display:flex;flex-direction:column;padding:12px}.utl.q .im em{position:static;align-self:flex-start;margin-bottom:12px}
-.utl strong{font-size:17px;font-weight:600;line-height:26px;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
-.utl>b{display:block;margin:8px 4px 0;font-size:15px;font-weight:600;line-height:22px;overflow:hidden}.utl>small{display:block;margin:0 4px;font-size:13px;line-height:20px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.utl.me .im{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.utl.me .im span{font-size:13px;line-height:20px;color:var(--mut)}.utl.me svg,.uph svg{width:36px;height:36px;margin-bottom:8px;color:var(--color-primary);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.utl.me strong{color:var(--color-primary)}
+.ufeed{padding-bottom:12px}
+/* 언박싱: 사진 한 장씩, 화면 폭에 꽉 차게(2027-01-02 대표). 이야기의 얼굴 옆 글과 한눈에 다르게 */
+#app.nt .utl{display:block;width:100%;padding:0 0 32px;border:0;background:none;text-align:left;color:var(--ink)}
+.utl .im{position:relative;display:block;aspect-ratio:4/5;background:var(--soft)}.utl .im img{width:100%;height:100%;object-fit:cover;display:block}
+.utl .im em{position:absolute;left:16px;bottom:16px;font-style:normal;font-size:15px;font-weight:600;line-height:22px;padding:6px 14px;border-radius:99px;background:#fff;color:var(--ink)}
+.utl>b{display:block;margin:12px 16px 0;font-size:20px;font-weight:700;line-height:28px;letter-spacing:-.02em;word-break:keep-all}.utl>small{display:block;margin:2px 16px 0;font-size:15px;line-height:22px;color:var(--mut);word-break:keep-all}
+/* 질문·찾는 글: 사진 사이에 글만 */
+#app.nt .utl.q{padding:28px 16px;margin-bottom:32px;background:var(--soft)}.utl.q>em{display:block;font-style:normal;font-size:15px;font-weight:600;line-height:22px;color:var(--color-primary)}.utl.q>b{margin:4px 0 0;font-size:24px;line-height:34px}.utl.q>small{margin:10px 0 0}
+#app.nt .ume{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:0 20px 0 16px;border:0;background:none;text-align:left;color:var(--ink)}.ume svg{flex:none;width:28px;height:28px}.ume span{flex:1}.ume b{font-size:17px;font-weight:600;margin-right:8px;color:var(--color-primary)}.ume small{font-size:15px;color:var(--mut)}
+.ume svg,.uph svg{color:var(--color-primary);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.uph svg{width:36px;height:36px;margin-bottom:8px}
 /* 언박싱 글 하나 */
 .uim{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px}
 .uwho{display:flex;align-items:center;gap:12px;min-height:44px;margin:12px 0 8px}.uwho>i{flex:none;width:44px;height:44px;border-radius:99px;overflow:hidden;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:600}.uwho>i>*{width:100%;height:100%;object-fit:cover}.uwho>span{flex:1;min-width:0}.uwho b{display:block;font-size:17px;font-weight:600;line-height:24px}.uwho small{font-size:13px;color:var(--mut)}
@@ -103,7 +104,6 @@ body.oldtabs #ctl .nto,body:not(.oldtabs) #ctl .r:has([data-k=mode]),body:not(.o
 .chs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.chs button{min-height:44px;border:0;border-radius:99px;padding:0 14px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:600}.chs [aria-pressed=true]{background:var(--color-primary);color:#fff}
 .urw+.urw{margin-top:24px}.urw .inp{margin-bottom:8px}.urw .fld{margin-top:0}.uad{width:100%;color:var(--color-primary)!important}
 .ext h2{margin:-28px 40px 8px 0;font-size:20px;font-weight:700;line-height:28px;word-break:keep-all}.ext p{margin:0 0 16px;font-size:15px;line-height:22px;color:var(--mut);word-break:keep-all}.ext .big,.ext .sub{display:block;width:100%}.ext .sub{margin-top:8px}
-.utl>b{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all}
 #app.nt .pcard{margin:12px 16px 0 72px}
 #app.nt :is(.prow,.stk,.pt,.buy) span{flex:1;min-width:0}
 .ubuy img,.upk img{flex:none;width:64px;height:64px;margin-right:12px;border-radius:12px;object-fit:cover}

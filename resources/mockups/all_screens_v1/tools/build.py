@@ -7,7 +7,9 @@ def sub(s,a,b):
 from PIL import Image
 YARN='window.YPH='+json.dumps({f.stem:['data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode(),round((lambda i:i.width/i.height)(Image.open(f)),3)] for f in sorted((t/'yarn').glob('*.jpg'))})+';\n'   # 견본 실 그림(yarn_photos.js)
 P={'home':src/'home_simple_v1/photo.html','chat':src/'chat_simple_v1/index.html','map':src/'map_simple_v1/index.html','my':src/'my_simple_v1/index.html','write':src/'write_simple_v1/index.html'}
+only=sys.argv[2:]   # 이름을 적으면 그 화면만: build.py .. home
 for k,p in P.items():
+    if only and k not in only: continue
     h=rd(p)
     if k=='home': h=sub(h,"mode:'nx',col:'c2'","mode:'nx',col:'c3'")
     if k=='chat': h=sub(h,'window.MOCK={st,','window.MOCK={S,tm,recv,st,')

@@ -33,7 +33,7 @@
  function ownCard(html,at){ const c=el('own',html); at.after(c); all(c,'.obuy,.oln button').forEach(b=>b.onclick=soon); const vd=c.querySelector('.ovd'); if(vd) vd.onclick=()=>vd.setAttribute('aria-label',vd.classList.toggle('play')?'영상 멈춤':'영상 재생'); return c; }
  const soon=()=>sheet(el('osoon','다음 화면은 아직 그리지 않았어요'));
 
- /* ── 언박싱: 산 것을 한 장에 찍어 자랑하는 바둑판. 질문·찾는 글도 여기에 ── */
+ /* ── 언박싱: 산 것을 한 장에 찍어 자랑. 사진 한 장씩 화면 폭에 꽉 차게. 질문·찾는 글도 여기에 ── */
  const TAG=['어렵게 구했어요','새로 나왔어요','수입 실'], KIND=['실','키트','부자재'], BRAG=[];
  /* g: [종류, 이름, 값, 만든 이] · at: 산 곳 · url: 링크를 적은 글만 · made: 이 실로 뜬 작품 */
  const UN=[
@@ -52,9 +52,8 @@
  const LIST=()=>[...BRAG,...(st.yq==='few'?UN.slice(0,2):UN)], SELF=['해외 직구','선물 받았어요'];
  const popular=()=>el('own ypop','<div class="oh"><b>요즘 많이 쓰는 실</b></div><p>최근 완성작품 인증에 자주 쓰인 실이에요</p>'+[['coral',12],['water',9],['cream',7]].map(([k,n])=>`<button type="button" class="prow" data-y="${k}"><img src="${YPH[Y[k].im][0]}" alt=""><span><b>${Y[k].n}</b><small>작품 ${n}개</small></span><em>${Y[k].wk.slice(0,2).map(w=>`<img src="${IMG[w]}" alt="">`).join('')}</em></button>`).join(''));
  const src=k=>YPH[k]?.[0]||k;
- function tile(o){ const b=document.createElement('button'); b.type='button'; b.className='utl'+(o.im?'':' q'); b.innerHTML=(o.im?`<span class="im"><img src="${src(o.im)}" alt="">${o.tag?`<em>${o.tag}</em>`:''}</span>`:`<span class="im"><em>${o.q}</em><strong>${esc(o.txt)}</strong></span>`)+`<b>${esc(o.im?o.txt||o.g?.[0]?.[1]||'새로 샀어요':o.who)}</b><small>${esc(o.im?o.at||o.who:o.re.length?'답 '+o.re.length+'개':'첫 답을 기다려요')}</small>`; b.onclick=()=>one(o); return b; }
- function yarns(f){ const L=LIST(), g=el('ugrid'), me=document.createElement('button'); me.type='button'; me.className='utl me'; me.innerHTML='<span class="im"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500l1.500-2.300h6l1.500 2.300H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.600"/></svg><strong>나도 언박싱</strong><span>산 것을 한 장에 찍어요</span></span>'; me.onclick=unbox;
-  g.append(...L.slice(0,7).map(tile)); g.prepend(me); f.append(g,popular()); if(L.length>7){ const g2=el('ugrid'); g2.append(...L.slice(7).map(tile)); f.append(g2); } f.append(h(NOTE)); }
+ function tile(o){ const b=document.createElement('button'), a=o.t==='방금'?o.t:o.t+' 전'; b.type='button'; b.className='utl'+(o.im?'':' q'); b.innerHTML=o.im?`<span class="im"><img src="${src(o.im)}" alt="${esc(o.who)} 님이 산 것을 찍은 사진">${o.tag?`<em>${o.tag}</em>`:''}</span><b>${esc(o.txt||o.g?.[0]?.[1]||'새로 샀어요')}</b><small>${esc([o.who,o.at,a].filter(Boolean).join(' · '))}</small>`:`<em>${o.q}</em><b>${esc(o.txt)}</b><small>${esc(o.who)} · ${o.re.length?'답 '+o.re.length+'개':'첫 답을 기다려요'}</small>`; b.onclick=()=>one(o); return b; }
+ function yarns(f){ const L=LIST().map(tile), g=el('ufeed'), me=h('<button type="button" class="ume"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500l1.500-2.300h6l1.500 2.300H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.600"/></svg><span><b>나도 언박싱</b><small>산 것을 한 장에 찍어요</small></span>${AR}</button>'.replace('${AR}',AR)); me.onclick=unbox; g.append(me,...L); if(L.length>5) L[4].after(popular()); else g.append(popular()); f.append(g,h(NOTE)); }
  /* 글 하나 */
  const go_=o=>{ const u=(o.url||SHOP[o.at]).split('/')[0], n=el('ext',`<h2>바깥 사이트로 이동해요</h2><p><b>${esc(u)}</b><br>${o.url?'회원이 붙여 넣은 상품 주소예요':'가게 첫 화면이 열려요'}. 결제와 개인정보 입력은 그 사이트에서 이루어져요</p><button type="button" class="big">열기</button>`); n.querySelector('.big').onclick=()=>{ sheet(); toast_('시안이라 바깥 사이트를 열지 않아요'); }; sheet(n); };
  const buy=o=>o.pr?`<button type="button" class="ubuy"><img src="${src(o.pr.im)}" alt=""><span>여기서 샀어요<small>${esc(o.pr.n)}</small><small>${esc(o.pr.s)}</small></span>${AR}</button>`:SHOP[o.at]?`<button type="button" class="ubuy"><span>여기서 샀어요<small>${esc(o.at)} · 가게 첫 화면</small></span>${AR}</button>`:`<p>${SELF.includes(o.at)?esc(o.at):'산 곳 · '+esc(o.at)}</p>`;
