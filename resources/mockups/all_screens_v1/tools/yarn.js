@@ -1,6 +1,6 @@
 /* 새 탭 네 칸(이야기 · 언박싱 · 작가·공방 · 모임)과 언박싱 올리기. 실·가게·가격·이름·글은 모두 지어낸 견본. window.YPH = tools/yarn/*.jpg */
 { const h=(s,n)=>{ const d=document.createElement('div'); d.innerHTML=s; return n?[...d.children]:d.firstElementChild; }, all=(r,s)=>[...r.querySelectorAll(s)], won=n=>n.toLocaleString('ko-KR')+'원', esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
- Object.assign(st,{tabs:'new',yq:'many',dq:'many',tab:'story'}); const only={work:false,follow:false,kind:'전체'}; let km=0;
+ Object.assign(st,{ub:'b',tabs:'new',yq:'many',dq:'many',tab:'story'}); const only={work:false,follow:false,kind:'전체'}; let km=0;
  const SW=(t,on)=>`<button type="button" class="only" aria-pressed="${on}">${t}</button>`, AR='<u class="ar"></u>', NOTE='<p class="smp">실, 가게, 가격, 이름은 모두 지어낸 견본이에요</p>';
 
  /* ── 견본 자료 ── */
@@ -69,12 +69,17 @@
  const ALB=['haul','kit','hank','tools','bowl','group','coral','water','moss'], PIC='<svg viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="m3.500 17 5-4.500 3.500 3 3.500-4 5 5.500"/></svg>';
  /* 사진첩: 앱에서는 휴대폰의 사진첩이 그대로 열린다 */
  const album=cb=>{ const n=el('alb',`<h2>사진첩</h2><div>${ALB.map((k,i)=>`<button type="button" aria-label="사진 ${i+1}"><img src="${src(k)}" alt=""></button>`).join('')}</div>`); all(n,'div button').forEach((b,i)=>b.onclick=()=>{ sheet(); cb(ALB[i]); }); sheet(n); };
- /* 올리기: 사진·영상과 글, 둘뿐(2027-01-02 대표). 산 곳·산 것·가격·표시는 묻지 않는다 */
- const UPIC=['haul','bowl_v','group','coral','hank_v','kit','tools','water','moss'];
- function unbox(){ let D=[]; const s=scr('Unboxing','<div class="uph"></div><label class="tf ta"><textarea maxlength="200" rows="2" placeholder="내가 뜨개를 얼마나 좋아하는지!&#10;오늘 구매한 실과 부자재 자랑하기 !!" aria-label="내용"></textarea><i></i></label>','<button type="button" class="big">올리기</button>'), q=x=>s.querySelector(x), ta=q('textarea'); s.classList.add('unb','ubx');
-  const ph=()=>{ const d=q('.uph'); d.classList.toggle('on',!!D.length); d.innerHTML=D.length?mview(D,'고른')+'<button type="button" class="re">바꾸기</button>':`<button type="button" class="cam">${PIC}<b>사진첩에서 고르기</b><span>사진 4장까지, 영상은 30초까지 1개</span></button>`; d.lastElementChild.onclick=pick; mlive(d,true); }, pick=()=>album4(D,a=>{ D=a; ph(); },UPIC); setTimeout(()=>{ if(!D.length&&stack.at(-1)===s) pick(); },250); ph();
-  ta.oninput=()=>{ q('.tf i').textContent=ta.value?`${ta.value.length}/200`:''; ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; };
-  q('footer .big').onclick=()=>{ if(!D.length) return toast_('사진이나 영상을 골라 주세요'); add_({who:'예시회원',t:'방금',md:D,txt:ta.value.trim(),like:0,re:[]}); ask_(); }; }
+ /* 올리기: 사진·영상과 글, 둘뿐(2027-01-02 대표). 모양은 세 안(a 글 먼저 · b 막 연 상자 · c 사진 카드) — [시안 설정]에서 바꿈 */
+ const UPIC=['haul','bowl_v','group','coral','hank_v','kit','tools','water','moss'], SLOG=['내가 뜨개를 얼마나 좋아하는지!','오늘 구매한 실과 부자재 자랑하기\u00a0!!'];
+ let UD={D:[],t:''};
+ function unbox(keep){ if(!keep) UD={D:[],t:''}; const K=st.ub, s=scr('Unboxing',K==='a'?'<div class="ut"><textarea></textarea><i></i></div><div class="uph"></div>':'<div class="uc"><div class="uph"></div><div class="ut"><textarea></textarea><i></i></div></div>','<button type="button" class="big"></button>'), q=x=>s.querySelector(x), ta=q('textarea'), up=q('footer .big'); s.classList.add('ubx','u'+K); ta.maxLength=200; ta.rows=K==='a'?3:2; ta.setAttribute('aria-label','내용 적기'); ta.value=UD.t;
+  const pick=()=>album4(UD.D,a=>{ UD.D=a; ph(); },UPIC), say=`<span class="usl">${SLOG.map(x=>`<b>${x}</b>`).join('')}</span>`;
+  const ph=()=>{ const d=q('.uph'), D=UD.D; s.classList.toggle('on',!!D.length); s.classList.toggle('many',D.length>1);
+   d.innerHTML=K==='a'?D.map(k=>`<button type="button" class="ti"><img src="${src(k)}" alt="고른 ${VID[k]?'영상':'사진'}">${VID[k]?`<i></i><small>${sec(VID[k][1])}</small>`:''}</button>`).join('')+`<button type="button" class="ti ad"><em></em><span>${D.length?'바꾸기':'사진첩에서 고르기'}</span></button>`
+    :D.length?mview(D,'고른')+'<button type="button" class="re">바꾸기</button>':`<button type="button" class="emp">${K==='b'?`<img src="${src('open')}" alt="">`:''}${say}</button>`;
+   all(d,K==='a'?'.ti':'.re,.emp').forEach(b=>b.onclick=pick); mlive(d,true); ta.placeholder=K==='a'||D.length?SLOG.join('\n'):'내용 적기'; up.textContent=K==='a'||D.length?'올리기':'사진첩에서 고르기'; grow(); };
+  const grow=()=>{ UD.t=ta.value; q('.ut i').textContent=ta.value?`${ta.value.length}/200`:''; ta.classList.toggle('sm',ta.value.length>50); ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; }; ta.oninput=grow; ph();
+  up.onclick=()=>{ if(!UD.D.length) return K==='a'?toast_('사진이나 영상을 골라 주세요'):pick(); add_({who:'예시회원',t:'방금',md:UD.D,txt:ta.value.trim(),like:0,re:[]}); UD={D:[],t:''}; ask_(); }; }
  const add_=o=>{ BRAG.unshift(o); st.tabs='new'; st.tab='yarn'; shut(); draw(); toast_('Unboxing에 올렸어요'); };
  /* 올린 직후 한 번만: 실함은 다른 일이라 건너뛸 수 있게 */
  function ask_(){ app.querySelector('.tst')?.remove(); const n=el('ext','<h2>이 중에 실함에 담을 실이 있나요?</h2><p>Unboxing에 올렸어요. 실함에 담아 두면 작품을 올릴 때 바로 고를 수 있어요</p><button type="button" class="big">실함에 담기</button><button type="button" class="sub">괜찮아요</button>'), [a,b]=n.querySelectorAll('button'); a.onclick=()=>{ sheet(); ONE.out({stash:1}); }; b.onclick=()=>sheet(); sheet(n); }
@@ -132,7 +137,7 @@
   SPOT=[['예시 카페 2층','예시동 예시로 12'],['예시 공방 실바람','예시동 예시로 30'],['예시동 작은 카페','예시동 견본길 8'],['예시 뜨개방','예시동 견본길 21'],['나무동 작은 도서관','나무동 나무길 5'],['호수동 예시 카페','호수동 호수로 77']];
  const PICS=['mp_table','mp_scarf','mp_hook','group','kit','coral','bowl','hank','tools'];
  /* 사진첩에서 여러 장. 고른 차례대로 번호 */
- const album4=(had,cb,L=PICS)=>{ app.querySelector('.tst')?.remove(); const sel=[...had], n=el('alb','<h2>사진첩</h2><div></div><button type="button" class="big"></button>'), d=n.querySelector('div'), b=n.querySelector('.big'), vd=()=>sel.filter(k=>VID[k]).length, pt=()=>{ b.textContent=sel.length?`${sel.length}${vd()?'개':'장'} 넣기`:L===PICS?'사진 없이 쓰기':'닫기'; all(d,'button').forEach((x,i)=>{ const k=sel.indexOf(L[i]); x.setAttribute('aria-pressed',k>=0); x.querySelector('i').textContent=k>=0?k+1:''; }); };
+ const album4=(had,cb,L=PICS)=>{ app.querySelector('.tst')?.remove(); const sel=[...had], n=el('alb',`<h2>사진첩</h2>${L===PICS?'':'<p>사진 4장까지, 영상은 30초까지 1개</p>'}<div></div><button type="button" class="big"></button>`), d=n.querySelector('div'), b=n.querySelector('.big'), vd=()=>sel.filter(k=>VID[k]).length, pt=()=>{ b.textContent=sel.length?`${sel.length}${vd()?'개':'장'} 넣기`:L===PICS?'사진 없이 쓰기':'닫기'; all(d,'button').forEach((x,i)=>{ const k=sel.indexOf(L[i]); x.setAttribute('aria-pressed',k>=0); x.querySelector('i').textContent=k>=0?k+1:''; }); };
   const no=k=>{ const v=vd(), p=sel.length-v; return VID[k]?VID[k][1]>30?'영상은 30초까지 넣을 수 있어요':v?'영상은 1개만 넣을 수 있어요':p>3?'영상과 함께면 사진은 3장까지예요':'':v&&p>2?'영상과 함께면 사진은 3장까지예요':p>3?'사진은 4장까지 넣을 수 있어요':''; };
   L.forEach((k,i)=>{ const x=h(`<button type="button" aria-label="${VID[k]?'영상':'사진'} ${i+1}"><img src="${src(k)}" alt=""><i></i>${VID[k]?`<small>${sec(VID[k][1])}</small>`:''}</button>`); x.onclick=()=>{ const j=sel.indexOf(k), m=j<0&&no(k); if(m) return toast_(m); if(j>=0) sel.splice(j,1); else sel.push(k); pt(); }; d.append(x); }); b.onclick=()=>{ app.querySelector('.tst')?.remove(); sheet(); cb(sel); }; pt(); sheet(n); };
  const spots=ok=>{ app.querySelector('.tst')?.remove(); const n=el('shp spo','<h2>장소 찾기</h2><input type="search" maxlength="30" placeholder="카페, 공방, 도서관" aria-label="장소 찾기"><div></div>'), i=n.querySelector('input'), d=n.querySelector('div'), pt=()=>{ const q=i.value.replace(/\s/g,''), A=SPOT.filter(x=>x.join('').replace(/\s/g,'').includes(q)); d.replaceChildren(...A.map(x=>{ const b=h(`<button type="button">${x[0]}<small>${x[1]}</small></button>`); b.onclick=()=>{ sheet(); ok(x); }; return b; })); if(!A.length) d.append(h('<p class="none">찾는 곳이 없어요</p>')); }; i.oninput=pt; pt(); sheet(n); };
@@ -218,7 +223,7 @@
 
  /* ── 시안 설정 ── */
  const G=(k,o)=>`<div class="g" data-n="${k}">${o.map(([a,t])=>`<button type="button" data-v="${a}">${t}</button>`).join('')}</div>`;
- document.querySelector('#ctl .pan').prepend(...h(`<div class="r ponly">${G('tabs',[['new','새 탭'],['old','이전 탭']])}</div><div class="r ponly nto">${G('yq',[['many','Unboxing 글 많음'],['few','Unboxing 글 적음']])}</div>`,1));
+ document.querySelector('#ctl .pan').prepend(...h(`<p class="ponly ubt">Unboxing 올리기 모양</p><div class="r ponly nto">${G('ub',[['a','가. 글 먼저'],['b','나. 막 연 상자'],['c','다. 사진 카드']])}</div><div class="r ponly">${G('tabs',[['new','새 탭'],['old','이전 탭']])}</div><div class="r ponly nto">${G('yq',[['many','Unboxing 글 많음'],['few','Unboxing 글 적음']])}</div>`,1));
  const ui=()=>{ document.body.classList.toggle('oldtabs',st.tabs==='old'); all(document,'#ctl [data-n] button').forEach(b=>b.setAttribute('aria-pressed',st[b.parentNode.dataset.n]===b.dataset.v)); };
- all(document,'#ctl [data-n]').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'), k=g.dataset.n; if(!b) return; st[k]=b.dataset.v; if(k!=='tabs') st.tab='yarn'; else if(b.dataset.v==='new') st.tab='story'; shut(); draw(); ui(); });
+ all(document,'#ctl [data-n]').forEach(g=>g.onclick=e=>{ const b=e.target.closest('button'), k=g.dataset.n; if(!b) return; st[k]=b.dataset.v; if(k!=='tabs') st.tab='yarn'; else if(b.dataset.v==='new') st.tab='story'; const kp=k==='ub'&&!!stack.at(-1)?.classList.contains('ubx'); shut(); draw(); ui(); if(k==='ub'){ unbox(kp); ONE.set(false); } });
  ui(); draw(); window.NT={page,unbox,shut,back}; }
