@@ -23,6 +23,10 @@ if (!rw.n || /api\.knitup\.co\.kr|\.supabase\.co/.test(rw.out.replace(/\/\/[^\n]
 
 // 새 데이터베이스: 이미 세워져 있으면 비우고 다시(시험용 서버 안에서만)
 const { db, fails } = await buildDb(st.DB_URL);
+// 표를 새로 만들면 실시간 기능이 새 표를 1분에 한 번만 찾아본다 → 다시 켜서 바로 알아차리게(그 전에는 채팅 검사가 가끔 헛실패)
+try { execFileSync('docker', ['restart', 'supabase_realtime_knitup-ci'], { stdio: 'ignore' });
+  for (let i = 0; i < 40; i++) { if (execFileSync('docker', ['inspect', '-f', '{{.State.Health.Status}}', 'supabase_realtime_knitup-ci']).toString().trim() === 'healthy') break; await new Promise(r => setTimeout(r, 500)); }
+} catch (e) { console.log('실시간 기능을 다시 켜지 못함 — 채팅 검사가 헛실패할 수 있음:', e.message); }
 const KNOWN = [/shop_claim_active/, /238절/, /256절/, /259절/];   // 저장소에 본문이 없거나 운영 자료가 있어야 하는 것 — 앱 화면과 상관없음
 const odd = fails.filter(f => !KNOWN.some(k => k.test(f.where)));
 // 앱이 부르는 서버 함수가 시험용 서버에 모두 있는지

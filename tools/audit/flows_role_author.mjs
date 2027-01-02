@@ -30,7 +30,8 @@ const fill = async (p, o) => { for (const [i, v] of Object.entries(o)) await typ
 await step(A, '작가: 클래스 열기(정원 1 · 계좌이체)', async () => { await calm(A); await A.evaluate(() => openClassForm()); await pick(A, '#cHero', '', red); await fill(A, { cTitle: '검사용 작가 클래스', cWork: '파우치', cMax: '1', cFee: '30000', cPlaceTxt: '꾸민 카페' }); await tap(A, '#cPay button', '계좌이체'); await tap(A, '#classPost'); return until(A, () => view === 'my', null, 8000); });
 const cid = await A.evaluate(async () => (await sb.from('shop_posts').select('id').eq('author_id', me.id).eq('kind', 'class').single()).data?.id);
 await step(A, '작가: 마이 › 클래스에 연 클래스가 보임', () => until(A, () => /검사용 작가 클래스/.test(document.querySelector('#myFeed')?.textContent || '')));
-await bug(S, '팔로워: 활동의 클래스 알림을 누르면 작가의 클래스 탭으로', async () => { const r = await follow(S, '클래스를 열었어요'); return r.view === 'profile' && r.prof === U.applicant.id && r.tab === 'classes' || `엉뚱한 화면: ${JSON.stringify(r)}`; }, '작가의 새 클래스 알림을 누르면 지기 채팅이 열림');
+await step(S, '팔로워: 활동의 클래스 알림을 누르면 그 작가의 화면으로', async () => { const r = await follow(S, '클래스를 열었어요'); return r.view === 'profile' && r.prof === U.applicant.id || `엉뚱한 화면: ${JSON.stringify(r)}`; });
+await bug(S, '팔로워: 클래스 알림에서 클래스 탭까지 바로', () => S.evaluate(() => /classes/.test(document.querySelector('#profTabs .on')?.dataset.t || '') || '작가 화면의 첫 탭이 열림'), '클래스 알림이 작가 화면까지만 가고 클래스 탭은 직접 눌러야 함(앱에서 고칠 것)');
 
 // ── 신청 · 확정 ──
 const apply = async p => { await calm(p); await p.evaluate(id => openProfile(id), U.applicant.id); await until(p, () => view === 'profile'); await tap(p, '#profTabs button', '클래스'); await tap(p, '#profFeed .clsbox button', '신청하기'); await tap(p, '#capSend'); return until(p, () => TOASTS.some(t => /호스트가 확정하면/.test(t))); };
@@ -41,7 +42,7 @@ await step(A, '작가: 신청자 관리에서 확정', async () => { await calm(
 const acc = await A.evaluate(async id => (await sb.rpc('class_applicants', { p_post: id })).data, cid);
 const first = acc.find(r => r.status === 'accepted')?.user_id === U.student.id ? S : T, second = first === S ? T : S;
 await step(A, '작가: 정원이 차면 더 확정되지 않음(안내만)', async () => { A.fine = /^400/; await wait(600); await tap(A, '.aprow button.p', '확정'); return until(A, () => TOASTS.some(t => /최대 인원\(1명\)/.test(t))) || toast(A); });
-await bug(first, '수강생: 확정 알림을 누르면 그 클래스로', async () => { const r = await follow(first, '확정됐어요'); return r.view === 'profile' && r.prof === U.applicant.id || `엉뚱한 화면: ${JSON.stringify(r)} · ${await toast(first)}`; }, '클래스 확정 알림을 누르면 "가게를 찾을 수 없어요"');
+await step(first, '수강생: 확정 알림을 누르면 그 작가의 화면으로', async () => { const r = await follow(first, '확정됐어요'); return r.view === 'profile' && r.prof === U.applicant.id || `엉뚱한 화면: ${JSON.stringify(r)} · ${await toast(first)}`; });
 await step(first, '수강생: 클래스 채팅방이 열림', async () => { await first.evaluate(async () => { const { data } = await sb.rpc('my_class_applications'); openRoom(data[0].room_id); }); return until(first, () => /확정됐어요/.test(document.querySelector('#msgs')?.textContent || '')); });
 await step(A, '작가: 입금 확인 → 수강생에게 알림', async () => { await A.evaluate(id => openClassApplicants(id), cid); await tap(A, '.aprow button', '입금 확인'); await act(first, '입금이 확인됐어요'); return true; });
 await step(second, '다른 회원: 정원이 찬 클래스는 신청 버튼이 막힘', () => second.evaluate(async id => { const r = await sb.rpc('cancel_class_application', { p_post: id }); if (r.error) return r.error.message; await openProfile(profId); document.querySelector('#profTabs [data-t="classes"]').click(); await new Promise(r => setTimeout(r, 1200)); const t = document.querySelector('#profFeed .clsbox .btnrow')?.textContent || ''; return /정원이 찼어요/.test(t) || '버튼: ' + t; }, cid));

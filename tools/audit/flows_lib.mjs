@@ -50,7 +50,7 @@ export async function step(p, name, fn) {
 }
 // 찾았지만 아직 고치지 않은 오류: 실패로 치지 않고 '아는 문제'로 적는다. 고쳐지면 이 시험이 실패로 바뀌니, 그때 bug 를 step 으로 바꿀 것
 export async function bug(p, name, fn, what) {
-  await step(p, name, fn); const r = results.pop();
+  await step(p, name, fn); const i = results.findLastIndex(x => x.name === name), r = results.splice(i, 1)[0];   // 함께 도는 다른 단계의 결과를 집지 않게 이름으로
   if (r.pass) ok(name, false, '아는 문제가 고쳐진 것 같아요 — 시험의 bug(…)를 step(…)으로 바꿔 주세요'); else known.add(what);
 }
 // 그때까지 기다린다(정해진 시간만큼 쉬지 않음)
@@ -70,7 +70,7 @@ export const type = async (p, sel, v) => { await p.waitForSelector(sel, { visibl
 export const yes = async p => { await p.waitForSelector('#askdlg button.rr', { visible: true, timeout: 4000 }).catch(() => { throw new Error('확인 창이 뜨지 않음'); }); await p.click('#askdlg button.rr'); };
 export const said = (p, text, ms) => until(p, t => TOASTS.some(x => x.includes(t)), text, ms).then(async r => r || '알림 줄: ' + await p.evaluate(() => TOASTS.at(-1) || '(없음)'));
 export const act = async (p, text) => { await calm(p); await p.evaluate(() => openActivity()); if (!await until(p, t => [...document.querySelectorAll('#actBody .ntf')].some(e => e.textContent.includes(t)), text, 5000)) throw new Error('활동에 알림이 없음: ' + text + ' / 있는 것: ' + await p.evaluate(() => [...document.querySelectorAll('#actBody .ntf .tx')].map(e => e.textContent.slice(0, 40)).join(' · '))); return true; };
-export const follow = async (p, text) => { await act(p, text); await tap(p, '#actBody .ntf', text); await wait(300); if (await p.$('#askdlg button.gg')) await p.click('#askdlg button.gg'); await wait(1800); return p.evaluate(() => ({ view, prof: profId, tab: profTab, room: roomId, shop: curShop?.id, sheet: [...document.querySelectorAll('#sheet')].map(e => e.textContent.trim().slice(0, 60)).join(), toast: TOASTS.at(-1) })); };
+export const follow = async (p, text) => { await act(p, text); await tap(p, '#actBody .ntf', text); await until(p, () => document.querySelector('#askdlg button.gg') || view !== 'activity', null, 4000); if (await p.$('#askdlg button.gg')) await p.click('#askdlg button.gg'); await until(p, () => view !== 'activity', null, 4000); await wait(1800); return p.evaluate(() => ({ view, prof: profId, tab: profTab, room: roomId, shop: curShop?.id, sheet: [...document.querySelectorAll('#sheet')].map(e => e.textContent.trim().slice(0, 60)).join(), toast: TOASTS.at(-1) })); };
 // 시험용 사진(색 네모) 만들기
 export async function photo(name, color) {
   const f = path.join(process.env.KN_TMP, name + '.png'), p = await b.newPage();

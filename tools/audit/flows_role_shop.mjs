@@ -17,7 +17,8 @@ const reg = (async () => {
   await step(A, '승인 알림을 누르면 내 가게로', async () => { const r = await follow(A, '가게 등록이 승인됐어요'); return r.view === 'shop' || JSON.stringify(r); });
   await step(A, '승인 직후(앱을 켜 둔 채) 내 가게로 알아봄', () => until(A, () => !!myShop && /소식 올리기/.test(document.querySelector('#shopBody')?.textContent || '')));
   await step(A, '승인 직후 가게 관리: 로고 사진 바꾸기', async () => { await tap(A, '.ownerbar button', '가게 관리'); await pick(A, 'button', '사진 바꾸기', red); if (!await until(A, () => !!myShop.logo_url)) return '저장되지 않음'; return loads(A, [await A.evaluate(() => myShop.logo_url)]); });
-  await bug(A, '가게 관리: 맨 위 매장 사진 넣기', async () => { await pick(A, 'button', '매장 사진 고르기', blue); return await until(A, () => !!myShop.cover_url, null, 5000) || '저장되지 않음'; }, '가게 주인이 매장 사진(맨 위)을 저장할 수 없음');
+  await step(A, '가게 관리: 맨 위 매장 사진 넣기', async () => { await pick(A, 'button', '매장 사진 고르기', blue); return await until(A, () => !!myShop.cover_url, null, 5000) || '저장되지 않음'; });
+  await step(A, '가게 관리: 바깥 주소의 사진은 받지 않음', async () => { A.fine = /^400/; return A.evaluate(async () => (await sb.from('shops').update({ cover_url: 'https://example.com/x.jpg' }).eq('id', myShop.id)).error ? true : '저장됨'); });
   await step(A, '가게 관리: 소개·영업시간·링크 저장', async () => { await fill(A, { seDescr: '포근한 뜨개방이에요', seHours: '11:00~19:00', lkS: 'https://example.com/store' }); await tap(A, '#seSave'); await wait(4000); return A.evaluate(async () => { const { data } = await sb.from('shops').select('descr,hours,links').eq('owner_id', (await sb.auth.getUser()).data.user.id).single(); return data.descr === '포근한 뜨개방이에요' && data.links.store === 'https://example.com/store' || JSON.stringify(data); }); });
   await step(A, '＋ 창에 가게 소식·클래스가 보임', async () => { await calm(A); await A.evaluate(() => openPlusSheet()); return until(A, () => /가게 소식/.test(document.body.textContent) && /클래스 · 가르쳐요/.test(document.body.textContent)); });
   await step(A, '앱을 켜 둔 채 마이에도 내 가게가 보임', async () => { await calm(A); await A.evaluate(() => go('my')); return until(A, () => /검사 뜨개방/.test(document.querySelector('#myBody')?.textContent || '')); });
@@ -43,7 +44,7 @@ const biz = (async () => {
   await step(S, '손님: 신청하면 그 자리에서 버튼이 [신청 완료]로 바뀜', () => until(S, () => /신청 완료/.test(document.querySelector('#shopBody .clsbox .btnrow')?.textContent || '')));
   await step(O, '주인: 신청 알림을 누르면 신청자 관리가 열림', async () => { const r = await follow(O, '가게 클래스'); return await until(O, () => /신청자 관리/.test(document.body.innerText) && !!document.querySelector('.aprow')) || JSON.stringify(r); });
   await step(O, '주인: 확정', async () => { await tap(O, '.aprow button', '확정'); return said(O, '확정했어요'); });
-  await bug(S, '손님: 확정 알림을 누르면 그 가게로', async () => { const r = await follow(S, '확정됐어요'); return r.view === 'shop' && r.shop === SHOP2 || JSON.stringify(r); }, '가게 클래스 확정 알림을 누르면 "가게를 찾을 수 없어요"');
+  await step(S, '손님: 확정 알림을 누르면 그 가게로', async () => { const r = await follow(S, '확정됐어요'); return r.view === 'shop' && r.shop === SHOP2 || JSON.stringify(r); });
   // ── 가게 삭제 ──
   await step(O, '주인: 확정된 수강생이 있으면 가게가 지워지지 않고, 가게 사진도 그대로', async () => { O.fine = /^400/;
     await shop(O); await tap(O, '.ownerbar button', '가게 관리'); await pick(O, 'button', '사진 바꾸기', blue); if (!await until(O, () => !!myShop.logo_url)) return '로고가 저장되지 않음'; const url = await O.evaluate(() => myShop.logo_url);
