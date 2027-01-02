@@ -81,6 +81,8 @@ Deno.serve(async (req: Request) => {
     if (!text) { await admin.from("profiles").update({ rec_want_ai: null }).eq("id", uid); return json({ ok: true, parsed: false }); }
     if (prof?.rec_want_ai && prof.rec_want_ai.text === text) return json({ ok: true, parsed: true, cached: true });   // 같은 글은 다시 읽지 않는다
     if (!p) return json({ ok: true, parsed: false, reason: "no_ai" });
+    const { data: ok } = await sb.rpc("rate_hit", { p_key: "friend_want", p_limit: 20, p_window_sec: 86400 });
+    if (ok === false) return json({ ok: true, parsed: false, reason: "rate" });   // 하루 20번까지만 읽는다(고른 조건으로는 그대로 추천)
 
     let out: Record<string, unknown> = {};
     try {

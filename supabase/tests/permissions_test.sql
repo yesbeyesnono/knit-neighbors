@@ -588,6 +588,7 @@ begin
   out := pg_temp.must_fail(out, '_meet_over(anon)', 'select public._meet_over(gen_random_uuid())');
   out := pg_temp.must_fail(out, '_dm_closed(anon)', 'select public._dm_closed(gen_random_uuid())');   -- schema 266
   out := pg_temp.must_fail(out, '_first_color_photo(anon)', $q$select public._first_color_photo('[]'::jsonb)$q$);
+  out := pg_temp.must_fail(out, '_use_ok(anon)', $q$select public._use_ok(null,'x',1,60)$q$);   -- schema 267
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;

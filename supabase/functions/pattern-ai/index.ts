@@ -1,7 +1,7 @@
 // 도안 뷰어 AI(2026-10-19, Lab 커머스 데모): "내 실로 뜨면 어떻게 돼요?" · "이 도안에 맞는 실 추천" · 자유 질문
 //   입력: 회원 JWT(Authorization) + {pattern_id, q, ctx{title, chart, maxC, rows, round, base{gx,gy,stitch,needle}, my{gx,gy,label}}}
 //   서버가 모으는 자료: 도안(제목·종목·단계·실·바늘·게이지) + 기준 실 규격(yarn_spec) + 내 실함(본인 것만, 규격·게이지) + 호환 실 후보(yarn_similar)
-//   원칙: 회원 글·실 이름은 <자료> — 지시로 보지 않음. 도안 코 수 구조는 바꾸지 않고 '그대로 뜨면 크기 / 같은 크기로 뜨려면 배율'만. 하루 호출 제한(rate_hit 30/시간)
+//   원칙: 회원 글·실 이름은 <자료> — 지시로 보지 않음. 도안 코 수 구조는 바꾸지 않고 '그대로 뜨면 크기 / 같은 크기로 뜨려면 배율'만. 호출 제한(rate_hit 30/시간 · 60/하루), 앱이 보낸 값은 짧게 잘라 씀
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -41,6 +41,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({})); const pid = String(body.pattern_id ?? ""); const q = String(body.q ?? "").slice(0, 300); const ctx: J = body.ctx ?? {};
     if (!pid || !q) return json({ error: "bad_request" }, 400);
     const { data: ok } = await uc.rpc("rate_hit", { p_key: "pattern_ai", p_limit: 30, p_window_sec: 3600 }); if (ok === false) return json({ error: "오늘은 질문을 많이 하셨어요. 한 시간 뒤 다시 물어봐 주세요" }, 429);
+    const { data: dayOk } = await uc.rpc("rate_hit", { p_key: "pattern_ai_day", p_limit: 60, p_window_sec: 86400 }); if (dayOk === false) return json({ error: "오늘은 질문을 많이 하셨어요. 내일 다시 물어봐 주세요" }, 429);
     // 볼 수 있는 도안인지(RLS 로 확인) + 도안·기준 실
     const { data: p } = await uc.from("patterns").select("id,title,craft,level,yarn_weight,needle_size,gauge,catalog_id,descr").eq("id", pid).maybeSingle(); if (!p) return json({ error: "no_pattern" }, 404);
     const { data: spec } = p.catalog_id ? await db.rpc("yarn_spec", { p_id: p.catalog_id }) : { data: null };
@@ -48,12 +49,13 @@ Deno.serve(async (req: Request) => {
     const { data: stash } = await db.from("yarn_stash").select("raw_name,color,ball_g,ball_m,fibers,left_balls,catalog_id, cat:yarn_catalog(product,brand,m_per_100g,weight_class,fiber_main,texture,gauge_crochet,gauge_knit,needle_crochet,needle_knit)").eq("owner_id", uid).gt("left_balls", 0).limit(12);
     // 호환 실 후보(실 사전 함수)
     const { data: sim } = p.catalog_id ? await db.rpc("yarn_similar", { p_catalog: p.catalog_id, p_limit: 6 }) : { data: [] };
+    const c_ = (v: J, n = 30) => String(v ?? "").replace(/\s+/g, " ").slice(0, n); const nn = (v: J) => c_(v ?? "?", 8);   // 앱이 보낸 값·회원이 적은 이름은 짧게
     const g = (c: J) => { const gg = p.craft === "knitting" ? c?.gauge_knit : c?.gauge_crochet; return gg?.sts ? `${gg.sts}코×${gg.rows ?? "?"}단/10cm(${gg.stitch ?? ""} ${gg.needle ?? ""})` : "게이지 없음"; };
     const mat = `<자료>
 도안: ${p.title} · ${p.craft === "knitting" ? "대바늘" : "코바늘"} ${p.level}단계 · 실 ${p.yarn_weight ?? "?"} · 바늘 ${p.needle_size ?? "?"} · 작가 게이지 ${p.gauge?.sts ? `${p.gauge.sts}코×${p.gauge.rows ?? "?"}단/10cm ${p.gauge.stitch ?? ""}` : "없음"}
 기준 실: ${spec ? `${spec.name ?? ""} · 1볼 ${spec.ball_g ?? "?"}g ${spec.ball_m ?? "?"}m · 100g당 ${spec.m_per_100g ?? "?"}m · ${spec.weight ?? ""} · ${spec.fiber ?? ""} · 사전 게이지 ${g(spec)}` : "없음"}
-뷰어: 차트 ${ctx.chart ?? ""} · 가장 넓은 단 ${ctx.maxC ?? "?"}코 · ${ctx.rows ?? "?"}단 · ${ctx.round ? "원형" : "왕복"} · 기준 게이지 ${ctx.base?.gx ?? "?"}코×${ctx.base?.gy ?? "?"}단(${ctx.base?.stitch ?? ""} ${ctx.base?.needle ?? ""})${ctx.my ? ` · 회원이 적용한 내 게이지 ${ctx.my.gx}코×${ctx.my.gy}단(${ctx.my.label ?? ""})` : ""}
-내 실함(${(stash ?? []).length}개): ${(stash ?? []).map((s: J) => `[${s.raw_name ?? "?"}${s.color ? " " + s.color : ""} · 남은 ${s.left_balls}볼 · 1볼 ${s.ball_g ?? s.cat?.ball_g ?? "?"}g ${s.ball_m ?? "?"}m${s.cat ? ` · 100g당 ${s.cat.m_per_100g ?? "?"}m · ${s.cat.weight_class ?? ""} · ${s.cat.fiber_main ?? ""} ${s.cat.texture ?? ""} · 사전 게이지 ${g(s.cat)}` : " · 실 사전 연결 없음"}]`).join(" ") || "없음"}
+뷰어: 차트 ${c_(ctx.chart)} · 가장 넓은 단 ${nn(ctx.maxC)}코 · ${nn(ctx.rows)}단 · ${ctx.round ? "원형" : "왕복"} · 기준 게이지 ${nn(ctx.base?.gx)}코×${nn(ctx.base?.gy)}단(${c_(ctx.base?.stitch)} ${c_(ctx.base?.needle)})${ctx.my ? ` · 회원이 적용한 내 게이지 ${nn(ctx.my.gx)}코×${nn(ctx.my.gy)}단(${c_(ctx.my.label)})` : ""}
+내 실함(${(stash ?? []).length}개): ${(stash ?? []).map((s: J) => `[${c_(s.raw_name ?? "?", 60)}${s.color ? " " + c_(s.color) : ""} · 남은 ${s.left_balls}볼 · 1볼 ${s.ball_g ?? s.cat?.ball_g ?? "?"}g ${s.ball_m ?? "?"}m${s.cat ? ` · 100g당 ${s.cat.m_per_100g ?? "?"}m · ${s.cat.weight_class ?? ""} · ${s.cat.fiber_main ?? ""} ${s.cat.texture ?? ""} · 사전 게이지 ${g(s.cat)}` : " · 실 사전 연결 없음"}]`).join(" ") || "없음"}
 대신 쓸 수 있는 실 후보: ${(sim ?? []).map((y: J) => `[${y.name} · ${y.verdict} · 굵기 차이 ${y.diff_pct ?? "?"}% · ${y.fiber ?? ""} · 100g당 ${y.m_per_100g ?? "?"}m]`).join(" ") || "없음"}
 질문: ${q}
 </자료>`;
