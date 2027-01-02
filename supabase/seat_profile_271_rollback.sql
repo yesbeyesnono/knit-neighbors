@@ -1,4 +1,4 @@
--- schema 270 되돌리기 — 서버 함수 town-cam 을 이 판 앞의 것으로 먼저 되돌린 뒤 돌릴 것. 앱은 my_profile 이 없으면 옛 길로 읽는다
+-- schema 271 되돌리기 — 서버 함수 town-cam 을 이 판 앞의 것으로 먼저 되돌린 뒤 돌릴 것. 앱은 my_profile 이 없으면 옛 길로 읽는다
 set local lock_timeout = '3s';
 create or replace function public._kd_cam_ok(p_topic text)
 returns boolean language plpgsql stable security definer set search_path to 'public' as $function$

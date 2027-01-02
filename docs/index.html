@@ -2220,7 +2220,7 @@ let myShop = null;   // 내가 오너인 가게(파트너 계정)
 async function loadMe(){
   meFreshAt=Date.now(); const uid=me.id; let data=null;
   for(let i=0;i<4;i++){ if(i) await new Promise(r=>setTimeout(r, 500*i)); if(me?.id!==uid) return false;   // 잠깐 끊긴 것은 조용히 다시(3초쯤까지)
-    let r=await sb.rpc('my_profile').maybeSingle(); if(/^(PGRST202|42883)$/.test(r.error?.code||'')) r=await sb.from('profiles').select('*').eq('id', uid).maybeSingle();   // 내 정보 전부는 my_profile 로(schema 270), 서버에 그 함수가 없을 때만 옛 길
+    let r=await sb.rpc('my_profile').maybeSingle(); if(/^(PGRST202|42883)$/.test(r.error?.code||'')) r=await sb.from('profiles').select('*').eq('id', uid).maybeSingle();   // 내 정보 전부는 my_profile 로(schema 271), 서버에 그 함수가 없을 때만 옛 길
     if(!r.error && r.data){ data=r.data; break; } }
   if(me?.id!==uid) return false;
   if(!data){ if(myProfile?.id!==uid) myProfile=null; return false; }   // 못 읽었으면 전에 읽어 둔 내 정보를 지우지 않는다. '가입 전'(onboarded_at 이 빈 회원)과 다른 일
