@@ -7390,21 +7390,26 @@ function navBack(def){
   if(e.v==='kl')return Promise.resolve(navBack(def)).then(()=>klOpen(e.id));
   go(['map','comm','chats','my','friends'].includes(e.v) ? e.v : def);
 }
+let postSeq=0, postGo=null;   // 마지막에 연 글만 보인다 · postGo = 지금 여는 중인 글(늦게 온 앞의 답이 화면을 되돌리지 않게)
 async function openPost(id, back){
+  const n=++postSeq; postGo=id; try{
   const [{data:p},{data:replies}] = await Promise.all([
     sb.from('posts').select('*, '+AUTHOR_SEL).eq('id', id).single(),
     sb.from('posts').select('*, '+AUTHOR_SEL).eq('parent_id', id).order('created_at')
   ]);
+  if(n!==postSeq) return;
   if(!p){ navKl=null; toast('글을 찾을 수 없어요'); if(back) navBack('comm'); return; }   // 지워진 글이면 쌓지 않고, 돌아오던 길이면 그 앞 화면으로
   if(!back && !(view==='post' && curPost?.id===id)) navPush(); else navKl=null;   // 같은 글을 새로 고치는 경우(답글 뒤)는 쌓지 않는다
   if(curPost?.id!==id){ replyTarget=null; subOpen.clear(); if(typeof rpPhotoClear==='function') rpPhotoClear(); }
   curPost = p; curPost.replies = replies||[];
   await Promise.all([loadLikes([p, ...curPost.replies]), attachMeetups([p]), attachWorks([p])]);
+  if(n!==postSeq) return;
   show('post');
   renderPostDetail();
   $('#replyAva').innerHTML = avatar(myProfile||{});
   $('#replyIn').value=''; rpIn($('#replyIn'));
   if(replyTarget && !curPost.replies.some(r=>r.id===replyTarget.id)) setReplyTo(null); else setReplyTo(replyTarget);
+  } finally { if(n===postSeq) postGo=null; }
 }
 // ---- 글 상세: 본문 카드 + 댓글(작게) + 대댓글(그 댓글 아래 한 단계). posts.reply_to(schema 103) = 어느 댓글에 단 답글인지. 옛 댓글·옛 앱의 댓글은 reply_to 가 없어 일반 댓글로 보인다
 let replyTarget=null, rpPhoto=null; const subOpen=new Set();
@@ -7444,7 +7449,7 @@ async function submitReply(){
     const row={ author_id: me.id, parent_id: post.id, body: t||null, mentions: ment }; if(photos.length) row.photos=photos; if(tgt) row.reply_to=tgt.id;
     const { error } = await sb.from('posts').insert(row); if(error) throw new Error(goneErr(error));
     if(here()){ delete mentionMap.detail; if(tgt) subOpen.add(tgt.id); replyTarget=null; rpPhotoClear();
-      $('#replyIn').value=''; rpIn($('#replyIn')); openPost(post.id); }
+      $('#replyIn').value=''; rpIn($('#replyIn')); if(!postGo || postGo===post.id) openPost(post.id); }
     feedAll().forEach(f=>{ if(f.id===post.id) f.reply_count=(f.reply_count||0)+1; });
   }catch(e){ toast(e.message); } finally { if(btn) btn.disabled=false; if(here()) rpIn($('#replyIn')); }
 }
