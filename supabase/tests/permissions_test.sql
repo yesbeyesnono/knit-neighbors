@@ -582,6 +582,7 @@ begin
   out := pg_temp.must_fail(out, 'push_queue select(anon)', 'select 1 from public.push_queue limit 1');
   out := pg_temp.must_fail(out, 'friend_rec_queue select(anon)', 'select 1 from public.friend_rec_queue limit 1');
   out := pg_temp.must_fail(out, 'was_room_member(anon)', $q$select public.was_room_member('00000000-0000-0000-0000-000000000000'::uuid)$q$);   -- schema 265
+  out := pg_temp.must_fail(out, '_use_ok(anon)', $q$select public._use_ok(null,'x',1,60)$q$);   -- schema 267
   reset role;
   raise exception 'RESULT(rolled back): %', out;
 end $do$;
