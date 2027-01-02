@@ -146,11 +146,11 @@
  [[ME_[0],3.2,'나무동'],[FAR_[0],28,'언덕동'],[FAR_[1],24,'호수동'],[FAR_[2],42,'새벽동']].forEach(([o,k,d])=>Object.assign(o.x,{km:k,dong:d})); FAR_[0].x.ok=true;
  [...ME_,FAR_[0]].forEach(o=>JOIN.add(o.x));
  const mday=x=>{ const [a,b]=x.day.match(/\d+/g); return a*100+ +b; }, mtm=x=>{ const [a,b]=x.time.match(/\d+/g).map(Number); return (a%12+(x.time.startsWith('오후')?12:0))*60+b; };
- /* 공지 카드처럼 큰 그림 + 안내 글 + 큰 제목 + 두세 줄 + 버튼. 그림은 tools/meet_photos.py 로 그린 예시 */
+ /* 새 모임마다 저절로 만들어지는 공지 카드의 그림과 문구를 그대로 쓴다. 그림은 tools/meet_cards.js(앱 서버와 같은 그리기 코드 — 사진이 없으면 지도만) */
  [[PRO[7],'morning'],[ME_[1],'table'],[PRO[1],'hook'],[PRO[2],'scarf'],[ME_[0],'night'],[FAR_[1],'lake'],[FAR_[0],'beanie'],[FAR_[2],'cable']].forEach(([o,k])=>o.x.pic='meet_'+k);
- const mpic=o=>{ const k=o.x.pic||o.ims?.[0]||'meet_table'; return src(YPH[k]?k:IMG[k]||k); };
+ const mpic=o=>{ const k=o.x.pic||o.ims?.[0]||'meet_none'; return src(YPH[k]?k:IMG[k]||k); };
  function meets(f){ const L=[...ME_,...FAR_,...PRO.filter(o=>o.k==='모임')].sort((a,b)=>(a.x.km||0)-(b.x.km||0)||mday(a.x)-mday(b.x)||mtm(a.x)-mtm(b.x)), box=el('mcs');
-  L.forEach(o=>{ const x=o.x, on=JOIN.has(x), full=!on&&cnt_(x)>=x.cap, c=el('mc',`<div class="mim"><img src="${mpic(o)}" alt="">${on||full?`<em class="${on?'on':''}">${on?(x.fee&&!x.ok?'신청했어요':'참여 중'):'마감'}</em>`:''}</div><div class="mtx"><small><span>${esc(x.at)}</span><i>· ${x.km?x.km+'km':'우리 동네'}</i></small><h3>${esc(x.n)}</h3><p><b>${x.day} ${x.time}</b></p><p>${fee(x)} · ${x.cap}명 중 ${cnt_(x)}명</p></div><button type="button" class="big${on||full?' soft':''}">모임 보러 가기</button>`); c.onclick=()=>meet_(o); box.append(c); });
+  L.forEach(o=>{ const x=o.x, on=JOIN.has(x), full=!on&&cnt_(x)>=x.cap, im=mpic(o), map=im===YPH.meet_none[0]||x.pic==='meet_lake', c=h(`<button type="button" class="mc"><span class="mim${map?' map':''}"><img src="${im}" alt="">${on||full?`<em class="${on?'on':''}">${on?(x.fee&&!x.ok?'신청했어요':'참여 중'):'마감'}</em>`:''}</span><span class="mtx"><small>${x.km?`${x.dong} · ${x.km}km`:'우리 동네 새 모임 · 예시동'}</small><strong>${esc(x.n)}</strong><span class="ml"><b>${x.day.replace(' (','(')} ${x.time.replace(':00','시').replace(/:(\d+)/,'시 $1분')}</b><i> · ${esc(x.at)}</i></span><span class="ml">${x.fee?'참가비 ':''}${fee(x)} · ${x.cap}명 중 ${cnt_(x)}명</span></span></button>`); c.onclick=()=>meet_(o); box.append(c); });
   f.append(box,h(NOTE)); }
  function dongs(f){ const lo={many:10,few:30,rare:50}[st.dq]; km=Math.max(km,lo); 
   f.append(h(`<div class="nearbar"><i class="ico" data-ico="location"><b>📍</b></i><span><b>예시동</b> 주변 ${km}km 안의 글</span><a>내 동네 바꾸기 ›</a></div>`)); if(lo>10) f.append(h(`<p class="wide">${lo===30?10:30}km 안에 새 글이 적어 ${lo}km까지 넓혔어요</p>`));
